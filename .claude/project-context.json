@@ -1,0 +1,15 @@
+{
+  "projectRoot": ".",
+  "allowedTools": ["read", "write", "edit", "ls", "glob", "search"],
+  "contextFiles": [
+    "index/flujo-indice.md",
+    "nodes/00-root.md",
+    "docs/api-interfaces.md",
+    "docs/patterns-chatbot.md"
+  ],
+  "preferences": {
+    "language": "es",
+    "tone": "didáctico, técnico pero claro",
+    "focus": "arquitectura de flujos n8n, diseño de chatbots, buenas prácticas con APIs"
+  }
+}

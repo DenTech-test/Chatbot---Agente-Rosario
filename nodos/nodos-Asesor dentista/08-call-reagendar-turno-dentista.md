@@ -1,0 +1,66 @@
+# Nodo 08: Call 'Reagendar turno (dentista)'
+
+- **ID en n8n**: `c578ba1b-6e1f-4b14-b45b-b7a324e8bbf3`
+- **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
+- **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
+- **Nombre visible**: Call 'Reagendar turno (dentista)'
+- **Grupo funcional**: Tool del `AI Agent` — regla 4 (reagendar turno de un paciente)
+- **Estado**: Productivo, probado el 2026-08-10 (paso 6.8).
+
+- **Descripción**:
+  Le permite al `AI Agent` cambiar la fecha/hora del turno de un paciente en
+  nombre del dentista, autorizado por `dentista_id`.
+
+- **Rol en el sistema**:
+  Es la acción "reagendar" del lado dentista — mismo motivo de separación
+  que `Call 'Cancelar turno (dentista)'` (decisión 4).
+
+- **Credenciales**: N/A directamente (las tiene el sub-workflow).
+
+- **Entradas**: ítem actual (`dentista_id`) + `turno_id`, `nueva_fecha`, `nueva_hora_inicio` decididos por el modelo.
+
+- **Parámetros técnicos**:
+  - `description`: "Reagenda (cambia fecha/hora de) el turno de un paciente
+    y actualiza el evento del calendario. Usar solo después de llamar a
+    Consultar agenda propia y de que el dentista confirme cuál turno
+    reagendar y a qué fecha/hora nueva. Si la nueva fecha/hora no fue
+    chequeada antes, primero llamar a Consultar disponibilidad con el mismo
+    dentista_id. Parámetros: turno_id (de Consultar agenda propia, nunca
+    inventado), nueva_fecha (YYYY-MM-DD), nueva_hora_inicio (HH:MM)."
+  - `workflowId`: `lY33QUWMDnhzyZMX` ("Reagendar turno (dentista)").
+  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
+    `turno_id`, `nueva_fecha`, `nueva_hora_inicio`: modo IA.
+
+- **Expresiones clave**:
+  - `{{ $json.dentista_id }}` → fijo.
+
+- **Comportamiento**: Se dispara en la regla 4, después de identificar el
+  turno sin ambigüedad, validar disponibilidad (vía `Call 'Consultar
+  disponibilidad'`) y obtener confirmación del dentista.
+
+- **Salidas**: resultado del sub-workflow (turno actualizado + evento movido
+  en Google Calendar, o `mensaje: "Ese turno ya no está disponible para
+  reagendar."` / `mensaje: "Ese horario ya no está disponible"` según en qué
+  rama falle).
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): N/A (tool, `ai_tool`).
+  - Nodo(s) siguiente(s): `AI Agent` (vía `ai_tool`).
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - Depende de `Call 'Consultar disponibilidad'` (nota 09) para no reagendar
+    a un horario ya ocupado — esa tool tiene un gap pendiente
+    (`hora_deseada` sin mapear), ver nota 09.
+
+- **Historial de cambios**:
+  - 2026-08-09/10: nodo creado (paso 6.6), apuntando al sub-workflow clonado.
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`), clon de `Reagendar turno` (`ffX2QZ5G98mx0J4U`).
+- **Tools que expone**: N/A — sub-workflow lineal (11 nodos), no un agente con tools propias.
+- **Input que espera**: `{ dentista_id: number, turno_id: number, nueva_fecha: string, nueva_hora_inicio: string }`.
+- **Output que devuelve**: resultado de `Actualizar evento` (turno movido) o
+  un `mensaje` de error si el turno no existe o el horario nuevo ya no está libre.

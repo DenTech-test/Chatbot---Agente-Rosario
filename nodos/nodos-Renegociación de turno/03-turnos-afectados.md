@@ -1,0 +1,56 @@
+# Nodo 03: Turnos afectados
+
+- **ID en n8n**: `320335fc-b93b-4cb2-b95d-b129724ea91c`
+- **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
+- **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6, `executeQuery`)
+- **Nombre visible**: Turnos afectados
+- **Grupo funcional**: Detección de solapamiento (Fase 3)
+- **Estado**: Productivo, probado en producción el 2026-08-11.
+
+- **Descripción**:
+  Query que encuentra los turnos confirmados que quedan pisados por el rango recién bloqueado, para el mismo dentista y día.
+
+- **Rol en el sistema**:
+  Es el chequeo central de toda la Fase 3 — si esta query devuelve 0 filas, no se manda ningún mensaje ni se crea ninguna fila de renegociación (el resto del workflow simplemente no tiene items que procesar).
+
+- **Credenciales**: `Postgres account` (Postgres).
+
+- **Entradas**: `{ dentista_id, fecha, hora_inicio, hora_fin, motivo, account_id }`, de `When Executed by Another Workflow`.
+
+- **Parámetros técnicos**:
+  - Operation: `executeQuery`.
+  - Query:
+    ```sql
+    SELECT t.id AS turno_id, t.cliente_id, t.tratamiento_id, t.hora_inicio, t.hora_fin,
+           c.numero AS telefono, c.nombre AS nombre_paciente,
+           tr.nombre AS tratamiento
+    FROM turnos t
+    JOIN clientes c ON c.id = t.cliente_id
+    JOIN tratamientos tr ON tr.id = t.tratamiento_id
+    WHERE t.dentista_id = $1
+      AND t.fecha = $2
+      AND t.estado = 'confirmado'
+      AND t.hora_inicio < $4
+      AND t.hora_fin > $3
+    ```
+  - Query Replacement: `={{ [$json.dentista_id, $json.fecha, $json.hora_inicio, $json.hora_fin] }}`
+
+- **Expresiones clave**:
+  - `t.hora_inicio < $4 AND t.hora_fin > $3` → chequeo de solapamiento estándar (el turno empieza antes de que termine el bloqueo Y termina después de que empieza el bloqueo).
+
+- **Comportamiento**: Devuelve una fila por cada turno confirmado que se solapa con el bloqueo, incluyendo `tratamiento_id` (necesario más adelante para que "Renegociación de turno" pueda llamar a "Consultar disponibilidad" sin inventar el dato — agregado en el paso 7 del plan tras un bug real).
+
+- **Salidas**: `{ turno_id, cliente_id, tratamiento_id, hora_inicio, hora_fin, telefono, nombre_paciente, tratamiento }` (0 o más filas).
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `When Executed by Another Workflow`.
+  - Nodo(s) siguiente(s): `Loop Over Items`.
+
+- **Manejo de errores (configuración)**: N/A (comportamiento por defecto de n8n).
+
+- **Notas / gotchas**:
+  - `tratamiento_id` se sumó al SELECT en el paso 7 del plan (2026-08-11) — no estaba en el diseño original del paso 3, se agregó cuando se detectó que "Renegociación de turno" no tenía forma de saber ese dato sin arriesgarse a inventarlo (ver nodo 08 y nodo 13 para el resto de la cadena de este fix).
+
+- **Historial de cambios**:
+  - 2026-08-11: nodo creado (paso 3 del plan).
+  - 2026-08-11: sumado `t.tratamiento_id` al SELECT (paso 7, fix del bug de `dentista_id`/`tratamiento_id` faltantes en "Renegociación de turno").

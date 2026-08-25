@@ -1,0 +1,53 @@
+{
+  "id": "SuvpnwCy2yUryDpF",
+  "name": "Consultar mis turnos",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "cliente_id",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "id": "b1f572bf-5d63-41a0-b04f-1cc7e42eeca2",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, tr.nombre AS tratamiento, d.nombre AS dentista\nFROM turnos t\nJOIN tratamientos tr ON tr.id = t.tratamiento_id\nJOIN clientes d ON d.id = t.dentista_id\nWHERE t.cliente_id = $1\n  AND t.estado = 'confirmado'\n  AND (t.fecha + t.hora_inicio) > now()\nORDER BY t.fecha, t.hora_inicio",
+        "options": {
+          "queryReplacement": "={{ $json.cliente_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [208, 0],
+      "id": "590a425e-da5d-46a5-9970-7d59e51230e8",
+      "name": "Turnos agendados del paciente",
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          { "node": "Turnos agendados del paciente", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}

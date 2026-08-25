@@ -1,0 +1,60 @@
+# Síntesis de transcripciones — Santi Ferreti (agentes IA con n8n)
+
+## n8n / Construcción de flujos
+
+- El flujo ideal no responde mensajes desde el primer nodo: hay un flujo de bienvenida que solo detecta si el mensaje es un simple saludo, y el agente principal recién entra en juego cuando el cliente menciona algo concreto que quiere. *"Este flujo solo recibe el mensaje, ni siquiera tiene un agente."* (Así podes armar tus agentes para WhatsApp con Claude + N8N)
+- Redis se usa para apilar/ordenar mensajes cuando un cliente manda varios seguidos (en 10-15 segundos); si falla, el agente puede responder en el orden equivocado (contestar el segundo mensaje antes que el primero). (Así podes armar tus agentes para WhatsApp con Claude + N8N)
+- Flujo de trabajo con Claude Code conectado directo a la cuenta de n8n: ante un error, se le pasa un screenshot del problema (marcando qué mensajes son del cliente y cuáles del agente), Claude arma un prompt preciso, y ese prompt se lleva a Visual Studio Code para que opere directamente sobre el panel de n8n y corrija el flujo. (Así podes armar tus agentes para WhatsApp con Claude + N8N)
+- Conviene construir por bloques: cada problema que aparece en ejecuciones reales se soluciona como una pieza aparte, no todo de una vez. (Así podes armar tus agentes para WhatsApp con Claude + N8N)
+- El agente principal no debe recibir ni responder mensajes directamente: su rol es tomar la consulta y delegarla a la herramienta correspondiente (arquitectura de "agente orquestador + herramientas"). (Así le trasladas el contexto de tu negocio a un agente de IA)
+- Cada acción de negocio (cobros, agendamiento, ventas, actualización de bases de datos, derivación a humano) se implementa como una herramienta conectada al agente. (Cómo armas tu agente para que atienda WhatsApp como vos)
+- Se puede sumar un nodo de código (tipo "code tool", armado con GPT sin escribir código a mano) que actúa como supervisor: revisa que el mensaje de salida no tenga signos de apertura de pregunta, guiones o formato robótico, y que "suene humano". (Cómo hacer que tu agente hable todo el día con tus leads)
+- El sistema completo (agente, WhatsApp, cuentas, aplicaciones de monitoreo) debe vivir en un servidor privado propio, no en una nube pública: evita caídas/vulnerabilidades externas, sigue funcionando aunque apagues tu computadora, y funciona como centro de control de todas las aplicaciones conectadas al agente. (Cómo armas tu agente para que atienda WhatsApp como vos)
+- Un agente mal armado (sin políticas de seguridad) deja expuestas las cuentas de WhatsApp a ataques, lo que puede frenar el negocio por completo. (Cómo armas tu agente para que atienda WhatsApp como vos)
+
+## Chatwoot
+
+- No se menciona explícitamente Chatwoot por nombre en ninguna de las 8 transcripciones, pero sí se describe repetidamente una "aplicación de monitoreo" propia (dashboard) que cumple ese rol: centraliza WhatsApp, Instagram y Facebook en un mismo panel, permite ver conversaciones en tiempo real desde compu o celular, tomar el control de una conversación con un clic, responder manualmente y devolver el control al agente sin que el cliente lo note. (Cómo armas el panel que centraliza WhatsApp, Instagram y Facebook; Cómo armas tu agente para que atienda WhatsApp como vos)
+- Flujo de toma de control manual en 4 pasos: 1) el agente atiende normalmente, 2) el dueño detecta algo y aprieta "tomar el control", 3) responde manualmente mientras el agente se queda quieto, 4) al soltar el control, el agente retoma el chat de forma transparente para el cliente. (Cómo armas el panel que centraliza WhatsApp, Instagram y Facebook)
+- El panel debe trackear 4 métricas diarias clave: conversaciones totales, resueltas por el agente, derivadas a humano, y tasa de autonomía (% resuelto sin ayuda). Si la autonomía sube, el sistema mejora; si baja, hay algo nuevo que el agente no sabe manejar. (Cómo armas el panel que centraliza WhatsApp, Instagram y Facebook)
+- El panel debe incluir un resumen narrado del día en lenguaje natural (cuántas consultas, cuántas resueltas, cuántas derivadas, tiempo promedio de respuesta, temas más consultados) para que el dueño no tenga que abrir cada chat. (Cómo armas el panel que centraliza WhatsApp, Instagram y Facebook)
+- Cada derivación a humano es una señal de entrenamiento, no una falla: ciclo de mejora = el agente deriva → el dueño ve en el panel qué no supo responder → se carga esa info al sistema → la próxima vez el agente lo resuelve solo. Con esto la tasa de autonomía puede pasar de ~40% el día 1 a ~90% hacia el día 45. (Cómo armas el panel que centraliza WhatsApp, Instagram y Facebook)
+
+## Evolution API
+
+- No aparece mencionada por nombre en ninguna de las 8 transcripciones. Se habla en términos generales de "conectar la API" de cualquier aplicación (WhatsApp, Instagram, Excel, etc.) como el "cable" que une el agente con esa herramienta, sin especificar Evolution API como proveedor. *"Una API es un cable donde conectas una aplicación a otra."* (Así podes armar tus agentes para WhatsApp con Claude + N8N)
+
+## Google Calendar
+
+- Se menciona como una de las herramientas que ejecuta el agente cuando corresponde: agendar una visita a una propiedad, una llamada o un turno, según lo que necesite el negocio. (Cómo armas tu agente para que atienda WhatsApp como vos)
+
+## Supabase / Bases de datos
+
+- Antes de tocar nada del agente hay que relevar dónde vive la base de datos/inventario del negocio (Excel, Supabase, etc.), porque el agente va a necesitar leer esa fuente o se va a tener que crear una nueva. (Así le trasladas el contexto de tu negocio a un agente de IA)
+- Durante la construcción del agente NO se usan las cuentas/bases de datos que están en producción; recién al finalizar se elige entre crear una base nueva (copia protegida) o conectar directamente la que ya está en producción vía API. (Así le trasladas el contexto de tu negocio a un agente de IA)
+- El agente no inventa nada: lee precios, disponibilidad, políticas y stock directamente de la base de datos/Excel conectado. Si cambia un precio o el stock en la base, el agente lo sabe automáticamente en la próxima consulta. (Así responde un agente que cobra reservas para un rental car en Miami)
+- El agente puede leer más de una base de datos a la vez, y su alcance es indistinto al rubro (autos, casas, celulares, lo que sea) porque simplemente lee lo que está escrito en las columnas. (Cómo hacer que tu agente hable todo el día con tus leads)
+- Cuando se concreta una venta dentro del mismo chat (por ejemplo con link de pago), eso se puede descontar automáticamente de la base de datos, funcionando también como conteo/contabilidad. (Cómo hacer que tu agente hable todo el día con tus leads)
+- El mismo Excel/base de datos que usa el agente para responder a clientes puede usarse también para consultas internas del dueño vía WhatsApp (ej. "¿cuántos autos se vendieron?", "¿Marta ya entregó el anticipo?"). (Cómo armas tu agente para que atienda WhatsApp como vos)
+
+## Negocio general 
+
+- Antes de construir el agente es obligatorio levantar toda la información del negocio (inventario, horarios, ubicación, métodos de pago, señas, financiación, recargos) mediante un formulario/relevamiento extenso; entrevistas de onboarding de una o dos llamadas. Cuanto más completas las respuestas, mejor: "que sobren palabras a que falten". (Así le trasladas el contexto de tu negocio a un agente de IA)
+- Regla central: si la pregunta del cliente no está cubierta por la información cargada, el agente deriva a un humano en vez de inventar (alucinar) una respuesta. *"Si no tenés la información para responder con certeza, no improvises, mandá la consulta a un humano."* (Así le trasladas el contexto de tu negocio a un agente de IA)
+- Un agente bien armado tiene 4 pilares para su identidad: tono (formal/informal, decidido por el dueño), palabras propias (las que usa y las que evita), forma de cerrar consultas e iniciar/continuar conversaciones, y estilo del equipo de ventas (se toman mensajes reales del vendedor que mejor cierra). (Cómo entrenas tu agente para que filtre, califique y venda)
+- El agente no bombardea al cliente con un formulario de preguntas tipo encuesta A/B/C ("estilo municipal"); en cambio infiere el contexto de lo que el cliente ya dijo (turismo, familia, inversión) y hace 3-4 preguntas de filtrado/calificación personalizadas, escritas por el dueño según su rubro. (Así responde un agente que cobra reservas para un rental car en Miami; Cómo entrenas tu agente para que filtre, califique y venda)
+- Cada respuesta del agente termina con una pregunta que empuja la conversación hacia adelante, nunca cierra en seco. (Cómo entrenas tu agente para que filtre, califique y venda)
+- Ante el precio, el agente no lo "escupe" directo: da un rango o frase corta y deriva a un link con el detalle completo (precio final, extras, depósito, botón de reserva). (Así responde un agente que cobra reservas para un rental car en Miami)
+- La velocidad de respuesta impacta directamente la tasa de cierre: responder en minutos convierte mucho más que responder en horas. (Cómo entrenas tu agente para que filtre, califique y venda; Cómo hacer que tu agente hable todo el día con tus leads)
+- El agente no se limita a responder consultas entrantes: también inicia conversaciones de cero para reactivar leads. Tres tipos de seguimiento proactivo: (1) leads fríos que no volvieron a escribir en 7/15/30 días, reactivados con una novedad concreta; (2) leads "en proceso de decisión", contactados sin presionar, abriendo la charla con algo de valor; (3) postventa a clientes que ya compraron (confirmación, próximos pasos, chequeo, pedido de reseña, recontacto a 30/60/90 días para recompra o referidos). Un cuarto caso es la recuperación de carritos abandonados en e-commerce. (Así haces un agente de seguimiento para tu negocio)
+- Cadencia sugerida de seguimiento: día 3 mensaje abierto sin presionar, día 7 con una novedad/oferta concreta, día 15 mensaje de cierre elegante que deja la puerta abierta ("no la cierra de mal modo"). (Así haces un agente de seguimiento para tu negocio)
+- Se puede personalizar el recontacto a clientes que ya compraron en fechas relevantes (Navidad, día del padre/madre, etc.) usando una base de datos cargada una sola vez. (Así haces un agente de seguimiento para tu negocio)
+- Panel de "recuperación" con 4 métricas semanales: mensajes proactivos enviados, cuántos respondieron, cuántas ventas recuperadas, y tasa de recuperación (% de leads fríos que volvieron a comprar). Ejemplo dado: 84 mensajes, 47 respuestas, 12 ventas, ~2.840.000 recuperados, 14% de tasa. (Así haces un agente de seguimiento para tu negocio)
+- Sin seguimiento, ~60% de los leads que escriben "se fugan" sin comprar; con seguimiento sistemático las fugas bajan progresivamente (60% → 40% → 22% → 12% en 4 meses) a medida que el agente aprende qué mensajes y cadencias convierten mejor. (Así haces un agente de seguimiento para tu negocio)
+- Diferencia central entre un "bot" genérico y un agente serio: el bot invierte cero contexto y responde con encuestas o mensajes robóticos; el agente lee la base de datos real del negocio, habla con las palabras del dueño y deriva a humano cuando no sabe. (Así responde un agente que cobra reservas; Cómo entrenas tu agente para que filtre, califique y venda)
+- Metodología de trabajo/venta del servicio: relevamiento (formulario + llamadas), construcción por bloques, testeo en semana 6 con preguntas simuladas de producción, corrección iterativa; se recomienda pasar por este ciclo al menos dos veces antes de dar por cerrado el agente. (Así le trasladas el contexto de tu negocio a un agente de IA)
+- Modelo de negocio de Santi (mencionado en cierre de casi todos los videos): ofrece implementar el agente directamente con su equipo, o enseñar a hacerlo dentro de su comunidad/formación (100+ alumnos, clases semanales, acompañamiento 1 a 1 y grupal); contacto vía Instagram con la palabra "YouTube" por privado. (Todos los videos)
+
+## Otros
+
+- (Sin puntos que no encajaran en las categorías anteriores.)

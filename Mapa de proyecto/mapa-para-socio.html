@@ -1,0 +1,250 @@
+<title>Mapa de proyecto — Agente clínica Rosaio</title>
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --surface-2: #f2efe7;
+    --ink: #1f2623;
+    --muted: #6b756f;
+    --border: #e4e0d6;
+    --accent: #2f6f63;
+    --accent-ink: #16352d;
+    --done: #3d8361;
+    --done-bg: #eaf3ec;
+    --done-border: #bcdcc9;
+    --todo: #b5680f;
+    --todo-bg: #fbf1e2;
+    --todo-border: #eecfa0;
+    --idea: #6d5b97;
+    --idea-bg: #f4f1fa;
+    --idea-border: #d9d0ec;
+    --shadow: 0 1px 2px rgba(31, 38, 35, 0.06), 0 4px 14px rgba(31, 38, 35, 0.05);
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #14181a;
+    --surface: #1c2123;
+    --surface-2: #22282a;
+    --ink: #ecece6;
+    --muted: #9aa39d;
+    --border: #2d3436;
+    --accent: #6fc0af;
+    --accent-ink: #dff3ee;
+    --done: #6ec191;
+    --done-bg: #1c2b22;
+    --done-border: #2f4636;
+    --todo: #e3a75e;
+    --todo-bg: #2c2419;
+    --todo-border: #4a3a24;
+    --idea: #b3a1dd;
+    --idea-bg: #241f30;
+    --idea-border: #3a3250;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14181a;
+      --surface: #1c2123;
+      --surface-2: #22282a;
+      --ink: #ecece6;
+      --muted: #9aa39d;
+      --border: #2d3436;
+      --accent: #6fc0af;
+      --accent-ink: #dff3ee;
+      --done: #6ec191;
+      --done-bg: #1c2b22;
+      --done-border: #2f4636;
+      --todo: #e3a75e;
+      --todo-bg: #2c2419;
+      --todo-border: #4a3a24;
+      --idea: #b3a1dd;
+      --idea-bg: #241f30;
+      --idea-border: #3a3250;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    padding: clamp(20px, 4vw, 56px);
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  header { margin-bottom: 28px; }
+
+  .eyebrow {
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-family: Iowan Old Style, Palatino Linotype, Georgia, serif;
+    font-size: clamp(30px, 4.2vw, 40px);
+    margin: 6px 0 4px;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle { color: var(--muted); font-size: 16px; max-width: 62ch; }
+
+  .status-bar {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+    font-size: 15.5px;
+  }
+  .status-bar b { color: var(--accent-ink); }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 880px) {
+    .board { grid-template-columns: 1fr; }
+  }
+
+  .column {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .col-head {
+    padding: 2px 4px 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+  }
+
+  .col-head h2 {
+    font-family: Iowan Old Style, Palatino Linotype, Georgia, serif;
+    font-size: 19px;
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+
+  .col-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 3px; }
+  .card-note { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+  .done .card { border-left: 3px solid var(--done); }
+  .todo .card { border-left: 3px solid var(--todo); }
+  .idea .card { border-left: 3px dashed var(--idea); background: var(--idea-bg); }
+
+  .chip {
+    display: inline-block;
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .done .chip { background: var(--done-bg); color: var(--done); border: 1px solid var(--done-border); }
+  .todo .chip { background: var(--todo-bg); color: var(--todo); border: 1px solid var(--todo-border); }
+  .idea .chip { background: var(--idea-bg); color: var(--idea); border: 1px solid var(--idea-border); }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Clínica Rosaio · Asistente de WhatsApp</div>
+    <h1>Mapa de proyecto</h1>
+    <p class="subtitle">Estado actual del asistente automático que gestiona los turnos de la clínica por WhatsApp.</p>
+    <div class="status-bar">
+      <b>Etapa actual:</b> el sistema base de agendamiento por WhatsApp ya está funcionando en producción, y ahora cada dentista también puede manejar su propia agenda por WhatsApp (ya conectado y en uso). Se está trabajando en que el asistente pueda reorganizar turnos automáticamente cuando un dentista bloquea un horario que ya tenía pacientes confirmados. En paralelo se está preparando una demo para que el equipo de dentistas la pruebe.
+    </div>
+  </header>
+
+  <div class="board">
+    <section class="column done">
+      <div class="col-head">
+        <h2>Ya está funcionando</h2>
+        <p>Probado y en uso real.</p>
+      </div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Respuesta automática por WhatsApp</p><p class="card-note">El asistente recibe y responde mensajes de los pacientes en tiempo real.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Agendar turnos</p><p class="card-note">El paciente reserva su turno conversando por WhatsApp.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Cancelar turnos</p><p class="card-note">El paciente puede cancelar su turno sin llamar a la clínica.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Reprogramar turnos</p><p class="card-note">El paciente puede cambiar la fecha u hora de su turno.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Consultar horarios disponibles</p><p class="card-note">El asistente ofrece los horarios libres según el tratamiento.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Consultar mis turnos</p><p class="card-note">El paciente puede preguntar qué turnos tiene reservados.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">El asistente recuerda la conversación</p><p class="card-note">No repite preguntas ya respondidas dentro del mismo chat.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Mantenimiento automático</p><p class="card-note">Limpieza periódica de datos antiguos para que el sistema siga funcionando rápido.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Agenda para dentistas</p><p class="card-note">Cada dentista consulta su agenda, cancela y reprograma turnos de sus pacientes por WhatsApp. Probado con un dentista real.</p></div>
+      <div class="card"><span class="chip">Listo</span><p class="card-title">Bloqueo de agenda</p><p class="card-note">El dentista avisa que no va a atender un día o un rango de días (ej. vacaciones) y el sistema deja de ofrecer esos horarios.</p></div>
+    </section>
+
+    <section class="column todo">
+      <div class="col-head">
+        <h2>Falta por hacer</h2>
+        <p>Ya decidido, en camino.</p>
+      </div>
+      <div class="card"><span class="chip">En curso</span><p class="card-title">Reorganización de turnos en cadena</p><p class="card-note">Si un dentista bloquea un horario que ya tenía turnos confirmados, el asistente va a negociar directamente con cada paciente afectado (no solo avisar). Diseño terminado, construcción ya empezada.</p></div>
+      <div class="card"><span class="chip">Definido</span><p class="card-title">Derivar a una persona</p><p class="card-note">Ya se definió cómo va a funcionar: cada dentista va a poder tomar la conversación desde su panel, más un aviso por otro canal. Falta dar de alta a cada dentista en el sistema y construirlo.</p></div>
+      <div class="card"><span class="chip">Definido</span><p class="card-title">Agendas compartidas entre dentistas</p><p class="card-note">En vez de construir un rol especial, se van a compartir directamente los calendarios de cada dentista (solo para ver) entre todo el equipo. Falta cargar los emails personales de los 4 dentistas.</p></div>
+      <div class="card"><span class="chip">Bloqueante</span><p class="card-title">Datos reales de la clínica</p><p class="card-note">Cargar la información definitiva de dentistas, dirección, horarios y tratamientos con precio (hoy hay datos de prueba). Esto frena tanto la demo con el equipo de dentistas como pasar a producción real.</p></div>
+    </section>
+
+    <section class="column idea">
+      <div class="col-head">
+        <h2>Se podría sumar</h2>
+        <p>Ideas a futuro, todavía sin decidir.</p>
+      </div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Recordatorios de turno</p><p class="card-note">Aviso por WhatsApp antes de cada turno para reducir ausencias.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Confirmación de asistencia</p><p class="card-note">El paciente confirma o cancela con un simple sí/no.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Encuesta de satisfacción</p><p class="card-note">Un mensaje corto después de cada consulta.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Lista de espera</p><p class="card-note">Ofrecer automáticamente un turno que se acaba de liberar.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Panel de métricas</p><p class="card-note">Ver de un vistazo turnos por semana, cancelaciones y ausencias.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Seña para confirmar turno</p><p class="card-note">Pedir una seña antes de reservar en firme.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Más de una sede</p><p class="card-note">Si en el futuro la clínica abre otra sucursal.</p></div>
+      <div class="card"><span class="chip">Idea</span><p class="card-title">Otros idiomas</p><p class="card-note">Atender pacientes que no hablan español.</p></div>
+    </section>
+  </div>
+
+  <footer>Actualizado 11 de agosto de 2026.</footer>
+</div>

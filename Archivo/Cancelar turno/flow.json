@@ -1,0 +1,146 @@
+{
+  "name": "Cancelar turno",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "turno_id", "type": "number" },
+            { "name": "cliente_id", "type": "number" }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "id": "7bec420b-e8ef-43e0-9ba9-89014182c3b7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT t.dentista_id, t.google_event_id, c.google_calendar_id\nFROM turnos t\nJOIN clientes c ON c.id = t.dentista_id\nWHERE t.id = $1 AND t.cliente_id = $2 AND t.estado = 'confirmado'",
+        "options": {
+          "queryReplacement": "={{[ $json.turno_id, $json.cliente_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [208, 0],
+      "id": "64c8a54b-1910-46ad-b2bb-0f6c3e2c285d",
+      "name": "Traer turno",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 3 },
+          "conditions": [
+            {
+              "id": "8cb188a9-79ec-48f2-87b5-630d9d6e57e5",
+              "leftValue": "={{ $json.dentista_id }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [416, 0],
+      "id": "1b989786-aa76-408a-9517-4f3e73270fa4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "eec0777e-035f-4df5-9431-69837227a331", "name": "mensaje", "value": "Ese turno ya no está disponible para cancelar.", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [544, 240],
+      "id": "dbd2b438-9caa-44f6-8488-c38fe9b50e19",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": { "__rl": true, "mode": "list", "value": "public" },
+        "table": { "__rl": true, "value": "turnos", "mode": "list", "cachedResultName": "turnos" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('When Executed by Another Workflow').item.json.turno_id }}",
+            "estado": "cancelado"
+          },
+          "matchingColumns": ["id"],
+          "schema": [
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": false },
+            { "id": "cliente_id", "displayName": "cliente_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "dentista_id", "displayName": "dentista_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "tratamiento_id", "displayName": "tratamiento_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "fecha", "displayName": "fecha", "required": true, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true, "removed": true },
+            { "id": "hora_inicio", "displayName": "hora_inicio", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true, "removed": true },
+            { "id": "hora_fin", "displayName": "hora_fin", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true, "removed": true },
+            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "google_event_id", "displayName": "google_event_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": true },
+            { "id": "recordatorio_24h_enviado", "displayName": "recordatorio_24h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true, "removed": true },
+            { "id": "recordatorio_2h_enviado", "displayName": "recordatorio_2h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true, "removed": true },
+            { "id": "created_at", "displayName": "created_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true, "removed": true },
+            { "id": "updated_at", "displayName": "updated_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true, "removed": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [624, 0],
+      "id": "66d21f8b-d1f5-448d-9427-86bc316ee919",
+      "name": "Update rows in a table",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{\nencodeURIComponent($('Traer turno').item.json.google_calendar_id)\n}}/events/{{ $('Traer turno').item.json.google_event_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [816, 208],
+      "id": "6ce82a97-4a01-49ef-94d2-e610229e54c8",
+      "name": "Borrar turno en Google Calendar",
+      "credentials": { "googleCalendarOAuth2Api": { "id": "PlZ11gRe5Yc83HUJ", "name": "Google Calendar - Clínica rosario" } }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [[{ "node": "Traer turno", "type": "main", "index": 0 }]]
+    },
+    "Traer turno": {
+      "main": [[{ "node": "If", "type": "main", "index": 0 }]]
+    },
+    "If": {
+      "main": [
+        [{ "node": "Update rows in a table", "type": "main", "index": 0 }],
+        [{ "node": "Edit Fields", "type": "main", "index": 0 }]
+      ]
+    },
+    "Update rows in a table": {
+      "main": [[{ "node": "Borrar turno en Google Calendar", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "n8nId": "PG4C3sSwatVgIMjx"
+  }
+}

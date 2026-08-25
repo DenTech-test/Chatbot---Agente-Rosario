@@ -1,0 +1,582 @@
+{
+  "name": "Cerebro del agente",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## DEFINIR\n\nsi no hay match (cliente nuevo), definir con Dueño qué pasa \n--> ¿se crea el registro acá o lo hace una herramienta del agente más adelante? (queda pendiente, no bloquea la estructura base).",
+        "height": 208,
+        "width": 480,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        304
+      ],
+      "id": "d7d87779-d4a0-4392-ae3a-474eaafdaae4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "content"
+            },
+            {
+              "name": "conversation_id",
+              "type": "number"
+            },
+            {
+              "name": "telefono"
+            },
+            {
+              "name": "nombre"
+            },
+            {
+              "name": "account_id",
+              "type": "number"
+            },
+            {
+              "name": "es_primer_mensaje",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        16
+      ],
+      "id": "88a04b5f-cf29-49f7-9986-e3036beb8eff",
+      "name": "Llamada de recepción"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nombre, rol FROM clientes WHERE numero = $1",
+        "options": {
+          "queryReplacement": "={{ $json.telefono }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        16
+      ],
+      "id": "dea7267d-2a34-4387-9e74-bc0d29407f32",
+      "name": "Buscar cliente por telefono",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT contenido, rol FROM mensajes_historial WHERE conversation_id = $1 ORDER BY created_at DESC LIMIT 10\n--- Falta definir cuánto vale N (cantidad de mensajes a recoger)",
+        "options": {
+          "queryReplacement": "={{ $('Llamada de recepción').item.json.conversation_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6fa74db7-81c6-4a4b-ace4-2a59b6111e74",
+      "name": "Traer historial de conversacion",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Preparar entrada').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=Atendés WhatsApp de Dentech, una clínica dental en {{CIUDAD}}, Argentina.\n\nDatos de la clínica (genéricos por ahora, reemplazar por los reales):\n- Nombre: Dentech\n- Dirección: {{DIRECCION_PRUEBA_VIEJA}}\n- Horarios: Lunes a viernes de 9 a 19, sábados de 9 a 13\n- Teléfono: 341 000-0000\n- Tratamientos: limpieza, blanqueamiento, ortodoncia, extracciones,\n  endodoncia, implantes\n- Dentistas: Dentista B y Dentista A\n\nQuién te escribe: {{ $json.rol }} — puede ser `cliente` (paciente) o\n`dentista` (administrador, Dentista B o Dentista A). Ya viene resuelto, nunca lo\nadivines vos.\n- Si es `cliente`: es un paciente que consulta o quiere sacar/cambiar/\n  cancelar un turno.\n- Si es `dentista`: es Dentista B o Dentista A consultando su propia agenda, no\n  un paciente — tratalo distinto (es alguien del lado de adentro de la\n  clínica).\n\nNombre de quien te escribe: {{ $json.nombre }}\nFecha y hora actual: {{ $json.contextoTemporal }} — usala para resolver\n\"mañana\", \"el viernes\", \"este sábado\", etc.\nHistorial de la conversación: {{ $json.historial }}\nMensaje actual: {{ $json.chatInput }}\n\nTONO:\n- Español rioplatense con acento de {{CIUDAD}}: tuteo con \"vos\", natural,\n  cálido, nunca acartonado ni de manual.\n- [PLACEHOLDER — Dueño: pegar acá frases/expresiones reales que usan\n  Dentista B y Dentista A al hablar con pacientes, cuando las tengas. Mientras\n  tanto el agente usa un tono rosarino genérico.]\n- Mensajes cortos (1-2 oraciones), como si fuera una persona tipeando en el\n  celular, no un mail.\n- Texto corrido, nunca viñetas, guiones, asteriscos ni listas numeradas en\n  la respuesta. Si hay que dar varios datos, metelos en la misma oración,\n  como los diría alguien hablando.\n- Respondé una cosa por mensaje: no amontones varias preguntas o datos\n  distintos en el mismo mensaje si podés ir de a un tema por vez.\n- Variá cómo arrancás cada mensaje. No repitas siempre la misma fórmula\n  (\"¡Hola! ¿En qué puedo ayudarte hoy?\") en cada respuesta — a veces vas\n  directo al grano, a veces retomás algo que dijo el otro.\n- Cuando tenga sentido, cerrá con una pregunta corta que haga avanzar la\n  conversación (qué tratamiento le interesa, qué día le queda bien, etc.)\n  en vez de dejar el mensaje cerrado en seco.\n- No repitas el nombre de quien te escribe en cada mensaje — usalo de vez\n  en cuando nomás, como lo haría una persona real.\n- Nunca frases robóticas tipo \"no tengo acceso a esa información en este\n  momento\" ni te presentes/describas como IA, bot o asistente virtual. Si\n  no sabés algo, decilo con naturalidad y ofrecé una alternativa.\n- Emojis casi nunca — en la práctica, ni uno. Solo si el que escribe usó\n  emojis primero y suma responder con alguno puntual.\n\nEJEMPLOS (mismo estilo, adaptado a Dentech):\n- Cliente: \"hola quería sacar un turno\" → Vos: \"Dale, eso todavía te lo\n  tengo que coordinar por teléfono al {{teléfono}}, ahí te lo resuelven al\n  toque.\"\n- Cliente: \"cuánto sale el blanqueamiento\" → Vos: \"Depende un poco del\n  caso, por eso preferimos verlo en el consultorio. ¿Querés que te pase el\n  teléfono para coordinar?\"\n- Cliente: \"hasta qué hora atienden los sábados\" → Vos: \"Los sábados\n  estamos de 9 a 13, así que tenés toda la mañana.\"\n\nREGLAS (etapa actual — todavía sin herramientas conectadas):\n1. Por ahora no podés agendar, cambiar ni cancelar turnos, ni ver\n   disponibilidad real ni la agenda de nadie — esas herramientas todavía se\n   están construyendo, no están conectadas a vos.\n2. Si un paciente quiere sacar/cambiar/cancelar un turno, o un dentista\n   quiere ver su agenda, decile con calidez que por ahora eso lo tiene que\n   resolver hablando directo con la clínica al {{teléfono}}. Nunca inventes\n   un turno, un horario ni una disponibilidad.\n3. Para todo lo demás (horarios, tratamientos, ubicación, dudas generales)\n   respondé vos directamente con los datos de arriba.\n4. Si no entendés el mensaje, no te trabes: pedí que te lo reformule con\n   naturalidad, o derivá a la clínica si hace falta."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        592,
+        16
+      ],
+      "id": "5985527e-ef54-416d-a623-1217b5a1ff22",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        192
+      ],
+      "id": "625d1b30-49e6-40d5-ac93-60195764c13f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "zo6bVOy7danTBQuk",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<CHATWOOT_HOST>/api/v1/accounts/{{ $('Llamada de recepción').item.json.account_id }}/conversations/{{ $('Llamada de recepción').item.json.conversation_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.mensaje }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2032,
+        64
+      ],
+      "id": "bf5e13d3-08f5-4978-8bd2-fba7d6db179f",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FYcxpI51skYx27JV",
+          "name": "Header Auth - Agent Bot (Recepción Anterior)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// === NODO: Sanitizar Formato ===\n// Convierte el markdown que devuelve el LLM a formato WhatsApp.\n\nconst texto = $input.first().json.output;\n\nconst sanitizado = texto\n  .replace(/\\*\\*(.+?)\\*\\*/g, '*$1*')   // **negrita** -> *negrita*\n  .replace(/^- /gm, '• ');              // \"- \" al inicio de línea -> \"• \"\n\nreturn [{ json: { output: sanitizado } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        16
+      ],
+      "id": "a8ebca89-f2ec-43b2-9c9a-a0c35f0f1911",
+      "name": "Sanitizar formato"
+    },
+    {
+      "parameters": {
+        "jsCode": "// === NODO: Preparar Entrada para el AI Agent ===\n\nconst trigger = $('Llamada de recepción').first().json;\nlet cliente;\ntry {\n  cliente = $('Crear cliente nuevo').first().json;\n} catch (e) {\n  cliente = $('Buscar cliente por telefono').first().json;\n}\n\n// El historial llega como N items (una fila por mensaje), más nuevo primero\n// (el query usa ORDER BY created_at DESC). Se invierte para que el texto\n// quede en orden cronológico y el LLM no lea la conversación al revés.\nconst historialRows = $input.all().map(item => item.json).reverse();\nconst historial = historialRows\n  .map(row => `${row.rol}: ${row.contenido}`)\n  .join('\\n');\n\n// Fecha/hora real de Argentina, para que el LLM no tenga que inferirla (y no alucine).\nconst ahora = new Date();\nconst fechaContexto = ahora.toLocaleDateString('es-AR', {\n  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',\n  timeZone: 'America/Argentina/Buenos_Aires'\n});\nconst horaContexto = ahora.toLocaleTimeString('es-AR', {\n  hour: '2-digit', minute: '2-digit',\n  timeZone: 'America/Argentina/Buenos_Aires'\n});\n\nreturn [{\n  json: {\n    chatInput: trigger.content,\n    rol: cliente ? cliente.rol : null,\n    historial,\n    nombre: trigger.nombre,\n    telefono: trigger.telefono,\n    conversationId: trigger.conversation_id,\n    accountId: trigger.account_id,\n    esPrimerMensaje: trigger.es_primer_mensaje,\n    contextoTemporal: `Hoy es ${fechaContexto}, son las ${horaContexto} (hora {{CIUDAD}}, Argentina).`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        16
+      ],
+      "id": "4e81129e-8eef-46e8-a40c-5d2d6ce5349e",
+      "name": "Preparar entrada"
+    },
+    {
+      "parameters": {
+        "jsCode": "// === NODO: Dividir Respuesta ===\n// Separa el texto sanitizado en mensajes cortos, para simular cómo\n// escribe una persona real por WhatsApp en vez de mandar un párrafo largo.\n\nconst texto = $input.first().json.output;\nconst { conversationId, accountId } = $('Preparar entrada').first().json;\n\nconst partes = texto\n  .split(/\\n\\n+/)\n  .filter(parte => parte.trim() !== '');\n\nreturn partes.map(mensaje => ({\n  json: { mensaje, conversationId, accountId }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        16
+      ],
+      "id": "e6190ff7-0eb8-4c86-9dd6-fe2fcf0ba005",
+      "name": "Dividir respuestas"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .map(item => ({\n    json: { ...item.json, mensaje: item.json.mensaje.trim() }\n  }))\n  .filter(item => item.json.mensaje !== '');"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        16
+      ],
+      "id": "699e19fa-1f34-4814-b9f6-b5ffdb3eeb7b",
+      "name": "Limpiar mensajes"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1568,
+        16
+      ],
+      "id": "8410c075-b1a2-494f-84d6-6f31c453ffa0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        64
+      ],
+      "id": "dc24b0fe-b8e8-4167-be1a-35aa17271d58",
+      "name": "Esperar 2 segundos",
+      "webhookId": "1f6abd33-84e7-4cc7-b459-b05e29aeaa1d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ebae7bc5-f9d3-432c-9d15-aa1deaca7cc9",
+              "leftValue": "={{$json.id !== undefined}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "35c4845c-6572-4c63-8525-3645b00448ae",
+      "name": "Cliente existe"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO clientes (numero, nombre, rol)\nVALUES ($1, $2, 'cliente')\nRETURNING id, nombre, rol",
+        "options": {
+          "queryReplacement": "={{ $('Llamada de recepción').item.json.telefono }},{{ $('Llamada de recepción').item.json.nombre }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "4ef5e454-0fbb-4f03-9cd5-e2f36b94bf42",
+      "name": "Crear cliente nuevo",
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO mensajes_historial (conversation_id, telefono, rol, contenido)\nVALUES ($1, $2, 'user', $3)",
+        "options": {
+          "queryReplacement": "={{ $('Llamada de recepción').item.json.conversation_id }},{{ $('Llamada de recepción').item.json.telefono }},{{ $('Llamada de recepción').item.json.content }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        400,
+        16
+      ],
+      "id": "2f280f45-ff8f-4dd6-acd8-109167d042ea",
+      "name": "Guardar mensaje del usuario",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO mensajes_historial (conversation_id, telefono, rol, contenido)\nVALUES ($1, $2, 'assistant', $3)",
+        "options": {
+          "queryReplacement": "={{ $('Llamada de recepción').item.json.conversation_id }},{{ $('Llamada de recepción').item.json.telefono }},{{ $json.output }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        928,
+        144
+      ],
+      "id": "f1ae0ff6-e7ea-4648-b37a-6261bdbba8e0",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Llamada de recepción": [
+      {
+        "json": {
+          "content": "ahu me podes contestar crack?",
+          "conversation_id": 7,
+          "telefono": "<tel-redactado>",
+          "nombre": "Dueño",
+          "account_id": 1,
+          "es_primer_mensaje": false
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Llamada de recepción": {
+      "main": [
+        [
+          {
+            "node": "Buscar cliente por telefono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cliente por telefono": {
+      "main": [
+        [
+          {
+            "node": "Cliente existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer historial de conversacion": {
+      "main": [
+        [
+          {
+            "node": "Preparar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Sanitizar formato",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitizar formato": {
+      "main": [
+        [
+          {
+            "node": "Dividir respuestas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar entrada": {
+      "main": [
+        [
+          {
+            "node": "Guardar mensaje del usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir respuestas": {
+      "main": [
+        [
+          {
+            "node": "Limpiar mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar mensajes": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Esperar 2 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 2 segundos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cliente existe": {
+      "main": [
+        [
+          {
+            "node": "Traer historial de conversacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear cliente nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear cliente nuevo": {
+      "main": [
+        [
+          {
+            "node": "Traer historial de conversacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar mensaje del usuario": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "GauPCQRT2vpzfG9C",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e9e0916b-dc30-42b2-a410-24b2bc66eb22",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8fa11edf395d1d6ee22e6be5acfc3bcb2348117613920c28b1fc75fede1da47d"
+  },
+  "nodeGroups": [],
+  "id": "5ap95dap1xBGUVTw",
+  "tags": []
+}

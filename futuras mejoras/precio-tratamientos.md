@@ -1,0 +1,31 @@
+# Precio de los tratamientos — pendiente
+
+Este archivo es solo referencia. No forma parte del plan activo (ver
+`today's plan/latest.md`).
+
+## Qué quedó pendiente
+
+Detectado el 2026-08-11 al armar `today's plan/llenar-datos-consultorio.md`:
+la tabla `tratamientos` en Supabase solo tiene `id`, `nombre` y
+`duracion_minutos` — no existe columna de precio. Tampoco hay ninguna regla
+en `prompt de agentes/cerebro/prompt-cerebro.md` que instruya al agente a
+informar precios cuando un paciente pregunta cuánto sale un tratamiento.
+
+Si se le pide el precio a los dentistas ahora (como parte de
+`llenar-datos-consultorio.md`) sin resolver esto, el dato queda juntado pero
+sin ningún lugar donde guardarlo ni ninguna regla que lo use — mejor no pedir
+ese dato hasta implementar lo de abajo, o pedirlo y dejarlo aparte
+documentado (no en el prompt ni en Supabase) hasta que se resuelva.
+
+## Próximo paso cuando se retome
+
+1. Agregar columna `precio` (numeric) a la tabla `tratamientos` en Supabase.
+2. Agregar la columna a la tabla de tratamientos en
+   `prompt-cerebro.md` (la que hoy solo tiene `Nombre | tratamiento_id |
+   Duración`).
+3. Agregar una regla nueva (o ampliar la regla 5, "para todo lo demás...")
+   para que el agente responda el precio cuando el paciente pregunte, usando
+   el dato de la tabla — nunca inventado.
+4. Definir si el precio se menciona proactivamente al ofrecer un turno o
+   solo cuando el paciente pregunta explícitamente (decisión de tono/negocio
+   para Dueño, no técnica).

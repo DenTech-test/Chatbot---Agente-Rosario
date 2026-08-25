@@ -1,0 +1,41 @@
+# Nodo 09: When Executed by Another Workflow
+
+- **ID en n8n**: `5967b22a-b09e-4be8-b093-670327304a10`
+- **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`, workflow nuevo).
+- **Tipo**: Execute Workflow Trigger (`n8n-nodes-base.executeWorkflowTrigger`, v1.2)
+- **Nombre visible**: When Executed by Another Workflow
+- **Grupo funcional**: Agente de renegociación conversacional (Fase 3)
+- **Estado**: Productivo, probado en producción el 2026-08-11.
+
+- **Descripción**:
+  Trigger único de "Renegociación de turno" — recibe tanto el mensaje sintético `[SISTEMA]` que arranca la negociación (desde "Detectar turnos afectados", nodo 08) como cada respuesta real del paciente durante la charla (desde "Cerebro del agente", nodo 25). Decisión 4 del plan: un solo workflow atiende ambos casos.
+
+- **Rol en el sistema**:
+  Punto de entrada único del agente que negocia el reagendo — no existen dos agentes separados para "iniciar" y "continuar" la charla, evitando duplicar prompt y tools.
+
+- **Credenciales**: N/A.
+
+- **Entradas**: según quién llame — `Call 'Detectar turnos afectados'` (es_inicio=true, primer contacto) o `Call 'Renegociación de turno'` en "Cerebro del agente" (es_inicio=false, respuesta del paciente).
+
+- **Parámetros técnicos**:
+  - Workflow Inputs declarados: `content` (String), `conversation_id` (Number), `account_id` (Number), `telefono` (String), `nombre` (String), `cliente_id` (Number), `turno_id` (Number), `es_inicio` (Boolean), `dentista_id` (Number), `tratamiento_id` (Number).
+
+- **Expresiones clave**: N/A.
+
+- **Comportamiento**: Pasa el ítem completo a `Contexto temporal`, sin transformación.
+
+- **Salidas**: los 10 campos de entrada tal cual.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `None` (nodo de inicio).
+  - Nodo(s) siguiente(s): `Contexto temporal`.
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - `es_inicio` no lo usa ningún nodo del workflow directamente (ni el `AI Agent`, que decide por el prefijo `[SISTEMA]` en `content`) — queda disponible en el trigger por si hiciera falta a futuro, pero hoy es informativo.
+  - `dentista_id`/`tratamiento_id` se agregaron en el paso 7 del plan (2026-08-11), no estaban en el diseño original del paso 4 — ver nodo 08 y nodo 14 para el resto de la cadena de ese fix.
+
+- **Historial de cambios**:
+  - 2026-08-11: workflow y nodo creados (paso 4 del plan), 8 Workflow Inputs iniciales.
+  - 2026-08-11: sumados `dentista_id`/`tratamiento_id` (paso 7).

@@ -1,0 +1,293 @@
+{
+  "name": "Agendar turno",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "cliente_id", "type": "number" },
+            { "name": "dentista_id", "type": "number" },
+            { "name": "tratamiento_id", "type": "number" },
+            { "name": "fecha" },
+            { "name": "hora_inicio" }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "id": "44d01a3d-910b-46a2-a380-8098c31a5d1e",
+      "name": "Agendar turno"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT EXISTS (\n  SELECT 1\n  FROM turnos\n  WHERE dentista_id = $1\n    AND fecha = $2\n    AND estado = 'confirmado'\n    AND hora_inicio = $3\n) AS ocupado",
+        "options": {
+          "queryReplacement": "={{ $json.dentista_id }},{{ $json.fecha }},{{ $json.hora_inicio }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [208, 0],
+      "id": "b77f82a7-fd5f-4f53-a095-2c1f3a3d028a",
+      "name": "Revalidar slot libre",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 3 },
+          "conditions": [
+            {
+              "id": "0d454ac4-e1ae-4a58-8557-da3297d170d5",
+              "leftValue": "={{$json.ocupado}}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [416, 0],
+      "id": "91c2a53d-6f03-484c-b23d-07e28fd942ce",
+      "name": "¿Slot libre?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "9b64d17e-7e1b-49eb-8525-aa6c088f4e29", "name": "disponible", "value": false, "type": "boolean" },
+            { "id": "0c00ca0c-be18-4290-9306-0bf9b064c576", "name": "mensaje", "value": "Ese horario ya no está disponible", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [624, -96],
+      "id": "dd156009-ed11-42cf-b94a-6a6af97c0f63",
+      "name": "Responder no dispobible"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT duracion_minutos, nombre FROM tratamientos WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{$('Agendar turno').item.json.tratamiento_id}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [640, 112],
+      "id": "3fee5b00-adda-433e-b66c-1de485fed44d",
+      "name": "Duración del tratamiento",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "function aMinutos(horaStr) {\n  const [h, m] = horaStr.split(':').map(Number);\n  return h * 60 + m;\n}\nfunction aHoraStr(minutos) {\n  const h = Math.floor(minutos / 60).toString().padStart(2, '0');\n  const m = (minutos % 60).toString().padStart(2, '0');\n  return `${h}:${m}`;\n}\n\nconst horaInicio = $('Agendar turno').item.json.hora_inicio;\nconst duracion = $json.duracion_minutos;\n\nconst finMin = aMinutos(horaInicio) + duracion;\n\nreturn [{ json: { hora_inicio: horaInicio, hora_fin: aHoraStr(finMin) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [848, 112],
+      "id": "a37d456a-3b1c-454b-bcea-f107276932c7",
+      "name": "Calcular hora_fin"
+    },
+    {
+      "parameters": {
+        "schema": { "__rl": true, "mode": "list", "value": "public" },
+        "table": { "__rl": true, "value": "turnos", "mode": "list", "cachedResultName": "turnos" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recordatorio_24h_enviado": false,
+            "recordatorio_2h_enviado": false,
+            "cliente_id": "={{$('Agendar turno').item.json.cliente_id}}",
+            "tratamiento_id": "={{$('Agendar turno').item.json.tratamiento_id}}",
+            "dentista_id": "={{$('Agendar turno').item.json.dentista_id}}",
+            "fecha": "={{$('Agendar turno').item.json.fecha}}",
+            "hora_inicio": "={{$json.hora_inicio}}",
+            "hora_fin": "={{$json.hora_fin}}",
+            "estado": "confirmado"
+          },
+          "matchingColumns": ["id"],
+          "schema": [
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "cliente_id", "displayName": "cliente_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true },
+            { "id": "dentista_id", "displayName": "dentista_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true },
+            { "id": "tratamiento_id", "displayName": "tratamiento_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true },
+            { "id": "fecha", "displayName": "fecha", "required": true, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true },
+            { "id": "hora_inicio", "displayName": "hora_inicio", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true },
+            { "id": "hora_fin", "displayName": "hora_fin", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true },
+            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "google_event_id", "displayName": "google_event_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "recordatorio_24h_enviado", "displayName": "recordatorio_24h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true },
+            { "id": "recordatorio_2h_enviado", "displayName": "recordatorio_2h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true },
+            { "id": "created_at", "displayName": "created_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true },
+            { "id": "updated_at", "displayName": "updated_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1056, 112],
+      "id": "15f4815e-0afe-4030-9a2a-26c9f30c67e0",
+      "name": "Insertar turno",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT google_calendar_id FROM clientes WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{$('Agendar turno').item.json.dentista_id}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1264, 112],
+      "id": "d1917e9e-e938-4120-9e2b-b111c55be29b",
+      "name": "Buscar calendario del dentista",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT nombre FROM clientes WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{$('Agendar turno').item.json.cliente_id}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1472, 112],
+      "id": "b051e9c3-8060-45d6-b053-ab1b79c5288a",
+      "name": "Buscar nombre del paciente",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{ encodeURIComponent($('Buscar calendario del dentista').item.json.google_calendar_id) }}/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"summary\": \"{{$('Buscar nombre del paciente').item.json.nombre}} - {{$('Duración del tratamiento').item.json.nombre}}\",\n  \"start\": { \"dateTime\": \"{{ $('Agendar turno').item.json.fecha.slice(0,10) }}T{{ $('Calcular hora_fin').item.json.hora_inicio }}:00-03:00\" },\n\"end\": { \"dateTime\": \"{{ $('Agendar turno').item.json.fecha.slice(0,10) }}T{{ $('Calcular hora_fin').item.json.hora_fin }}:00-03:00\"  }\n\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1728, 176],
+      "id": "84aa45f8-0f35-4ecd-b1f5-50b3f98284a1",
+      "name": "Crear turno en Google Calendar",
+      "credentials": { "googleCalendarOAuth2Api": { "id": "PlZ11gRe5Yc83HUJ", "name": "Google Calendar - Clínica rosario" } }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": { "__rl": true, "mode": "list", "value": "public" },
+        "table": { "__rl": true, "value": "turnos", "mode": "list", "cachedResultName": "turnos" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recordatorio_24h_enviado": false,
+            "recordatorio_2h_enviado": false,
+            "id": "={{$('Insertar turno').item.json.id}}",
+            "google_event_id": "={{$json.id}}"
+          },
+          "matchingColumns": ["id"],
+          "schema": [
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": false },
+            { "id": "cliente_id", "displayName": "cliente_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "dentista_id", "displayName": "dentista_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "tratamiento_id", "displayName": "tratamiento_id", "required": true, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true, "removed": true },
+            { "id": "fecha", "displayName": "fecha", "required": true, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true, "removed": true },
+            { "id": "hora_inicio", "displayName": "hora_inicio", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true, "removed": true },
+            { "id": "hora_fin", "displayName": "hora_fin", "required": true, "defaultMatch": false, "display": true, "type": "time", "canBeUsedToMatch": true, "removed": true },
+            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": true },
+            { "id": "google_event_id", "displayName": "google_event_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "recordatorio_24h_enviado", "displayName": "recordatorio_24h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true },
+            { "id": "recordatorio_2h_enviado", "displayName": "recordatorio_2h_enviado", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true },
+            { "id": "created_at", "displayName": "created_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true },
+            { "id": "updated_at", "displayName": "updated_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1952, 192],
+      "id": "d56e36a1-7821-4e20-b245-a5be3ce2e6a5",
+      "name": "Guardar google_event_id",
+      "credentials": { "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" } }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "={{$('Buscar calendario del dentista').item.json.google_calendar_id}}",
+          "mode": "id"
+        },
+        "start": "={{$('Insertar turno').item.json.fecha.slice(0,10)}}T{{$('Insertar turno').item.json.hora_inicio}}-03:00",
+        "end": "={{$('Insertar turno').item.json.fecha.slice(0,10)}}T{{$('Insertar turno').item.json.hora_fin}}-03:00",
+        "additionalFields": {
+          "summary": "={{$('Buscar nombre del paciente').item.json.nombre}} - {{$('Duración del tratamiento').item.json.nombre}}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [1824, -64],
+      "id": "138cbad8-63af-4154-a6c4-e055d1dc47a7",
+      "name": "Create an event",
+      "credentials": { "googleCalendarOAuth2Api": { "id": "PlZ11gRe5Yc83HUJ", "name": "Google Calendar - Clínica rosario" } }
+    }
+  ],
+  "connections": {
+    "Agendar turno": {
+      "main": [[{ "node": "Revalidar slot libre", "type": "main", "index": 0 }]]
+    },
+    "Revalidar slot libre": {
+      "main": [[{ "node": "¿Slot libre?", "type": "main", "index": 0 }]]
+    },
+    "¿Slot libre?": {
+      "main": [
+        [{ "node": "Responder no dispobible", "type": "main", "index": 0 }],
+        [{ "node": "Duración del tratamiento", "type": "main", "index": 0 }]
+      ]
+    },
+    "Duración del tratamiento": {
+      "main": [[{ "node": "Calcular hora_fin", "type": "main", "index": 0 }]]
+    },
+    "Calcular hora_fin": {
+      "main": [[{ "node": "Insertar turno", "type": "main", "index": 0 }]]
+    },
+    "Insertar turno": {
+      "main": [[{ "node": "Buscar calendario del dentista", "type": "main", "index": 0 }]]
+    },
+    "Buscar calendario del dentista": {
+      "main": [[{ "node": "Buscar nombre del paciente", "type": "main", "index": 0 }]]
+    },
+    "Buscar nombre del paciente": {
+      "main": [[{ "node": "Crear turno en Google Calendar", "type": "main", "index": 0 }]]
+    },
+    "Crear turno en Google Calendar": {
+      "main": [[{ "node": "Guardar google_event_id", "type": "main", "index": 0 }]]
+    },
+    "Create an event": {
+      "main": [[]]
+    }
+  },
+  "meta": {
+    "n8nId": "mzjO31ZGj9opz0d4"
+  }
+}

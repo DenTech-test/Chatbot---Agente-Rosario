@@ -1,0 +1,1 @@
+Los mensajes de la derecha son los del cliente (verdes) mientras que los mensajes de la izquierda son los del chatbot (grises)

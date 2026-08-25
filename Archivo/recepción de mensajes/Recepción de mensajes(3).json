@@ -1,0 +1,1768 @@
+{
+  "name": "Recepción de mensajes",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e5fffdf0-0d46-4d74-a633-90193e741b29",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "message_created",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bb1458cc-0ba8-43cd-b733-f62a77e101de",
+      "name": "Mensaje Creado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -5056,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f171b609-7189-4253-b04f-69aae7a4fc0b",
+              "leftValue": "={{ !!$json.body.content || $json.body.conversation.messages.find(m => m.id === $json.body.id)?.attachments?.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "048a32e6-0bd6-403e-bf41-c7bdc7fc426a",
+      "name": "¿Tiene contenido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4832,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1ac78831-2d1f-42b9-af70-ccfd4c81a9cb",
+              "leftValue": "={{ $('Webhook1').item.json.body.message_type }}",
+              "rightValue": "incoming",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40b7cb08-0368-46ed-9ada-bc164bfdd402",
+      "name": "¿es incoming?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4608,
+        256
+      ],
+      "notes": "TRUE (incoming = cliente) -> se lee el flag humano y se evalua el gate. FALSE (outgoing = agente o bot) -> se evalua si fue un humano para marcar silencio."
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "flag_humano",
+        "key": "={{ $('Webhook1').item.json.body.conversation.id }}_humano",
+        "options": {}
+      },
+      "id": "c8599bd1-c58c-4e2d-83df-8634dfd56472",
+      "name": "Leer flag humano",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -4448,
+        128
+      ],
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      },
+      "notes": "Opcion C (timeout). Lee la key {conversation_id}_humano. Si existe = un humano escribio en los ultimos 15 min -> el bot debe callarse. Si no existe (o expiro) -> el bot puede responder. Key inexistente devuelve flag_humano vacio/null."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "beed43a6-b82e-44cc-a858-409243df9c6a",
+              "leftValue": "={{ !$('Webhook1').item.json.body.conversation.meta.assignee }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c7f1a2b3-0002-4000-8000-000000000002",
+              "leftValue": "={{ $('Leer flag humano').item.json.flag_humano }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "51b8ccc8-0a88-4981-b5c9-fd5cad528f97",
+      "name": "Verificar label humano",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4272,
+        256
+      ],
+      "notes": "Gate handoff (Opcion A + C). Deja pasar (TRUE) SOLO si se cumplen las DOS: (A) NO hay agente asignado (meta.assignee vacio) Y (C) NO hay flag de silencio activo en Redis. Si cualquiera falla -> FALSE -> el bot se calla (rama FALSE sin conectar = fin)."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b658ea20-5c01-4fc6-b07b-b96a6c19ba07",
+              "name": "Contenido",
+              "value": "={{ $('Webhook1').item.json.body.content }}",
+              "type": "string"
+            },
+            {
+              "id": "ff51b197-185b-4314-a5f8-7cee90a15612",
+              "name": "account_id",
+              "value": "={{ $('Webhook1').item.json.body.account.id }}",
+              "type": "number"
+            },
+            {
+              "id": "8a49ab63-408d-43af-887f-9d32a54834ab",
+              "name": "conversation_id",
+              "value": "={{ $('Webhook1').item.json.body.conversation.id }}",
+              "type": "number"
+            },
+            {
+              "id": "9998ff2e-e5b8-44ff-beb9-82f5f4b04aa5",
+              "name": "Número de teléfono",
+              "value": "={{ $('Webhook1').item.json.body.sender.phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "57f9f802-7768-4fb4-821c-c023fd731ae8",
+              "name": "created_at",
+              "value": "={{ $('Webhook1').item.json.body.created_at.toDateTime().toLocal().toISO()  }}",
+              "type": "string"
+            },
+            {
+              "id": "b345428a-9599-4c9e-8880-0719c1be11c5",
+              "name": "Nombre",
+              "value": "={{ $('Webhook1').item.json.body.sender.name }}",
+              "type": "string"
+            },
+            {
+              "id": "963a32a6-ccba-4a48-a85d-cdcd13b72286",
+              "name": "sender.identifier",
+              "value": "={{ $('Webhook1').item.json.body.sender.identifier }}",
+              "type": "string"
+            },
+            {
+              "id": "338e604c-bae1-40ed-b636-c1101678c052",
+              "name": "source_id",
+              "value": "={{ $('Webhook1').item.json.body.source_id }}",
+              "type": "string"
+            },
+            {
+              "id": "26e856c1-2dd6-4a15-9d7e-02845e43bd9a",
+              "name": "content_type",
+              "value": "={{ $('Webhook1').item.json.body.content_type }}",
+              "type": "string"
+            },
+            {
+              "id": "8cd4fe00-c01b-486b-8001-5e893b523d0a",
+              "name": "body.id",
+              "value": "={{ $('Webhook1').item.json.body.id }}",
+              "type": "number"
+            },
+            {
+              "id": "62f7f25e-2cbd-4d3b-8377-178c2b33a161",
+              "name": "file_type",
+              "value": "={{ $('Webhook1').item.json.body.conversation.messages.find(m => m.id === $('Webhook1').item.json.body.id)?.attachments?.[0]?.file_type }}",
+              "type": "string"
+            },
+            {
+              "id": "7d29f1c6-8c28-4af6-bcb5-6d332788b19b",
+              "name": "attachment_url",
+              "value": "={{ $('Webhook1').item.json.body.conversation.messages.find(m => m.id === $('Webhook1').item.json.body.id)?.attachments?.[0]?.data_url }}",
+              "type": "string"
+            },
+            {
+              "id": "88fe7645-79dc-4847-9de7-97384bbf5e9a",
+              "name": "attachment_extension",
+              "value": "={{ $('Webhook1').item.json.body.conversation.messages.find(m => m.id === $('Webhook1').item.json.body.id)?.attachments?.[0]?.extension }}",
+              "type": "string"
+            },
+            {
+              "id": "c6f6c0c8-00d9-4db0-b3be-c6289f04dcb5",
+              "name": "attachment_content_type",
+              "value": "={{ $('Webhook1').item.json.body.conversation.messages.find(m => m.id === $('Webhook1').item.json.body.id)?.attachments?.[0]?.content_type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd2be044-2296-47e2-8866-17a583f945a2",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4048,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $json.conversation_id }}_buffer",
+        "messageData": "={{ JSON.stringify($json) }}"
+      },
+      "id": "3ab729a4-e084-4773-8b85-dd7e1b0c5c53",
+      "name": "Guardar en buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -3824,
+        256
+      ],
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "bbe83aca-3cc1-4aca-9dbd-34310f0ab4f2",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3248,
+        256
+      ],
+      "webhookId": "8a99e420-a05e-4f20-a0d8-fa669690a66a"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "message",
+        "key": "={{ $('Guardar en buffer').item.json.conversation_id }}_buffer",
+        "options": {}
+      },
+      "id": "a31501d1-a03c-4124-96f1-ee22cababaa2",
+      "name": "Leef buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -3072,
+        256
+      ],
+      "executeOnce": false,
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message ? JSON.parse($json.message.first()).source_id : '' }}",
+                    "rightValue": "={{ $('Edit Fields').item.json.source_id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "02f54364-14f6-4206-8db2-171aaed26f2c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Seguir"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "No hacer nada"
+        }
+      },
+      "id": "db0e7e83-ea8d-4f87-9a21-38bc613f317d",
+      "name": "Verificar debounce",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -2480,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Guardar en buffer').item.json.conversation_id }}_buffer"
+      },
+      "id": "14990a41-cd6e-43e2-bf14-17a95eee16f6",
+      "name": "Borrar buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -2336,
+        256
+      ],
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=message",
+        "options": {}
+      },
+      "id": "38817c8c-7a11-4625-81cc-ad652f14c4fa",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Cada item trae \"message\" como texto JSON (así lo guardó Redis).\n// Lo parseamos a objeto para que el Switch y los nodos siguientes\n// puedan leer los campos directo como $json.file_type, $json.Contenido, etc.\nconst parsed = JSON.parse($json.message);\n\n// Normalizamos file_type: si no existe, lo dejamos en null.\nparsed.file_type = parsed.file_type ?? null;\n\nreturn { json: parsed };"
+      },
+      "id": "405ea480-5dd6-48d8-9f72-a3680cb0df65",
+      "name": "Parsear mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1968,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "05c098c3-f7d7-4577-9aec-4156d5449302"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "45891af9-f0b0-4123-baf5-a3d2ed5a8a27",
+                    "leftValue": "={{ $json.attachment_content_type }}",
+                    "rightValue": "audio/opus",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "71d73a5e-94ea-44c9-823b-1a36917f1ef5",
+      "name": "Switch1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1744,
+        256
+      ],
+      "notes": "El ? se usa para consultar si existe un escalón antes de seguir bajando por la indentacion. esto se usa porque cuando es texto, el escalón \"attachments\" no existe\n"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38fb93d1-9030-4602-a3a9-6781028841aa",
+              "name": "content",
+              "value": "={{ $json.Contenido }}",
+              "type": "string"
+            },
+            {
+              "id": "01e33aec-69cb-49d1-afb7-5a1b4f345561",
+              "name": "timestamp",
+              "value": "={{ $json.created_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d14f913-0024-4cec-8d16-043efd3e9538",
+      "name": "Datos texto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1264,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta los N mensajes del buffer (uno por item) en un solo texto.\n// Cada item llega desde \"Datos texto\" o \"Mensaje Audio1\" con { content, timestamp }.\nconst items = $input.all();\n\n// Unimos el contenido de todos los mensajes (ignorando vacíos), en orden de llegada.\nconst textoUnido = items\n  .map(i => i.json.content)\n  .filter(c => c !== null && c !== undefined && String(c).trim() !== '')\n  .join('\\n');\n\n// Metadatos de la conversación (son iguales para todos los mensajes del buffer).\n// Los tomamos de \"Edit Fields\", que corrió una vez con el mensaje disparador.\nconst meta = $('Edit Fields').first().json;\n\nreturn [{\n  json: {\n    content: textoUnido,\n    conversation_id: meta.conversation_id,\n    telefono: meta['Número de teléfono'],\n    nombre: meta.Nombre,\n    account_id: meta.account_id,\n  },\n}];"
+      },
+      "id": "f116a949-57aa-4131-a342-29b82ed37153",
+      "name": "Unir mensajes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -576,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) as total\nFROM mensajes_historial\nWHERE conversation_id = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.conversation_id }}"
+        }
+      },
+      "id": "4256b48f-f388-4c18-bce2-bdebf73a01de",
+      "name": "Contar Mensajes Previos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -352,
+        272
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      },
+      "notes": "Cuenta cuantos mensajes ya hay guardados para esta conversacion. total = 0 => es el primer contacto. Se cuenta ANTES de guardar el mensaje actual."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0001-4000-8000-000000000001",
+              "leftValue": "={{ Number($json.total) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ad624106-1546-4ad9-8645-84316f5b47ab",
+      "name": "Es Primer Mensaje",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        272
+      ],
+      "notes": "total viene como texto desde Postgres, por eso Number(). true = primer contacto de esta conversacion."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1000000-0000-4000-8000-000000000001",
+              "name": "content",
+              "value": "={{ $('Unir mensajes').item.json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "d1000000-0000-4000-8000-000000000002",
+              "name": "conversation_id",
+              "value": "={{ $('Unir mensajes').item.json.conversation_id }}",
+              "type": "number"
+            },
+            {
+              "id": "d1000000-0000-4000-8000-000000000003",
+              "name": "telefono",
+              "value": "={{ $('Unir mensajes').item.json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "d1000000-0000-4000-8000-000000000004",
+              "name": "nombre",
+              "value": "={{ $('Unir mensajes').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "d1000000-0000-4000-8000-000000000005",
+              "name": "account_id",
+              "value": "={{ $('Unir mensajes').item.json.account_id }}",
+              "type": "number"
+            },
+            {
+              "id": "d1000000-0000-4000-8000-000000000006",
+              "name": "es_primer_mensaje",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a1d95e1-650d-4151-8c27-565bb3a61e21",
+      "name": "Datos para Flujo Principal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        16
+      ],
+      "notes": "Payload para el cerebro (Flujo B) cuando ES el primer mensaje de la conversacion."
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachment_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "615e22fe-c0b2-4ad2-b011-fef0e3f27de0",
+      "name": "Descarga Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1520,
+        352
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "D2cQn1QsIcdtU2RM",
+          "name": "Header Auth  (descargar audio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "9a0ea096-7226-4246-ad4c-d4ea41dd832c",
+      "name": "OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1296,
+        352
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "zo6bVOy7danTBQuk",
+          "name": "OpenAi account"
+        }
+      },
+      "notes": "se pone 'data' porque el input que le llega se llama así"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0c9a338-1b46-421c-a184-ba558728d9ee",
+              "name": "content",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "80cdff26-5d69-4190-8e72-2e85ec71b15e",
+              "name": "timestamp",
+              "value": "={{ $('Parsear mensaje').item.json.created_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "268cd02a-ee12-4f65-a1a6-a0fe6c9a19cf",
+      "name": "Mensaje Audio1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a9b8c7d6-0003-4000-8000-000000000003",
+              "leftValue": "={{ $('Webhook1').item.json.body.sender?.type }}",
+              "rightValue": "user",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bfcec0c2-25b2-45cb-9060-a92ccd9fd25b",
+      "name": "¿Es agente humano?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4384,
+        464
+      ],
+      "notes": "Detecta si el mensaje OUTGOING lo mando un humano. sender.type = \"user\" (agente humano) -> marcar silencio. Si tu bot responde como AgentBot, sus mensajes salen con sender.type = \"agent_bot\" y NO entran aca (correcto). IMPORTANTE: si tu bot responde como usuario/agente normal, sus propias respuestas tambien caerian aca y se auto-silenciaria -> en ese caso hay que excluir el user.id del bot."
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Webhook1').item.json.body.conversation.id }}_humano",
+        "value": "1",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 900
+      },
+      "id": "188d78c8-1dcd-4506-8315-11c8f02ac1e9",
+      "name": "Marcar humano activo",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -4144,
+        448
+      ],
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      },
+      "notes": "Opcion C. Setea/refresca la key {conversation_id}_humano con TTL 900s (15 min). Cada mensaje del humano reinicia el contador. Cuando expira sin actividad humana, el bot se reactiva solo. Cambia ttl para ajustar la ventana de silencio."
+    },
+    {
+      "parameters": {
+        "content": "### Por qué se usa '?' dentro del json.\n \n\n\n\n\n\n\n\n\n\n\nEs para que pregunte si existe un escalón de la indentación antes de seguir bajando",
+        "height": 304
+      },
+      "id": "4a8f02c7-c782-478c-a019-a041087d149e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3040,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### por qué no usar .conversation \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo debo usar body.conversation ya que ahí me estoy refiriendo a cuando empezó la conversación. Una conversación empieza.\n\nconversation.created_at es un campo que describe al objeto conversation en sí (cuándo nació el hilo), no a ningún mensaje individual dentro de messages[]\n",
+        "height": 608
+      },
+      "id": "da371c90-a539-4978-8554-d36852c3242d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3040,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Handoff bot -> humano (Opcion A + C)\n\nA) Assignee: si conversation.meta.assignee tiene un agente, el bot no responde (mientras siga asignado).\n\nC) Timeout Redis: cuando un agente humano manda un mensaje (outgoing + sender.type = user) se setea la key {conversation_id}_humano con TTL 15 min. Mientras exista, el bot se calla. Al expirar, se reactiva solo.\n\nAjusta el TTL en \"Marcar humano activo\".",
+        "height": 360,
+        "width": 380
+      },
+      "id": "2ef0e06c-83bc-4ddc-b5f5-a341882ee8d7",
+      "name": "Sticky Handoff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3904,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "5ap95dap1xBGUVTw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/5ap95dap1xBGUVTw",
+          "cachedResultName": "Cerebro del agente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "es_primer_mensaje": true,
+            "content": "={{ $json.content }}",
+            "conversation_id": "={{ $json.conversation_id }}",
+            "telefono": "={{ $json.telefono }}",
+            "nombre": "={{ $json.nombre }}",
+            "account_id": "={{ $json.account_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "account_id",
+              "displayName": "account_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "es_primer_mensaje",
+              "displayName": "es_primer_mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        16
+      ],
+      "id": "8034d988-1298-4e37-9bbe-e790bddef815",
+      "name": "Call 'Cerebro del agente'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "5ap95dap1xBGUVTw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/5ap95dap1xBGUVTw",
+          "cachedResultName": "Cerebro del agente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "es_primer_mensaje": false,
+            "content": "={{ $json.content }}",
+            "conversation_id": "={{ $json.conversation_id }}",
+            "telefono": "={{ $json.telefono }}",
+            "nombre": "={{ $json.nombre }}",
+            "account_id": "={{ $json.account_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "account_id",
+              "displayName": "account_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "es_primer_mensaje",
+              "displayName": "es_primer_mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        368
+      ],
+      "id": "7d913f5c-e061-46e0-9693-5f3b0ce7f378",
+      "name": "Call 'Cerebro del agente'1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2000000-0000-4000-8000-000000000001",
+              "name": "content",
+              "value": "={{ $('Unir mensajes').item.json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "d2000000-0000-4000-8000-000000000002",
+              "name": "conversation_id",
+              "value": "={{ $('Unir mensajes').item.json.conversation_id }}",
+              "type": "number"
+            },
+            {
+              "id": "d2000000-0000-4000-8000-000000000003",
+              "name": "telefono",
+              "value": "={{ $('Unir mensajes').item.json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "d2000000-0000-4000-8000-000000000004",
+              "name": "nombre",
+              "value": "={{ $('Unir mensajes').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "d2000000-0000-4000-8000-000000000005",
+              "name": "account_id",
+              "value": "={{ $('Unir mensajes').item.json.account_id }}",
+              "type": "number"
+            },
+            {
+              "id": "d2000000-0000-4000-8000-000000000006",
+              "name": "es_primer_mensaje",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7458bb73-71f5-45eb-9d8b-b0797bbe1357",
+      "name": "Datos para Flujo Principal (No es primer mensaje)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        368
+      ],
+      "notes": "Payload para el cerebro (Flujo B) cuando NO es el primer mensaje."
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "message",
+        "key": "={{ $json.conversation_id }}_buffer",
+        "options": {}
+      },
+      "id": "81eef3df-d434-45e4-980b-596cdcff9360",
+      "name": "Leer buffer INICIAL",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -3632,
+        256
+      ],
+      "credentials": {
+        "redis": {
+          "id": "aXg4118Ge2gpTbDW",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79622854-7fa6-407d-9863-1a6b60dbc92f",
+              "name": "count_previo",
+              "value": "={{ $json.message.length }}",
+              "type": "number"
+            },
+            {
+              "id": "2a29f309-b734-4ef2-9687-0cacc6ab3304",
+              "name": "intentos",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3424,
+        256
+      ],
+      "id": "e72c1dc5-0a1c-4fb7-b119-3a7f4a535564",
+      "name": "Guardar conteo inicial"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d68c6651-5785-470c-b9dd-5559689ef895",
+              "leftValue": "={{ $json.message.length }}",
+              "rightValue": "={{ $('Guardar conteo inicial').item.json.count_previo }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "76c90b26-e945-4771-be81-75ef7df1e9a4",
+              "leftValue": "={{ $('Guardar conteo inicial').item.json.intentos }}",
+              "rightValue": 6,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2864,
+        256
+      ],
+      "id": "129b60dd-722e-4efe-9d58-29733f902de5",
+      "name": "¿buffer creció?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df501acc-3f0f-4f18-97fc-9adc5ab975af",
+              "name": "count_previo",
+              "value": "={{ $json.message.length }}",
+              "type": "number"
+            },
+            {
+              "id": "e3ef1b7a-abeb-4e8e-af8e-a343cb0f2e65",
+              "name": "intentos",
+              "value": "={{ $('Guardar conteo inicial').item.json.intentos +1}}",
+              "type": "number"
+            },
+            {
+              "id": "0cc173fb-4242-432d-b2f7-5c19e803b913",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2752,
+        64
+      ],
+      "id": "14bfd749-462f-4918-92df-2009ffec6022",
+      "name": "Actualizar conteo"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "<WEBHOOK_PATH_2>",
+        "options": {}
+      },
+      "id": "3c655b7c-1f89-4015-9c86-67f353659885",
+      "name": "Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5280,
+        256
+      ],
+      "webhookId": "<WEBHOOK_PATH_2>"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -768,
+        272
+      ],
+      "id": "e8514be6-73a4-492c-b276-7e87092cba75",
+      "name": "Merge mensajes"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "<N8N_CLOUD_VIEJO>",
+            "user-agent": "Ruby",
+            "content-length": "2791",
+            "accept": "application/json",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "69.62.99.183",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "BR",
+            "cf-ray": "a1e544cfbcad9aa9-GRU",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-chatwoot-delivery": "adc6653c-69c9-4fff-b624-ccf9b1c65bc3",
+            "x-chatwoot-signature": "sha256=1441a3d6f33ced942c8467e3196485db3750e01db314127ae01051dc7f0a1c24",
+            "x-chatwoot-timestamp": "1784585141",
+            "x-forwarded-for": "69.62.99.183, 172.71.238.250",
+            "x-forwarded-host": "<N8N_CLOUD_VIEJO>",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-74-6649cf98c6-2llqb",
+            "x-is-trusted": "yes",
+            "x-real-ip": "69.62.99.183"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "account": {
+              "id": 1,
+              "name": "DenTech"
+            },
+            "additional_attributes": {},
+            "content_attributes": {},
+            "content_type": "text",
+            "content": "hola como va todo pillo compañero",
+            "conversation": {
+              "additional_attributes": {},
+              "can_reply": true,
+              "channel": "Channel::Api",
+              "contact_inbox": {
+                "id": 11,
+                "contact_id": 3,
+                "inbox_id": 2,
+                "source_id": "475e1dea-7e33-4215-9ab1-97fea9616710",
+                "created_at": "2026-03-08T16:58:14.067Z",
+                "updated_at": "2026-03-08T16:58:14.067Z",
+                "hmac_verified": false,
+                "pubsub_token": "<redactado>"
+              },
+              "id": 7,
+              "inbox_id": 2,
+              "messages": [
+                {
+                  "id": 1510,
+                  "content": "hola como va todo pillo compañero",
+                  "account_id": 1,
+                  "inbox_id": 2,
+                  "conversation_id": 7,
+                  "message_type": 1,
+                  "created_at": 1784585141,
+                  "updated_at": "2026-07-20T22:05:41.340Z",
+                  "private": false,
+                  "status": "sent",
+                  "source_id": null,
+                  "content_type": "text",
+                  "content_attributes": {},
+                  "sender_type": "User",
+                  "sender_id": 1,
+                  "external_source_ids": {},
+                  "additional_attributes": {},
+                  "processed_message_content": "hola como va todo pillo compañero",
+                  "sentiment": {},
+                  "conversation": {
+                    "assignee_id": null,
+                    "unread_count": 0,
+                    "last_activity_at": 1784585141,
+                    "contact_inbox": {
+                      "source_id": "475e1dea-7e33-4215-9ab1-97fea9616710"
+                    }
+                  },
+                  "sender": {
+                    "id": 1,
+                    "name": "Dueño",
+                    "available_name": "Dueño",
+                    "avatar_url": "",
+                    "type": "user",
+                    "availability_status": "online",
+                    "thumbnail": ""
+                  }
+                }
+              ],
+              "labels": [],
+              "meta": {
+                "sender": {
+                  "additional_attributes": {
+                    "avatar_url_hash": "2144c6a8bbc8da240ee93501ea52291f374496a2a9c8185d58999ac708abea28",
+                    "last_avatar_sync_at": "2026-05-08T03:25:36Z"
+                  },
+                  "custom_attributes": {},
+                  "email": null,
+                  "id": 3,
+                  "identifier": "<tel-redactado>@s.whatsapp.net",
+                  "name": "Dueño",
+                  "phone_number": "<tel-redactado>",
+                  "thumbnail": "https://<CHATWOOT_HOST>/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBKZz09IiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--0b4552cd7f188195e26d8eb91dc23a89e7c30e4a/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaDdCem9MWm05eWJXRjBTU0lJYW5CbkJqb0dSVlE2RTNKbGMybDZaVjkwYjE5bWFXeHNXd2RwQWZvdyIsImV4cCI6bnVsbCwicHVyIjoidmFyaWF0aW9uIn19--11dc2fdb11c374403dffe813b5cd1d7a4292fd48/475938408_597284273265829_2917937038844501579_n.jpg",
+                  "blocked": false,
+                  "type": "contact"
+                },
+                "assignee": null,
+                "assignee_type": null,
+                "team": null,
+                "hmac_verified": false
+              },
+              "status": "open",
+              "custom_attributes": {},
+              "snoozed_until": null,
+              "unread_count": 0,
+              "first_reply_created_at": "2026-03-08T18:46:41.858Z",
+              "priority": null,
+              "waiting_since": 0,
+              "agent_last_seen_at": 1784585131,
+              "contact_last_seen_at": 1784584788,
+              "last_activity_at": 1784585141,
+              "timestamp": 1784585141,
+              "created_at": 1772989094,
+              "updated_at": 1784585141.3652375,
+              "account": {
+                "id": 1,
+                "name": "DenTech"
+              }
+            },
+            "created_at": "2026-07-20T22:05:41.340Z",
+            "id": 1510,
+            "inbox": {
+              "id": 2,
+              "name": "PruebasDenTech"
+            },
+            "message_type": "outgoing",
+            "private": false,
+            "sender": {
+              "id": 1,
+              "name": "Dueño",
+              "email": "<email-redactado>",
+              "type": "user"
+            },
+            "source_id": null,
+            "event": "message_created"
+          },
+          "webhookUrl": "https://<N8N_CLOUD_VIEJO>/webhook/<WEBHOOK_PATH_2>",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Mensaje Creado": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene contenido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene contenido?": {
+      "main": [
+        [
+          {
+            "node": "¿es incoming?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿es incoming?": {
+      "main": [
+        [
+          {
+            "node": "Leer flag humano",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Es agente humano?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer flag humano": {
+      "main": [
+        [
+          {
+            "node": "Verificar label humano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar label humano": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Guardar en buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en buffer": {
+      "main": [
+        [
+          {
+            "node": "Leer buffer INICIAL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Leef buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leef buffer": {
+      "main": [
+        [
+          {
+            "node": "¿buffer creció?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar debounce": {
+      "main": [
+        [
+          {
+            "node": "Borrar buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar buffer": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Parsear mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear mensaje": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Datos texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Descarga Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos texto": {
+      "main": [
+        [
+          {
+            "node": "Merge mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir mensajes": {
+      "main": [
+        [
+          {
+            "node": "Contar Mensajes Previos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar Mensajes Previos": {
+      "main": [
+        [
+          {
+            "node": "Es Primer Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Primer Mensaje": {
+      "main": [
+        [
+          {
+            "node": "Datos para Flujo Principal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Datos para Flujo Principal (No es primer mensaje)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descarga Audio": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Mensaje Audio1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje Audio1": {
+      "main": [
+        [
+          {
+            "node": "Merge mensajes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "¿Es agente humano?": {
+      "main": [
+        [
+          {
+            "node": "Marcar humano activo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos para Flujo Principal": {
+      "main": [
+        [
+          {
+            "node": "Call 'Cerebro del agente'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos para Flujo Principal (No es primer mensaje)": {
+      "main": [
+        [
+          {
+            "node": "Call 'Cerebro del agente'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer buffer INICIAL": {
+      "main": [
+        [
+          {
+            "node": "Guardar conteo inicial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar conteo inicial": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿buffer creció?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar conteo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verificar debounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar conteo": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Mensaje Creado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge mensajes": {
+      "main": [
+        [
+          {
+            "node": "Unir mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7ba727c9-2573-4fef-98a0-ab99b875b854",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8fa11edf395d1d6ee22e6be5acfc3bcb2348117613920c28b1fc75fede1da47d"
+  },
+  "nodeGroups": [],
+  "id": "kkESFCiI0YLgirxD",
+  "tags": []
+}

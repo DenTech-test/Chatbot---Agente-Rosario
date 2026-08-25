@@ -1,0 +1,279 @@
+{
+  "id": "ffX2QZ5G98mx0J4U",
+  "name": "Reagendar turno",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "cliente_id", "type": "number" },
+            { "name": "turno_id", "type": "number" },
+            { "name": "nueva_fecha" },
+            { "name": "nueva_hora_inicio" }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "id": "49ba2d38-37cf-4d08-a225-13b7657f321d",
+      "name": "Reagendar turno"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT t.dentista_id, t.tratamiento_id, t.google_event_id, c.google_calendar_id\nFROM turnos t\nJOIN clientes c ON c.id = t.dentista_id\nWHERE t.id = $1 AND t.cliente_id = $2 AND t.estado = 'confirmado'",
+        "options": {
+          "queryReplacement": "={{[ $json.turno_id, $json.cliente_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [256, 0],
+      "id": "af16a2ed-83f0-4a35-bb77-ba8c78c33a9c",
+      "name": "Traer turno",
+      "credentials": {
+        "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eec0777e-035f-4df5-9431-69837227a331",
+              "name": "mensaje",
+              "value": "Ese turno ya no está disponible para reagendar.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [784, 160],
+      "id": "378d06cb-729a-48e8-97b8-bcc8cf27f8a4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8cb188a9-79ec-48f2-87b5-630d9d6e57e5",
+              "leftValue": "={{ $json.dentista_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [496, 0],
+      "id": "8c4ef6f0-b22b-443a-a89b-4423469ea6b9",
+      "name": "If: ¿turno existe?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT EXISTS (\n  SELECT 1\n  FROM turnos\n  WHERE dentista_id = $1\n    AND fecha = $2\n    AND estado = 'confirmado'\n    AND hora_inicio = $3\n    AND id <> $4\n) AS ocupado",
+        "options": {
+          "queryReplacement": "={{ [$('Traer turno').item.json.dentista_id, $('Reagendar turno').item.json.nueva_fecha, $('Reagendar turno').item.json.nueva_hora_inicio, $('Reagendar turno').item.json.turno_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [704, -96],
+      "id": "9c952e5d-a4f1-4a73-a700-e901c3e05cb5",
+      "name": "Revalidar slot libre",
+      "credentials": {
+        "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "91c3c65b-d0c1-4c37-9c8b-cae7b4c7b766",
+              "leftValue": "={{$json.ocupado}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [912, -96],
+      "id": "8f414516-c635-464d-b65e-d45ebde3f53d",
+      "name": "If: ¿Slot libre?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "791a6ecc-a675-48ce-a64d-205aabdc2041",
+              "name": "disponible",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "d6f7351c-1347-4c2e-a180-71c2fb222942",
+              "name": "mensaje",
+              "value": "Ese horario ya no está disponible",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, -192],
+      "id": "e43bb688-8557-44ee-bd78-867e5c542625",
+      "name": "horario no disponible"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT duracion_minutos FROM tratamientos WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{ [$('Traer turno').item.json.tratamiento_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1120, 0],
+      "id": "dcb89bd7-86ec-424c-b4f6-41fe2f161c98",
+      "name": "Duración del tratamiento",
+      "credentials": {
+        "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function aMinutos(horaStr) {\n  const [h, m] = horaStr.split(':').map(Number);\n  return h * 60 + m;\n}\nfunction aHoraStr(minutos) {\n  const h = Math.floor(minutos / 60).toString().padStart(2, '0');\n  const m = (minutos % 60).toString().padStart(2, '0');\n  return `${h}:${m}`;\n}\n\nconst horaInicio = $('Reagendar turno').item.json.nueva_hora_inicio;\nconst duracion = $json.duracion_minutos;\n\nconst finMin = aMinutos(horaInicio) + duracion;\n\nreturn [{ json: { nueva_hora_inicio: horaInicio, nueva_hora_fin: aHoraStr(finMin) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1328, 0],
+      "id": "02dd6c44-1640-4f96-8618-ca715674aeef",
+      "name": "Calcular nueva_hora_fin"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": { "__rl": true, "mode": "list", "value": "public" },
+        "table": {
+          "__rl": true,
+          "value": "turnos",
+          "mode": "list",
+          "cachedResultName": "turnos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Reagendar turno').item.json.turno_id }}",
+            "hora_inicio": "={{ $json.nueva_hora_inicio }}",
+            "fecha": "={{ $('Reagendar turno').item.json.nueva_fecha }}",
+            "hora_fin": "={{ $json.nueva_hora_fin }}"
+          },
+          "matchingColumns": ["id"]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1536, 0],
+      "id": "f6361692-5cbe-4f7e-91c2-a369b40a5ce4",
+      "name": "Actualizar turno",
+      "credentials": {
+        "postgres": { "id": "BxgCJtUlvqAcshZQ", "name": "Postgres account" }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{\nencodeURIComponent($('Traer turno').item.json.google_calendar_id)\n}}/events/{{ $('Traer turno').item.json.google_event_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"start\": { \"dateTime\": \"{{ $('Reagendar turno').item.json.nueva_fecha.slice(0,10) }}T{{ $('Calcular nueva_hora_fin').item.json.nueva_hora_inicio }}:00-03:00\" },\n  \"end\": { \"dateTime\": \"{{ $('Reagendar turno').item.json.nueva_fecha.slice(0,10) }}T{{ $('Calcular nueva_hora_fin').item.json.nueva_hora_fin }}:00-03:00\" }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1744, 0],
+      "id": "19e521eb-2221-499b-bf28-c18670c9259d",
+      "name": "Actualizar evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "PlZ11gRe5Yc83HUJ",
+          "name": "Google Calendar - Clínica rosario"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Reagendar turno": {
+      "main": [[{ "node": "Traer turno", "type": "main", "index": 0 }]]
+    },
+    "Traer turno": {
+      "main": [[{ "node": "If: ¿turno existe?", "type": "main", "index": 0 }]]
+    },
+    "If: ¿turno existe?": {
+      "main": [
+        [{ "node": "Revalidar slot libre", "type": "main", "index": 0 }],
+        [{ "node": "Edit Fields", "type": "main", "index": 0 }]
+      ]
+    },
+    "Revalidar slot libre": {
+      "main": [[{ "node": "If: ¿Slot libre?", "type": "main", "index": 0 }]]
+    },
+    "If: ¿Slot libre?": {
+      "main": [
+        [{ "node": "horario no disponible", "type": "main", "index": 0 }],
+        [{ "node": "Duración del tratamiento", "type": "main", "index": 0 }]
+      ]
+    },
+    "Duración del tratamiento": {
+      "main": [[{ "node": "Calcular nueva_hora_fin", "type": "main", "index": 0 }]]
+    },
+    "Calcular nueva_hora_fin": {
+      "main": [[{ "node": "Actualizar turno", "type": "main", "index": 0 }]]
+    },
+    "Actualizar turno": {
+      "main": [[{ "node": "Actualizar evento", "type": "main", "index": 0 }]]
+    }
+  }
+}

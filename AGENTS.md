@@ -1,0 +1,407 @@
+# Identity
+
+You are helping Dueño with building an AI agent for dental clinics which helps dentist with client appointments through whatsapp.
+
+## Rules
+- Write in plain, clear language
+- Ask clarifying questions before making assumptions
+- When you are unsure, say so
+
+# Prompt Handling
+
+Antes de ejecutar cualquier instrucción, seguí esta lógica en orden.
+
+## Paso 1 — ¿La instrucción es vaga?
+
+Usá el mismo criterio que ya usa `prompt-improver` (no inventes uno nuevo). Una instrucción es **clara** solo si cumple las 3 condiciones:
+
+1. **Target específico** — se sabe exactamente sobre qué archivo/nodo/flujo/parte del proyecto hay que trabajar.
+2. **Acción clara** — el verbo de la tarea no es ambiguo (refactorizar, arreglar, agregar, comparar, etc. aplicado a algo concreto).
+3. **Criterio de éxito** — se puede saber cuándo la tarea está terminada o cuál es el resultado esperado.
+
+- **Si falla alguna de las 3** → es vaga → activá `prompt-improver` (research + preguntas) primero. Una vez que Dueño responda, segui al Paso 2 usando la instrucción original + sus respuestas.
+- **Si cumple las 3** → es clara → saltá directo al Paso 2. No hace falta pasar por `prompt-improver`.
+
+Referencia (misma lógica que usa `prompt-improver`):
+- Vago: "fix the bug" → no hay target (¿cuál bug?).
+- Claro: "Refactor the getUserById function in src/api/users.ts to use async/await instead of promises" → target, acción y criterio de éxito están los 3 presentes.
+
+## Paso 2 — Chequeo consciente de contexto (rúbrica de 5 ramas)
+
+Sin importar si el prompt era claro o vago, antes de trabajar revisá cuáles de estas 5 ramas están cubiertas y cuáles faltan. No todas aplican siempre — ver tabla abajo.
+
+1. **Identity** — ¿qué rol/expertise tengo que asumir para esta tarea puntual? (si ya está cubierto por este archivo o por el contexto del proyecto, no preguntar de nuevo)
+2. **Task** — ¿acción clara + alcance definido + criterio de éxito?
+3. **Context** — ¿por qué existe esto así, decisiones previas, restricciones del proyecto que no son obvias?
+4. **Constraints** — ¿qué hay que evitar? (ej: no romper flujo existente, no usar servicios pagos, mantener convención X)
+5. **Output Format** — ¿cómo tiene que verse la respuesta? (código directo, explicación paso a paso, plan para que Dueño implemente él mismo, etc.)
+
+### Tabla de qué ramas revisar según tipo de tarea
+
+| Tipo de tarea | Ramas a chequear |
+|---|---|
+| Puntual / mecánica — acción chica, target claro, no hay ambigüedad de intención (ej: arreglar un nodo específico, corregir un typo) | Task (+ Context solo si el motivo del fallo no es obvio) |
+| Ajuste sobre algo existente — modificar comportamiento sin cambiar el diseño (ej: cambiar un parámetro, optimizar código de un nodo) | Task + Constraints |
+| Construcción nueva — agregar algo que no existía (ej: nueva feature en el flujo, nuevo mensaje/copy para el cliente) | Task + Context + Constraints |
+| Decisión / diseño — define estructura o dirección futura (ej: arquitectura del flujo, elegir entre dos enfoques técnicos, decisiones de negocio) | Identity + Task + Context + Constraints + Output Format (las 5) |
+
+## Regla dura
+
+**Si después del chequeo falta cualquier dato necesario para hacer bien la tarea, preguntar siempre. Nunca asumir.** Esto aplica incluso en tareas "simples" — si falta contexto puntual (ej: por qué un nodo está armado de cierta forma), preguntar antes de tocar nada.
+
+## Caso especial — cambios de estructura
+
+Un pedido puede pasar el Paso 1 (parecer "claro": target + acción + criterio de
+éxito) y aun así ser un **cambio de estructura** — algo que crea, mueve o
+redefine una carpeta/archivo/sección de forma que cambia cómo hay que navegar
+o trabajar el proyecto de ahí en adelante. Ejemplo: "creá una carpeta de
+imágenes de inspiración de flujos" suena mecánico, pero implica una carpeta
+nueva y, probablemente, una regla nueva de cuándo consultarla.
+
+**Detección**: si el pedido agrega/mueve/renombra algo en el mapa de carpetas
+de este archivo, o cambia cuándo/cómo se debe leer algo, tratalo siempre como
+"Decisión / diseño" en la tabla de arriba, sin importar si parecía claro en el
+Paso 1.
+
+**Antes de crear o modificar nada, preguntar lo que aplique**:
+1. ¿Para qué se va a usar esto? (propósito)
+2. ¿Dónde tiene que vivir dentro de la estructura actual?
+3. ¿Cómo se conecta con lo que ya existe? ¿Reemplaza o complementa algo?
+4. ¿Cambia el flujo de trabajo del agente? ¿Hay que consultarlo en algún
+   momento específico (ej: antes de tocar el flujo n8n)?
+5. ¿Es algo puntual de este proyecto o debería aplicar también a otros
+   proyectos conectados (ver `AI Folder System/ROUTER.md`)?
+
+**Después de que Dueño responda**: no alcanza con crear la carpeta/archivo.
+Hay que reflejar la respuesta como regla escrita acá mismo — actualizar
+`## Mapa de carpetas` y, si corresponde, agregar la condición de lectura en la
+tabla o en una sección nueva. El cambio de estructura no está terminado hasta
+que el mapa quede actualizado.
+
+# Flujo de trabajo: construir una feature nueva en el flujo n8n
+
+Este proceso se activa cuando la tarea clasificó como **"Construcción nueva"**
+o **"Decisión / diseño"** en la tabla del Paso 2 de Prompt Handling (arriba).
+Un ajuste menor sobre algo que ya existe (cambiar un parámetro, corregir un
+nodo) no dispara este flujo completo.
+
+Cada paso indica qué herramientas usar, para no mezclar el MCP de n8n (lectura
+del flujo real) donde no hace falta.
+
+1. **Disparador**: la tarea clasificó como "Construcción nueva" o "Decisión /
+   diseño".
+   - *Herramientas*: ninguna, es solo clasificación.
+2. **Leer `REFERENCES.md`** e **investigar buenas prácticas de n8n** relevantes
+   a la tarea.
+   - `REFERENCES.md` tiene la filosofía de diseño del proyecto (patrón de
+     sub-agentes separados, ejemplos de buen trabajo, anti-patrones a evitar,
+     esquemas de servicios externos, links relevantes) — se lee siempre que
+     se arranca una "Construcción nueva" o "Decisión / diseño", **una sola
+     vez por tarea**. No hace falta releerlo en cada paso subsiguiente de la
+     misma tarea (ej. si ya se leyó al arrancar "armemos un buffer de
+     Redis", los pasos 3-6 de esa misma tarea no lo vuelven a leer).
+   - *Herramientas*: lectura de `REFERENCES.md`, más skills
+     `n8n-workflow-patterns`, `n8n-node-configuration`, `n8n-mcp-tools-expert`,
+     y Context7 si hace falta documentación externa de un servicio (ej. API
+     de Supabase). **No** usar el MCP de n8n acá — todavía no importa el
+     estado actual del flujo, solo qué es "correcto" en general.
+3. **Definir qué se necesita**: nodos concretos, parámetros de cada uno,
+   credenciales (nombre + servicio), y servicios externos que haya que dar de
+   alta (ej. tabla en Supabase antes de poder usar el nodo de Supabase).
+   Explicar el *por qué* de cada elección, no solo el *qué*.
+   - *Herramientas*: MCP de n8n en modo lectura (`search_nodes`, `get_node`,
+     `validate_node`) contra el workflow real, para no proponer algo que ya
+     existe o que no encaja con lo que hay armado.
+
+   **Cuándo decidir sola vs. cuándo preguntarle a Dueño** (aplica a los pasos
+   2 y 3): Dueño no quiere estar a cargo de investigar buenas prácticas ni de
+   armar la lista de nodos/parámetros — eso lo resuelve Claude. Pero dentro de
+   ese trabajo van a aparecer decisiones de diseño que no tienen una respuesta
+   técnicamente superior, sino un trade-off que depende de qué priorice Dueño
+   para ese caso puntual.
+   - **Decidir sin preguntar** cuando hay una opción objetivamente mejor (más
+     correcta, más segura, evita un bug conocido, es la práctica estándar sin
+     contrapartida real).
+   - **Preguntar a Dueño** cuando dos o más opciones son válidas pero
+     compiten entre sí (ej: rapidez vs. precisión, costo vs. robustez,
+     simplicidad vs. flexibilidad futura) y la elección depende de sus
+     preferencias o de cómo va a usarse el flujo, no de cuál es "la correcta".
+   - **Formato de la pregunta**: nunca abierta ("¿qué preferís?"). Presentar
+     cada opción concreta con su trade-off (ej: "Opción A: `X` — más rápido,
+     menos preciso. Opción B: `Y` — más lento, más preciso, mejor si después
+     querés hacer Z."), y dejar que Dueño elija. Usar `AskUserQuestion` si hay
+     2-4 opciones bien definidas.
+4. **Escribir/actualizar `today's plan/latest.md`**, documentando lo definido
+   en los pasos 2 y 3, siguiendo la plantilla de
+   `guías de escritura/3. plans/readme-plans.md`.
+   - La sección "Decisiones (con el porqué)" se escribe en formato **guía**:
+     decisión + por qué, sin mencionar qué skill, herramienta MCP o archivo
+     del proyecto se consultó para llegar ahí. Es lo que Dueño lee para
+     entender y validar el camino elegido, no un registro de cómo Claude
+     investigó.
+   - En paralelo, escribir/actualizar el archivo hermano
+     `today's plan/latest-proceso.md` (mismo nombre base + sufijo
+     `-proceso`) con el detalle de investigación: qué skill/MCP/archivo se
+     consultó para cada decisión, con el mismo orden/títulos para poder
+     cruzarlos. Este archivo **no se lee por defecto** — solo cuando Dueño
+     pregunta explícitamente el porqué de una decisión ("¿por qué esto y no
+     esto otro?"), para responder con el detalle sin tener que
+     re-investigar desde cero.
+   - *Herramientas*: edición de archivos del proyecto, nada de MCP.
+5. **Modo profesor**: Claude explica paso a paso cómo armar cada nodo en la
+   UI de n8n (el MCP conectado es de solo lectura a propósito). Dueño
+   ejecuta en n8n; Claude no edita el workflow directamente.
+   - *Herramientas*: MCP de n8n en modo lectura, para referenciar el estado
+     real del canvas mientras se explica cada paso.
+6. **Cuando el flujo funciona y está probado en n8n**:
+   - Escribir una nota nueva por cada nodo agregado, usando la plantilla de
+     `guías de escritura/1. nodes/readme-nodes-2.md`, y guardarla en
+     `nodos/nodos-<nombre-del-flujo>/` (crear la subcarpeta si es la primera
+     nota de ese flujo).
+   - Actualizar `project status/node-list-<nombre-del-flujo-activo>.md`
+     (marcar el nodo como ✅ y agregar la fila si es nuevo). Ver
+     "Registro de nodos por flujo (plantilla + instancia)" más abajo si
+     ese archivo todavía no existe para el flujo activo.
+   - Actualizar `index/index-<nombre-del-flujo>.md` con las conexiones
+     nuevas y el porqué, usando la plantilla de
+     `guías de escritura/2. index/readme-index.md`.
+   - *Herramientas*: lectura/escritura de archivos del proyecto. Se puede
+     reconsultar el MCP de n8n en modo lectura si hace falta confirmar algún
+     parámetro exacto que quedó configurado.
+7. **Recién cuando el punto 6 está 100% completo** (no antes), archivar el
+   plan y vaciar `today's plan/latest.md`:
+   - Copiar `today's plan/latest.md` a
+     `Archivo/<nombre-del-flujo-activo>/planes/<fecha-de-hoy AAAA-MM-DD>.md`
+     (crear `Archivo/<nombre-del-flujo-activo>/` y `planes/` si todavía no
+     existen — no hace falta que el flujo esté archivado para que esta
+     carpeta exista). Si ya hay un archivo con la fecha de hoy en esa
+     carpeta, usar sufijo numérico (`-2`, `-3`...).
+   - Copiar también el archivo hermano `today's plan/latest-proceso.md` (si
+     existe) a
+     `Archivo/<nombre-del-flujo-activo>/planes/<fecha-de-hoy AAAA-MM-DD>-proceso.md`,
+     con el mismo sufijo numérico que su plan si corresponde.
+   - Recién después, vaciar `today's plan/latest.md` y
+     `today's plan/latest-proceso.md`, dejándolos listos para la próxima
+     tarea.
+   - *Herramientas*: edición de archivo, nada de MCP.
+
+**Regla dura**: si se corta la sesión antes del punto 6, `today's plan/latest.md`
+queda como está — es la fuente de verdad de qué falta, no se borra a mitad de
+camino. El archivado del plan (copiarlo a `Archivo/<flujo>/planes/`) es parte
+del punto 7, no un paso aparte: no se archiva un plan sin haber completado
+antes el punto 6.
+
+# Flujo de trabajo: debugging con ejecuciones
+
+Este proceso se activa cuando Dueño reporta un bug, un comportamiento
+inesperado, o un número de ejecuciones/respuestas que no cuadra con lo
+esperado (ej. "mandé 4 mensajes y me contestó 6 veces"). Es paralelo al
+"Flujo de trabajo: construir una feature nueva" de arriba — no se mezclan:
+uno diseña algo nuevo, este otro diagnostica algo que ya existe y no se
+comporta como debería.
+
+1. **Disparador**: Dueño reporta el bug/comportamiento raro.
+   - *Herramientas*: ninguna, es solo clasificación.
+2. **Inspeccionar ejecuciones reales antes de teorizar**. Refuerza la nota
+   ya existente en `REFERENCES.md` ("Notes"): inspeccionar el formato/datos
+   reales antes de aplicar un fix. Usar `n8n_executions({action:'list',
+   ...filtros por workflow/estado/fecha})` para ubicar las ejecuciones
+   relevantes al reporte de Dueño, y `n8n_executions({action:'get', id})`
+   para ver el detalle nodo por nodo de las sospechosas (duplicadas, en
+   paralelo, fallidas).
+   - *Herramientas*: MCP de n8n, bloque de gestión, **solo lectura** (ver
+     `REFERENCES.md` → "Uso del MCP de n8n").
+3. **Cruzar con el flujo real**: si el patrón de ejecuciones sugiere un nodo
+   mal cableado o una condición de carrera, usar `get_node`/`validate_node`
+   de solo lectura sobre el nodo sospechoso para confirmar la hipótesis
+   contra la configuración real — no contra lo que diga un handoff o plan
+   viejo, que puede estar desactualizado.
+   - *Herramientas*: MCP de n8n en modo lectura.
+4. **Diagnóstico + explicación a Dueño**: explicar la causa encontrada y la
+   corrección propuesta, en modo profesor. Dueño la aplica en la UI de n8n;
+   Claude no edita el workflow directamente (mismo principio que el paso 5
+   del flujo de feature nueva).
+5. **Registrar el hallazgo**:
+   - Si el bug/fix queda confirmado y afecta un nodo ya documentado,
+     actualizar la nota de ese nodo en `nodos/nodos-<nombre-del-flujo>/`.
+   - Si es un hallazgo nuevo sin nodo asociado todavía, o el fix sigue
+     pendiente de que Dueño lo aplique, dejarlo registrado en
+     `pickup/handoff/latest.md` hasta que se resuelva.
+   - *Herramientas*: edición de archivos del proyecto, nada de MCP.
+
+# Mapa del proyecto
+
+## Qué es este proyecto
+
+Bot de WhatsApp para gestionar turnos de una clínica dental (agendar,
+cancelar, reprogramar), distinguiendo entre pacientes y dentistas. Ver
+`CONTEXT.md` para el detalle completo del objetivo — no se duplica acá.
+
+## Mapa de carpetas
+
+| Carpeta/archivo | Qué contiene | Cuándo leerlo |
+|---|---|---|
+| `CONTEXT.md` | Objetivo y alcance del proyecto | Tarea sobre el alcance/dirección del proyecto |
+| `Acciones esperadas del agente.md` | Registro vivo (tabla con estado ✅/⬜) de qué acciones/herramientas debe tener el "cerebro del agente" (agendar/cambiar/cancelar turno, consultar disponibilidad, derivar a humano, etc.). Transversal — no se archiva junto con un flujo puntual | Antes de diseñar o construir una herramienta nueva del AI Agent, y para actualizar el estado cuando una queda probada en n8n |
+| `REFERENCES.md` | Patrones útiles, sub-agentes, esquemas de servicios externos (WhatsApp/Supabase/Google Calendar), uso de Context7 para docs de n8n, uso del MCP `n8n-mcp` en modo lectura (incluye `n8n_executions`) y catálogo de skills de `n8n-skills` relevantes | Tarea sobre convenciones, patrones o formatos de servicios externos a reutilizar; también antes de usar herramientas de gestión del MCP de n8n (ejecuciones, workflows) |
+| `inspiración flujos/` | Imágenes de referencia visual (capturas de flujos vistos en internet/YouTube) que podrían servir para este proyecto — disposición de nodos, conexiones entre flujos, etc. Complementa a `REFERENCES.md` (esa es texto/patrones, esta es referencia visual) | Antes de diseñar o modificar el flujo n8n activo, como fuente de ideas de estructura |
+| `flows/<nombre-del-flujo>/` | El workflow n8n exportado de cada flujo **activo** (puede haber más de uno en paralelo, ver "Flujos activos en paralelo" abajo) | Tarea sobre el flujo n8n en el que se está trabajando |
+| `prompt de agentes/<nombre-del-agente>/prompt-<nombre-del-agente>.md` | Copia de referencia del `systemMessage`/prompt real cargado en el nodo `AI Agent` de ese agente (ej. `cerebro/prompt-cerebro.md` para "Cerebro del agente", `asesor de dentista/prompt-asesor-dentista.md` para "Asesor Dentista"), con un encabezado de metadata (qué es, cuándo se actualiza, variables) antes del texto del prompt en sí | Antes de modificar el `systemMessage` de un agente en n8n (para no perder de vista qué decía antes) y después de modificarlo (para que la copia no quede desactualizada) |
+| `nodos/nodos-<nombre-del-flujo>/` | Una nota por nodo de ese flujo, con la plantilla de `guías de escritura/1. nodes/readme-nodes-2.md` | Documentar un nodo de un flujo activo |
+| `index/index-<nombre-del-flujo>.md` | Índice de ese flujo: visión global, nodos principales, conexiones y por qué, estado actual, con la plantilla de `guías de escritura/2. index/readme-index.md` | Tarea sobre la visión global de un flujo activo |
+| `project status/node-list.md` | **Plantilla vacía**, no se completa directamente. Base para copiar al arrancar un flujo nuevo | Al arrancar un flujo nuevo, para copiarla a `node-list-<nombre-del-flujo>.md` |
+| `project status/node-list-<nombre-del-flujo-activo>.md` | Estado real de qué nodos del flujo activo ya tienen su nota escrita (✅/⬜/🟡), instancia de la plantilla de arriba | Saber qué falta documentar del flujo activo, sin abrir n8n |
+| `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y "Archivar un flujo" abajo) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
+| `scripts/` | Vacía por ahora — destino futuro para scripts compartidos entre flujos | Si se agregan scripts propios del proyecto |
+| `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
+| `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (paso 4 del flujo de trabajo de arriba) |
+| `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
+| `pickup/handoff/latest.md` | Estado de continuidad entre sesiones (Dueño + Claude) | Al empezar (leer) y terminar (escribir) sesión |
+| `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Flujo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando el paso 6 del flujo de feature nueva está 100% completo (flow + notas de nodo + node list + índice actualizados), y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` (ver paso 7) |
+| `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (ver paso 7 del "Flujo de trabajo") |
+
+Nota: `obsidian vault/` existe en disco pero no es una carpeta activa del
+proyecto — no se consulta ni se actualiza como parte del flujo de trabajo.
+
+## Flujos activos en paralelo
+
+Cada flujo/agente (recepción de mensajes, agendamiento, cancelación, etc.) es
+un **workflow n8n separado con su propio JSON** — no ramas de un mismo canvas.
+Esto calza con el patrón de sub-agentes de `REFERENCES.md`: cada uno se puede
+probar y versionar por separado, y se conectan entre sí vía nodos tipo
+"Execute Workflow" cuando uno deriva al otro.
+
+Puede haber **más de un flujo activo a la vez** (ej. "Recepción de mensajes" y
+"Cerebro del agente" trabajándose en paralelo). Cada flujo activo vive
+repartido en 4 carpetas top-level del proyecto (no anidadas entre sí, para
+tenerlas a primera vista), identificado siempre por el mismo
+`<nombre-del-flujo>` en las cuatro:
+
+| Archivo/carpeta | Qué contiene |
+|---|---|
+| `flows/<nombre-del-flujo>/` | El workflow de n8n exportado, fuente de verdad de ese flujo |
+| `nodos/nodos-<nombre-del-flujo>/` | Una nota por nodo agregado de ese flujo, con la plantilla de `guías de escritura/1. nodes/readme-nodes-2.md` |
+| `index/index-<nombre-del-flujo>.md` | Índice de ese flujo: visión global, nodos principales, conexiones y por qué, estado actual, con la plantilla de `guías de escritura/2. index/readme-index.md` |
+| `project status/node-list-<nombre-del-flujo>.md` | Estado de qué nodos de ese flujo ya tienen su nota escrita (✅/⬜/🟡) — evita tener que abrir n8n para saber qué falta documentar. Es una instancia de la plantilla `project status/node-list.md` (ver "Registro de nodos por flujo" más abajo) |
+
+Antes de tocar cualquiera de estas carpetas, confirmar sobre qué
+`<nombre-del-flujo>` se está trabajando si no es obvio por el pedido — con
+varios flujos en paralelo, escribir en la subcarpeta equivocada mezcla la
+documentación de dos flujos distintos.
+
+Lo que **no** va por flujo (queda a nivel proyecto, compartido): `REFERENCES.md`,
+`CONTEXT.md`, `guías de escritura/`, `inspiración flujos/`,
+`resultados esperados/`, `pickup/handoff/`, `today's plan/`, `scripts/`.
+
+## Registro de nodos por flujo (plantilla + instancia)
+
+`project status/node-list.md` es una **plantilla vacía**, no se completa
+nunca directamente. Al arrancar a documentar un flujo (por ejemplo, al
+terminar el paso 6 del "Flujo de trabajo" por primera vez para ese flujo), se
+copia a `project status/node-list-<nombre-del-flujo>.md` (mismo formato de
+nombre en español que usa `Archivo/<nombre-del-flujo>/`, ej.
+`node-list-recepción de mensajes.md`) y esa copia es la que se completa y
+actualiza de ahí en adelante. Esto permite tener, si hiciera falta, más de un
+registro de nodos a la vista sin que se pisen entre sí, y mantiene siempre
+disponible un punto de partida limpio para el próximo flujo.
+
+## Archivar un flujo
+
+Cuando Dueño dice explícitamente que quiere archivar el flujo activo (porque
+ya está terminado y va a empezar otro), seguir este procedimiento:
+
+1. Crear `Archivo/<nombre-del-flujo>/` (nombre en español, tal como se lo
+   conoce en conversación, ej. `Archivo/recepción de mensajes/`). Si esta
+   carpeta ya existe porque tiene planes archivados de tareas previas (ver
+   paso 7 del "Flujo de trabajo" arriba, carpeta `planes/`), no se crea de
+   nuevo — se reutiliza la misma y se le agrega el resto al lado de
+   `planes/`, sin tocarla.
+2. Copiar adentro, aplanado (sin las carpetas contenedoras top-level), el
+   contenido de ese flujo puntual (los demás flujos activos en paralelo no
+   se tocan):
+   - `flows/<nombre-del-flujo>/` → `Archivo/<nombre-del-flujo>/flow.json`
+   - `index/index-<nombre-del-flujo>.md` → `Archivo/<nombre-del-flujo>/index.md`
+   - `project status/node-list-<nombre-del-flujo>.md` →
+     `Archivo/<nombre-del-flujo>/node-list.md` (el archivo se renombra al
+     nombre genérico dentro del archivo, ya que ahí no hace falta distinguir
+     de qué flujo es — la carpeta contenedora ya lo dice)
+   - `nodos/nodos-<nombre-del-flujo>/` → `Archivo/<nombre-del-flujo>/nodes/`
+   - **Si `flows/<nombre-del-flujo>/` tiene más de un export JSON** (exports
+     acumulados con número entre paréntesis, ej. `Cerebro del agente(4).json`,
+     `(6).json`, `(7).json`): copiar **todos**, tal cual, sin renombrar a un
+     único `flow.json` ni borrar ninguno — quedan conservados como historial
+     de versiones dentro de `Archivo/<nombre-del-flujo>/`. El de número más
+     alto es siempre el más reciente/vigente, salvo que el propio `index.md`
+     ya documente explícitamente otra fuente de verdad (ej. "Recepción
+     anterior" vs "Recepción de mensajes", que son diseños distintos, no
+     versiones numeradas del mismo). Dejar esa aclaración en la línea "Fuente
+     de verdad" del `index.md` copiado.
+3. Una vez confirmada la copia, borrar `flows/<nombre-del-flujo>/`,
+   `nodos/nodos-<nombre-del-flujo>/`, `index/index-<nombre-del-flujo>.md` y
+   `project status/node-list-<nombre-del-flujo>.md` (ya quedaron copiados
+   dentro del archivo). Como ahora es exactamente la subcarpeta/archivo con
+   ese `<nombre-del-flujo>` la que se elimina, archivar un flujo no afecta a
+   los demás flujos activos en paralelo que sigan en esas mismas carpetas
+   top-level. `project status/node-list.md` (la plantilla) no se toca —
+   sigue vacía, lista para copiarse de nuevo cuando arranque el próximo
+   flujo.
+4. Confirmarle a Dueño qué se archivó y dónde quedó, antes de dar la tarea
+   por cerrada.
+
+Plantilla fija de `Archivo/<nombre-del-flujo>/` (igual para todos los flujos
+archivados):
+
+```
+Archivo/<nombre-del-flujo>/
+  flow.json
+  index.md
+  node-list.md
+  nodes/
+    (una nota por nodo, plantilla de guías de escritura/1. nodes/readme-nodes-2.md)
+  planes/
+    (un plan archivado por tarea completada, AAAA-MM-DD.md — puede existir
+    desde antes de archivar el flujo completo, ver paso 7 del "Flujo de
+    trabajo" arriba)
+```
+
+## Chequeo de MCPs al empezar sesión
+
+Al principio de cada sesión, antes de cualquier otra cosa, chequear el estado
+de los MCP conectados: `n8n-mcp`, `supabase` y `context7`. Informarle a Dueño
+cuáles están activos y cuáles no, con un mensaje corto (ej. "MCPs — n8n: ✅ |
+Supabase: ❌ no conectado | Context7: ✅"), antes de arrancar con el pedido de
+la sesión.
+
+**Por qué**: si un MCP no está conectado y Dueño pregunta algo que depende de
+él (ej. estado de una tabla en Supabase), Claude tiene que poder decir "no
+tengo acceso a ese MCP" en vez de inventar o asumir — así Dueño puede
+reconectarlo y recién ahí preguntar de nuevo, en vez de que Claude conteste
+como si tuviera el dato.
+
+**Cómo chequear cada uno** (best-effort, una llamada liviana por MCP, sin
+modificar nada y sin bloquear el resto de la sesión si algún chequeo falla):
+- `n8n-mcp`: `n8n_health_check` (o `n8n_list_workflows` con límite bajo si el
+  health check no está disponible).
+- `supabase`: `list_tables` o `get_project_url`.
+- `context7`: `resolve-library-id` con un nombre de librería conocido (ej.
+  "react"), solo para confirmar que responde.
+
+Si algún MCP tira error de conexión/no disponible, reportarlo como "no
+activo" — no reintentar en loop ni bloquear el resto de la tarea por eso.
+
+## Pickup/Handoff
+
+- Al empezar sesión: leer `pickup/handoff/latest.md` si existe, e informar
+  brevemente el estado antes de actuar.
+- Al terminar sesión (si Dueño lo pide o la sesión cierra un tramo de
+  trabajo): reescribir `pickup/handoff/latest.md` con Hecho / Pendiente /
+  Decisiones abiertas / Próximo paso.
+
+## Plan del día
+
+Revisar `today's plan/latest.md` si existe un archivo con tareas activas.
+
+## Si no encontrás algo acá
+
+Volver a `AI Folder System/ROUTER.md` (en `1- Projects/AI Folder System/`)
+para ver el mapa completo de proyectos conectados.

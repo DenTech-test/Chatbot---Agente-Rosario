@@ -1,0 +1,66 @@
+{
+  "name": "Notificación de error",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2e349978-55bc-4cfa-af76-c8a1c867398b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "=⚠️ Error en workflow \"{{ $json.workflow.name }}\" Nodo que falló: {{ $json.execution.lastNodeExecuted }} Mensaje: {{ $json.execution.error.message }} Ejecución: {{ $json.execution.url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ed79c845-f4db-467e-b501-98a2d2d8d671",
+      "name": "Send a text message",
+      "webhookId": "72102051-1c14-46c4-9adc-597aba3c5590",
+      "credentials": {
+        "telegramApi": {
+          "id": "MPve2V985WcfShFv",
+          "name": "Aviso de errores"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "fa11f52c-7251-4ab2-a253-9abb76424a2a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8fa11edf395d1d6ee22e6be5acfc3bcb2348117613920c28b1fc75fede1da47d"
+  },
+  "nodeGroups": [],
+  "id": "GauPCQRT2vpzfG9C",
+  "tags": []
+}

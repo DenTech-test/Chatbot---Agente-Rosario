@@ -1,0 +1,114 @@
+{
+  "id": "O0HPAy2gzbT3uveh",
+  "name": "Consultar disponibilidad",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "dentista_id",
+              "type": "number"
+            },
+            {
+              "name": "tratamiento_id",
+              "type": "number"
+            },
+            {
+              "name": "fecha"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 96],
+      "id": "887bad67-f1a0-466d-9ea9-412bd39cef7e",
+      "name": "Consultar disponibilidad"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT hora_inicio, hora_fin\nFROM turnos\nWHERE dentista_id = $1\n  AND fecha = $2\n  AND estado = 'confirmado'\nORDER BY hora_inicio",
+        "options": {
+          "queryReplacement": "={{ $json.dentista_id }},{{ $json.fecha }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [224, 0],
+      "id": "4327d7b0-5b0b-4687-989e-0c82beb69f05",
+      "name": "Turnos ocupados del día",
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT duracion_minutos FROM tratamientos WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{ $json.tratamiento_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [224, 192],
+      "id": "7cc4ffbb-413d-4788-bb16-e530f7ebbbdc",
+      "name": "Duración del tratamiento",
+      "credentials": {
+        "postgres": {
+          "id": "BxgCJtUlvqAcshZQ",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [448, 96],
+      "id": "4d348453-4ffe-45f2-ae4a-0ac42db1da34",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const HORARIO_ATENCION = {\n  // 0 = Domingo ... 6 = Sábado\n  1: { inicio: '09:00', fin: '18:00' }, // Lunes\n  2: { inicio: '09:00', fin: '18:00' }, // Martes\n  3: { inicio: '09:00', fin: '18:00' }, // Miércoles\n  4: { inicio: '09:00', fin: '18:00' }, // Jueves\n  5: { inicio: '09:00', fin: '18:00' }, // Viernes\n};\nconst TIMEZONE = 'America/Argentina/Buenos_Aires';\nconst PASO_MINUTOS = 15; // granularidad de los slots ofrecidos\n\nconst turnosOcupados = $('Turnos ocupados del día').all().map(item => item.json);\nconst duracion = $('Duración del tratamiento').first().json.duracion_minutos;\nconst fecha = $('Consultar disponibilidad').first().json.fecha;\n\nfunction aMinutos(horaStr) {\n  const [h, m] = horaStr.split(':').map(Number);\n  return h * 60 + m;\n}\nfunction aHoraStr(minutos) {\n  const h = Math.floor(minutos / 60).toString().padStart(2, '0');\n  const m = (minutos % 60).toString().padStart(2, '0');\n  return `${h}:${m}`;\n}\n\nconst diaSemana = new Date(fecha + 'T00:00:00').getDay();\nconst horario = HORARIO_ATENCION[diaSemana];\n\nif (!horario) {\n  return [{ json: { slots: [] } }];\n}\n\nconst inicioAtencion = aMinutos(horario.inicio);\nconst finAtencion = aMinutos(horario.fin);\n\nconst ocupados = turnosOcupados.map(t => ({\n  inicio: aMinutos(t.hora_inicio),\n  fin: aMinutos(t.hora_fin),\n}));\n\nconst slotsLibres = [];\nfor (let inicio = inicioAtencion; inicio + duracion <= finAtencion; inicio += PASO_MINUTOS) {\n  const fin = inicio + duracion;\n  const seSolapa = ocupados.some(o => inicio < o.fin && fin > o.inicio);\n  if (!seSolapa) {\n    slotsLibres.push({ hora_inicio: aHoraStr(inicio), hora_fin: aHoraStr(fin) });\n  }\n}\n\nreturn [{ json: { fecha, slots: slotsLibres } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 96],
+      "id": "a2e6dcf6-e6c3-4a4c-98dd-f29ef16c98b8",
+      "name": "Calcular slots libres"
+    }
+  ],
+  "connections": {
+    "Consultar disponibilidad": {
+      "main": [
+        [
+          { "node": "Turnos ocupados del día", "type": "main", "index": 0 },
+          { "node": "Duración del tratamiento", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Turnos ocupados del día": {
+      "main": [[{ "node": "Merge", "type": "main", "index": 0 }]]
+    },
+    "Duración del tratamiento": {
+      "main": [[{ "node": "Merge", "type": "main", "index": 1 }]]
+    },
+    "Merge": {
+      "main": [[{ "node": "Calcular slots libres", "type": "main", "index": 0 }]]
+    }
+  }
+}

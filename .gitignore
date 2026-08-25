@@ -1,0 +1,14 @@
+# Secrets / entorno local
+.env
+.env.*
+!.env.example
+
+# Dependencias (por si algún script en scripts/ termina usando npm)
+node_modules/
+
+# Configuración local de Claude Code (específica de esta máquina, no se comparte)
+.claude/settings.local.json
+
+# Basura de sistema operativo
+.DS_Store
+Thumbs.db
