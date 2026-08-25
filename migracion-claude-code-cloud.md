@@ -21,36 +21,38 @@
 
 ## 3. Checklist paso a paso
 
-### Paso 1 — Repo en GitHub al día
-- [ ] Hoy no existe ni siquiera repo local (`.git/` no está creado en la carpeta del proyecto). Correr `git init` primero.
-- [ ] Crear `.gitignore` básico (aunque hoy no hay ningún `.env` en la raíz, sirve de red de seguridad para cuando se agregue uno).
-- [ ] Verificar `.gitignore`: que ningún archivo con secrets (`.env`, credenciales, tokens) esté trackeado.
-- [ ] Confirmar que `CLAUDE.md`, `AGENTS.md` y `REFERENCES.md` están commiteados — las sesiones cloud los leen desde el repo, no desde la máquina local.
-- [ ] Crear el repo en GitHub — **privado**, porque el proyecto tiene datos de un cliente real (clínica dental).
-- [ ] Push de todo lo pendiente antes de seguir.
+### Paso 1 — Repo en GitHub al día ✅ (2026-08-25)
+- [x] Hoy no existe ni siquiera repo local (`.git/` no está creado en la carpeta del proyecto). Correr `git init` primero.
+- [x] Crear `.gitignore` básico (aunque hoy no hay ningún `.env` en la raíz, sirve de red de seguridad para cuando se agregue uno).
+- [x] Verificar `.gitignore`: que ningún archivo con secrets (`.env`, credenciales, tokens) esté trackeado.
+- [x] Confirmar que `CLAUDE.md`, `AGENTS.md` y `REFERENCES.md` están commiteados — las sesiones cloud los leen desde el repo, no desde la máquina local.
+- [x] Crear el repo en GitHub — **privado**, porque el proyecto tiene datos de un cliente real (clínica dental). Repo: `github.com/DenTech-test/Chatbot---Agente-Rosario`, confirmado privado (404 al consultar la API sin autenticación).
+- [x] Push de todo lo pendiente antes de seguir. Commit inicial `570c9da`, hash idéntico en local y remoto.
 
-### Paso 2 — Auditar secrets
-- [ ] Variables de entorno reales usadas hoy (confirmadas en `~/.claude.json`, scoped a este proyecto — no están en ningún archivo del repo):
+### Paso 2 — Auditar secrets ✅ (2026-08-25)
+- [x] Variables de entorno reales usadas hoy (confirmadas en `~/.claude.json`, scoped a este proyecto — no están en ningún archivo del repo):
   - `N8N_API_URL` y `N8N_API_KEY` (MCP `n8n-mcp`, apunta a `<N8N_HOST>`).
   - `SUPABASE_ACCESS_TOKEN` (MCP `supabase`, proyecto `<SUPABASE_PROJECT_REF>`).
-- [ ] Ninguna va al repo. Van a vivir configuradas directamente en el Cloud environment (paso 4).
+- [x] Ninguna va al repo — verificado con grep de contenido (no solo nombres de archivo) antes del commit inicial, ningún valor real filtrado. Van a vivir configuradas directamente en el Cloud environment (paso 4).
 
-### Paso 3 — Conectar GitHub a Claude Code on the web
-- [ ] Entrar a `claude.ai/code` y conectar la cuenta de GitHub (primera vez pide autorización OAuth).
-- [ ] Seleccionar el repo del proyecto.
+### Paso 3 — Conectar GitHub a Claude Code on the web ✅ (2026-08-25)
+- [x] Entrar a `claude.ai/code` y conectar la cuenta de GitHub (primera vez pide autorización OAuth). Se hizo vía `/web-setup` → instalación de la GitHub App de Claude, login con `<email-redactado>`.
+- [x] Seleccionar el repo del proyecto. Acceso limitado solo a `DenTech-test/Chatbot---Agente-Rosario` (no "All repositories") — queda pendiente, a criterio de Dueño, sumar el repo viejo/archivado más adelante si hace falta (no bloquea nada de esta migración).
 
 ### Paso 4 — Crear un Cloud environment dedicado
-- [ ] Crear un entorno nuevo (no usar el "Default" a secas) para tener control fino de red y variables.
-- [ ] Los MCP server de este proyecto hoy solo existen en `~/.claude.json` local (scoped a esta carpeta) — no hay `.mcp.json` en el repo. Eso no viaja solo a la nube: hay que **volver a definir ambos MCP servers** en el Cloud environment:
-  - `n8n-mcp`: stdio, comando `n8n-mcp`, con env `N8N_API_URL`, `N8N_API_KEY` (más `MCP_MODE`, `LOG_LEVEL`, `DISABLE_CONSOLE_OUTPUT`, `DISABLED_TOOLS`, `DISABLED_TOOL_OPERATIONS` — copiar los mismos valores del config local, es de solo lectura para escritura de workflow a propósito).
-  - `supabase`: stdio, `npx -y @supabase/mcp-server-supabase@latest --read-only --project-ref=<SUPABASE_PROJECT_REF>`, con env `SUPABASE_ACCESS_TOKEN`.
-- [ ] Acceso de red: por defecto es limitado a dominios permitidos. Sumar a la lista:
-  - `<N8N_HOST>` (instancia de n8n).
-  - El endpoint de Supabase del proyecto `<SUPABASE_PROJECT_REF>`.
-  - `registry.npmjs.org` (el MCP de supabase se instala vía `npx` en cada arranque de sesión).
-- [ ] Habilitar explícitamente `allow_mcp_servers` y `allow_package_managers` (necesario para que los MCP y `npx` funcionen dentro del sandbox).
-- [ ] Cargar ahí las variables de entorno del paso 2 (`N8N_API_URL`, `N8N_API_KEY`, `SUPABASE_ACCESS_TOKEN`) — quedan asociadas al environment, no al repo.
-- [ ] Setup script del environment: correr `npm install -g n8n-mcp` (instalación **global**, no vía `npx` — es el mismo fix ya aplicado en local porque `npx n8n-mcp` tardaba de más y no exponía las tools de gestión de instancia). Sin esto el comando `n8n-mcp` configurado arriba no va a existir en el sandbox.
+
+> Corregido 2026-08-25 tras leer la doc oficial completa (`cloud-environments` y `mcp`) — el plan original tenía dos supuestos incorrectos: el diálogo de environment **no** tiene una sección para definir MCP servers, y los toggles `allow_mcp_servers`/`allow_package_managers` **no existen** en la interfaz actual. Checklist real abajo.
+
+- [ ] Crear un entorno nuevo (no usar "Default" a secas): en `claude.ai/code`, ícono de nube en la fila arriba del cuadro de mensaje → **Add cloud environment**. No hay página de settings aparte ni URL directa.
+- [x] `.mcp.json` creado en la raíz del repo con los dos servers (`n8n-mcp` y `supabase`), usando `${N8N_API_URL}`, `${N8N_API_KEY}`, `${SUPABASE_ACCESS_TOKEN}` en vez de valores hardcodeados — Claude Code soporta expansión `${VAR}` en `.mcp.json` (`command`, `args`, `env`). Esto reemplaza la idea de "redefinir los MCP en el Cloud environment": no hay dónde hacer eso en el diálogo, se toman automáticamente del `.mcp.json` del repo (scope project) una vez commiteado y pusheado.
+- [ ] Variables de entorno a cargar en el campo **Environment variables** del diálogo (formato `.env`, una por línea): `N8N_API_URL`, `N8N_API_KEY`, `SUPABASE_ACCESS_TOKEN`, y las no-secretas del `n8n-mcp` (`MCP_MODE=stdio`, `LOG_LEVEL=error`, `DISABLE_CONSOLE_OUTPUT=true`, `DISABLED_TOOLS=...`, `DISABLED_TOOL_OPERATIONS=...`) — el `.mcp.json` las referencia con `${VAR}`. Valores exactos en el archivo de scratchpad ya generado. Ojo: la doc dice explícitamente que no hay secrets store dedicado y que cualquiera que use el environment puede leer estos valores — como es un environment personal (no compartido a nivel org), el riesgo es equivalente al que ya existe hoy en tu `~/.claude.json` local.
+- [ ] Acceso de red: en el diálogo, **Network access** → **Custom**. Cargar en "Allowed domains":
+  - `<N8N_HOST>`
+  - `<SUPABASE_PROJECT_REF>.supabase.co`
+  - Tildar **"Also include default list of common package managers"** — así no hace falta agregar `registry.npmjs.org` a mano (ya viene en el Trusted default junto con PyPI, crates.io, etc.).
+- [x] ~~Habilitar `allow_mcp_servers` y `allow_package_managers`~~ — no existen esos toggles en la interfaz actual. Nada que hacer acá aparte de lo de arriba.
+- [ ] Setup script del environment (campo **Setup script**, bash, corre como root en Ubuntu 24.04 antes de que arranque Claude Code, debe salir con exit 0 y terminar en <5 min): `npm install -g n8n-mcp` (instalación **global**, no vía `npx` — mismo fix ya aplicado en local porque `npx n8n-mcp` tardaba de más y no exponía las tools de gestión de instancia). Sin esto el comando `n8n-mcp` del `.mcp.json` no va a existir en el sandbox.
+- [ ] Commitear y pushear el `.mcp.json` — sin esto la sesión cloud no ve los MCP servers (se clona el repo tal cual está en GitHub, no lo que hay en la notebook).
 
 > Nota: esta parte de la interfaz (`Cloud environments`) está en research preview y puede cambiar de nombre o ubicación en el menú. Si algo no coincide exactamente con esta guía, revisar la doc oficial actualizada: `https://code.claude.com/docs/en/cloud-environments`.
 
