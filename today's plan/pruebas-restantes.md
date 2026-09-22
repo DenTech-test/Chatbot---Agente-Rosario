@@ -52,6 +52,16 @@ queda solo la ronda de pruebas como pendiente:
   (el único error que tira es un falso positivo ya identificado, no
   requiere cambio).
 
+También se suma la verificación de un fix de debugging del 2026-09-06: el
+crash `RangeError: Invalid time value` en `Consultar agenda propia`
+(`OiYh8KSPIoyxcnIX`) cuando el dentista no tiene turnos futuros — el nodo
+`Code in JavaScript` corría `new Date($json.fecha)` sobre el item vacío que
+deja el `alwaysOutputData` del Postgres. El cambio de nodo (guarda
+`if (!$json.fecha)` que devuelve `{ sin_turnos: true, mensaje }`) ya está
+publicado en n8n y validado estructuralmente (`n8n_validate_workflow`: 0
+errores, 0 warnings); solo falta la prueba real por WhatsApp. Plan:
+`C:\Users\Dueño\.claude\plans\todale-con-ese-contexto-distributed-pony.md`.
+
 Ninguno de estos ítems requiere construir nada nuevo — son pruebas por
 WhatsApp/Supabase/Google Calendar para confirmar que lo ya construido
 funciona como se diseñó. Cuando todas queden ✅, este plan se archiva (sin
@@ -209,3 +219,27 @@ de debugging que se usó para armar este fix.
 - ⬜ Como dentista, preguntar "qué tengo hoy" / "qué turnos tengo" y
   confirmar que devuelve la agenda real agrupada por día, con nombres
   reales de pacientes y tratamientos.
+
+### Del fix "crash de Consultar agenda propia sin turnos" (debugging 2026-09-06)
+- ✅ **Caso que falló (agenda vacía)** — verificado 2026-09-06. Dueño probó
+  con el registro de dentista de Dentista A (`dentista_id 9`), que quedó sin
+  turnos futuros tras cancelar el único que tenía. Ejec. **7543** de "Asesor
+  dentista" (`success`, 5,4s): el `AI Agent` llamó a `Consultar agenda propia`
+  **una sola vez** y respondió *"Por ahora no tenés turnos pendientes
+  agendados…"*. Ejec. **7544** de `OiYh8KSPIoyxcnIX` (`success`, 179ms):
+  `Turnos agendados del dentista` devolvió 1 item `{}` y `Code in JavaScript`
+  devolvió `{ sin_turnos: true, mensaje: "El dentista no tiene turnos
+  confirmados a futuro." }`. Sin `RangeError`, sin loop de reintentos, sin
+  ejecuciones `status: error` nuevas. (Nota menor: el agente agregó un
+  ofrecimiento de buscar horarios que el pipeline 1 no pide — inofensivo, se
+  puede acotar en el prompt si molesta.)
+- ⬜ **Regresión (camino feliz)**: mismo pedido como dentista **con** turnos
+  futuros → la tool devuelve la lista completa con `dia_semana` en cada fila,
+  igual que antes (visto OK con el código viejo en la ejec. 7066 del 27/08;
+  reconfirmar con el código nuevo).
+- ⬜ **Lado paciente** (recién cuando se aplique `fix-fechas-dia-semana.md`
+  paso 3, que agrega el mismo guard en `Consultar mis turnos`,
+  `SuvpnwCy2yUryDpF`): paciente sin turnos → `Consultar mis turnos` termina en
+  `success` con `{ sin_turnos: true, mensaje: "No tenés turnos confirmados a
+  futuro." }`; paciente con turnos → lista con `dia_semana`. Cruzar con
+  `n8n_executions` sobre `SuvpnwCy2yUryDpF`.

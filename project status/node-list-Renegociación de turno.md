@@ -34,6 +34,8 @@ turnos afectados" y "Renegociación de turno", el enrutamiento nuevo en
 | `1e6b6ec0-31e2-4f7e-a89a-edb0594f748b` | If: ¿tiene renegociación activa? | Cerebro del agente | ✅ |
 | `7959b37a-9ea6-4b77-a12a-122694b83451` | Call 'Renegociación de turno' | Cerebro del agente | ✅ |
 | `5a3ce20a-8300-4f6b-b496-edb0cbd8ca12` | Cerrar renegociación si corresponde | Reagendar turno | ✅ |
+| _(borrado)_ | Marcar renegociación como notificada | Cerebro del agente | ✅ (nota 27 — nodo eliminado 2026-09-10) |
 
 ## Historial de cambios
 - 2026-08-11: archivo creado, copiado de la plantilla `project status/node-list.md`, completado con los 26 nodos documentados en `nodos/nodos-Renegociación de turno/`.
+- 2026-09-10 (`ruteo-renegociacion-multiturno.md`): notas 24 (`If: ¿tiene renegociación activa?`) y 25 (`Call 'Renegociación de turno'` del Cerebro) actualizadas por el cambio de ruteo multi-turno; nota 27 nueva registrando `Marcar renegociación como notificada`, que existió 2026-09-08 → 2026-09-10 y se borró.

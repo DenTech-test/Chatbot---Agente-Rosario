@@ -23,7 +23,7 @@ Fase 3 del plan maestro del "Asesor Dentista": cuando un dentista bloquea una fr
 - `10-contexto-temporal.md` → fecha/hora actual para el agente.
 - `11-postgres-chat-memory-renegociacion.md` → memoria de la negociación.
 - `12-openai-chat-model-renegociacion.md` → modelo de lenguaje.
-- `13-ai-agent-renegociacion.md` → genera la negociación (systemMessage completo, 6 reglas).
+- `13-ai-agent-renegociacion.md` → genera la negociación (systemMessage completo; prompt v7, 9 reglas — reglas 8 "el paciente quiere cancelar" y 9 "el paciente pide algo que no es este reagendo").
 - `14-call-consultar-disponibilidad-renegociacion.md` → tool: horarios reales.
 - `15-call-reagendar-turno-renegociacion.md` → tool: confirma el reagendo.
 - `16-sanitizar-formato-renegociacion.md` → cola de salida propia (1/6).
@@ -35,9 +35,10 @@ Fase 3 del plan maestro del "Asesor Dentista": cuando un dentista bloquea una fr
 - `22-insertar-mensaje-assistant-renegociacion.md` → guarda el historial completo.
 
 **Enrutamiento nuevo en "Cerebro del agente" (`5ap95dap1xBGUVTw`)**
-- `23-buscar-renegociacion-activa.md` → chequea si el paciente tiene una negociación pendiente.
-- `24-if-tiene-renegociacion-activa.md` → decide a qué agente va el mensaje.
-- `25-call-renegociacion-de-turno-cerebro.md` → deriva las respuestas del paciente durante la negociación.
+- `23-buscar-renegociacion-activa.md` → chequea si el paciente tiene una negociación abierta (`pendiente`) o una `vencida` reciente.
+- `24-if-tiene-renegociacion-activa.md` → decide a qué agente va el mensaje (condición: `estado === 'pendiente'`).
+- `25-call-renegociacion-de-turno-cerebro.md` → deriva **todas** las respuestas del paciente mientras la negociación esté `pendiente`, no solo la primera.
+- `27-marcar-renegociacion-como-notificada-eliminado.md` → nodo que existió 2026-09-08 → 2026-09-10 (guardia de un solo pase), ya borrado.
 
 **Auto-resolución en "Reagendar turno" (`ffX2QZ5G98mx0J4U`, patient-facing)**
 - `26-cerrar-renegociacion-si-corresponde.md` → cierra la negociación al reagendar, sin depender del modelo.
@@ -82,16 +83,17 @@ Fase 3 del plan maestro del "Asesor Dentista": cuando un dentista bloquea una fr
 
 - **`If: ¿es dentista?` (rama false) → `Buscar renegociación activa` → `If: ¿tiene renegociación activa?`**
   - **Razón**: antes de que cualquier mensaje de un paciente llegue al `AI Agent` normal, hay que chequear si está a mitad de una renegociación — el estado vive en la base de datos (decisión 2 del plan), no en la memoria del LLM.
-  - **Lógica**: `Buscar renegociación activa` busca por `cliente_id` + `estado='pendiente'`; el `If` decide según si encontró fila.
+  - **Lógica**: `Buscar renegociación activa` busca por `cliente_id` con `WHERE estado = 'pendiente' OR (estado = 'vencida' AND updated_at > now() - interval '7 days')`; el `If` decide según el `estado` de la fila.
 
   | Rama / output | Condición | Nodo destino |
   |---|---|---|
-  | true | `$json.id !== undefined` | `Call 'Renegociación de turno'` (Cerebro) |
-  | false | sin renegociación pendiente | `Edit Fields` (flujo normal de pacientes) |
+  | true | `$json.estado === 'pendiente'` | `Call 'Renegociación de turno'` (Cerebro) — **directo** |
+  | false | ítem vacío, o fila `vencida` | `Edit Fields` (flujo normal de pacientes; si es `vencida`, con `notaRenegociacionVencida`) |
 
 - **`If: ¿tiene renegociación activa?` (true) → `Call 'Renegociación de turno'`**
-  - **Razón**: deriva el mensaje real del paciente al mismo agente que ya está negociando con él, en vez de al `AI Agent` normal.
+  - **Razón**: deriva el mensaje real del paciente al mismo agente que ya está negociando con él, en vez de al `AI Agent` normal. Aplica a **todos** los mensajes mientras la fila esté `pendiente` — reagendo multi-turno, o cancelación explícita (confirmar + "sí") — no solo al primero.
   - **Lógica**: `es_inicio = false`, `content` = mensaje real del paciente. **Sin conexión de salida** — a diferencia de `Call 'Asesor dentista'`, este nodo no necesita conectarse a la cola de envío de "Cerebro del agente" porque "Renegociación de turno" ya maneja la suya propia (decisión 5).
+  - **Corte del ruteo**: cuando la fila pasa a estado terminal (`resuelta` por `Reagendar turno`, `cancelada` por el wrapper `Cancelar turno (renegociación)`, `vencida` por el barrido `Vencer renegociaciones`), el `If` da `false` y el ruteo vuelve solo al `AI Agent` normal. El anti-secuestro de filas viejas lo hace el barrido de 72 h, no este `If`.
 
 ### Auto-resolución al reagendar
 
@@ -102,11 +104,18 @@ Fase 3 del plan maestro del "Asesor Dentista": cuando un dentista bloquea una fr
 ## Estado actual del flujo
 
 - **Implementados**: los 5 workflows completos (extensión de Bloquear horario, Detectar turnos afectados, Renegociación de turno, enrutamiento en Cerebro del agente, auto-resolución en Reagendar turno) — todos activos y **probados de punta a punta en producción el 2026-08-11**: bloqueo real → detección del turno pisado → mensaje iniciado por el bot → negociación completa → reagendo confirmado en Supabase + Google Calendar → renegociación marcada `resuelta` (turno `38`, `renegociaciones_activas.id=12`).
+- **Ampliaciones posteriores** (planes hermanos en `today's plan/plan maestro de mejora/`):
+  - **Doc 4 — cancelación desde renegociación** (2026-09-09): tool `Call 'Cancelar turno (renegociación)'` + wrapper `D13joDImr3hO0bnL` + estado `cancelada` + regla 8 del prompt. Probado e2e el 2026-09-10.
+  - **`renegociacion-vencida.md` — barrido de 72 h** (2026-09-09): workflow `Vencer renegociaciones` (`Lrwhqj6rgUkI7zDc`, cron horario) que pasa a `vencida` toda fila `pendiente` de más de 72 h desde `created_at`, cancela el turno y avisa al paciente. Retest propio pendiente; el ruteo post-vencimiento sí quedó probado el 2026-09-10.
+  - **`ruteo-renegociacion-multiturno.md` — ruteo multi-turno** (2026-09-10): revierte la guardia de un solo pase del `If` (ver notas 24 y 27). Ahora el agente de Renegociación maneja la conversación completa mientras la fila esté `pendiente`. **Retesteado end-to-end (8 escenarios), archivado en `Archivo/Renegociación de turno/planes/2026-09-10.md`.**
 - **En desarrollo**: ninguno.
-- **Pendientes** (explícitamente fuera de esta etapa, ver plan):
-  - Qué pasa si la negociación nunca se cierra (paciente no contesta, o rechaza todo) — sin timeout ni derivación automática todavía, a observar en producción antes de diseñar un mecanismo.
-  - Recordatorios automáticos 24h/2h antes del turno (roadmap aparte).
-  - Renegociación de más de un turno a la vez para el mismo paciente en la misma corrida (se negocian uno por uno).
+- **Pendientes**:
+  - Retest propio de `renegociacion-vencida.md` (2 tandas) + retest del doc 4 (casos 1-2) — buena parte quedó cubierta de rebote el 2026-09-10.
+  - Bug en el barrido `Vencer renegociaciones`, nodo `¿Tiene conversación?`: `If` con operador boolean/strict sobre `conversation_id` (un string) → tiraba `Wrong type: '7' is a string but was expecting a boolean`. **Corregido por Dueño el 2026-09-10** (rama del aviso al paciente confirmada funcionando). Queda anotado para el retest de ese plan.
+  - Nota de robustez en `Sincronizar turno con Calendar` (`EiYAShjmkhLNSSpj`): trata el `410 Gone` de Google ("evento ya borrado") como fallo y dispara aviso por Telegram. Idempotencia deseable (tratar `410`/`404` en el borrado como éxito). No urge.
+  - Bug cosmético: el mapeo de `nombre` en `Call 'Renegociación de turno'` del Cerebro tiene doble `=` → el sub-workflow recibe `=Dueño` (ver nota 25).
+  - `en_espera_primera_respuesta` en `renegociaciones_activas` quedó vestigial (dropearla = migración trivial); `notaRenegociacionPendiente` en `prompt-cerebro.md` llega siempre vacío (limpieza diferida).
+  - (De la etapa original) qué pasa si la negociación se rechaza sin cerrar dentro de las 72 h; recordatorios 24h/2h; renegociación de más de un turno por paciente en la misma corrida.
 
 ## Historial de cambios
 
@@ -114,3 +123,7 @@ Fase 3 del plan maestro del "Asesor Dentista": cuando un dentista bloquea una fr
 - 2026-08-11: construcción completa de los 5 workflows (pasos 1-7 del plan), incluyendo el fix en cadena de `dentista_id`/`tratamiento_id` faltantes entre "Detectar turnos afectados" y "Renegociación de turno".
 - 2026-08-11: prueba end-to-end en producción exitosa (paso 8) — bloqueo real, negociación completa por WhatsApp, turno reagendado y renegociación resuelta, verificado contra Supabase.
 - 2026-08-11: documentación final (este índice, notas de nodo, node-list, `Acciones esperadas del agente.md`).
+- 2026-09-08 (`fix-enrutamiento-renegociacion.md`): `If: ¿tiene renegociación activa?` pasó a 2 condiciones (`estado === 'pendiente'` AND `en_espera_primera_respuesta === true`) + nodo nuevo `Marcar renegociación como notificada`, para cotar en el tiempo el secuestro de mensajes por filas viejas.
+- 2026-09-09 (doc 4): tool `Call 'Cancelar turno (renegociación)'` + wrapper `D13joDImr3hO0bnL` + estado `cancelada` + prompt v6 (regla 8).
+- 2026-09-09 (`renegociacion-vencida.md`): workflow `Vencer renegociaciones` (`Lrwhqj6rgUkI7zDc`) activado — barrido horario de 72 h.
+- 2026-09-10 (`ruteo-renegociacion-multiturno.md`): `If` revertido a una sola condición (`estado === 'pendiente'`), `Marcar renegociación como notificada` borrado, prompt de Renegociación → v7 (regla 9). Retest end-to-end de 8 escenarios OK. Notas 24 y 25 actualizadas, nota 27 nueva (nodo borrado). Plan archivado en `Archivo/Renegociación de turno/planes/2026-09-10.md`.

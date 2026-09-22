@@ -1,5 +1,22 @@
 # Fix: intercepción ciega de "renegociación activa" en el Cerebro
 
+> **Estado (2026-09-09) — la decisión 1 quedó superada.** El plan
+> `today's plan/plan maestro de mejora/ruteo-renegociacion-multiturno.md`
+> (Opción B, aprobado el 2026-09-09) **revierte la guardia de un solo pase**: el
+> `If: ¿tiene renegociación activa?` deja de mirar `en_espera_primera_respuesta`
+> y el nodo `Marcar renegociación como notificada` se elimina. El anti-secuestro
+> de filas viejas pasa a depender del barrido de 72 h (`Vencer renegociaciones`
+> `Lrwhqj6rgUkI7zDc`, activo desde el 2026-09-09), no de la guardia. **Siguen
+> vigentes:** la decisión 2 (las tools genéricas `Consultar disponibilidad` /
+> `Reagendar turno` ya cubren "retomar más tarde") y el cierre automático de la
+> renegociación en cada camino terminal. La decisión 3
+> (`notaRenegociacionPendiente`) queda **vestigial** —igual que la columna
+> `en_espera_primera_respuesta`—: con el ruteo nuevo, toda fila `pendiente`
+> entra al agente de Renegociación, así que la rama `false` del `If` ya no ve
+> filas `pendiente` y esa nota siempre resuelve a `''`. Limpieza diferida a la
+> próxima consolidación del prompt del Cerebro (ver "Explícitamente fuera" del
+> plan de ruteo).
+
 ## Contexto
 
 El domingo 23/08 Dueño reportó un comportamiento raro: le pidió al bot un
@@ -167,13 +184,30 @@ junto con Dueño, no hace falta traer el prompt completo acá.
 
 ## Próximos pasos
 
-1. Correr la migración SQL (columna nueva) contra Supabase.
-2. Modo profesor en n8n, en orden: query de `Buscar renegociación activa` →
-   condición de `If: ¿tiene renegociación activa?` → nodo nuevo `Marcar
-   renegociación como notificada` → campo nuevo en `Edit Fields` → confirmar
-   punto de inserción de la nota en el `AI Agent`.
-3. `n8n_validate_workflow` sobre "Cerebro del agente" al terminar.
-4. Prueba end-to-end (ver Verificación).
+> **Estado (2026-09-08):** pasos 1-3 ✅ **aplicados junto con la Parte B de
+> `today's plan/renegociacion-vencida.md`** en una sola pasada (los dos planes
+> reescribían los mismos 3 nodos del Cerebro). Detalle del estado final de cada
+> nodo en el paso 5 de "Próximos pasos" de ese plan. Diferencias respecto de lo
+> escrito acá: (a) la query de `Buscar renegociación activa` quedó combinada con
+> la de Parte B (trae también `estado`, alias `turno_fecha`/`turno_hora`,
+> `dentista_nombre`, y `WHERE` ampliado a `vencida` reciente); (b) la condición
+> del `If` quedó `estado === 'pendiente' AND en_espera_primera_respuesta ===
+> true` (no `id !== undefined AND ...`); (c) la guarda de
+> `notaRenegociacionPendiente` en `Edit Fields` quedó `estado === 'pendiente'`
+> (no `id !== undefined`), porque la rama `false` del `If` ahora también recibe
+> filas `vencida`; (d) la nota se interpola en el System Message del `AI Agent`
+> dentro de `## Contexto de esta conversación` (copia `prompt-cerebro.md` v31).
+> `Marcar renegociación como notificada` se creó con `onError:
+> continueRegularOutput`. Falta: el retest (compartido con el de Parte B) y las
+> notas de nodo.
+
+1. ✅ Migración SQL (columna nueva) contra Supabase — hecha (2026-09-08).
+2. ✅ Modo profesor en n8n — hecho junto con Parte B (2026-09-08).
+3. ✅ `n8n_validate_workflow` sobre "Cerebro del agente" — 53 conexiones
+   válidas, 0 inválidas, 40 expresiones OK; único "error" = falso positivo de
+   `typeVersion 2.7`.
+4. Prueba end-to-end (ver Verificación) — compartida con el retest de
+   `renegociacion-vencida.md`.
 5. Notas de nodo (23 y 24 actualizadas en `nodos/nodos-Renegociación de
    turno/`, nodo nuevo documentado con la plantilla `readme-nodes-2.md`),
    actualizar `index/index-Renegociación de turno.md` — recién ahí archivar

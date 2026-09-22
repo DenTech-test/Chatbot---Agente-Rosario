@@ -7,6 +7,10 @@ flujo activo cambie. Se actualiza el estado de cada acción a medida que se
 va construyendo (ver "Estructura base + una herramienta a la vez" en
 `today's plan/cerebro-del-agente.md`).
 
+> Complementa a `Comportamiento esperado del bot.md` (misma carpeta): ese
+> describe el comportamiento end-to-end por rol paso a paso y **sin
+> estados**; este es el inventario de tools con su ✅/⬜.
+
 ## Estado
 
 Auditado contra el estado real de n8n (`n8n_list_workflows` + estructura del

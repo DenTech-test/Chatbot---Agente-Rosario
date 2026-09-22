@@ -1,0 +1,185 @@
+# Modelo de lenguaje por agente
+
+## Contexto
+
+El 2026-09-06, en la conversación de prueba `conversationId 7`, el Cerebro le
+dijo a un paciente que "el martes 14 de septiembre con Dentista A no hay horarios
+libres para limpieza" cuando ese día está completamente vacío en el calendario.
+
+El diagnóstico (ejecución `7553` del Cerebro + sub-ejecuciones `7554`/`7555` de
+"Consultar disponibilidad") mostró dos capas:
+
+- **Capa A — modelo**: el agente resolvió "este martes que viene" a la fecha
+  `2026-09-14` (que es **lunes**) y "el jueves" a `2026-09-16` (que es
+  **miércoles**) — las dos corridas un día — y no marcó la contradicción
+  día-de-semana / número. `Consultar disponibilidad` con `fecha=2026-09-14`
+  devolvió `slots: []` porque el nodo `Calcular slots libres` solo genera
+  horarios para martes/miércoles/jueves; el calendario vacío no tuvo nada que
+  ver. Es la debilidad de `gpt-4.1-mini` en razonamiento de fechas relativas,
+  ya documentada varias veces.
+- **Capa B — herramienta**: `Consultar disponibilidad` devuelve el mismo
+  `slots: []` para "ese día no se atiende" y para "día lleno", así que el
+  agente no puede distinguirlos. Se trata aparte (`fix-fechas-dia-semana.md`).
+
+Después del fallo, Dueño probó **GPT-5.6 Terra** a mano en una conversación
+nueva: resolvió bien las fechas y encima aclaró "el 14 es lunes" y ofreció
+derivar. Este plan fija el modelo de los 3 agentes conversacionales para cerrar
+la Capa A.
+
+## Alcance
+
+**Incluido:**
+- Modelo + reasoning effort del sub-nodo `OpenAI Chat Model` de los 3 agentes
+  con `AI Agent`: Cerebro del agente, Asesor Dentista, Renegociación de turno.
+
+**Explícitamente fuera de esta etapa:**
+- Capa B (`Consultar disponibilidad` con `slots: []` indistinto) →
+  `fix-fechas-dia-semana.md`.
+- El fix determinístico de resolución de fechas (Code node que convierta "el
+  martes que viene" a fecha ISO y marque la contradicción día/número). Cuando
+  exista, se re-evalúa bajar los 3 agentes a Luna. Trackeado en
+  `fix-fechas-dia-semana.md` y en la memoria `project_plan_cambio_prompt_agente`.
+- Los prompts en sí — no se tocan acá.
+- Sub-workflows sin `AI Agent` — no tienen modelo de lenguaje.
+
+## Decisiones (con el porqué)
+
+### 1. Cerebro del agente → GPT-5.6 Terra, reasoning effort `medium`
+Aplicado en n8n, con una diferencia respecto al plan: el nodo `OpenAI Chat
+Model` quedó en `gpt-5.6-terra` + `options.reasoningEffort: high` (no
+`medium`). Ver "Estado actual" abajo — pendiente que Dueño confirme si lo
+baja a `medium` o lo deja en `high`.
+
+**Por qué**: es el agente con más carga de razonamiento temporal sin
+asistencia — parseo de fechas en lenguaje libre del paciente, detección de
+contradicciones, ruteo entre pipelines. `gpt-4.1-mini` falla ese eje de forma
+repetida. Terra @ `medium` ya resolvió el caso real en prueba manual (aclaró
+"el 14 es lunes", ofreció derivar). El costo extra frente a opciones más
+baratas es chico: la entrada cuesta lo mismo que `gpt-4.1` full y el output es
+de ~200 tokens por turno. No se sube a `high` de entrada porque `medium` ya
+alcanzó; se reserva `high` por si la Verificación muestra que se escapa algún
+fraseo.
+
+### 2. Asesor Dentista → GPT-5.6 Terra, reasoning effort `high`
+Cambiar de `gpt-4.1-mini` a `gpt-5.6-terra` y agregar `Reasoning Effort = High`.
+
+**Por qué**: misma carga de fechas que el Cerebro más la lógica de "no atiendo
+ese día" → cascada, rangos de bloqueo y reagendo masivo. Los errores acá
+cuestan más que del lado paciente: la cascada ya contacta pacientes y mueve
+turnos. Es además el agente donde apareció el bug de día de semana del 17/08
+(turno de Gustavo). Se elige `high` y no `medium` porque el costo marginal es
+trivial (pocos tokens de salida por turno, y no es tan sensible a latencia como
+el chat de WhatsApp del paciente) y compra margen en el agente con la lógica
+más ramificada.
+
+### 3. Renegociación de turno → GPT-5.6 Luna, reasoning effort `medium`
+Cambiar de `gpt-4.1-mini` a `gpt-5.6-luna` y agregar `Reasoning Effort = Medium`.
+
+**Por qué**: es reactivo y guionado. El workflow ya calculó qué turno se mueve
+y qué slots se liberan; las fechas llegan pre-formateadas de nodos anteriores,
+no se parsean de texto libre. Casi no hay aritmética temporal, así que Terra
+sería sobra. Luna es más barato que el `gpt-4.1-mini` actual ($0.20/$1.20 vs
+$0.40/$1.60 por 1M) y de generación 5.6 → es upgrade y ahorro a la vez.
+`medium` como piso seguro; `low` podría alcanzar pero el margen no justifica
+arriesgarlo.
+
+### 4. Descartados GPT-5.4 y gpt-4.1 full
+Ninguno entra para los agentes que razonan fechas.
+
+**Por qué**: `gpt-4.1` full ($2/$8) no tiene modo de razonamiento — misma
+familia que el mini que falla, medio escalón de mejora por ~5x el precio del
+mini, y a ese precio ya conviene Terra. `gpt-5.4` ($2.50/$15) es la generación
+frontier anterior: más caro que Terra y por debajo en las lanes agéntica
+(56.4 vs 60.8) y de inteligencia (53 vs 57) para este uso. Terra domina a los
+dos en precio y capacidad.
+
+### 5. Descartado Luna para Cerebro y Asesor Dentista
+**Por qué**: Luna se degrada en cadenas de razonamiento de más de 2-3 pasos,
+que es justo donde vive el bug de fechas. `gpt-4.1-mini`, de capacidad
+comparable en ese eje, ya demostró que no alcanza. Luna queda para el agente
+guionado (Renegociación), no para los que parsean fechas de texto libre.
+
+## Nodos, parámetros, credenciales y servicios definidos
+
+Los 3 cambios son sobre el mismo sub-nodo: `OpenAI Chat Model`
+(`@n8n/n8n-nodes-langchain.lmChatOpenAi`, typeVersion 1.3) colgado del
+`AI Agent` de cada workflow. Credencial sin cambios en los 3
+(`OpenAi account`, id `zo6bVOy7danTBQuk`).
+
+### Cómo cambiar el modelo
+En el nodo `OpenAI Chat Model` → campo **Model** (dropdown "From list") →
+elegir la entrada (`gpt-5.6-terra` / `gpt-5.6-luna`). Si no aparece en la
+lista, cargarla a mano con el modo "By ID".
+
+### Cómo cambiar el reasoning effort
+No es un campo visible por defecto — hay que agregarlo:
+1. En el mismo nodo, abajo de **Model**, botón **Add Option**.
+2. Elegir **Reasoning Effort**.
+3. Setear el valor: **Low / Medium / High** (n8n solo expone esos 3 — no hay
+   "max").
+
+La opción aparece solo si el modelo matchea `gpt-5.*` o `o3+`, así que primero
+se cambia el modelo y recién después se agrega.
+
+### Estado objetivo por workflow
+
+| Workflow (ID) | Model | `options.reasoningEffort` |
+|---|---|---|
+| Cerebro del agente (`5ap95dap1xBGUVTw`) | `gpt-5.6-terra` — ✅ aplicado | `high` — ✅ aplicado (el plan preveía `medium`) |
+| Asesor dentista (`ATCmt3cnHKezcwZw`) | `gpt-5.6-terra` — ✅ aplicado | `high` — ✅ aplicado (coincide con el plan) |
+| Renegociación de turno (`qaIjHARdOqVI2nIt`) | `gpt-5.6-luna` — ✅ aplicado | `high` — ✅ aplicado (el plan preveía `medium`) |
+
+Estado actual (vivo, verificado por MCP el 2026-09-06 ~21:55 UTC): los 3
+sub-nodos `OpenAI Chat Model` ya tienen el modelo nuevo (`terra` / `terra` /
+`luna`), credencial `OpenAi account` (`zo6bVOy7danTBQuk`) sin cambios. Los 3
+quedaron con `reasoningEffort: high`. Para el Asesor coincide con el plan;
+para **Cerebro y Renegociación el plan preveía `medium` y quedaron en
+`high`** — es más conservador, no menos (más costo/latencia, capacidad igual
+o mayor). Pendiente: que Dueño confirme si deja los tres en `high` (decisión
+válida) o si Cerebro y Renegociación bajan a `medium` como decía el plan.
+Sin ejecuciones `status: error` nuevas en ninguno de los 3 tras el cambio;
+Cerebro con varias corridas `success` hoy. Renegociación sin ejecuciones
+retenidas (solo corre durante una cascada).
+
+## Próximos pasos
+1. ~~**Asesor dentista** (`ATCmt3cnHKezcwZw`): Model → `gpt-5.6-terra`,
+   Reasoning Effort → **High**.~~ ✅ Hecho y publicado (verificado por MCP
+   2026-09-06).
+2. ~~**Renegociación de turno** (`qaIjHARdOqVI2nIt`): Model → `gpt-5.6-luna`,
+   Reasoning Effort → **Medium**.~~ Modelo ✅ (`gpt-5.6-luna` aplicado). El
+   reasoning effort quedó en **`high`**, no `medium` — ver "Estado actual".
+   ⬜ Dueño decide si lo baja a `medium`.
+3. ~~**Cerebro**: dejar en `terra`/`medium` salvo que la Verificación muestre
+   que `medium` se come algún fraseo.~~ Ya quedó en `terra`/**`high`** en la
+   instancia viva. ⬜ Confirmar si fue decisión de Dueño o si baja a `medium`.
+4. ⬜ Correr la batería de Verificación por agente (sección de abajo).
+5. ⬜ Dejar los 3 corriendo unos días y mirar en la facturación de OpenAI el
+   gasto real + la latencia percibida. Si Terra/Luna @ `high` pesa en
+   latencia, bajar a `medium` y re-testear.
+6. ⬜ Actualizar la memoria `project_plan_cambio_prompt_agente` con la
+   decisión de modelo por agente y el pendiente del fix determinístico de
+   fechas.
+
+## Verificación
+
+Por cada agente que se toca (Asesor, Renegociación) y de regresión en el
+Cerebro:
+
+1. **Contradicción día/número**: pedir un turno/acción con "el martes 14" (o
+   cualquier par día-de-semana + número que no coincida). El bot tiene que
+   frenar y aclarar ("el 14 cae lunes, ¿querés el lunes 14 o el martes 15?"),
+   nunca asumir ni devolver "no hay disponibilidad".
+2. **Fechas relativas**: "el jueves que viene", "en dos martes", "pasado
+   mañana" — cruzar con `n8n_executions` que el `fecha` que se manda a la tool
+   correspondiente cae en el día correcto.
+3. **Sin contradicción (no falsos positivos)**: día y número correctos → el bot
+   sigue fluido, sin preguntar de más.
+4. **Asesor — regresión de cascada**: "no voy a atender el [día de atención]
+   que viene" con turnos ese día → dispara `Bloquear horario` → cascada, sin
+   errores de fecha en el preview ni en los mensajes a los pacientes.
+5. **Renegociación — camino feliz**: forzar una renegociación activa, responder
+   como paciente aceptando un slot ofrecido → el turno se mueve,
+   `renegociaciones_activas` pasa a `resuelta`, las fechas de los mensajes
+   coinciden con las reales.
+6. En los 3 workflows: que no aparezcan ejecuciones `status: error` nuevas tras
+   el cambio.

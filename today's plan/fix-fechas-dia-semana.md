@@ -137,6 +137,19 @@ paciente` y la salida del sub-workflow.
 
 **Campo: JavaScript Code**
 ```js
+// Caso lista vacía: el nodo Postgres tiene alwaysOutputData, así que cuando el
+// paciente no tiene turnos igual llega 1 item pero sin ningún campo. Sin esta
+// guarda, new Date(undefined) tira "RangeError: Invalid time value" — es el
+// mismo crash que tuvo "Consultar agenda propia" el 26/08 (ejec. 6872/6873/6878).
+if (!$json.fecha) {
+  return {
+    json: {
+      sin_turnos: true,
+      mensaje: 'No tenés turnos confirmados a futuro.'
+    }
+  };
+}
+
 const fecha = new Date($json.fecha);
 const dia_semana = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: 'UTC' }).format(fecha);
 
@@ -147,9 +160,10 @@ return {
   }
 };
 ```
-(Mismo patrón exacto ya aplicado y funcionando en "Consultar agenda propia"
-— acá sí corresponde `timeZone: 'UTC'` porque `fecha` viene de Postgres como
-ISO con `Z`.)
+(Mismo patrón exacto ya aplicado en "Consultar agenda propia" —acá sí
+corresponde `timeZone: 'UTC'` porque `fecha` viene de Postgres como ISO con
+`Z`— más la guarda de lista vacía, obligatoria por el `alwaysOutputData` del
+nodo Postgres. Ver el plan del fix del 06/09 para el detalle del crash.)
 
 **Credencial/servicio:** ninguna.
 **Conecta a:** reemplaza la conexión directa `Turnos agendados del paciente`
@@ -158,17 +172,40 @@ semana` → salida.
 
 ## Próximos pasos
 
+> **Estado verificado por MCP contra la instancia viva PROD el 2026-09-06
+> ~21:55 UTC:** los prompts (pasos 1 y 4) ya están pegados en n8n; **los dos
+> cambios de nodo (pasos 2 y 3) NO están aplicados todavía**. El plan sigue
+> abierto — no marcar como cerrado.
+
 1. ~~Editar `prompt-cerebro.md` (v24→v25) y `prompt-asesor-dentista.md`
    (v6→v7) con la regla dura nueva, la tabla de fechas ambiguas y los
-   pointers en los pipelines.~~ Hecho.
-2. Dueño agrega el campo `dia_semana` en el nodo `Calcular slots libres` de
-   "Consultar disponibilidad" (ver arriba).
-3. Dueño agrega el nodo Code nuevo en "Consultar mis turnos" (ver arriba).
-4. Dueño pega el System Message actualizado de ambos prompts en los nodos AI
-   Agent correspondientes en n8n.
-5. Probar en Testing (ver Verificación).
-6. Una vez confirmado en producción: actualizar las notas de nodo existentes
-   de las tools tocadas y archivar este plan en
+   pointers en los pipelines.~~ ✅ Hecho.
+2. ⬜ **PENDIENTE — confirmado sin aplicar 2026-09-06.** Dueño agrega el campo
+   `dia_semana` en el nodo `Calcular slots libres` de "Consultar
+   disponibilidad" (`O0HPAy2gzbT3uveh`) — ver arriba. El `jsCode` vivo sigue
+   devolviendo solo `{ fecha, hora_deseada, hora_deseada_disponible, slots }`,
+   sin `diaSemanaTexto` ni el campo `dia_semana` en los `return`.
+3. ⬜ **PENDIENTE — confirmado sin aplicar 2026-09-06.** Dueño agrega el nodo
+   Code nuevo en "Consultar mis turnos" (`SuvpnwCy2yUryDpF`, ver arriba) —
+   con la guarda `if (!$json.fecha)` incluida; sin ella reintroduce el crash
+   "Invalid time value" del lado paciente (mismo bug que "Consultar agenda
+   propia", 26/08). El workflow vivo sigue con solo 2 nodos (trigger →
+   `Turnos agendados del paciente`), sin ningún Code node después.
+   - **Depende de esto:** el pipeline nuevo `### 9. Consultar mis turnos` del
+     Cerebro (v30, fix B del plan maestro de mejora) consume esta salida. Su
+     paso 3 **no nombra el día de la semana** justamente hasta que este nodo
+     esté aplicado; una vez que devuelva `dia_semana` + el envelope
+     `{ sin_turnos, mensaje }`, actualizar ese paso del prompt para usarlo.
+4. ~~Dueño pega el System Message actualizado de ambos prompts en los nodos
+   AI Agent correspondientes en n8n.~~ ✅ Hecho — verificado en vivo: el
+   `AI Agent` del Cerebro (`5ap95dap1xBGUVTw`) y el del Asesor dentista
+   (`ATCmt3cnHKezcwZw`) ya tienen la regla de contradicción día-de-semana /
+   número y la sección "Resolución de fechas ambiguas" (en el Asesor, además,
+   los pointers "→ Regla dura" en los pipelines 3, 5 y 6).
+5. ⬜ Probar en Testing (ver Verificación) — recién cuando estén los pasos 2
+   y 3.
+6. ⬜ Una vez confirmado en producción: actualizar las notas de nodo
+   existentes de las tools tocadas y archivar este plan en
    `Archivo/<flujo>/planes/2026-08-22.md` (paso 7 del flujo de trabajo de
    `AGENTS.md`) — dos flujos en paralelo acá (Cerebro y Asesor Dentista),
    confirmar con Dueño si se archiva en ambas carpetas o solo en una con

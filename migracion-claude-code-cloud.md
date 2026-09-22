@@ -43,28 +43,33 @@
 
 > Corregido 2026-08-25 tras leer la doc oficial completa (`cloud-environments` y `mcp`) — el plan original tenía dos supuestos incorrectos: el diálogo de environment **no** tiene una sección para definir MCP servers, y los toggles `allow_mcp_servers`/`allow_package_managers` **no existen** en la interfaz actual. Checklist real abajo.
 
-- [ ] Crear un entorno nuevo (no usar "Default" a secas): en `claude.ai/code`, ícono de nube en la fila arriba del cuadro de mensaje → **Add cloud environment**. No hay página de settings aparte ni URL directa.
+- [x] Crear un entorno nuevo (no usar "Default" a secas): en `claude.ai/code`, ícono de nube en la fila arriba del cuadro de mensaje → **Add cloud environment**. No hay página de settings aparte ni URL directa.
 - [x] `.mcp.json` creado en la raíz del repo con los dos servers (`n8n-mcp` y `supabase`), usando `${N8N_API_URL}`, `${N8N_API_KEY}`, `${SUPABASE_ACCESS_TOKEN}` en vez de valores hardcodeados — Claude Code soporta expansión `${VAR}` en `.mcp.json` (`command`, `args`, `env`). Esto reemplaza la idea de "redefinir los MCP en el Cloud environment": no hay dónde hacer eso en el diálogo, se toman automáticamente del `.mcp.json` del repo (scope project) una vez commiteado y pusheado.
-- [ ] Variables de entorno a cargar en el campo **Environment variables** del diálogo (formato `.env`, una por línea): `N8N_API_URL`, `N8N_API_KEY`, `SUPABASE_ACCESS_TOKEN`, y las no-secretas del `n8n-mcp` (`MCP_MODE=stdio`, `LOG_LEVEL=error`, `DISABLE_CONSOLE_OUTPUT=true`, `DISABLED_TOOLS=...`, `DISABLED_TOOL_OPERATIONS=...`) — el `.mcp.json` las referencia con `${VAR}`. Valores exactos en el archivo de scratchpad ya generado. Ojo: la doc dice explícitamente que no hay secrets store dedicado y que cualquiera que use el environment puede leer estos valores — como es un environment personal (no compartido a nivel org), el riesgo es equivalente al que ya existe hoy en tu `~/.claude.json` local.
-- [ ] Acceso de red: en el diálogo, **Network access** → **Custom**. Cargar en "Allowed domains":
+- [x] Variables de entorno cargadas en el campo **Environment variables** del diálogo: `N8N_API_URL`, `N8N_API_KEY`, `SUPABASE_ACCESS_TOKEN` (las no-secretas del `n8n-mcp` quedaron hardcodeadas directo en el `.mcp.json`, no hace falta repetirlas acá). Ojo: la doc dice explícitamente que no hay secrets store dedicado y que cualquiera que use el environment puede leer estos valores — como es un environment personal (no compartido a nivel org), el riesgo es equivalente al que ya existe hoy en tu `~/.claude.json` local.
+- [x] Acceso de red: **Network access** → **Custom**, con "Also include default list of common package managers" tildado, y en "Allowed domains" — confirmado por Dueño como hecho/aprobado (2026-09-04):
   - `<N8N_HOST>`
-  - `<SUPABASE_PROJECT_REF>.supabase.co`
-  - Tildar **"Also include default list of common package managers"** — así no hace falta agregar `registry.npmjs.org` a mano (ya viene en el Trusted default junto con PyPI, crates.io, etc.).
+  - `<SUPABASE_PROJECT_REF>.supabase.co` (endpoint de datos del proyecto — no es el que usa el MCP, pero no molesta dejarlo)
+  - `api.supabase.com` — **el que realmente necesita el MCP de Supabase**: `@supabase/mcp-server-supabase` habla con la Management API en este dominio por default (confirmado leyendo el código fuente del paquete, `chunk-B4JQTSBD.js`), no con `<project-ref>.supabase.co`. Sin esto, `list_tables`/`execute_sql`/etc. no conectan.
+  - `mcp.context7.com` — el plugin `context7@claude-plugins-official` es un MCP remoto tipo `http` que apunta directo a este host (confirmado en el `.mcp.json` del plugin instalado). No es un "connector" de los que van por la infraestructura de Anthropic, así que si no está en el allowlist, Context7 no conecta.
+  - Primer intento (2026-08-25) solo tenía los primeros dos dominios: n8n conectó bien, pero Supabase y Context7 dieron "no conectado" en el chequeo del Paso 6 — corregido con los dos dominios de arriba.
 - [x] ~~Habilitar `allow_mcp_servers` y `allow_package_managers`~~ — no existen esos toggles en la interfaz actual. Nada que hacer acá aparte de lo de arriba.
-- [ ] Setup script del environment (campo **Setup script**, bash, corre como root en Ubuntu 24.04 antes de que arranque Claude Code, debe salir con exit 0 y terminar en <5 min): `npm install -g n8n-mcp` (instalación **global**, no vía `npx` — mismo fix ya aplicado en local porque `npx n8n-mcp` tardaba de más y no exponía las tools de gestión de instancia). Sin esto el comando `n8n-mcp` del `.mcp.json` no va a existir en el sandbox.
-- [ ] Commitear y pushear el `.mcp.json` — sin esto la sesión cloud no ve los MCP servers (se clona el repo tal cual está en GitHub, no lo que hay en la notebook).
+- [x] Setup script del environment: `npm install -g n8n-mcp` (instalación **global**, no vía `npx` — mismo fix ya aplicado en local porque `npx n8n-mcp` tardaba de más y no exponía las tools de gestión de instancia). Sin esto el comando `n8n-mcp` del `.mcp.json` no va a existir en el sandbox.
+- [x] Commiteado y pusheado el `.mcp.json` (commit `e0a3fbc`) — sin esto la sesión cloud no ve los MCP servers (se clona el repo tal cual está en GitHub, no lo que hay en la notebook).
 
 > Nota: esta parte de la interfaz (`Cloud environments`) está en research preview y puede cambiar de nombre o ubicación en el menú. Si algo no coincide exactamente con esta guía, revisar la doc oficial actualizada: `https://code.claude.com/docs/en/cloud-environments`.
 
-### Paso 5 — Habilitar plugins/skills de cuenta
-- [ ] Las sesiones cloud cargan los plugins/skills habilitados a nivel de cuenta de claude.ai, no los que están instalados solo en la notebook local.
-- [ ] Este proyecto usa dos plugins concretos que hay que re-habilitar ahí: `n8n-mcp-skills` (catálogo de skills de n8n usado en `AGENTS.md`) y `context7@claude-plugins-official` (expone el MCP de Context7 vía HTTP a `mcp.context7.com` — no necesita secrets propios, pero si el plugin no está habilitado la herramienta no existe).
+### Paso 5 — Habilitar plugins/skills de cuenta ✅ (2026-08-25)
+- [x] Las sesiones cloud cargan los plugins/skills habilitados a nivel de cuenta de claude.ai, no los que están instalados solo en la notebook local.
+- [x] Este proyecto usa dos plugins concretos, ya habilitados a nivel cuenta: `n8n-mcp-skills` (catálogo de skills de n8n usado en `AGENTS.md` — es solo contenido de referencia, no cambia los permisos del MCP) y `context7@claude-plugins-official` (expone el MCP de Context7 vía HTTP a `mcp.context7.com` — no necesita secrets propios, pero si el plugin no está habilitado la herramienta no existe).
 
 ### Paso 6 — Sesión de prueba
-- [ ] Abrir una sesión desde `claude.ai/code` apuntando al environment creado.
-- [ ] Verificar que lee `CLAUDE.md`/`AGENTS.md` correctamente (pedirle que resuma el contexto del proyecto es una buena prueba).
-- [ ] Correr el chequeo que ya define `AGENTS.md` ("Chequeo de MCPs al empezar sesión"): `n8n-mcp` (health check o `n8n_list_workflows` con límite bajo), `supabase` (`list_tables` o `get_project_url`), `context7` (`resolve-library-id` con una librería conocida) — los 3 tienen que responder.
-- [ ] Confirmar que puede instalar paquetes/dependencias sin bloqueos de red.
+- [x] Abrir una sesión desde `claude.ai/code` apuntando al environment creado — hecho (2026-09-04).
+- [ ] Verificar que lee `CLAUDE.md`/`AGENTS.md` correctamente (pedirle que resuma el contexto del proyecto es una buena prueba) — **todavía sin confirmar explícitamente**, Dueño no lo probó puntualmente.
+- [x] Correr el chequeo que ya define `AGENTS.md` ("Chequeo de MCPs al empezar sesión") — confirmado 2026-09-04, los 3 MCPs responden:
+  - `n8n-mcp`: conectado, y probado más a fondo de lo mínimo — `n8n_validate_workflow` corrió bien contra un workflow real.
+  - `supabase`: conectado y respondió. Al pedirle editar algo, avisó que podía hacerlo pero no lo hizo por las reglas del proyecto (comportamiento esperado, no bug).
+  - `context7`: conectado (sin un chequeo puntual más allá de la conexión).
+- [ ] Confirmar que puede instalar paquetes/dependencias sin bloqueos de red — **todavía sin confirmar**.
 
 ### Paso 7 — Flujo de trabajo del día a día
 - Desde el navegador (cualquier compu, incluida una ajena): `claude.ai/code` → elegir el environment → arrancar tarea.
