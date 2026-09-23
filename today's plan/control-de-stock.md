@@ -307,7 +307,8 @@ ALTER TABLE clientes
 ```
 
 `dia_compras` usa ISO (1 = lunes, 7 = domingo). Queda en `NULL` hasta que los
-dentistas confirmen qué día compran.
+dentistas confirmen qué día compran. **Eliminada el 2026-09-22 (decisión 31)**:
+la reemplazan `proxima_compra` + `dias_entre_compras`.
 
 **Tabla nueva: `proveedores`**
 
@@ -862,7 +863,7 @@ Fórmula por insumo, toda en unidad de consumo hasta el último paso:
 
 ```
 consumo_diario    = max(promedio histórico, proyección de la agenda)   [decisión 10]
-stock_al_comprar  = stock_actual - consumo_diario * días hasta dia_compras
+stock_al_comprar  = stock_actual - consumo_diario * días hasta la próxima compra   [decisión 31]
 cobertura         = días entre compras + consultorios.dias_colchon_compra
 faltante          = consumo_diario * cobertura - stock_al_comprar
 cantidad_sugerida = ceil(faltante / insumos.consumo_por_compra)        [unidad de compra]
@@ -980,7 +981,8 @@ las columnas que el sistema necesita. Lo que siga abierto se registra en
 | Dato | Para qué |
 |---|---|
 | ¿Compran en un solo lugar o en varios? | `proveedores` + `insumos.proveedor_id`. Define si la lista es una o una por lugar — agrupar cosas de lugares distintos no ahorra ningún viaje |
-| Qué día de la semana salen a comprar | `consultorios.dia_compras`. La lista sale el día anterior |
+| Cada cuánto salen a comprar y cuándo es la próxima | `consultorios.dias_entre_compras` + `proxima_compra` (decisión 31; reemplaza a `dia_compras`). La lista sale el día anterior |
+| Cuántos de cada tratamiento hacen por semana, más o menos | `ritmo_tratamientos` (decisión 31). Es el piso de la predicción durante el primer mes |
 | Con cuánta anticipación quieren enterarse | `insumos.dias_alerta` (default 14) |
 | Cuántos días de colchón quieren por encima de la próxima compra | `consultorios.dias_colchon_compra` (default 7) |
 | Confirmar que Dentista A y Dentista B compran juntos | Confirma la decisión 11: una sola lista, los dos la reciben, el primero que confirma la cierra |
@@ -1195,6 +1197,7 @@ pendiente y fuera de esta etapa).
     - **Lo que NO se hace**: preguntarle al dentista después de cada turno. Son
       5 o 6 mensajes por día, que es la fricción que la decisión 19 vino a
       evitar. Es voluntario: avisa si quiere, y si no, contesta a la noche.
+      ⚠️ **Reemplazado por la decisión 32 y el paso 34c (2026-09-23).**
 
     **34b — ✅ CERRADO (2026-09-22), publicado y probado 5/5 por WhatsApp.**
     Revisión previa a publicar: los 4 workflows coincidían con lo escrito. Se
@@ -1330,6 +1333,147 @@ pendiente y fuera de esta etapa).
       activos" (siempre `true` para el consultorio 1). **Dueño lo desactivó**
       en esta sesión. Queda pendiente corregir el filtro real antes de
       reactivarlo en el paso 46, para que coincida con lo documentado.
+
+    **34c. Preguntar por cada turno 15 min después de que termina (decisión
+    32, 2026-09-23).** 🟡 SQL probada en la base y prompts escritos (Stock v6,
+    Asesor v22); falta que Dueño lo arme en n8n y probarlo.
+
+    **Qué se reutiliza**: el turno ya se puede marcar suelto (34b:
+    `turno_ids` en `Registrar cierre de día`), y el Asesor ya deriva a Stock
+    cuando hay turnos terminados sin marcar. Por eso `Registrar cierre de día`
+    no se toca. Lo nuevo es quién escribe primero (un cron) y cómo sabe Stock
+    qué turnos se preguntaron.
+
+    **Cambios en n8n, en este orden** (cada uno se publica, no solo se guarda):
+
+    1. **`Consultar turnos pendientes de cierre`** (`JJPA73cGR1wTesUs`), nodo
+       `Turnos pendientes de cierre`: al `SELECT`, después de `esperando_cierre`,
+       sumar una columna (con la coma que la separa):
+       ```sql
+              ,
+              COALESCE((t.fecha + t.hora_fin) <= (
+                SELECT max(m.created_at) AT TIME ZONE 'America/Argentina/Buenos_Aires'
+                  FROM mensajes_historial m
+                 WHERE m.conversation_id::text = $2 AND m.rol = 'assistant'
+                   AND m.contenido ILIKE '%todo en orden con%'
+                   AND m.created_at > now() - interval '14 hours'
+              ), false) AS preguntado
+       ```
+       `preguntado` es `true` para un turno que ya había terminado cuando salió
+       la última pregunta del cron nuevo. En el Code `Armar respuesta`, el
+       `return` final pasa a:
+       ```js
+       return [{ json: { cantidad: pendientes.length, esperando_cierre: pendientes.length ? Boolean(pendientes[0].esperando_cierre) : false, turnos_preguntados: pendientes.filter(p => p.preguntado).map(p => p.turno_id), pendientes } }];
+       ```
+       **Probado en la base** con una pregunta simulada a las 12:15 y respuesta
+       a las 13:00: 97, 98 y 99 `preguntado: true`, el 100 (terminó 12:30)
+       `false`. `EXPLAIN` de la query completa, correcto.
+    2. **Workflow nuevo `Preguntar por turno terminado`**: **duplicar** `Enviar
+       cierre de día` (`1nqFcnLYryrgBMPw`) y cambiar solo esto:
+       - `Schedule Trigger`: modo *Custom (Cron)*, expresión `*/15 8-21 * * *`
+         (cada 15 min de 08:00 a 21:45; la zona del workflow ya es Buenos Aires).
+       - **Settings del workflow** → *Save successful production executions* →
+         *Do not save*. Es lo que evita que ~56 ejecuciones por día tapen las
+         demás (el motivo por el que el paso 33 descartó un cron de 15 min). Los
+         errores se siguen guardando, y cada envío queda en
+         `mensajes_historial`.
+       - `Dentistas a revisar`, query (solo entran los dentistas con un turno
+         que terminó hace entre 15 y 30 min y sigue sin marcar; cada turno cae
+         en una sola corrida, así que la pregunta sale una sola vez):
+         ```sql
+         SELECT d.id::int AS dentista_id,
+                d.nombre  AS dentista_nombre,
+                d.numero  AS telefono,
+                (SELECT h.conversation_id
+                   FROM mensajes_historial h
+                  WHERE h.telefono = d.numero
+                  ORDER BY h.created_at DESC
+                  LIMIT 1) AS conversation_id
+         FROM clientes d
+         JOIN consultorios c ON c.id = d.consultorio_id
+         WHERE d.rol = 'dentista'
+           AND c.hora_cierre_dia IS NOT NULL
+           AND EXISTS (
+                 SELECT 1 FROM turnos t
+                  WHERE t.dentista_id = d.id
+                    AND t.estado = 'confirmado'
+                    AND t.fecha + t.hora_fin + interval '15 minutes'
+                        >  (now() AT TIME ZONE 'America/Argentina/Buenos_Aires') - interval '15 minutes'
+                    AND t.fecha + t.hora_fin + interval '15 minutes'
+                        <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires'))
+         ORDER BY d.id
+         ```
+         Misma guarda `hora_cierre_dia IS NOT NULL` que los otros crons: hasta el
+         corte no le escribe a nadie aunque esté activo. **Probada** con horas
+         simuladas sobre los turnos 97-101: 10:15 → 97, 12:15 → 99, 12:45 →
+         100, 17:15 → 101; 10:30 y 17:30 → nada.
+       - `Armar mensaje de cierre` → renombrar a **`Armar pregunta`**, código:
+         ```js
+         const dentista = $('Loop Over Items').item.json;
+         if (!$json.cantidad) {
+           return [{ json: { mensajePregunta: '' } }];
+         }
+         const p = $json.pendientes;
+         let mensajePregunta;
+         if (p.length === 1) {
+           const t = p[0];
+           mensajePregunta =
+             `Hola ${dentista.dentista_nombre}, ¿todo en orden con el turno de las ${t.hora_inicio.slice(0, 5)} (${t.paciente}, ${t.tratamiento})? ` +
+             `Si faltó o usaste algo de más, decime.`;
+         } else {
+           const lineas = p.map((t, i) => {
+             const [y, m, d] = t.fecha.split('-');
+             const dia = t.dia_semana.charAt(0).toUpperCase() + t.dia_semana.slice(1);
+             return `${i + 1}. ${dia} ${d}/${m} ${t.hora_inicio.slice(0, 5)} – ${t.paciente} (${t.tratamiento})`;
+           });
+           mensajePregunta =
+             `Hola ${dentista.dentista_nombre}, ¿todo en orden con estos turnos?\n\n` +
+             lineas.join('\n') +
+             `\n\nSi faltó alguien o usaste algo de más, decime.`;
+         }
+         return [{ json: { mensajePregunta } }];
+         ```
+         La frase "todo en orden con" es la marca que busca `preguntado` (igual
+         que "ya cerró el día" para `esperando_cierre`): **no cambiarla sin
+         cambiar la query del punto 1**.
+       - `Enviar cierre al dentista` → **`Enviar pregunta al dentista`**; en el
+         body, `content` = `{{ $('Armar pregunta').item.json.mensajePregunta }}`.
+       - `Guardar cierre en el historial` → **`Guardar pregunta en el
+         historial`**; en `queryReplacement`, el tercer valor pasa a
+         `$('Armar pregunta').item.json.mensajePregunta`.
+       - Los dos Telegram: cambiar "el cierre de día" por "la pregunta del
+         turno terminado".
+       - **Revisar después de duplicar** (en el paso 36 hubo 4 bugs por copiar
+         un workflow como base): que ninguna expresión siga apuntando a `Armar
+         mensaje de cierre` y que `Call 'Consultar turnos pendientes de
+         cierre'` siga apuntando a `JJPA73cGR1wTesUs`.
+       - Queda **inactivo** hasta el paso 46, como el resto de los crons.
+    3. **`Stock`** (`p3z8kXAtFMURi26C`): actualizar la descripción de la tool
+       `Call 'Consultar turnos pendientes de cierre'` (texto en el encabezado de
+       `prompt-stock.md` v6) y pegar el System Message v6.
+    4. **`Asesor dentista`**: pegar el System Message v22 (el pipeline 7 suma "todo
+       en orden", "todo bien" y un "sí" a secas como avisos de asistencia,
+       salvo que el "sí" conteste una pregunta del propio Asesor).
+       **Prueba extra**: con turnos sin marcar, pedir un bloqueo y contestar
+       "sí" a la confirmación → se bloquea, no se deriva a Stock.
+
+    **Pruebas** (con `hora_cierre_dia` puesto en un valor solo durante la prueba y
+    los turnos 97-101 re-fechados a hoy; restaurar después de cada una):
+    1. Disparar el cron a mano a una hora en la que acaba de terminar uno →
+       llega una pregunta por un solo turno. Otra corrida en la misma ventana de
+       15 min que no coincide con otro fin de turno → no llega nada.
+    2. Sin contestar, dejar pasar el fin del turno siguiente → la pregunta nueva
+       lista los dos.
+    3. "Todo en orden" → se marcan solo los turnos preguntados; uno terminado
+       después de la pregunta sigue en `confirmado`.
+    4. "Faltó Juan" contestando la pregunta → Juan `ausente`, los demás
+       preguntados `atendido`.
+    5. Con todo contestado, `Enviar cierre de día` a mano → no manda nada.
+
+    **Borde anotado**: un turno que termina menos de 15 min antes de la hora
+    del cierre de la noche recibe las dos cosas (su pregunta y el cierre).
+    Queda en el cierre de las 20:00 de prueba; al fijar la hora real en el
+    corte, conviene que sea al menos 30 min después del último turno habitual.
 
 35. **Barrido diario de turnos sin confirmar** (decisión 8): descuenta con
     `confirmado = false` y deja el turno en `atendido`. **✅ CERRADO, construido
@@ -1502,6 +1646,194 @@ pendiente y fuera de esta etapa).
     cuántos días dura, fecha estimada de agotamiento, si está en zona de
     alerta, dónde se compra y cuándo fue el último movimiento.
 
+### Diseño de nodos — pasos 38 y 39 (2026-09-22, sesión 12)
+
+**Decisión de diseño (sin trade-off real, no se le preguntó a Dueño):** todo el
+cálculo (`días que dura`, `fecha estimada de agotamiento`, `en alerta`) se hace
+en una sola query SQL con `CASE`/`to_char`, sin Code node — el sub-workflow
+queda en 4 nodos. La fórmula usa `consumo_diario_estimado` directo (la
+estimación "a ojo" que ya cargan los dentistas), no la fórmula completa
+`max(histórico, proyección de agenda)` de la decisión 10/paso 40: esa fórmula
+es del escalón 3 (que todavía no se construyó) y calcula cuánto *comprar*, acá
+solo hace falta una cifra aproximada para *mostrar* en la planilla. Cuando el
+paso 40 exista, esta query puede apuntar a esa columna calculada en vez de
+`consumo_diario_estimado` sin cambiar nada más del sub-workflow.
+
+**Corrección (2026-09-22, al construirlo en n8n): el trigger sí lleva un
+input.** n8n no permite un `executeWorkflowTrigger` con cero campos ("At
+least 1 field is required" al validar). En vez de agregar un campo relleno
+sin uso, se aprovecha esa obligación para sacar el `1` hardcodeado de la
+query: `consultorio_id` pasa a ser el único input del trigger, y los 4
+lugares que llaman al sub-workflow (el cron y los 3 enganches) le mandan el
+literal `1`. Mismo resultado hoy, pero deja de haber un número fijo escondido
+adentro de la query — cuando exista un segundo consultorio real, cambia el
+valor que le pasa cada llamador, no el sub-workflow.
+
+#### Sub-workflow nuevo: `Sincronizar planilla de stock`
+
+**Nodo 1: `When Executed by Another Workflow`** (`n8n-nodes-base.executeWorkflowTrigger`)
+
+| Input | Tipo |
+|---|---|
+| `consultorio_id` | number |
+
+**Nodo 2: `Vaciar planilla`** (`n8n-nodes-base.googleSheets`, v4.7)
+
+| Campo | Valor |
+|---|---|
+| Resource | Sheet |
+| Operation | Clear |
+| Document | la planilla creada en el paso 38 (seleccionar de la lista) |
+| Sheet | la pestaña `Stock` |
+| Range | `Stock!A2:G10000` |
+
+**Por qué el rango arranca en `A2`:** deja la fila 1 (encabezados) intacta.
+**Conecta a:** `Consultar stock para planilla`.
+
+**Nodo 3: `Consultar stock para planilla`** (`n8n-nodes-base.postgres`, v2.6)
+
+| Campo | Valor |
+|---|---|
+| Operation | Execute Query |
+
+**Campo: Query**
+```sql
+SELECT
+  i.nombre AS insumo,
+  concat(i.stock_actual, ' ', i.unidad_consumo) AS stock,
+  CASE WHEN i.consumo_diario_estimado > 0
+       THEN floor(i.stock_actual / i.consumo_diario_estimado)::int
+       ELSE NULL END AS dias_dura,
+  CASE WHEN i.consumo_diario_estimado > 0
+       THEN to_char(CURRENT_DATE + (floor(i.stock_actual / i.consumo_diario_estimado) || ' days')::interval, 'DD/MM/YYYY')
+       ELSE '—' END AS fecha_agotamiento,
+  CASE WHEN i.consumo_diario_estimado > 0
+            AND (i.stock_actual / i.consumo_diario_estimado) <= i.dias_alerta
+       THEN 'Sí' ELSE 'No' END AS en_alerta,
+  COALESCE(p.nombre, '—') AS proveedor,
+  to_char(
+    (SELECT MAX(m.created_at) FROM movimientos_stock m WHERE m.insumo_id = i.id) AT TIME ZONE 'America/Argentina/Buenos_Aires',
+    'DD/MM/YYYY HH24:MI'
+  ) AS ultimo_movimiento
+FROM insumos i
+LEFT JOIN proveedores p ON p.id = i.proveedor_id
+WHERE i.consultorio_id = $1 AND i.activo
+ORDER BY i.nombre
+```
+
+**`AT TIME ZONE 'America/Argentina/Buenos_Aires'` agregado tras la prueba
+real (sesión 13, ver más abajo):** sin eso, `created_at` (`timestamptz`) se
+formatea en la zona horaria de la sesión de Postgres (UTC en esta conexión),
+no en la de {{CIUDAD}} — mismo patrón que ya usa el resto del proyecto
+(`renegociacion-vencida.md`, el nodo "Preparar entrada" del Cerebro, etc.).
+
+**Campo: Query Replacement**
+```
+={{ [$json.consultorio_id] }}
+```
+
+**Por qué sin `consumo_diario_estimado` cae en `'—'`/`NULL`/`'No'` en vez de
+romper:** cubre el grupo 3 (hay/falta), que nunca tiene esa columna cargada
+(decisión 26) — la fila igual aparece en la planilla, solo sin esas tres
+columnas calculadas.
+
+**Credencial/servicio:** `Postgres account` (`BxgCJtUlvqAcshZQ`).
+**Conecta a:** `Escribir filas`.
+
+**Nodo 4: `Escribir filas`** (`n8n-nodes-base.googleSheets`, v4.7)
+
+| Campo | Valor |
+|---|---|
+| Resource | Sheet |
+| Operation | Append Row |
+| Document | la misma planilla |
+| Sheet | la pestaña `Stock` |
+| Mapping | Map Each Column Manually |
+
+**Mapeo de columnas** (encabezados sugeridos para la fila 1 de la planilla,
+Dueño los escribe a mano al crearla en el paso 38):
+
+| Encabezado en la planilla | Valor mapeado |
+|---|---|
+| Insumo | `={{ $json.insumo }}` |
+| Stock actual | `={{ $json.stock }}` |
+| Días que dura | `={{ $json.dias_dura }}` |
+| Fecha estimada de agotamiento | `={{ $json.fecha_agotamiento }}` |
+| En alerta | `={{ $json.en_alerta }}` |
+| Dónde se compra | `={{ $json.proveedor }}` |
+| Último movimiento | `={{ $json.ultimo_movimiento }}` |
+
+**Credencial/servicio:** credencial OAuth2 de Google Sheets nueva (paso 38 la
+da de alta Dueño — la de Calendar no sirve, es otro scope). **Mismo riesgo que
+Calendar**: si el proyecto de Google Cloud sigue en modo "Testing", el refresh
+token expira cada 7 días (`futuras mejoras/google-oauth-produccion.md`) y la
+planilla deja de actualizarse en silencio hasta reconectar. No bloquea esta
+etapa (Fase A, sobre datos de prueba) pero conviene tenerlo presente.
+**Conecta a:** nada (fin del sub-workflow).
+
+#### Cron nuevo: `Actualizar planilla stock`
+
+Mismo patrón que los demás crons de esta etapa (`Enviar cierre de día`,
+`Barrido de turnos sin confirmar`, `Enviar recuento`): 2 nodos.
+
+**Nodo 1: `Schedule Trigger`** — diario, 07:00 hora {{CIUDAD}} (mismo huso que ya
+usa el resto de los crons del proyecto).
+
+**Por qué hace falta el cron además del disparo por movimiento**: `días que
+dura`/`fecha estimada de agotamiento` se recalculan a partir de la fecha de
+hoy — si un insumo no tiene ningún movimiento nuevo, esas dos columnas igual
+tienen que correrse un día. Sin el cron, la planilla se queda con la cuenta
+vieja hasta el próximo movimiento real.
+
+**Nodo 2: `Call 'Sincronizar planilla de stock'`** (`Execute Workflow`,
+`n8n-nodes-base.executeWorkflow`) → llama al sub-workflow de arriba, con
+**`consultorio_id` = `1`** (literal, tipeado a mano en el campo del input, no
+una expresión) en la pestaña "Workflow Inputs" del nodo. **Queda inactivo
+hasta el paso 46** (misma guarda que el resto de esta etapa — igual no hay
+nada que ocultar corriendo sobre datos de prueba, pero mantiene el mismo
+criterio que los otros crons).
+
+#### Enganche en los 3 lugares que escriben `movimientos_stock`
+
+Mismo nodo (`Execute Workflow` → `Sincronizar planilla de stock`, con
+`consultorio_id` = `1` literal en "Workflow Inputs") agregado como rama en
+paralelo, **no** en la cadena de la respuesta real — igual que los eventos de
+Calendar del paso 39b, con **`On Error → Continue`** para que un fallo de
+Sheets nunca tire abajo la escritura real de stock
+(`project_patron_error_no_capturado_tira_respuesta`).
+
+| Workflow | Nodo del que sale la rama nueva | Nodo(s) que ya salen de ahí (no se tocan) |
+|---|---|---|
+| `Ajustar stock` (`EDgQdsBlFBtw5kWW`) | `Actualizar stock_actual` | `Respuesta ok` |
+| `Registrar cierre de día` (`fsXcGxrDrZO6IbQS`) | `Registrar cierre` | `Armar respuesta` |
+| `Registrar recuento` (`dMjF0o2XoLA8Ykgn`) | `Execute a SQL query` | `Armar respuesta` |
+
+**Corrección real al construirlo (2026-09-22): NO va en paralelo, va en serie
+y ANTES del nodo de respuesta.** El diseño original de "rama en paralelo"
+estaba mal: el nodo `toolWorkflow` que usa el agente "Stock" para llamar a
+estos 3 workflows documenta explícitamente que "looks in the last node for
+the response" — con dos ramas terminales, el último nodo que ejecuta pasa a
+ser el que responde al agente, y no hay garantía de que sea el nodo de
+respuesta real y no el de Sheets. La cadena correcta es:
+
+`<nodo Postgres real>` → `Call 'Sincronizar planilla de stock'` (con **On
+Error → Continue**) → `<nodo de respuesta real>`
+
+Esto exige además nombrar explícitamente el nodo de origen en el nodo de
+respuesta, porque insertar algo en el medio rompe cualquier `$json`/`$input`
+que asumiera que el nodo anterior era el Postgres:
+
+| Workflow | Cadena correcta | Fix de referencia necesario en el nodo de respuesta |
+|---|---|---|
+| `Ajustar stock` | `Actualizar stock_actual` → `Call` → `Respuesta ok` | En `Respuesta ok`, las dos apariciones de `$json.stock_actual` pasan a `{{ $('Actualizar stock_actual').item.json.stock_actual }}` |
+| `Registrar cierre de día` | `Registrar cierre` → `Call` → `Armar respuesta` | En `Armar respuesta`, `$input.first().json.resultado` pasa a `$('Registrar cierre').first().json.resultado` |
+| `Registrar recuento` | `Execute a SQL query` → `Call` → `Armar respuesta` | En `Armar respuesta`, `$input.first().json.resultado` pasa a `$('Execute a SQL query').first().json.resultado` |
+
+El **On Error → Continue** en el nodo de Sheets sigue siendo necesario: si
+Sheets falla, la cadena sigue igual hacia la respuesta real, que ya no
+depende de lo que haya pasado en el nodo de Sheets gracias al fix de
+referencias de arriba.
+
 39b. **Eventos en el calendario del consultorio para los días de compra y de
     recuento (decisión 30).** Dos formas distintas, porque los dos días no son
     igual de fijos:
@@ -1509,7 +1841,12 @@ pendiente y fuera de esta etapa).
     - **Compras: un evento recurrente, creado una sola vez.** `dia_compras` es
       un día de la semana, así que alcanza un evento de día completo con
       `RRULE` (`FREQ=WEEKLY;BYDAY=…`). Se crea al configurar el consultorio y
-      **no necesita cron ni flujo nuevo**.
+      **no necesita cron ni flujo nuevo**. **Actualizado por la decisión 31**:
+      `dia_compras` ya no existe. El evento se repite cada
+      `dias_entre_compras` días desde `proxima_compra`
+      (`FREQ=DAILY;INTERVAL=N`, con `DTSTART` en `proxima_compra`). Sigue
+      siendo recurrente y creado una sola vez, pero hay que recrearlo si
+      cambian la frecuencia o si una compra se corre de fecha.
     - **Recuento: un evento puntual, creado como cola del flujo del paso 36.**
       Acá la fecha se mueve (la decisión 25 la deriva del último recuento), así
       que un recurrente fijo se desincronizaría apenas se atrasen una vez. Pero
@@ -1545,16 +1882,720 @@ pendiente y fuera de esta etapa).
     contestación. La lista tampoco va dentro del evento: cambia todos los días
     y quedaría vieja.
 
+### Pruebas del paso 38/39 (sesión 13, 2026-09-22) — ✅ CERRADO
+
+Retomado con el handoff de la sesión 12 (construido, 3 bugs corregidos, sin
+terminar de probar). Se probaron los 3 caminos que escriben `movimientos_stock`
+y se encontraron y corrigieron 2 bugs reales más, ninguno de diseño:
+
+1. **Conversación de WhatsApp con Dentista A, retomada**: contestó "anestesia"
+   (singular, resolviendo la fragilidad de `ILIKE` contra "anestesias" plural
+   que había dejado colgada la sesión 12) → `Ajustar stock` → `Registrar
+   cierre de día` (ejec. 9036: turno 99 atendido, 6 movimientos, Anestesia
+   80→78) → `Sincronizar pantalla de stock` (ejec. 9037) → confirmado en la
+   planilla real por captura de Dueño (tras recargar la página — la primera
+   captura mostraba datos viejos por caché del navegador, no un bug).
+2. **`Registrar recuento` ("Guantes 300, barbijos 180"), primer intento sin
+   sincronizar**: la ejecución (9046) corrió con una versión vieja del
+   workflow (3 nodos, sin el enganche a `Sincronizar pantalla de stock`, nodo
+   SQL con el nombre viejo "Execute a SQL query") a pesar de que la API ya
+   mostraba el workflow actualizado con los 4 nodos. Causa: Dueño había
+   guardado el cambio pero no lo había **publicado** — n8n sigue sirviendo la
+   versión vieja del sub-workflow activo hasta que se publica. Publicado y
+   reprobado (ejec. 9053): sync corrió completo (Guantes 300, Barbijos 180 en
+   la planilla).
+3. **Bug real encontrado en la prueba anterior: "Último movimiento" en hora
+   UTC, no hora {{CIUDAD}}.** `created_at` es `timestamptz` y `to_char` lo
+   formatea en la zona horaria de la sesión de Postgres (UTC), no en
+   `America/Argentina/Buenos_Aires`. Fix aplicado en la query de `Consultar
+   stock de planilla` (ver el bloque de la query más arriba). **Primer intento
+   de fix con error de sintaxis** (ejec. 9062: `AT TIME ZONE` quedó como
+   argumento separado por coma dentro de `to_char(...)` en vez de aplicarse al
+   valor del subselect) — corregido y reprobado (ejec. 9074): Guantes en 320
+   con `ultimo_movimiento: "22/09/2026 15:30"`, ejecución real a las 18:30 UTC.
+   Ambos errores de este punto y del punto 2 los absorbió el `On Error →
+   Continue` del enganche: la escritura real de stock nunca se vio afectada,
+   solo faltó sincronizar la planilla hasta corregirlos.
+4. **Base de prueba restaurada** tras las pruebas: turnos 97-101 en
+   `confirmado`, stock original (335/200/300/250/80/150 para los insumos
+   1-6), y de vuelta a los 3 movimientos viejos (se borraron los 12
+   movimientos de prueba, ids 208 a 219). La planilla de Sheets quedó con los
+   valores de la última prueba (no había forma de volver a disparar el sync
+   desde la sesión de Claude) — se actualiza sola con la próxima prueba real
+   o un test manual en n8n.
+
+**✅ Paso 38/39 CERRADO end-to-end.** Sigue pendiente el paso 27
+(documentación de nodo/index/node-list, postergado desde varias sesiones
+atrás) y el paso 39b (eventos de calendario), que espera el corte (paso 46).
+
+### Diseño de nodos — paso 39c (2026-09-23, sesión 17): historial de movimientos por mes
+
+39c. **Pestaña "Movimientos <mes> <año>" en la planilla de stock (decisión
+    34).** Se agrega al final del sub-workflow `Sincronizar planilla de
+    stock`. No hay que tocar nada más: los 3 enganches (`Ajustar stock`,
+    `Registrar cierre de día`, `Registrar recuento`) y el cron de las 07:00
+    ya llaman a ese sub-workflow, y los 3 enganches ya tienen **On Error →
+    Continue**, así que un fallo de esta parte nunca tira abajo la escritura
+    real de stock.
+
+**Cómo funciona**: en cada sincronización se vacía y se reescribe entera la
+pestaña del mes en curso, igual que la pestaña `Stock`. Son pocas filas por
+mes, así que no vale la pena sumar filas de a una. La pestaña se crea sola
+la primera vez que se sincroniza en un mes nuevo. **El día 1 también se
+reescribe el mes anterior**, para que no se pierda un movimiento de las
+últimas horas del mes si esa sincronización había fallado.
+
+**Por qué se escribe con un HTTP Request y no con el nodo de Google Sheets**:
+`Append Row` ubica cada dato según los encabezados de la fila 1, así que no
+puede escribir títulos de día, encabezados repetidos por día ni filas vacías
+entre días. La API de Sheets recibe la hoja entera como tabla (lista de
+filas) en una sola llamada, con la misma credencial OAuth2 de Sheets. Crear
+y vaciar la pestaña sí se hace con el nodo de Sheets (`Sheet → Create` y
+`Sheet → Clear`, confirmados en el nodo v4.7).
+
+**Costo**: suma 3 llamadas a Google por sincronización (crear, vaciar,
+escribir), o sea 1 o 2 segundos más antes de que el bot confirme un ajuste,
+porque la sincronización va en serie antes de la respuesta (corrección de
+los pasos 38/39).
+
+**Antes de armarlo**: copiar el ID de la planilla, que es la parte de la URL
+entre `/d/` y `/edit`. Lo usa el nodo 10.
+
+#### Nodos nuevos del sub-workflow `Sincronizar pantalla de stock`
+
+Van a continuación de `Escribir filas`, en serie: `Escribir filas` →
+5 → 6 → 7 → 8 → 9 → 10.
+
+**Nodo 5: `Meses a sincronizar`** (`n8n-nodes-base.code`, modo **Run Once for
+All Items**)
+
+**Por qué "Run Once for All Items"**: `Escribir filas` devuelve un ítem por
+insumo. En el otro modo este nodo correría una vez por insumo.
+
+```js
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio',
+  'agosto','septiembre','octubre','noviembre','diciembre'];
+const consultorio_id = $('When Executed by Another Workflow').first().json.consultorio_id;
+const hoy = DateTime.now().setZone('America/Argentina/Buenos_Aires');
+
+// El día 1 también se reescribe el mes anterior (por si la última
+// sincronización de ese mes falló).
+const meses = hoy.day === 1 ? [hoy, hoy.minus({ months: 1 })] : [hoy];
+
+return meses.map(m => ({
+  json: {
+    consultorio_id,
+    mes: m.toFormat('yyyy-MM'),
+    pestana: `Movimientos ${MESES[m.month - 1]} ${m.year}`,
+  },
+}));
+```
+
+**Conecta a:** `Crear pestaña del mes`.
+
+**Nodo 6: `Crear pestaña del mes`** (`n8n-nodes-base.googleSheets`, v4.7)
+
+| Campo | Valor |
+|---|---|
+| Resource | Sheet |
+| Operation | Create |
+| Document | la planilla de stock (de la lista) |
+| Title | `={{ $json.pestana }}` |
+| Settings → On Error | **Continue** |
+
+**Por qué On Error → Continue**: salvo la primera vez de cada mes, la pestaña
+ya existe y Google devuelve error. Ese error es lo normal, así que se sigue
+de largo. Como el ítem que sale de acá puede ser el error y no los datos,
+los nodos siguientes leen de `Meses a sincronizar`, no de `$json`.
+**Conecta a:** `Vaciar pestaña del mes`.
+
+**Nodo 7: `Vaciar pestaña del mes`** (`n8n-nodes-base.googleSheets`, v4.7)
+
+| Campo | Valor |
+|---|---|
+| Resource | Sheet |
+| Operation | Clear |
+| Document | la planilla de stock |
+| Sheet | **By Name**: `={{ $('Meses a sincronizar').item.json.pestana }}` |
+| Clear | Whole Sheet |
+
+**Conecta a:** `Consultar movimientos del mes`.
+
+**Nodo 8: `Consultar movimientos del mes`** (`n8n-nodes-base.postgres`, v2.6)
+
+| Campo | Valor |
+|---|---|
+| Operation | Execute Query |
+| Settings → Always Output Data | **activado** |
+
+**Por qué Always Output Data**: un mes sin movimientos devuelve 0 filas y el
+sub-workflow se cortaría acá sin reescribir la pestaña. El nodo 9 ya ignora
+el ítem vacío (patrón `project_bug_alwaysoutputdata_fecha_vacia`).
+
+**Campo: Query**
+```sql
+WITH mov AS (
+  SELECT mv.*, i.nombre AS insumo, i.unidad_consumo,
+         mv.created_at AT TIME ZONE 'America/Argentina/Buenos_Aires' AS local_ts,
+         d.nombre AS dentista
+  FROM movimientos_stock mv
+  JOIN insumos i ON i.id = mv.insumo_id
+  LEFT JOIN clientes d ON d.id = mv.dentista_id
+  WHERE i.consultorio_id = $1
+    AND mv.created_at >= (to_date($2, 'YYYY-MM')::timestamp AT TIME ZONE 'America/Argentina/Buenos_Aires')
+    AND mv.created_at <  ((to_date($2, 'YYYY-MM') + interval '1 month')::timestamp AT TIME ZONE 'America/Argentina/Buenos_Aires')
+),
+-- Descuentos de turnos: una fila por turno, con lo que difiere de la receta
+por_turno AS (
+  SELECT m.turno_id,
+         min(m.local_ts) AS local_ts,
+         min(m.dentista) AS dentista,
+         bool_and(m.confirmado) AS confirmado,
+         string_agg(
+           CASE WHEN -m.cantidad <> COALESCE(r.esperado, 0)
+                THEN m.insumo || ' ' || trim_scale(-m.cantidad) || ' (receta ' || trim_scale(COALESCE(r.esperado, 0)) || ')'
+           END, ', ' ORDER BY m.insumo
+         ) AS cambios
+  FROM mov m
+  JOIN turnos t ON t.id = m.turno_id
+  LEFT JOIN LATERAL (
+    SELECT sum(rc.cantidad) AS esperado
+    FROM recetas_consumo rc
+    WHERE rc.consultorio_id = $1
+      AND rc.insumo_id = m.insumo_id
+      AND (rc.tratamiento_id IS NULL OR rc.tratamiento_id = t.tratamiento_id)
+  ) r ON true
+  WHERE m.tipo = 'consumo' AND m.turno_id IS NOT NULL
+  GROUP BY m.turno_id
+),
+filas AS (
+  SELECT p.local_ts,
+         COALESCE(p.dentista, '—') AS dentista,
+         'Turno '
+           || CASE WHEN t.fecha <> p.local_ts::date THEN to_char(t.fecha, 'DD/MM') || ' ' ELSE '' END
+           || to_char(t.hora_inicio, 'HH24:MI') || ' '
+           || COALESCE(c.nombre, 'paciente') || ' (' || COALESCE(tr.nombre, 'sin tratamiento') || '): '
+           || COALESCE('con cambios — ' || p.cambios, 'receta') AS que_paso,
+         CASE WHEN p.confirmado THEN '—' ELSE 'sin confirmar (descuento automático)' END AS motivo
+  FROM por_turno p
+  JOIN turnos t ON t.id = p.turno_id
+  LEFT JOIN clientes c ON c.id = t.cliente_id
+  LEFT JOIN tratamientos tr ON tr.id = t.tratamiento_id
+  UNION ALL
+  -- Ajustes, compras y recuentos: una fila por insumo
+  SELECT m.local_ts,
+         COALESCE(m.dentista, '—'),
+         initcap(m.tipo) || ': ' || m.insumo || ' '
+           || CASE WHEN m.cantidad > 0 THEN '+' ELSE '−' END
+           || trim_scale(abs(m.cantidad)) || ' '
+           || CASE WHEN abs(m.cantidad) = 1 OR m.unidad_consumo = 'ml' THEN m.unidad_consumo
+                   WHEN m.unidad_consumo ~ '[aeiou]$' THEN m.unidad_consumo || 's'
+                   ELSE m.unidad_consumo || 'es' END,
+         COALESCE(NULLIF(trim(m.nota), ''), '—')
+  FROM mov m
+  WHERE NOT (m.tipo = 'consumo' AND m.turno_id IS NOT NULL)
+)
+SELECT $2 AS mes,
+       to_char(local_ts, 'YYYY-MM-DD') AS dia,
+       to_char(local_ts, 'HH24:MI') AS hora,
+       dentista, que_paso, motivo
+FROM filas
+ORDER BY local_ts DESC
+```
+
+**Campo: Query Replacement**
+```
+={{ [$('Meses a sincronizar').item.json.consultorio_id, $('Meses a sincronizar').item.json.mes] }}
+```
+
+**Detalles de la query**:
+- Los límites del mes se calculan en hora de {{CIUDAD}}: un ajuste del 31/08 a
+  las 20:30 (23:30 UTC) cae en agosto, no en septiembre.
+- Si el turno es de otro día que el descuento (el barrido de las 06:00
+  descuenta los turnos del día anterior), la fila muestra la fecha del turno
+  ("Turno 21/09 15:00 …").
+- La comparación con la receta suma kit base + extras del tratamiento,
+  igual que el cierre. Como en el cierre el ajuste **reemplaza** la cantidad
+  de la receta (regla 8 del prompt de Stock), la cantidad guardada ya es el
+  total usado.
+- El plural de la unidad sale de `unidad_consumo`: par → pares, unidad →
+  unidades, envase → envases, uso → usos; ml queda igual.
+
+**Credencial/servicio:** `Postgres account` (`BxgCJtUlvqAcshZQ`).
+**Conecta a:** `Armar hoja del mes`.
+
+**Nodo 9: `Armar hoja del mes`** (`n8n-nodes-base.code`, modo **Run Once for
+All Items**)
+
+```js
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+// Con Always Output Data, un mes sin movimientos llega como {} → se descarta.
+const filas = $input.all().map(i => i.json).filter(f => f.dia);
+
+return $('Meses a sincronizar').all().map(m => {
+  const values = [];
+  let diaActual = null;
+  // Las filas ya vienen del movimiento más nuevo al más viejo.
+  for (const f of filas.filter(f => f.mes === m.json.mes)) {
+    if (f.dia !== diaActual) {
+      if (diaActual !== null) values.push(['']);
+      const fecha = DateTime.fromISO(f.dia);
+      values.push([`${DIAS[fecha.weekday % 7].toUpperCase()} ${fecha.toFormat('dd/MM')}`]);
+      values.push(['Hora', 'Dentista', 'Qué pasó', 'Motivo']);
+      diaActual = f.dia;
+    }
+    values.push([f.hora, f.dentista, f.que_paso, f.motivo]);
+  }
+  if (values.length === 0) values.push(['Sin movimientos este mes todavía.']);
+  return { json: { pestana: m.json.pestana, values } };
+});
+```
+
+**Por qué recorre `Meses a sincronizar` y no las filas**: así cada mes sale
+con su hoja aunque no tenga movimientos. Si no, un mes vacío quedaría en
+blanco sin ninguna explicación.
+**Conecta a:** `Escribir hoja del mes`.
+
+**Nodo 10: `Escribir hoja del mes`** (`n8n-nodes-base.httpRequest`)
+
+| Campo | Valor |
+|---|---|
+| Method | PUT |
+| URL | `=https://sheets.googleapis.com/v4/spreadsheets/<ID de la planilla>/values/{{ encodeURIComponent("'" + $json.pestana + "'!A1") }}?valueInputOption=RAW` |
+| Authentication | Predefined Credential Type |
+| Credential Type | Google Sheets OAuth2 API → la misma credencial de la planilla |
+| Send Body | activado, **JSON** |
+| JSON | `={{ { values: $json.values } }}` |
+
+**Por qué `RAW`**: con la otra opción (`USER_ENTERED`), Google interpreta el
+contenido: "09:40" pasaría a ser una hora con formato y un texto que empiece
+con "+" o "=" podría tomarse como fórmula. `RAW` guarda el texto tal cual.
+**Conecta a:** nada (fin del sub-workflow).
+
+#### Pruebas del paso 39c
+
+La consulta del nodo 8 ya se probó en la base (sesión 17), sin escribir
+nada: los movimientos de prueba se simularon con un CTE que tapaba la tabla.
+Con los 3 ajustes reales de Dentista A más cierres simulados de los turnos 97
+(receta justa), 99 (anestesia 2 en vez de 1) y 101 (barrido sin confirmar),
+más una compra, un recuento y un ajuste del 31/08:
+- 97 → "Turno 09:00 Dueño (Limpiezas): receta".
+- 99 → "Turno 11:00 Dueño (Extracciones): con cambios — Anestesia (carpule)
+  2 (receta 1)".
+- 101 → "Turno 21/09 15:00 Dueño (Tratamientos de conducto): receta", en el
+  día 22/09 a las 06:00 y con "sin confirmar (descuento automático)".
+- El ajuste del 31/08 quedó afuera de septiembre. Horas en hora de {{CIUDAD}}.
+
+**Cuando Dueño lo arme en n8n:**
+1. Disparar el sub-workflow a mano con `consultorio_id = 1`. Se tiene que
+   crear la pestaña "Movimientos septiembre 2026" con los 3 ajustes de
+   Dentista A (16/09 arriba, 15/09 abajo).
+2. Dispararlo otra vez: tiene que quedar igual, sin duplicar filas (el error
+   de "la pestaña ya existe" se sigue de largo).
+3. Por WhatsApp, un ajuste con motivo ("se me rompieron 2 pares de guantes").
+   Tiene que aparecer arriba de todo, en el día de hoy, con dentista y
+   motivo.
+4. Un cierre de día sobre los turnos 97-101 (sirven hasta el 24/09) con un
+   cambio ("usé 2 anestesias en la extracción"). Tiene que salir una fila
+   por turno y la de la extracción con el cambio. Después Claude restaura la
+   base (movimientos de prueba, stock y estado de los turnos), igual que en
+   la sesión 13.
+
 ### Escalón 3 — listas de compra
 
 40. Cálculo diario de `consumo_diario` y fecha de agotamiento por insumo,
-    tomando el mayor entre histórico y proyección de la agenda (decisión 10).
-41. Generación de la lista el día previo a `dia_compras`, agrupada por
-    proveedor, con `cantidad_sugerida` por la fórmula de la decisión 22.
+    tomando el mayor entre histórico y proyección de la agenda (decisión 10),
+    **por tratamiento** (decisión 31). **Vistas aplicadas y verificadas
+    (sesión 14); falta que la planilla las lea (Dueño, un cambio de query).**
+40b. Estado de compra en la planilla (rojo/naranja/gris, decisión 33). **SQL
+    verificada en la base (sesión 16); falta que Dueño cambie la query, el
+    mapeo y arme el formato condicional en Sheets.** Reemplaza el cambio de
+    query pendiente del paso 40: con pegar esta alcanza para los dos.
+41. Generación de la lista el día previo a `proxima_compra` (decisión 31),
+    agrupada por proveedor, con `cantidad_sugerida` por la fórmula de la
+    decisión 22. **SQL verificada en la base (sesión 14); falta que Dueño arme
+    el sub-workflow y el cron.**
 42. Envío a todos los dentistas del consultorio y pipeline de confirmación por
     excepción: cierra la lista, registra los movimientos de entrada y avisa al
     resto que ya está cargada.
 43. Alerta inmediata para insumos críticos fuera del día fijo (decisión 12).
+
+### Diseño — paso 40 (2026-09-22, sesión 14): vistas de consumo por tratamiento
+
+> Reemplaza un primer diseño de esta misma sesión (columna
+> `consumo_diario_calculado` + promedio de 30 días por insumo) que se descartó
+> antes de construirlo. El porqué está en la decisión 31 y en `-proceso.md`.
+
+**✅ Aplicado en la base y verificado (migración
+`stock_prediccion_por_tratamiento`, 2026-09-22).** Qué incluye la migración:
+
+- `consultorios`: columnas nuevas `fecha_inicio_stock date`, `proxima_compra
+  date` y `dias_entre_compras smallint` (CHECK > 0). Se eliminó
+  `dia_compras` con su CHECK: estaba en `NULL` y ningún flujo la leía.
+- Tabla nueva `ritmo_tratamientos (consultorio_id, tratamiento_id,
+  por_semana)`, con PK en los dos ids. Tiene RLS activado sin políticas y
+  GRANT a `n8n_app`, igual que el resto de las tablas: `n8n_app` tiene
+  `BYPASSRLS`.
+- `listas_compra.motivo`: el CHECK pasó a `'programada','critico'` (antes
+  `'semanal'`, que ya no describe la compra).
+- Vista `ritmo_tratamientos_esperado`: una fila por consultorio y tipo de
+  tratamiento, con `dias_historia`, `agendados_14d`, `atendidos`,
+  `ritmo_historico`, `ritmo_estimado`, `ritmo_agenda`,
+  `esperados_por_semana` y `fuente` (`agenda`/`historico`/`estimado`). Sirve
+  para explicar de dónde sale cada número.
+- Vista `consumo_diario_insumos`: `insumo_id`, `consultorio_id`,
+  `consumo_diario` y `fuente` (`recetas`/`estimado_manual`). Deja afuera el
+  grupo 3 (sin receta y sin estimado).
+- Las dos vistas son `security_invoker`, con REVOKE a `anon`/`authenticated`
+  y SELECT a `n8n_app`. "Hoy" se calcula en hora de {{CIUDAD}}, no con
+  `CURRENT_DATE` (que en esta conexión es UTC).
+- Semilla de prueba en `ritmo_tratamientos`, consultorio 1: limpiezas 5,
+  restauraciones 4, blanqueamientos 2, extracciones 3, y 1 o 2 del resto (20
+  por semana en total). Se reemplaza en el corte.
+
+**Verificación (sesión 14), las tres situaciones, contra la cuenta a mano:**
+
+1. Sin corte (`fecha_inicio_stock` NULL), manda el estimado: guantes 2,857/día
+   (20/7), eyectores 5,714 (kit ×2), anestesia 0,429 (3 extracciones/7), gel
+   0,571 (2 blanqueamientos × 2 ml / 7), hipoclorito 2,857, adhesivo 0,571.
+   Silano (grupo 3) no aparece. ✅
+2. Agenda cargada (10 blanqueamientos extra en los próximos 14 días, dentro de
+   una transacción revertida): blanqueamientos pasan a 5,5/semana con fuente
+   `agenda`, gel a 1,571 y guantes a 3,357 (el kit base también sube). ✅
+3. Más de 28 días de historia (`fecha_inicio_stock` = hoy − 40, turno 97
+   `atendido`, transacción revertida): el estimado deja de contar. Limpiezas
+   con histórico 0,25 contra agenda 0,5 (gana la agenda), extracciones en
+   0. ✅
+
+**Falta (Dueño, en n8n): que la planilla lea la vista.** En el nodo
+`Consultar stock de planilla` (sub-workflow `Sincronizar pantalla de stock`,
+`Cycu3ROINJr965W0`) se reemplaza la query entera por esta. Cambian dos cosas:
+el `LEFT JOIN` a la vista y `c.consumo_diario` en lugar de
+`i.consumo_diario_estimado`. Query Replacement no cambia.
+
+```sql
+SELECT
+  i.nombre AS insumo,
+  concat(i.stock_actual, ' ', i.unidad_consumo) AS stock,
+  CASE WHEN c.consumo_diario > 0
+       THEN floor(i.stock_actual / c.consumo_diario)::int
+       ELSE NULL END AS dias_dura,
+  CASE WHEN c.consumo_diario > 0
+       THEN to_char(CURRENT_DATE + (floor(i.stock_actual / c.consumo_diario) || ' days')::interval, 'DD/MM/YYYY')
+       ELSE '—' END AS fecha_agotamiento,
+  CASE WHEN c.consumo_diario > 0
+            AND (i.stock_actual / c.consumo_diario) <= i.dias_alerta
+       THEN 'Sí' ELSE 'No' END AS en_alerta,
+  COALESCE(p.nombre, '—') AS proveedor,
+  to_char(
+    (SELECT MAX(m.created_at) FROM movimientos_stock m WHERE m.insumo_id = i.id) AT TIME ZONE 'America/Argentina/Buenos_Aires',
+    'DD/MM/YYYY HH24:MI'
+  ) AS ultimo_movimiento
+FROM insumos i
+LEFT JOIN consumo_diario_insumos c ON c.insumo_id = i.id
+LEFT JOIN proveedores p ON p.id = i.proveedor_id
+WHERE i.consultorio_id = $1 AND i.activo
+ORDER BY i.nombre
+```
+
+No lleva nodos nuevos ni cron, porque la vista siempre está al día.
+**Prueba**: disparar el sub-workflow a mano. En la planilla, "Días que dura"
+de guantes tiene que pasar de ~27 (335/12, con el estimado viejo) a ~117
+(335/2,857).
+
+### Diseño de nodos — paso 41 (2026-09-22, sesión 14): generar la lista de compras
+
+**SQL escrita y verificada en la base** (transacción revertida): con compra
+mañana cada 7 días, guantes en 30 y silano en 0, genera 2 listas. Proveedor
+1: 1 caja de guantes. Sin proveedor: 1 frasco de adhesivo y 1 de silano. Da
+igual que la cuenta a mano. Corrida dos veces seguidas, la segunda vence las 2
+listas anteriores y crea 2 nuevas sin chocar con el índice único
+`listas_una_pendiente_uq`.
+
+#### Sub-workflow nuevo: `Generar lista de compra`
+
+**Nodo 1: `When Executed by Another Workflow`**, con un input `consultorio_id`
+(number).
+
+**Nodo 2: `Generar lista`** (Postgres, Execute Query, credencial `Postgres
+account`). Query Replacement: `={{ [$json.consultorio_id] }}`.
+
+```sql
+WITH co AS (
+  SELECT id, proxima_compra, dias_entre_compras, dias_colchon_compra,
+         (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date AS hoy
+  FROM consultorios
+  WHERE id = $1 AND proxima_compra IS NOT NULL AND dias_entre_compras IS NOT NULL
+),
+vencidas AS (
+  UPDATE listas_compra l SET estado = 'vencida'
+  FROM co
+  WHERE l.consultorio_id = co.id AND l.estado = 'pendiente'
+  RETURNING l.id
+),
+calculo AS (
+  SELECT i.id AS insumo_id, i.nombre, i.unidad_compra, i.proveedor_id,
+    CASE
+      WHEN c.consumo_diario IS NULL OR c.consumo_diario = 0 THEN
+        CASE WHEN i.stock_actual <= 0 THEN 1 ELSE 0 END
+      ELSE GREATEST(0, ceil(
+        (c.consumo_diario * (co.dias_entre_compras + co.dias_colchon_compra)
+         - GREATEST(0, i.stock_actual - c.consumo_diario * GREATEST(0, co.proxima_compra - co.hoy)))
+        / i.consumo_por_compra))
+    END AS cantidad_sugerida
+  FROM insumos i
+  CROSS JOIN co
+  LEFT JOIN consumo_diario_insumos c ON c.insumo_id = i.id
+  WHERE i.consultorio_id = co.id AND i.activo
+),
+a_comprar AS (
+  SELECT * FROM calculo WHERE cantidad_sugerida > 0
+),
+listas AS (
+  INSERT INTO listas_compra (consultorio_id, proveedor_id, motivo)
+  SELECT DISTINCT co.id, a.proveedor_id, 'programada'
+  FROM a_comprar a CROSS JOIN co
+  WHERE (SELECT count(*) FROM vencidas) >= 0
+  RETURNING id, proveedor_id
+),
+items AS (
+  INSERT INTO listas_compra_items (lista_id, insumo_id, cantidad_sugerida)
+  SELECT l.id, a.insumo_id, a.cantidad_sugerida
+  FROM a_comprar a
+  JOIN listas l ON l.proveedor_id IS NOT DISTINCT FROM a.proveedor_id
+  RETURNING lista_id, insumo_id, cantidad_sugerida
+)
+SELECT json_build_object(
+  'listas_vencidas', (SELECT count(*) FROM vencidas)::int,
+  'listas', COALESCE((
+    SELECT json_agg(json_build_object(
+      'lista_id', l.id::int,
+      'proveedor', COALESCE(p.nombre, 'Sin proveedor'),
+      'items', (SELECT json_agg(json_build_object(
+                  'insumo', a.nombre,
+                  'cantidad', it.cantidad_sugerida::float8,
+                  'unidad', a.unidad_compra) ORDER BY a.nombre)
+                FROM items it JOIN a_comprar a ON a.insumo_id = it.insumo_id
+                WHERE it.lista_id = l.id)
+    ) ORDER BY p.nombre NULLS LAST)
+    FROM listas l LEFT JOIN proveedores p ON p.id = l.proveedor_id
+  ), '[]'::json)
+) AS resultado
+```
+
+**Por qué cada parte:**
+
+- **Fórmula (decisión 22)**: `stock_al_comprar = stock − consumo × días hasta
+  la compra`; `cobertura = dias_entre_compras + dias_colchon_compra`; se
+  compra lo que falte para cubrirla, en unidad de compra y redondeado hacia
+  arriba. Lo que se agota "un poco más adelante" entra solo, porque la
+  cobertura mira hasta la compra siguiente más el colchón.
+- **Hueco de la línea "Hueco a cubrir en el paso 41"**: un insumo sin consumo
+  calculable (grupo 3, o sin receta ni estimado) entra con 1 unidad solo si
+  está en 0.
+- **Lista vieja sin confirmar**: se marca `vencida` y se genera una nueva con
+  los números de hoy. `WHERE (SELECT count(*) FROM vencidas) >= 0` obliga a
+  Postgres a ejecutar el `UPDATE` antes del `INSERT`; sin eso, el orden de los
+  CTE que escriben no está garantizado y el `INSERT` podría chocar con el
+  índice único de "una pendiente por proveedor".
+- **Sin Code node ni `alwaysOutputData`**: el `SELECT` final es un agregado y
+  devuelve **siempre una fila**, aunque no haya nada que comprar (`listas: []`)
+  o el consultorio no tenga `proxima_compra`. El patrón "sub-workflow sin
+  respuesta" no puede pasar acá.
+- **Solo genera, no manda**: el envío por WhatsApp y la confirmación son el
+  paso 42. El JSON `resultado` ya trae lo que va a necesitar el mensaje
+  (proveedor, insumo, cantidad y unidad).
+
+#### Cron nuevo: `Generar listas de compra` (inactivo hasta el paso 46)
+
+**Nodo 1: `Schedule Trigger`**: todos los días, 09:00 hora {{CIUDAD}}.
+
+**Nodo 2: `Consultorios que compran mañana`** (Postgres, Execute Query):
+
+```sql
+SELECT id::int AS consultorio_id
+FROM consultorios
+WHERE proxima_compra = (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date + 1
+  AND dias_entre_compras IS NOT NULL
+```
+
+**Nodo 3: `Call 'Generar lista de compra'`** (Execute Workflow): en "Workflow
+Inputs", `consultorio_id` = `{{ $json.consultorio_id }}`. Acá sí va una
+expresión, porque el valor sale de la query y no es un literal. Si no hay
+ningún consultorio que compre mañana, el nodo 2 devuelve 0 filas y el flujo
+termina sin hacer nada, que es lo correcto.
+
+**Pendiente para el paso 42**: al confirmar la compra, correr `proxima_compra
+= proxima_compra + dias_entre_compras`. Además hay que decidir qué pasa si
+nadie confirma: si `proxima_compra` queda en el pasado, este cron no vuelve a
+generar ninguna lista.
+
+**Prueba (cuando Dueño lo arme)**: Claude pone en la base `proxima_compra =
+mañana` y `dias_entre_compras = 7` en el consultorio 1, más un stock bajo en
+guantes. Dueño ejecuta el cron a mano, Claude revisa `listas_compra` /
+`listas_compra_items` y después restaura todo (`proxima_compra` en NULL,
+listas de prueba borradas, stock original).
+
+### Diseño — paso 40b (2026-09-23, sesión 16): estado de compra en la planilla
+
+Tres cambios, todos de Dueño: uno en n8n (query), otro en n8n (mapeo) y el
+tercero en Google Sheets (encabezado + formato condicional). Sin nodos nuevos
+ni cron: la sincronización ya corre por cron y después de cada movimiento.
+
+**1. Nodo `Consultar stock de planilla`** (sub-workflow `Sincronizar pantalla
+de stock`, `Cycu3ROINJr965W0`): reemplazar la query entera por esta. Query
+Replacement no cambia (`={{ [$json.consultorio_id] }}`). Ya lee la vista
+`consumo_diario_insumos`, así que el cambio pendiente del paso 40 queda
+incluido.
+
+```sql
+WITH co AS (
+  SELECT id, proxima_compra, dias_entre_compras, dias_colchon_compra,
+         (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date AS hoy
+  FROM consultorios
+  WHERE id = $1
+),
+base AS (
+  SELECT i.id, i.nombre, i.stock_actual, i.unidad_consumo, i.es_critico,
+         i.dias_alerta, i.proveedor_id, c.consumo_diario,
+         co.proxima_compra, co.dias_entre_compras, co.dias_colchon_compra, co.hoy,
+         GREATEST(0, co.proxima_compra - co.hoy) AS dias_hasta_compra
+  FROM insumos i
+  JOIN co ON co.id = i.consultorio_id
+  LEFT JOIN consumo_diario_insumos c ON c.insumo_id = i.id
+  WHERE i.activo
+),
+con_estado AS (
+  SELECT b.*,
+    CASE
+      WHEN b.stock_actual <= 0 THEN 'Comprar ya'
+      WHEN b.consumo_diario IS NULL THEN 'Sin datos'
+      WHEN b.consumo_diario = 0 THEN '—'
+      WHEN b.proxima_compra IS NULL OR b.dias_entre_compras IS NULL THEN
+        CASE WHEN b.stock_actual / b.consumo_diario <= b.dias_alerta
+             THEN 'Sumar a la próxima compra' ELSE '—' END
+      WHEN b.stock_actual <= b.consumo_diario
+             * (b.dias_hasta_compra + CASE WHEN b.es_critico THEN b.dias_colchon_compra ELSE 0 END)
+        THEN 'Comprar ya'
+      WHEN b.consumo_diario * (b.dias_entre_compras + b.dias_colchon_compra)
+             - GREATEST(0, b.stock_actual - b.consumo_diario * b.dias_hasta_compra) > 0
+        THEN CASE WHEN b.proxima_compra < b.hoy
+                  THEN 'Comprar ya' ELSE 'Sumar a la próxima compra' END
+      ELSE '—'
+    END AS estado
+  FROM base b
+)
+SELECT
+  e.nombre AS insumo,
+  concat(e.stock_actual, ' ', e.unidad_consumo) AS stock,
+  CASE WHEN e.consumo_diario > 0
+       THEN floor(e.stock_actual / e.consumo_diario)::int
+       ELSE NULL END AS dias_dura,
+  CASE WHEN e.consumo_diario > 0
+       THEN to_char(e.hoy + floor(e.stock_actual / e.consumo_diario)::int, 'DD/MM/YYYY')
+       ELSE '—' END AS fecha_agotamiento,
+  e.estado,
+  COALESCE(p.nombre, '—') AS proveedor,
+  to_char(
+    (SELECT MAX(m.created_at) FROM movimientos_stock m WHERE m.insumo_id = e.id) AT TIME ZONE 'America/Argentina/Buenos_Aires',
+    'DD/MM/YYYY HH24:MI'
+  ) AS ultimo_movimiento
+FROM con_estado e
+LEFT JOIN proveedores p ON p.id = e.proveedor_id
+ORDER BY CASE e.estado WHEN 'Comprar ya' THEN 1
+                       WHEN 'Sumar a la próxima compra' THEN 2
+                       WHEN 'Sin datos' THEN 3
+                       ELSE 4 END,
+         e.nombre
+```
+
+**Por qué cada parte:**
+
+- **Rojo, primera regla**: stock en 0, tenga o no consumo calculable. Cubre
+  el "falta" del grupo 3 y los 7 insumos que se cargan en cero.
+- **Rojo por fecha**: `stock <= consumo × días hasta la compra` (más el
+  colchón si es crítico). Con `<=` y no `<`: llegar justo en 0 a la mañana
+  del día de compra ya deja sin stock para los turnos de esa mañana.
+- **Naranja**: la misma expresión que `Generar lista` (paso 41), sin el
+  `ceil(… / consumo_por_compra)`, que es > 0 exactamente cuando lo de adentro
+  es > 0. Así planilla y lista no pueden discrepar.
+- **Compra atrasada**: `GREATEST(0, proxima_compra - hoy)` ya la trata como
+  hoy (igual que el paso 41); lo que daría naranja pasa a rojo.
+- **`fecha_agotamiento` con `hoy` de {{CIUDAD}}** en vez de `CURRENT_DATE`, que
+  en esta conexión es UTC (entre las 21:00 y las 00:00 de {{CIUDAD}} daba un
+  día de más).
+- **La columna `en_alerta` desaparece**: la reemplaza `estado`.
+
+**2. Nodo `Escribir filas`**: en el mapeo, cambiar la fila `En alerta` por
+`Estado` con valor `={{ $json.estado }}`. El resto queda igual.
+
+**3. En Google Sheets** (pestaña `Stock`):
+- Renombrar el encabezado de la columna E de `En alerta` a `Estado`.
+- Formato → Formato condicional, rango `A2:G1000`, "La fórmula personalizada
+  es", tres reglas:
+
+| Fórmula | Relleno |
+|---|---|
+| `=$E2="Comprar ya"` | rojo claro |
+| `=$E2="Sumar a la próxima compra"` | naranja claro |
+| `=$E2="Sin datos"` | gris claro |
+
+El `$` antes de la `E` hace que se pinte la fila entera según la columna
+Estado. El formato condicional no se borra cuando el sub-workflow vacía y
+vuelve a escribir las filas, porque vive en la hoja y no en las celdas.
+
+**Prueba (cuando Dueño lo arme)**: ejecutar el sub-workflow a mano. Hoy
+ningún consultorio tiene `proxima_compra`, así que tiene que verse (corrido
+en la base el 09-23): adhesivo de prueba en naranja (4 usos, dura 7 días),
+silano en gris y el resto sin color, en ese orden. Para ver rojo y
+naranja reales, Claude pone `proxima_compra` y stock bajo en la base, Dueño
+ejecuta de nuevo y después Claude restaura todo.
+
+### Guarda de los crons de cierre y barrido (sesión 14, 2026-09-22)
+
+Leído por MCP: `Enviar recuento` ya filtra bien (`JOIN consultorios` +
+`hora_cierre_dia IS NOT NULL`). **`Enviar cierre de día` y `Barrido de turnos
+sin confirmar` no**: su nodo `Dentistas a revisar` filtra por "el consultorio
+tiene insumos activos", que da verdadero desde que existe la semilla. Por eso
+el cierre le escribió a Dentista A el 20 y el 21/09. Se corrigen los dos para usar
+la misma guarda que el resto: `hora_cierre_dia IS NOT NULL`. El barrido la
+comparte porque solo tiene sentido cuando el cierre de día está funcionando.
+
+`Enviar cierre de día` (`1nqFcnLYryrgBMPw`), nodo `Dentistas a revisar`:
+
+```sql
+SELECT d.id::int AS dentista_id,
+       d.nombre  AS dentista_nombre,
+       d.numero  AS telefono,
+       (SELECT h.conversation_id
+          FROM mensajes_historial h
+         WHERE h.telefono = d.numero
+         ORDER BY h.created_at DESC
+         LIMIT 1) AS conversation_id
+FROM clientes d
+JOIN consultorios c ON c.id = d.consultorio_id
+WHERE d.rol = 'dentista'
+  AND c.hora_cierre_dia IS NOT NULL
+ORDER BY d.id
+```
+
+`Barrido de turnos sin confirmar` (`E4G8z2LvH7jl2XnI`), nodo `Dentistas a
+revisar`:
+
+```sql
+SELECT d.id::int AS dentista_id
+FROM clientes d
+JOIN consultorios c ON c.id = d.consultorio_id
+WHERE d.rol = 'dentista'
+  AND c.hora_cierre_dia IS NOT NULL
+ORDER BY d.id
+```
+
+Con `hora_cierre_dia` en `NULL`, los dos devuelven 0 filas y no hacen nada,
+aunque alguien los active por error. **Efecto en las pruebas manuales**:
+disparados a mano, tampoco hacen nada hasta el corte. Para probarlos hay que
+poner `hora_cierre_dia` en un valor dentro de una prueba y volverlo a `NULL`
+después.
 
 ### Preparación y corte (decisión 28)
 
@@ -1799,9 +2840,13 @@ Esos solo se pueden validar después del corte.
 
 **Procedimiento de corte** (pasos 44 a 46)
 
-Se hace de una vez, cuando llegan las respuestas de los dentistas:
+Se hace de una vez, cuando llegan las respuestas de los dentistas, y **justo
+después de una compra de ellos** (decisión 31): así el stock que cargan está
+recién contado.
 
-1. **Fijar la fecha de corte** y avisar que desde ahí los movimientos cuentan.
+1. **Fijar la fecha de corte** y avisar que desde ahí los movimientos cuentan:
+   `consultorios.fecha_inicio_stock` = ese día. Desde ahí la vista
+   `ritmo_tratamientos_esperado` empieza a contar turnos atendidos.
 2. **Purgar lo de prueba**: `DELETE` de `movimientos_stock`,
    `listas_compra_items` y `listas_compra` del consultorio 1, y de
    `turnos_eventos` entero (historial de turnos, plan
@@ -1812,8 +2857,16 @@ Se hace de una vez, cuando llegan las respuestas de los dentistas:
 4. **Insumos**: `UPDATE` de las 8 filas originales (mismos ids), altas de los
    demás, y baja lógica (`activo = false`) de los ficticios extra que se
    sumaron para probar. `stock_actual` pasa a ser lo que hay de verdad.
-5. **Parámetros del consultorio**: cargar `hora_cierre_dia`, `dia_compras`,
-   `frecuencia_recuento` y `dias_colchon_compra` con lo que contesten.
+5. **Parámetros del consultorio**: cargar `hora_cierre_dia`, `proxima_compra`,
+   `dias_entre_compras`, `frecuencia_recuento` y `dias_colchon_compra` con lo
+   que contesten (`dia_compras` ya no existe, decisión 31). **Ritmo**:
+   reemplazar la semilla de prueba de `ritmo_tratamientos` por los "cuántos
+   por semana" reales de cada tratamiento. **Estimado por insumo**: los
+   insumos con receta no lo necesitan para calcular, pero
+   `consumo_diario_estimado` tiene que quedar con algún valor, porque la regla
+   de grupos del paso 36 lee `consumo_diario_estimado IS NULL` como grupo 3
+   (hay/falta). Cargarlo con el valor de `consumo_diario_insumos` del día del
+   corte.
 6. **Recién ahí prender los crons** (poner `hora_cierre_dia` en su valor real).
    Con esto arranca la pausa del paso 37.
 
@@ -1844,6 +2897,8 @@ sabe si vino.
 **Lo que se descartó**: que el sistema pregunte después de cada turno. Son 5 o
 6 mensajes por día, que es exactamente la fricción que la decisión 19 vino a
 evitar y la que hace que un sistema de stock se abandone en la semana cuatro.
+⚠️ **Reemplazado por la decisión 32 (2026-09-23)**: el sistema sí pregunta,
+pero solo por lo que no se avisó y juntando todo en una sola pregunta.
 
 Implementación en el **paso 34b**, que se ejecuta dentro del paso 34.
 
@@ -1869,6 +2924,213 @@ pasivo, no recibe respuestas, y no lleva la lista adentro porque la lista
 cambia y quedaría vieja. Quien recibe la contestación sigue siendo el bot.
 
 Implementación en el **paso 39b**.
+
+### 31. El consumo futuro se predice por tratamiento, no por insumo
+
+*Decidida el 2026-09-22 (sesión 14), a partir de una pregunta de Dueño. Cambia
+cómo se implementa la decisión 10 y el dato de compra de la decisión 22.*
+
+Para cada tipo de tratamiento se estima cuántos se van a hacer por semana, y el
+consumo de cada insumo sale de multiplicar eso por la receta (kit base + extras
+del tratamiento). "El mayor entre agenda e histórico" de la decisión 10 se
+aplica a la **cantidad de tratamientos**, no a los insumos:
+
+```
+agenda     = turnos confirmados de ese tipo en los próximos 14 días / 2   (por semana)
+histórico  = atendidos de ese tipo desde el corte (hasta 28 días), por semana
+estimado   = lo que dijeron los dentistas ("5 limpiezas por semana")
+base       = histórico si ya hay 28 días de historia; si no, el mayor entre histórico y estimado
+esperados  = el mayor entre agenda y base
+consumo_diario(insumo) = Σ tipos esperados / 7 × (receta del tipo + kit base)
+```
+
+Lo calculan dos vistas (`ritmo_tratamientos_esperado` y
+`consumo_diario_insumos`), que siempre están al día y no necesitan cron.
+
+**Por qué por tratamiento**: es como ya se descuenta (decisión 5), es como lo
+piensan los dentistas ("esperamos 3 blanqueamientos"), y cuando se corrige una
+receta la predicción se ajusta en el momento, sin esperar un mes de datos. Un
+promedio por insumo mezclaría todo en un número que nadie sabe explicar.
+
+**Arranque**: después del corte el historial está vacío. Por eso el estimado de
+los dentistas sirve de piso durante los primeros 28 días y después deja de
+contar. Sin ese piso, con 3 días de datos el histórico da una fracción del
+consumo real, el sistema cree que todo dura el triple y las alertas llegan
+tarde. El estimado se pide por tratamiento (9 preguntas) y no por insumo (48):
+para eso alcanza con las recetas. Solo los insumos sin receta mantienen su
+estimado a mano (`consumo_diario_estimado`). Además, **el corte se hace justo
+después de una compra**, para que el stock inicial arranque bien contado.
+
+**Las pérdidas no entran en el promedio** (roto, vencido, recuento que da
+menos). El recuento ya corrige `stock_actual`, y la lista compara contra ese
+stock, así que lo perdido se repone igual. Sumarlo también al consumo lo
+contaría dos veces.
+
+**La compra deja de ser un día fijo de la semana**: `dia_compras` se reemplaza
+por `proxima_compra` (fecha) + `dias_entre_compras`. Dueño no sabe si compran
+semanal, quincenal o mensual, y así funciona con cualquiera de las tres. El
+paso 42, al confirmar la compra, corre `proxima_compra` hacia adelante.
+Impacto en el paso 39b: el evento recurrente de compras pasa a repetirse cada
+`dias_entre_compras` días a partir de `proxima_compra`, en vez de un día de la
+semana.
+
+**Horizonte de agenda fijo en 14 días**: más allá, la agenda está casi vacía y
+no aporta. Es un valor técnico, no una preferencia.
+
+### 32. El sistema pregunta por cada turno 15 minutos después de que termina
+
+*Idea de Dueño y su socio, 2026-09-23. Reemplaza el "lo que se descartó" de la
+decisión 29.*
+
+Si el dentista no avisó nada de un turno, 15 minutos después de la hora de fin
+le llega: *"¿Todo en orden con el turno de las 9:00 (Juan, limpieza)? Si faltó
+o usaste algo de más, decime."* Lo contesta cuando puede. Tres reglas, las dos
+primeras elegidas por Dueño:
+
+- **Cuándo**: `hora_fin` + 15 min, no "cuando empieza el turno siguiente". Si
+  hay un hueco (turno a las 9, el siguiente a las 15), lo agarra libre y con el
+  turno fresco, en vez de cinco horas después y justo cuando entra otro
+  paciente. Con turnos seguidos da casi lo mismo.
+- **Si no contesta, se junta todo en uno**: cada pregunta nueva lista **todos**
+  los turnos del día que siguen sin marcar ("¿Todo en orden con estos
+  turnos?"). Nunca hay dos preguntas abiertas a la vez, y un "todo en orden"
+  cierra los que se preguntaron.
+- **El mensaje de las 20:00 sigue igual**: pasa a ser el repaso de lo que
+  quedó sin contestar. Como ya manda solo lo pendiente, si todo se contestó en
+  el día no manda nada. El barrido de las 06:00 (decisión 8) tampoco cambia.
+
+**Por qué cambió respecto de la 29**: la 29 descartaba preguntar después de
+cada turno por la fricción de 5 o 6 mensajes por día (decisión 19). Esta
+versión la acota por tres lados: pregunta solo por lo que el dentista no avisó
+por su cuenta, se contesta con dos palabras y nunca deja más de una pregunta
+colgada. A cambio, el dato llega el mismo día y con el turno fresco, en vez de
+depender de que a las 20:00 se acuerde de cómo fue el de las 9.
+
+**"Todo en orden" marca solo lo que se preguntó.** Si Dentista A contesta a las
+13:00 una pregunta de las 12:15, se marcan los turnos que ya habían terminado
+a las 12:15, no el que terminó a las 12:30 (ese recibe su propia pregunta).
+Se deriva de los datos, sin tabla nueva (decisión 25): son los pendientes con
+`fecha + hora_fin` anterior a la última pregunta de ese tipo en la
+conversación.
+
+**Riesgo conocido**: la decisión de Dueño del paso 33 descartó un cron cada 15
+minutos porque llenaba la lista de ejecuciones. Acá es inevitable (la pregunta
+tiene que salir cerca de la hora de fin de cada turno), así que se acota: corre
+solo de 08:00 a 21:00 y no guarda las ejecuciones que salen bien. Los envíos
+quedan igual en `mensajes_historial`, y los errores sí se guardan.
+
+Implementación en el **paso 34c**.
+
+### 33. La planilla marca cada insumo con un estado de compra, sin verde
+
+*Idea de Dueño, 2026-09-23. Reemplaza la columna `En alerta` (Sí/No) de los
+pasos 38/39.*
+
+Una columna `Estado` con texto, pintada por formato condicional de Sheets:
+
+| Estado | Cuándo | Ejemplo |
+|---|---|---|
+| **Rojo** · "Comprar ya" | no llega al día de la próxima compra; o está en 0; o la compra ya está atrasada y le falta | 10 pares de guantes, se gastan 3 por día, la compra es en 5 días → duran 3 |
+| **Naranja** · "Sumar a la próxima compra" | llega a la compra, pero no alcanza hasta la siguiente más el colchón | 5 pastas, compra en 3 días, 4 blanqueamientos la semana siguiente → después de la compra queda 1 |
+| **Gris** · "Sin datos" | insumo de hay/falta (grupo 3 de la decisión 26) que todavía hay | silano |
+| Sin color · "—" | el resto | — |
+
+Los **críticos** pasan a rojo antes: no alcanza con que lleguen a la compra,
+tienen que llegar con los días de colchón (`dias_colchon_compra`, 7 por
+defecto) de margen. Ejemplo: anestesia que dura 9 días con la compra en 5 →
+llega, pero sin 7 días de margen → rojo.
+
+**Por qué el rojo es "no llega a la compra" y no una cantidad mínima por
+insumo**: 10 pares de guantes duran 3 días y 10 cartuchos de anestesia un
+mes; un número fijo dice poco y serían 48 valores más para definir y
+mantener. Medido contra la fecha de compra, el rojo significa exactamente "hay
+que salir antes de lo planeado" y se ajusta solo si cambia el ritmo de
+trabajo.
+
+**Por qué el naranja es la misma regla que la lista de compra**: es
+`faltante > 0` de la decisión 22, con el `consumo_diario` de la vista, que ya
+mira la agenda de los próximos 14 días (decisión 31). Lo naranja en la
+planilla es lo que va a aparecer en la lista del día previo a la compra, y no
+puede haber dos reglas que se contradigan. Todo lo rojo también entra en la
+lista.
+
+**Por qué texto además del color**: se entiende aunque alguien no distinga
+colores y permite ordenar la planilla por urgencia (rojo, naranja, gris, sin
+color).
+
+**Sin verde**: "sin color" no dice que está todo bien, solo que no hay que
+hacer nada con ese insumo en esta compra.
+
+**Casos técnicos (decididos por Claude)**:
+- **Compra atrasada** (`proxima_compra` pasó y nadie la confirmó): se toma hoy
+  como día de compra y lo que le falta pasa a rojo, porque la compra ya se
+  debería haber hecho.
+- **Sin fecha de compra cargada** (hoy, antes del corte): no se puede saber si
+  "no llega a la compra", así que se usa la ventana vieja de `dias_alerta`
+  (14 días) y marca **naranja**, no rojo. Rojo solo lo que está en 0.
+
+**Colores descartados, porque ya se resuelven solos o no hay dato**: "ya está
+en la lista" (sigue rojo/naranja hasta que se confirme la compra, y es
+correcto), "fui y no había" (el stock no sube y sigue marcado), vencimientos
+(el sistema no los guarda), "el número puede estar mal" (lo cubren el
+recuento y la pregunta por turno), sobra stock (costos quedaron fuera de esta
+etapa).
+
+Implementación en el **paso 40b**.
+
+### 34. Historial de movimientos: una hoja por mes, dividida por día
+
+*Idea de Dueño, 2026-09-23 (sesión 17).*
+
+La planilla de stock suma una pestaña por mes ("Movimientos septiembre 2026").
+Adentro los movimientos van agrupados por día, del día más reciente al más
+viejo. Cada día tiene su título ("MARTES 23/09") y abajo una fila por
+movimiento, con hora, dentista, qué pasó y motivo:
+
+```
+MARTES 23/09
+Hora  | Dentista | Qué pasó                                          | Motivo
+15:30 | Dentista A   | Recuento: Guantes de nitrilo −6 pares             | —
+14:02 | Lucía    | Compra: Guantes de nitrilo +300 pares             | —
+11:15 | Dentista A   | Ajuste: Guantes de nitrilo −4 pares               | rotura
+
+LUNES 22/09
+06:00 | Dentista A   | Turno 21/09 15:00 Dueño (Conducto): receta        | sin confirmar (descuento automático)
+```
+
+**Por qué**: "Último movimiento" dice cuándo cambió un insumo, pero no quién
+lo cambió, cuánto ni por qué. Cuando una cuenta no da, el error es de la
+persona que cargó el dato (dijo 5 cuando quería decir 4), no del sistema, y
+para encontrarlo hay que ver quién cargó qué. El dato ya se guardaba
+(decisión 6, `movimientos_stock` tiene autor, cantidad, motivo y fecha). Lo
+que faltaba era mostrarlo en un lugar que el consultorio ya abre.
+
+- **Por día primero** (Dueño): es como se busca un error ("¿qué pasó el
+  martes?").
+- **Los descuentos de cada turno van en una sola fila por turno** (Dueño),
+  no una por insumo. Si el turno se descontó tal cual la receta, dice
+  "receta". Si el dentista cambió algo en el cierre, dice qué cambió
+  ("Anestesia (carpule) 2 (receta 1)"), que es justo lo que hay que ver
+  cuando alguien se equivoca. Una fila por insumo daría 50 filas o más en
+  un día de 10 turnos.
+- **Dentro del día, todo junto por hora, con una columna "Dentista"**, sin
+  subdividir por dentista. Con 2 o 3 dentistas, subdividir parte cada día en
+  tablitas de 1 o 2 filas y cuesta más ver el día entero. Para ver solo lo de
+  uno, alcanza con filtrar la columna.
+- **Pestañas en la misma planilla, no un archivo por mes**: el consultorio
+  sigue teniendo un solo link.
+- **El día más nuevo arriba**: casi siempre se entra a mirar los últimos días.
+
+**Lo que se descartó**: un Google Docs por mes. Un documento de texto no se
+puede filtrar por dentista ni por insumo, y pedía una conexión nueva con
+Google más un paso que cree el documento de cada mes. La planilla ya está
+armada y conectada.
+
+**El reconteo sigue siendo opcional**, como hasta ahora (decisión 21). Si un
+recuento corrige el stock, también queda en el historial con la diferencia
+("Recuento: Guantes de nitrilo −6 pares").
+
+Implementación en el **paso 39c**.
 
 ## Verificación de esta etapa
 
@@ -1919,6 +3181,10 @@ Implementación en el **paso 39b**.
 
 - Un ajuste por WhatsApp se ve en la planilla sin esperar al cron.
 - La planilla del consultorio 1 no muestra ningún insumo de otro consultorio.
+- **Estado de compra (paso 40b)**: con `proxima_compra` cargada, todo lo
+  naranja o rojo de la planilla es exactamente lo que `Generar lista` mete en
+  la lista, y nada sin color entra. Un crítico que llega a la compra pero sin
+  los días de colchón sale en rojo.
 
 **Eventos de calendario (paso 39b)**
 
@@ -1935,7 +3201,7 @@ Implementación en el **paso 39b**.
 **Escalón 3**
 
 - Insumo que se agota dentro de su ventana: aparece en la lista del día previo
-  a `dia_compras`, con la cantidad en unidad de compra y redondeada hacia
+  a `proxima_compra`, con la cantidad en unidad de compra y redondeada hacia
   arriba.
 - Insumo del mismo proveedor que se agota un poco más adelante: aparece
   arrastrado en la misma lista.

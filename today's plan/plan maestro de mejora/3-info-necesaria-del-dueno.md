@@ -171,6 +171,17 @@ y 27 de ese plan (insumos medidos en usos, y el chequeo puntual del cierre de
 día). **Sale junto con el bloque de la sección 5 (Tanda única), no por
 separado.**
 
+**Actualizado el 2026-09-22 (decisión 31 de `control-de-stock.md`)**:
+
+- La pregunta 6 pasa de "cuánto dura cada insumo" a "cuántos de cada
+  tratamiento hacen por semana".
+- La pregunta 7 pasa de "qué día de la semana compran" a "cada cuánto y
+  cuándo es la próxima".
+- Se agrega un aviso al final: el sistema arranca después de una compra, y el
+  primer mes puede equivocarse.
+
+Dueño la manda **esta semana**.
+
 > Gracias por la lista, ya la estoy cargando. Para que el sistema pueda hacer
 > las cuentas solo me faltan estas cosas. Si en alguna la respuesta es
 > "depende" o "no sé", decímelo así, no pasa nada.
@@ -211,16 +222,21 @@ separado.**
 >    blanqueamiento). Esto es lo que le permite al sistema descontar solo.
 > 5. **¿Cuáles son los que si faltan no pueden atender?** Esos avisan al toque,
 >    sin esperar al día de compras.
-> 6. **¿Cuánto les dura cada uno, a ojo?** ("una caja de guantes nos dura como
->    tres semanas"). Solo de los que se cuentan por unidad (bloque A); los del
->    bloque B ya lo cubre la pregunta 2. Es para arrancar, después el sistema
->    lo va ajustando con el consumo real.
+> 6. **¿Cuántos de cada tratamiento hacen por semana, más o menos, entre los
+>    dos?** Limpiezas, arreglos, blanqueamientos, extracciones, muelas de
+>    juicio, coronas e incrustaciones, prótesis, conductos y placas de
+>    bruxismo. Con eso y lo de la pregunta 4 el sistema calcula solo cuánto se
+>    gasta de cada cosa. Es para arrancar: después se va ajustando con lo que
+>    atienden de verdad. Si hay algo que usan **por fuera de los turnos** (que
+>    no entra en ningún tratamiento), díganme cuánto les dura a ojo ("una
+>    caja nos dura como tres semanas").
 >
 > **E. Compras**
 >
-> 7. **¿Dónde compran cada cosa** — un solo lugar o varios? **¿Qué día de la
->    semana** salen a comprar? Y **Dentista A y Dentista B, ¿salen a comprar juntos**
->    o hay uno que compra por los dos?
+> 7. **¿Dónde compran cada cosa** — un solo lugar o varios? **¿Cada cuánto
+>    salen a comprar** (cada semana, cada 15 días, una vez por mes) **y cuándo
+>    es la próxima vez?** Y **Dentista A y Dentista B, ¿salen a comprar juntos** o
+>    hay uno que compra por los dos?
 > 8. Cuando salen a comprar, **¿prefieren llevarse justo lo que dura hasta la
 >    compra siguiente, o un poco de más** por las dudas? Si es de más,
 >    ¿cuántos días de margen? Por default lo dejamos en una semana.
@@ -261,6 +277,11 @@ separado.**
 >   "me pasé, lo necesito ya".
 > - Cuando haya que comprar les escribe a los dos del consultorio, pero la
 >   compra se registra una sola vez: el primero que confirma cierra la lista.
+> - **El sistema arranca justo después de una compra de ustedes**, así el
+>   stock empieza bien contado. El primer mes las cuentas se basan en lo que
+>   me digan en la pregunta 6, así que puede equivocarse un poco (sugerir de
+>   más o de menos). Después se ajusta solo con lo que atienden de verdad. Si
+>   ven algo raro en la lista, díganmelo.
 
 ## 4. Confirmación de completitud de la spec
 

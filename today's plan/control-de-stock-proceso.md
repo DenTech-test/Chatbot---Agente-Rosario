@@ -634,3 +634,295 @@ solo destinatario sería un punto de falla nuevo que la decisión 25 (todo
 derivado de los datos, nada de tablas de sesión) ya evita en el resto de la
 etapa. No es una pregunta con trade-off de gustos: mandarlo a uno solo no
 tiene ninguna ventaja real sobre mandarlo a los dos.
+
+### Diseño de nodos — pasos 38 y 39 (2026-09-22, sesión 12)
+
+Sesión de diseño pura, nada tocado en n8n. Se arrancó leyendo `REFERENCES.md`
+(una sola vez, regla del paso 2 del flujo de construcción nueva) — no aportó
+nada específico de Google Sheets, solo confirmó de nuevo el patrón `On Error →
+Continue` para cadenas best-effort y la advertencia de Google Calendar
+(distinta credencial, mismo problema de expiración en modo Testing).
+
+**Nodo Google Sheets confirmado con `get_node`** (`nodes-base.googleSheets`,
+v4.7): tiene operación `Clear` (borra un rango) y `Append Row`, que es lo que
+arma el patrón "vaciar y reescribir" para una vista espejo de solo lectura —
+no hay un bug conocido como el de `googleCalendar` v1.3, así que se usa el
+nodo nativo (no `HTTP Request`).
+
+**Se leyó el estado real de los 4 workflows que ya escriben `movimientos_stock`**
+(`n8n_get_workflow`, modo `structure`, de solo lectura) para saber
+exactamente de qué nodo colgar la rama nueva sin tocar la respuesta real:
+
+- `Stock` (`p3z8kXAtFMURi26C`): confirma que las 5 tools ya están colgadas del
+  mismo `AI Agent` — no hace falta tocar este workflow para la planilla, el
+  enganche va en los sub-workflows que llaman, no acá.
+- `Ajustar stock` (`EDgQdsBlFBtw5kWW`): la escritura real termina en
+  `Actualizar stock_actual` → `Respuesta ok`. La rama nueva cuelga de
+  `Actualizar stock_actual`, en paralelo.
+- `Registrar cierre de día` (`fsXcGxrDrZO6IbQS`): termina en `Registrar cierre`
+  → `Armar respuesta`. Misma lógica, la rama cuelga de `Registrar cierre`.
+- `Registrar recuento` (`dMjF0o2XoLA8Ykgn`): termina en `Execute a SQL query`
+  → `Armar respuesta`. Misma lógica.
+
+**Por qué no se le pasa `consultorio_id` como input al sub-workflow nuevo**:
+se evaluó pasarlo desde cada uno de los tres llamadores (consistente con el
+patrón que ya usa `Detectar próximo turno en riesgo` en el plan de duración
+custom, que si recibe inputs). Se descartó por dos motivos que no son trade-off
+de gustos: (1) `Ajustar stock` resuelve el insumo por nombre en
+`Buscar insumo` y no siempre tiene el `consultorio_id` a mano en ese punto sin
+agregar una columna al `SELECT` existente; (2) la decisión 24 ya fijó el
+alcance de **toda** esta etapa a un solo consultorio, así que hardcodear
+`consultorio_id = 1` en la query del sub-workflow no pierde generalidad real
+hoy — es una línea para cambiar el día que exista un segundo consultorio con
+datos reales, no una limitación escondida.
+
+**Por qué el cálculo va en SQL (`CASE`/`to_char`) y no en un Code node**: se
+comparó contra el patrón ya usado en `Calcular hora_fin` (plan de duración
+custom, Code node con funciones JS de conversión) y se prefirió SQL acá porque
+no hay ninguna lógica que dependa de datos de otro nodo (`$('Otro nodo')`) —
+todo sale de la misma fila de `insumos`/`movimientos_stock`, así que una sola
+query resuelve todo sin un nodo intermedio. Menos nodos, mismo resultado.
+
+**Por qué la fórmula usa `consumo_diario_estimado` y no
+`max(histórico, proyección de agenda)` de la decisión 10**: esa fórmula
+completa es del paso 40 (escalón 3, todavía sin construir) y su propósito es
+calcular *cuánto comprar* con precisión. La planilla solo necesita *mostrar*
+una fecha aproximada — usar la estimación cruda que ya cargan los dentistas
+evita bloquear el paso 38 hasta que exista el paso 40, y cuando el paso 40
+esté, cambiar la fuente de esa columna es un `JOIN`/alias nuevo en la misma
+query, no un rediseño.
+
+**Corrección real al construirlo en n8n (2026-09-22)**: el diseño original
+decía "el trigger no necesita inputs" — estaba mal. n8n valida que
+`executeWorkflowTrigger` tenga al menos 1 campo ("At least 1 field is
+required"), lo descubrió Dueño al conectar el nodo `Call` desde el cron y
+tirarle ese error. Dos opciones sobre la mesa: (a) agregar un campo cualquiera
+sin usar solo para cumplir la validación, (b) usar ese campo obligatorio para
+algo real. Se eligió (b): `consultorio_id` pasa a ser el input, y la query
+cambia el `WHERE i.consultorio_id = 1` hardcodeado por `= $1` con Query
+Replacement `[$json.consultorio_id]`. No es una decisión con trade-off — la
+opción (a) dejaba un campo muerto en el trigger sin ninguna ventaja sobre
+usar el mismo campo para sacar el hardcode. Los 4 llamadores (el cron y los 3
+enganches) le pasan `1` como literal tipeado en "Workflow Inputs", no una
+expresión — sigue siendo Fase A, un solo consultorio real (decisión 24), así
+que no hay de dónde leer el valor dinámicamente todavía.
+
+**También se encontró, al leer el nodo real por MCP, que el `Clear sheet`
+quedó con `range: "Stock!B:H"`** (sin acotar filas) en vez de `Stock!B3:H`
+— hubiera borrado la fila 2 de encabezados en cada sincronización. Corregido
+en la instrucción a Dueño, no en el archivo del plan (ese ya decía `B3:H`
+desde el diseño original; el desvío fue solo en lo que quedó armado en n8n).
+
+**Bug real de diseño encontrado al revisar el Bloque 4 ya armado (2026-09-22):**
+el plan original decía "rama en paralelo" para enganchar `Call 'Sincronizar
+planilla de stock'` en los 3 workflows que escriben `movimientos_stock`. Dueño
+lo armó en serie (después del nodo de respuesta) porque es lo natural al
+arrastrar una conexión en el canvas — y ahí se notó que "en paralelo" tampoco
+hubiera sido seguro: `get_node` sobre `nodes-langchain.toolWorkflow` (el nodo
+que usa el agente "Stock" para llamar a estos 3 sub-workflows) documenta
+textual "look in the last node for the response". Con dos ramas terminales
+(la de respuesta real y la de Sheets) no hay garantía de cuál ejecuta última
+— depende del orden interno de conexiones de n8n, que no es algo que Dueño
+pueda ver ni controlar de forma confiable en la UI. La única forma de que el
+"último nodo" sea siempre el correcto es que **no haya dos ramas terminales**:
+una sola cadena lineal, con el nodo de Sheets **en el medio**, antes de la
+respuesta real — así el último nodo ejecutado es, siempre, el de la respuesta
+real, sin importar cuánto tarde Sheets.
+
+**Por qué hace falta tocar además el nodo de respuesta (`Respuesta ok`/`Armar
+respuesta`)**: los tres ya estaban escritos asumiendo que el nodo Postgres
+era el que los alimentaba directo (`$json.stock_actual`, `$input.first()`).
+Insertar cualquier nodo en el medio de esa cadena cambia a qué apunta
+`$json`/`$input` — se vuelve el nodo de Sheets, no el Postgres. El fix
+(nombrar el nodo Postgres explícitamente con `$('nombre del nodo')`) es el
+mismo patrón que ya usa el resto del proyecto cuando necesita un dato de un
+nodo que no es el inmediato anterior (ej. `Evaluar coincidencias` referenciado
+por nombre desde `Respuesta ok` ya en el diseño original de `Ajustar stock`).
+
+### Diseño de nodos — paso 40 (2026-09-22, sesión 14)
+
+Arranqué la sesión leyendo el handoff (`pickup/handoff/latest.md`), que decía
+"paso 38/39 sin terminar de probar" (texto de la sesión 12). Al buscar "paso
+38"/"paso 39" en `control-de-stock.md` apareció una sección "Pruebas del paso
+38/39 (sesión 13) — ✅ CERRADO" con 4 pruebas y ejecuciones reales (9036 a
+9074) que el handoff nunca reflejó. Confirmado con `git diff --stat`: los tres
+archivos (`latest.md`, `control-de-stock.md`, `control-de-stock-proceso.md`)
+tenían cambios sin commitear desde la sesión 12, y el diff de
+`control-de-stock.md` incluía tanto el diseño de la sesión 12 como las
+pruebas de la sesión 13 — la sesión 13 hizo el trabajo pero se cortó antes de
+actualizar el handoff. Corregido `latest.md` (ver su nota de sesión 14) antes
+de seguir.
+
+**Reconstrucción del esquema relevante para el paso 40**, leyendo las
+secciones ya escritas de `control-de-stock.md` (no hizo falta MCP, el DDL ya
+está documentado): `insumos` (`consumo_diario_estimado`, `dias_alerta`,
+`consumo_por_compra`), `recetas_consumo` (kit base con `tratamiento_id NULL`
++ extras por tratamiento, dos índices únicos parciales), `movimientos_stock`
+(`tipo IN ('consumo','compra','ajuste','recuento')`, índice
+`(insumo_id, created_at DESC)` ya cubre la ventana histórica sin agregar
+ninguno), y el `CHECK` real de `turnos.estado` (confirmado por MCP el
+2026-09-14, documentado en la sección de `listas_compra`/`turnos`):
+`confirmado, cancelado, reagendado, error, atendido, ausente`. La definición
+de los 3 grupos (paso 36: `unidad_consumo='uso'` → grupo 2,
+`consumo_diario_estimado IS NULL` → grupo 3, resto → grupo 1) confirma que el
+filtro correcto para este cálculo es `consumo_diario_estimado IS NOT NULL`
+(grupos 1 y 2 — grupo 3 no tiene ninguna columna numérica que actualizar).
+
+**Alternativa descartada: cron nuevo en vez de sumarlo al cron del paso
+38/39.** Se comparó contra el patrón que ya usa cada paso de esta etapa (un
+cron por paso: `Enviar cierre de día`, `Barrido de turnos sin confirmar`,
+`Enviar recuento`, `Actualizar planilla stock`). La diferencia acá es que el
+paso 40 no tiene ningún destinatario ni mensaje propio — es un cálculo que
+solo existe para alimentar a otro paso (el 38 hoy, el 41 después), así que no
+hay una "acción" independiente que justifique un cron aparte, y separarlo
+introduce un problema de orden que no tiene ninguna ventaja a cambio
+(¿corre antes o después de `Actualizar planilla stock`? si corre después, la
+planilla del día muestra el número de ayer). Plegarlo como primer nodo del
+mismo cron elimina el problema de raíz.
+
+**Por qué la proyección de agenda no filtra por `consultorio_id` de
+`recetas_consumo` directo, sino a través de `clientes`:** `turnos` no tiene
+columna `consultorio_id` propia (confirmado en la sección de `consultorios`
+del plan: es `clientes.consultorio_id` el que existe, y el dentista de un
+turno es una fila de `clientes` vía `dentista_id`) — mismo join que ya usa
+`movimientos_stock.dentista_id REFERENCES clientes(id)`. El join a
+`recetas_consumo` sale de ahí: `c.consultorio_id`, no de un `consultorio_id`
+inexistente en `turnos`.
+
+**No se corrió ningún MCP de n8n en esta sesión** (fuera del `git diff`
+inicial): todo el diseño salió de lo ya documentado en `control-de-stock.md`.
+Falta, para la próxima sesión, verificar con `n8n_get_workflow` (modo
+`structure`) el estado real de `Sincronizar planilla de stock` antes de que
+Dueño agregue el nodo nuevo, mismo patrón de verificación que se usó para el
+paso 38/39.
+
+**Actualización, misma sesión: ese diseño se descartó antes de construirlo.**
+Lo de arriba queda como registro. El diseño vigente es la decisión 31 y la
+sección "Diseño — paso 40" de `control-de-stock.md`. Qué pasó:
+
+1. **Error en el arranque, encontrado al revisar el diseño con Dueño.** El
+   corte borra `movimientos_stock`, así que el día 1 real no hay historia.
+   Con `suma de 30 días / 30`, al día 3 el promedio da una décima parte del
+   consumo real. Encima, al no ser `NULL`, ganaba sobre el estimado a mano:
+   el sistema creería que todo dura varias veces más y avisaría tarde, justo
+   al arrancar con datos reales.
+2. **Dueño preguntó por qué el consumo iba "por día" si el gasto se mide
+   por tratamiento.** Tenía razón en el fondo: el promedio por insumo mezcla
+   en un número todo lo que ya separan las recetas. Contar tratamientos
+   esperados y multiplicar por la receta da el mismo resultado cuando los
+   datos son buenos. Pero se explica en el idioma de los dentistas, se ajusta
+   en el momento cuando cambia una receta, y el estimado se pide en 9
+   preguntas (tratamientos) en vez de 48 (insumos).
+3. **Columna recalculada → vista.** La columna necesitaba un nodo que la
+   recalculara y quedaba atada al sub-workflow de la planilla, que la
+   decisión 13 prevé poder sacar si nadie la usa. La vista siempre está al
+   día, la leen la planilla, el paso 41 y el 43 por igual, y sigue la
+   decisión 25 (derivar de los datos, no guardar).
+4. **Decisiones de Dueño en la conversación**: el estimado de los dentistas
+   como piso el primer mes, hacer el corte justo después de una compra, no
+   saber la frecuencia de compra (→ `proxima_compra` + `dias_entre_compras`
+   en lugar de `dia_compras`) y mandar la tanda esta semana. Pérdidas fuera
+   del promedio: lo decidí yo, porque contarlas en el promedio y también en
+   el stock corregido por el recuento las duplicaría.
+
+**Verificaciones hechas (Supabase, `execute_sql`, todo lo que escribe dentro
+de `BEGIN … ROLLBACK`):**
+
+- `tratamientos` no tiene `consultorio_id` (9 filas, comunes a todos), así que
+  el ritmo necesita tabla propia por consultorio.
+- `grep dia_compras` en los JSON del repo: sin resultados. Las queries de los
+  crons leídas por MCP tampoco la usan, así que se podía borrar.
+- Convención de permisos: todas las tablas tienen RLS activado sin políticas,
+  y `n8n_app` tiene `rolbypassrls = true`. La tabla nueva sigue lo mismo.
+- Las tres situaciones de la vista y las dos corridas del paso 41 (números en
+  `control-de-stock.md`). Después de cada prueba se confirmó que la base quedó
+  igual (0 listas, stock original, `proxima_compra` NULL, turno 97
+  `confirmado`, máximo id de turnos 101).
+- **Orden de los CTE que escriben**: Postgres no garantiza en qué orden corren
+  un `UPDATE` y un `INSERT` en CTEs del mismo statement. Si el `INSERT`
+  corriera primero, chocaría con `listas_una_pendiente_uq`. Referenciar
+  `vencidas` dentro del `INSERT` (`WHERE (SELECT count(*) FROM vencidas) >=
+  0`) lo obliga a terminarse antes. Confirmado con dos corridas seguidas: la
+  segunda venció 2 listas y creó 2, sin error.
+
+**Limpieza**: turnos 97-101 re-fechados a 2026-09-21 (`modificado_por =
+'sistema'`). Guardas de los crons leídas por MCP: `Enviar recuento` ya estaba
+bien, y `Enviar cierre de día` y `Barrido` filtraban por insumos activos (SQL
+corregido en `control-de-stock.md`).
+
+## Decisión 32 / paso 34c (2026-09-23, sesión 15)
+
+- Workflows reales leídos por n8n-mcp (`n8n_get_workflow`): `Consultar turnos
+  pendientes de cierre` (`JJPA73cGR1wTesUs`, versión activa) y `Enviar cierre
+  de día` (`1nqFcnLYryrgBMPw`), para que el cron nuevo sea una copia con 3
+  nodos cambiados y la columna `preguntado` se sume a la query real.
+- Columnas de `turnos` y `mensajes_historial` confirmadas por
+  `information_schema` (Supabase, `execute_sql`).
+- Ventana de disparo probada con horas simuladas (VALUES) sobre los turnos
+  97-101: cada turno cae en una sola corrida de 15 min.
+- `preguntado` probado con un mensaje simulado en un CTE, sin escribir en
+  `mensajes_historial`. `EXPLAIN` de las dos queries finales con `now()`.
+- Choque con el paso 33 (cron de 15 min descartado por ruido en las
+  ejecuciones) encontrado releyendo el paso 33, resuelto con horario 8-21 y
+  "Save successful production executions: Do not save".
+- Riesgo del "sí" a secas en el Asesor encontrado releyendo su pipeline 7
+  (`prompt-asesor-dentista.md`): el Asesor también pide confirmaciones propias.
+
+## Decisión 33 / paso 40b (2026-09-23, sesión 16)
+
+- Estado actual de la planilla leído en `control-de-stock.md` (query de los
+  pasos 38/39 y la versión del paso 40 con la vista): `En alerta` era
+  `stock / consumo <= dias_alerta`, sin mirar `proxima_compra`.
+- Definición de la vista `consumo_diario_insumos` leída con
+  `pg_get_viewdef`: el grupo 3 no tiene fila en la vista (así se detecta el
+  "Sin datos"), y `consumo_diario` ya incluye la agenda a 14 días.
+- Columnas de `consultorios` e `insumos` confirmadas por `information_schema`.
+  Hoy los dos consultorios tienen `proxima_compra` y `dias_entre_compras` en
+  NULL.
+- El naranja se escribió copiando la expresión de `Generar lista` (paso 41)
+  para que no puedan discrepar.
+- **Prueba sin escribir en la base**: el MCP `supabase` local es de solo
+  lectura (`cannot execute UPDATE in a read-only transaction`), así que en vez
+  de `BEGIN … ROLLBACK` se simularon los escenarios dentro de la query (CTE
+  `VALUES` que pisa `proxima_compra` y el stock). Tres escenarios × 10
+  insumos, con la cantidad del paso 41 calculada al lado:
+  - Compra en 5 días: guantes 10 (crítico) y adhesivo 0 → rojo; barbijos 30
+    (crítico, llega pero sin colchón) → rojo; campos 50 y gel 5 → naranja;
+    silano → gris. Todo rojo/naranja tiene cantidad > 0 en la lista y todo lo
+    sin color tiene 0.
+  - Compra atrasada 2 días: gel pasa de naranja a rojo; campos 50 queda sin
+    color (con hoy como día de compra le alcanza).
+  - Sin fecha de compra: regla vieja de 14 días → naranja; rojo solo lo que
+    está en 0.
+- Query final corrida tal cual contra los datos actuales del consultorio 1:
+  adhesivo de prueba naranja (dura 7 días), silano gris y el resto sin color.
+- `fecha_agotamiento` pasó de `CURRENT_DATE` (UTC en esta conexión) a `hoy` de
+  {{CIUDAD}}, que ya se calculaba en el CTE.
+
+## Decisión 34 / paso 39c (2026-09-23, sesión 17)
+
+- Que el historial ya existía: decisión 6 y esquema de `movimientos_stock` en
+  `control-de-stock.md`, más una consulta a Supabase (`execute_sql`) que
+  mostró los 3 ajustes reales de Dentista A con autor y nota.
+- Forma de la hoja (por día, una fila por turno): preguntada a Dueño en la
+  conversación (texto y `AskUserQuestion` con vista previa de cada opción).
+  Todo junto por hora sin subdividir por dentista, pestañas en la misma
+  planilla y día más nuevo arriba: decididos sin preguntar (sin trade-off
+  real).
+- Nodo de Google Sheets v4.7 revisado con n8n-mcp (`get_node`,
+  `search_properties`): tiene `Sheet → Create` (con `title`) y `Sheet → Clear`
+  (`wholeSheet`), pero `Append Row` escribe por encabezados, así que la
+  escritura de la tabla va por HTTP Request con credencial predefinida
+  (`nodeCredentialType` confirmado en el nodo HTTP).
+- Columnas de `turnos`, `recetas_consumo` e `insumos` por `information_schema`.
+  Unidades reales de `unidad_consumo` (ml, envase, uso, unidad, par)
+  consultadas para armar el plural.
+- Query probada sin escribir en la base: un CTE llamado `movimientos_stock`
+  tapa la tabla real y le suma cierres simulados de los turnos 97/99/101, una
+  compra, un recuento y un ajuste del 31/08 (para probar el límite del mes en
+  hora de {{CIUDAD}}).
+- Idea descartada en el camino: sumar al prompt de Stock una regla para
+  "pares" de guantes. Consultando `unidad_consumo` apareció que los guantes
+  ya se cuentan por par, y el prompt (regla 4 y pipeline 2, paso 3) ya
+  confirma el cambio con la unidad antes de ajustar ("¿te resto 5 pares de
+  guantes…?").

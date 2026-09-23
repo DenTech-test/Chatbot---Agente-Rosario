@@ -258,7 +258,7 @@ cancelar, reprogramar), distinguiendo entre pacientes y dentistas. Ver
 | `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
 | `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (paso 4 del flujo de trabajo de arriba) |
 | `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
-| `pickup/handoff/latest.md` | Estado de continuidad entre sesiones (Dueño + Claude). Arranca con un bloque "RETOMAR AQUÍ" con el estado vigente y el próximo paso; debajo, las entradas de las últimas sesiones | Al empezar (leer) y terminar (escribir) sesión |
+| `pickup/handoff/latest.md` | Bitácora de continuidad entre sesiones (Dueño + cualquier agente): qué está hecho, qué falta y por dónde seguir. **No contiene planes**: cada pendiente apunta al archivo y la sección del plan donde está el detalle (ver "Pickup/Handoff" abajo). Arranca con un bloque "RETOMAR AQUÍ"; debajo, las entradas de las últimas sesiones | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (escribir) sesión |
 | `pickup/handoff/archivo/` | Entradas viejas de `latest.md`, ya cerradas (hoy: `handoff-hasta-2026-09-19.md`, del 2026-07-26 al 2026-09-16, ~3800 líneas). Lo que valía de cada una ya vive en planes, notas de nodo, prompts y memoria | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Al escribir una entrada nueva, si `latest.md` pasa de ~500 líneas, mover las entradas más viejas a un archivo nuevo acá (nombre con la fecha de corte) |
 | `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Flujo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando el paso 6 del flujo de feature nueva está 100% completo (flow + notas de nodo + node list + índice actualizados), y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` (ver paso 7) |
 | `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (ver paso 7 del "Flujo de trabajo") |
@@ -401,11 +401,31 @@ activo" — no reintentar en loop ni bloquear el resto de la tarea por eso.
 
 ## Pickup/Handoff
 
+**Qué es el handoff**: una bitácora, no un plan. Dice qué está hecho, qué
+falta y por dónde seguir, como una lista de tareas que alguien le pasa a otro
+("esto ya está, esto falta, seguí por acá"). **Los planes viven en los
+planes** (`today's plan/`): el diseño, la SQL, los nodos, el código y las
+pruebas nunca se copian al handoff. Así cualquier agente (Claude, Codex u
+otro) llega al plan correcto con una sola instrucción de Dueño: *"leé el
+handoff y sigamos"*. Dueño no va a nombrar el plan.
+
 - Al empezar sesión: leer `pickup/handoff/latest.md` si existe, e informar
-  brevemente el estado antes de actuar.
+  brevemente el estado antes de actuar. **Para cada pendiente, abrir el
+  archivo y la sección que indica el handoff y trabajar desde ahí**, no desde
+  el resumen del handoff.
 - Al terminar sesión (si Dueño lo pide o la sesión cierra un tramo de
-  trabajo): reescribir `pickup/handoff/latest.md` con Hecho / Pendiente /
-  Decisiones abiertas / Próximo paso.
+  trabajo): actualizar el bloque "RETOMAR AQUÍ" de `pickup/handoff/latest.md`
+  con:
+  - **Hecho**: qué se cerró, en una o dos líneas por ítem, con el paso del
+    plan al que corresponde.
+  - **Falta**: una tabla "qué falta → dónde leerlo" con el archivo, el
+    encabezado de la sección tal como está en el plan (verificado con una
+    búsqueda, para que se encuentre copiándolo) y la línea aproximada.
+  - **Por dónde seguir**: el próximo paso concreto, o qué preguntarle a Dueño
+    si hay más de un camino.
+  - **Decisiones abiertas**, si las hay, también con su puntero al plan.
+- Nunca escribir en el handoff "no hace falta leer nada más allá de este
+  bloque": el handoff es el índice, el detalle está en el plan.
 
 ## Plan del día
 
