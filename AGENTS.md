@@ -420,7 +420,9 @@ handoff y sigamos"*. Dueño no va a nombrar el plan.
     plan al que corresponde.
   - **Falta**: una tabla "qué falta → dónde leerlo" con el archivo, el
     encabezado de la sección tal como está en el plan (verificado con una
-    búsqueda, para que se encuentre copiándolo) y la línea aproximada.
+    búsqueda, para que se encuentre copiándolo). Sin números de línea: el
+    plan crece y quedan desactualizados enseguida; el encabezado se encuentra
+    siempre buscándolo.
   - **Por dónde seguir**: el próximo paso concreto, o qué preguntarle a Dueño
     si hay más de un camino.
   - **Decisiones abiertas**, si las hay, también con su puntero al plan.
