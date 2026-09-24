@@ -1,4 +1,4 @@
-# Nodo 19: Loop Over Items
+# Nodo 14: Loop Over Items
 
 - **ID en n8n**: `43abc2ae-149c-4d4c-9a98-8c1493abf397`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -38,3 +38,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 19 a 14, sin cambios de contenido.

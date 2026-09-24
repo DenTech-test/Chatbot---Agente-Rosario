@@ -1,4 +1,4 @@
-# Nodo 07: Buscar conversación vigente
+# Nodo 06: Buscar conversación vigente
 
 - **ID en n8n**: `c43ab9b7-940e-4be6-88ae-1c5a8b859c0e`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
@@ -26,11 +26,11 @@
 
 - **Comportamiento**: Devuelve un array `payload` de conversaciones del contacto, cada una con `id` (el `conversation_id` real) y `last_activity_at` (timestamp Unix).
 
-- **Salidas**: `{ payload: [{ id, last_activity_at, ... }] }` → a `Call 'Renegociación de turno'`, que ordena por `last_activity_at` descendente y toma la primera.
+- **Salidas**: `{ payload: [{ id, last_activity_at, ... }] }` → a `Guardar conversation_id en renegociación`, que ordena por `last_activity_at` descendente y toma la primera (misma expresión de ordenamiento que usa después `Call 'Renegociación de turno'`).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Buscar contacto en Chatwoot`.
-  - Nodo(s) siguiente(s): `Call 'Renegociación de turno'`.
+  - Nodo(s) siguiente(s): `Guardar conversation_id en renegociación` (desde el 2026-09-08; antes iba directo a `Call 'Renegociación de turno'`).
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -39,3 +39,5 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado y probado (paso 3 del plan).
+  - 2026-09-08 (`renegociacion-vencida.md`): se intercaló `Guardar conversation_id en renegociación` entre este nodo y `Call 'Renegociación de turno'` — antes conectaban directo.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 07 a 06, conexión de salida corregida.

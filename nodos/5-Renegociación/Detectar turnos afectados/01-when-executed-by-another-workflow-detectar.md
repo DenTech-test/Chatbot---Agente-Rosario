@@ -1,4 +1,4 @@
-# Nodo 02: When Executed by Another Workflow
+# Nodo 01: When Executed by Another Workflow
 
 - **ID en n8n**: `d8089e03-abe4-4014-9272-8d324fd0bf30`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`, workflow nuevo).
@@ -36,3 +36,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: workflow y nodo creados (paso 3 del plan), `n8n_validate_workflow`: 0 errores.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 02 a 01, sin cambios de contenido.

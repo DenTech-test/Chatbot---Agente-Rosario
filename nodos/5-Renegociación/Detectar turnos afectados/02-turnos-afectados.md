@@ -1,4 +1,4 @@
-# Nodo 03: Turnos afectados
+# Nodo 02: Turnos afectados
 
 - **ID en n8n**: `320335fc-b93b-4cb2-b95d-b129724ea91c`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
@@ -49,8 +49,9 @@
 - **Manejo de errores (configuración)**: N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
-  - `tratamiento_id` se sumó al SELECT en el paso 7 del plan (2026-08-11) — no estaba en el diseño original del paso 3, se agregó cuando se detectó que "Renegociación de turno" no tenía forma de saber ese dato sin arriesgarse a inventarlo (ver nodo 08 y nodo 13 para el resto de la cadena de este fix).
+  - `tratamiento_id` se sumó al SELECT en el paso 7 del plan (2026-08-11) — no estaba en el diseño original del paso 3, se agregó cuando se detectó que "Renegociación de turno" no tenía forma de saber ese dato sin arriesgarse a inventarlo (ver la nota 08 de este workflow y la nota 05 ("AI Agent") de "Renegociación de turno" para el resto de la cadena de este fix).
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 3 del plan).
   - 2026-08-11: sumado `t.tratamiento_id` al SELECT (paso 7, fix del bug de `dentista_id`/`tratamiento_id` faltantes en "Renegociación de turno").
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 03 a 02, sin cambios de contenido.

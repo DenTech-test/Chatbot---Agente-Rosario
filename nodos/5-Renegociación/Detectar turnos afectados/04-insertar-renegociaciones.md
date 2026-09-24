@@ -1,4 +1,4 @@
-# Nodo 05: Insertar renegociaciones
+# Nodo 04: Insertar renegociaciones
 
 - **ID en n8n**: `4b437719-a89f-40af-99d9-acb4de823171`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
@@ -45,3 +45,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 3 del plan), `n8n_validate_workflow`: 0 errores.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 05 a 04, sin cambios de contenido.

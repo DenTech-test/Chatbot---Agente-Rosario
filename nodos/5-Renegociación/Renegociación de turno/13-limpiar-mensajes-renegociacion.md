@@ -1,4 +1,4 @@
-# Nodo 18: Limpiar mensajes
+# Nodo 13: Limpiar mensajes
 
 - **ID en n8n**: `4d1ea38f-b852-41ae-b50b-efad1c82357e`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -35,3 +35,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 18 a 13, sin cambios de contenido.

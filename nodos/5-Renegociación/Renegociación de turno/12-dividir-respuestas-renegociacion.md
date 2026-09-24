@@ -1,4 +1,4 @@
-# Nodo 17: Dividir respuestas
+# Nodo 12: Dividir respuestas
 
 - **ID en n8n**: `1c99eae3-847f-4994-9a7e-ea2c8d9acaa8`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -36,3 +36,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan), bug de pegado corregido en la misma sesión.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 17 a 12, sin cambios de contenido.

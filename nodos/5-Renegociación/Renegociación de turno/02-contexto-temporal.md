@@ -1,4 +1,4 @@
-# Nodo 10: Contexto temporal
+# Nodo 02: Contexto temporal
 
 - **ID en n8n**: `8c22a3d6-41a1-442f-b174-a43d469defde`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -36,3 +36,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 10 a 02, sin cambios de contenido.

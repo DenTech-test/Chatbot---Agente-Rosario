@@ -1,4 +1,4 @@
-# Nodo 21: HTTP Request
+# Nodo 16: HTTP Request
 
 - **ID en n8n**: `35fbbd45-cb87-4da9-92e0-f869866592b3`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -39,3 +39,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan). Confirmado en producción entregando mensajes reales por WhatsApp (ejecuciones `3411`-`3419`).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 21 a 16, sin cambios de contenido.

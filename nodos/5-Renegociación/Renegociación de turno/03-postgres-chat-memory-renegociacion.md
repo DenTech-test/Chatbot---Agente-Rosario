@@ -1,4 +1,4 @@
-# Nodo 11: Postgres Chat Memory
+# Nodo 03: Postgres Chat Memory
 
 - **ID en n8n**: `2ea4add2-e64d-45e7-86ba-f72520c5d02a`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -16,7 +16,7 @@
 - **Credenciales**: `Postgres account` (Postgres).
 
 - **Configuración de IA**:
-  - **Modelo**: N/A (nodo de memoria, no de lenguaje — ver nodo 12).
+  - **Modelo**: N/A (nodo de memoria, no de lenguaje — ver nota 04).
   - **Memoria / contexto**: `sessionIdType: customKey`, `sessionKey = {{ $json.conversation_id }}`, `contextWindowLength: 25` — mismos 25 mensajes de ventana que "Cerebro del agente" y "Asesor Dentista".
 
 - **Entradas**: N/A (se conecta al `AI Agent` vía el puerto `ai_memory`, no recibe ítems por `main`).
@@ -40,3 +40,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 11 a 03, sin cambios de contenido.

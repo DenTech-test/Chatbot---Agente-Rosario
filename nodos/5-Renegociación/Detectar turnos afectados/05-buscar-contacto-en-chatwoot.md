@@ -1,4 +1,4 @@
-# Nodo 06: Buscar contacto en Chatwoot
+# Nodo 05: Buscar contacto en Chatwoot
 
 - **ID en n8n**: `f1dff52a-db80-484e-b3da-506a3a767a05`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
@@ -41,3 +41,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 3 del plan), credencial nueva creada y confirmada contra la respuesta real de Chatwoot.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 06 a 05, sin cambios de contenido.

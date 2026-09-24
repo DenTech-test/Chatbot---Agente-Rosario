@@ -1,4 +1,4 @@
-# Nodo 14: Call 'Consultar disponibilidad'
+# Nodo 06: Call 'Consultar disponibilidad'
 
 - **ID en n8n**: `c0778c9f-86b5-406b-8a6c-d9b2eb14e730`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -25,8 +25,8 @@
   - Workflow Inputs (`mappingMode: defineBelow`):
     - `dentista_id`: `={{ $('When Executed by Another Workflow').item.json.dentista_id }}` — **fijo**, no en modo IA.
     - `tratamiento_id`: `={{ $('When Executed by Another Workflow').item.json.tratamiento_id }}` — **fijo**, no en modo IA.
-    - `fecha`: `$fromAI('fecha', ..., 'string')` — lo decide el modelo.
-    - `hora_deseada`: `$fromAI('hora_deseada', ..., 'string')` — lo decide el modelo.
+    - `fecha`: `` $fromAI('fecha', ``, 'string') `` — lo decide el modelo.
+    - `hora_deseada`: `` $fromAI('hora_deseada', ``, 'string') `` — lo decide el modelo.
   - Description (la lee el modelo): explica que hay que llamarla siempre antes de ofrecer horario, y que `hora_deseada_disponible` decide si una hora puntual está libre, nunca inferirlo mirando `slots`.
 
 - **Expresiones clave**:
@@ -43,8 +43,9 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - **Bug real corregido en el paso 7 del plan (2026-08-11)**: `dentista_id`/`tratamiento_id` estaban originalmente en modo IA (`fromAI`), sin que el trigger del workflow los recibiera todavía — el agente no tenía forma de saberlos sin arriesgarse a inventarlos. Se agregaron como inputs fijos del trigger (nodo 09) y se fijaron acá, dejando solo `fecha`/`hora_deseada` en modo IA (esos sí los decide el modelo).
+  - **Bug real corregido en el paso 7 del plan (2026-08-11)**: `dentista_id`/`tratamiento_id` estaban originalmente en modo IA (`fromAI`), sin que el trigger del workflow los recibiera todavía — el agente no tenía forma de saberlos sin arriesgarse a inventarlos. Se agregaron como inputs fijos del trigger (nota 01) y se fijaron acá, dejando solo `fecha`/`hora_deseada` en modo IA (esos sí los decide el modelo).
 
 - **Historial de cambios**:
   - 2026-08-11: tool conectada (paso 4 del plan), con `dentista_id`/`tratamiento_id` en modo IA (bug).
   - 2026-08-11: `dentista_id`/`tratamiento_id` pasados a fijo (paso 7, fix).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 14 a 06, `$fromAI(...)` completados literales (antes abreviados con `...`).

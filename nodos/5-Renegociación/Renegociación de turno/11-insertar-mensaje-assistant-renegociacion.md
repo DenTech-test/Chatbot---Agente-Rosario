@@ -1,4 +1,4 @@
-# Nodo 22: Insertar mensaje assistant
+# Nodo 11: Insertar mensaje assistant
 
 - **ID en n8n**: `b581f031-cf0d-41bd-a6a3-9e3f7201b252`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -15,7 +15,7 @@
 
 - **Credenciales**: `Postgres account` (Postgres).
 
-- **Entradas**: `{ output: string }`, directo de `AI Agent` (en paralelo a `Sanitizar formato`, **no** después de dividir/enviar).
+- **Entradas**: `{ output: string }`, de `Filtrar cierre` (nota 09) — en paralelo a `Sanitizar formato`, **no** después de dividir/enviar. Solo recibe el ítem si `output` no fue `NO_RESPONDER` (si el `AI Agent` cerró la charla, `Filtrar cierre` lo descarta antes de llegar acá).
 
 - **Parámetros técnicos**:
   - Operation: `executeQuery`.
@@ -34,7 +34,7 @@
 - **Salidas**: `{ success: true }` (no se consume, nodo final de esta rama).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `AI Agent`.
+  - Nodo(s) anterior(es): `Filtrar cierre` (nota 09; antes `AI Agent` directo).
   - Nodo(s) siguiente(s): ninguno.
 
 - **Manejo de errores (configuración)**: N/A.
@@ -44,3 +44,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan), bug de conexión en serie corregido en la misma sesión.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 22 a 11, predecesor corregido a `Filtrar cierre` (nota 09, nodo agregado el 2026-08-11 pero nunca reflejado acá).

@@ -1,4 +1,4 @@
-# Nodo 20: Esperar 2 segundos
+# Nodo 15: Esperar 2 segundos
 
 - **ID en n8n**: `9c056ca1-e37c-4f6e-9315-c497c27a0644`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -33,3 +33,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 20 a 15, sin cambios de contenido.

@@ -1,4 +1,4 @@
-# Nodo 15: Call 'Reagendar turno'
+# Nodo 07: Call 'Reagendar turno'
 
 - **ID en n8n**: `5f8ca314-7ba2-4ddc-8b7d-40949c628dcb`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
@@ -11,7 +11,7 @@
   Tool del `AI Agent` que confirma el nuevo horario negociado, reusando el workflow "Reagendar turno" que ya usan los pacientes para reagendar por su cuenta.
 
 - **Rol en el sistema**:
-  Cierra la negociación escribiendo el cambio real en Supabase y Google Calendar. Al reusar exactamente el mismo sub-workflow que el reagendo normal, hereda gratis la revalidación de último momento (`Revalidar slot libre`) y, desde el paso 6 del plan, también dispara `Cerrar renegociación si corresponde` (nodo 26) sin que este agente tenga que acordarse de nada más.
+  Cierra la negociación escribiendo el cambio real en Supabase y Google Calendar. Al reusar exactamente el mismo sub-workflow que el reagendo normal, hereda gratis la revalidación de último momento (`Revalidar slot libre`) y, desde el paso 6 del plan, también dispara `Cerrar renegociación si corresponde` (nota 13 de "Reagendar turno") sin que este agente tenga que acordarse de nada más.
 
 - **Sub-workflow invocado**:
   - **Workflow invocado**: "Reagendar turno" (`ffX2QZ5G98mx0J4U`), patient-facing, sin clonar.
@@ -25,8 +25,8 @@
   - Workflow Inputs (`mappingMode: defineBelow`):
     - `turno_id`: `={{ $('When Executed by Another Workflow').item.json.turno_id }}` — **fijo**, no en modo IA.
     - `cliente_id`: `={{ $('When Executed by Another Workflow').item.json.cliente_id }}` — **fijo**.
-    - `nueva_fecha`: `$fromAI('nueva_fecha', ..., 'string')`.
-    - `nueva_hora_inicio`: `$fromAI('nueva_hora_inicio', ..., 'string')`.
+    - `nueva_fecha`: `` $fromAI('nueva_fecha', ``, 'string') ``.
+    - `nueva_hora_inicio`: `` $fromAI('nueva_hora_inicio', ``, 'string') ``.
 
 - **Expresiones clave**:
   - `turno_id` fijo desde el trigger → a diferencia de cómo lo usa el `AI Agent` normal de pacientes (que primero llama "Consultar mis turnos" para que el modelo identifique cuál turno), acá ya se sabe de entrada cuál turno se está renegociando, no hace falta que el modelo lo adivine ni pregunte.
@@ -45,3 +45,4 @@
 
 - **Historial de cambios**:
   - 2026-08-11: tool conectada (paso 4 del plan). Confirmada en producción moviendo un turno real (ejecución `3420`).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 15 a 07, `$fromAI(...)` completados literales, referencia a `Cerrar renegociación si corresponde` corregida (nota 13 de "Reagendar turno").

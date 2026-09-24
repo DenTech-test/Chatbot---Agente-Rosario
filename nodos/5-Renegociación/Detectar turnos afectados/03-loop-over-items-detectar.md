@@ -1,4 +1,4 @@
-# Nodo 04: Loop Over Items
+# Nodo 03: Loop Over Items
 
 - **ID en n8n**: `afe82c92-13da-403e-84d3-f1352373f439`
 - **Workflow / archivo**: "Detectar turnos afectados" (`QQNHlE4sFH5Lt74l`).
@@ -37,7 +37,8 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Mismo patrón exacto que el `Loop Over Items` del tramo final de "Cerebro del agente" y de "Renegociación de turno" (nodo 19) — batch size 1, vuelta explícita al mismo nodo para consumir el siguiente item.
+  - Mismo patrón exacto que el `Loop Over Items` del tramo final de "Cerebro del agente" y de "Renegociación de turno" (nota 14) — batch size 1, vuelta explícita al mismo nodo para consumir el siguiente item.
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 3 del plan). Bug encontrado y corregido en la misma sesión: la conexión de vuelta desde `Call 'Renegociación de turno'` faltaba, el loop no avanzaba al siguiente turno afectado.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 04 a 03, sin cambios de contenido.
