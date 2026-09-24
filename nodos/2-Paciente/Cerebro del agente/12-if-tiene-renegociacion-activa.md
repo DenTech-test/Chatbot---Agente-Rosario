@@ -1,4 +1,4 @@
-# Nodo 24: If: ¿tiene renegociación activa?
+# Nodo 12: If: ¿tiene renegociación activa?
 
 - **ID en n8n**: `1e6b6ec0-31e2-4f7e-a89a-edb0594f748b`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
@@ -48,3 +48,6 @@
   - 2026-08-11: nodo creado (paso 5 del plan Fase 3). Condición: `{{ $json.id !== undefined }}` `is true`.
   - 2026-09-08 (`fix-enrutamiento-renegociacion.md`): pasó a **2 condiciones** con combinador AND — `{{ $json.estado === 'pendiente' }}` **y** `{{ $json.en_espera_primera_respuesta === true }}` — para que una fila `pendiente` vieja no secuestrara el 100 % de los mensajes sin cota de tiempo (bug del 23/08). Se agregó el nodo `Marcar renegociación como notificada` entre la rama `true` y `Call 'Renegociación de turno'`, que apagaba el flag en el primer mensaje.
   - 2026-09-10 (`ruteo-renegociacion-multiturno.md`, Opción B): se **quitó la 2ª condición** → queda solo `{{ $json.estado === 'pendiente' }}`. Se **borró** `Marcar renegociación como notificada` y la rama `true` quedó cableada **directo** a `Call 'Renegociación de turno'`. Motivo: la guardia de un solo pase rompía toda renegociación multi-turno (2º mensaje en adelante caía en el `AI Agent` normal), y la cota de tiempo ya la da el barrido de 72 h. Retesteado end-to-end el mismo día (8 escenarios: reagendo multi-turno, cancelación e2e, corte por estado terminal, off-topic con regla 9, regresión sin fila, `vencida` reciente, barrido 72 h, validate). `n8n_validate_workflow`: 0 errores.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
+    sin cambios de contenido, renumerada de 24 a 12 según el orden real del
+    flujo.

@@ -1,4 +1,4 @@
-# Nodo 25: Call 'Renegociación de turno' (desde "Cerebro del agente")
+# Nodo 13: Call 'Renegociación de turno' (desde "Cerebro del agente")
 
 - **ID en n8n**: `7959b37a-9ea6-4b77-a12a-122694b83451`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
@@ -32,7 +32,7 @@
     - `tratamiento_id`: `={{ $('Buscar renegociación activa').item.json.tratamiento_id.toNumber() }}`
 
 - **Expresiones clave**:
-  - `.toNumber()` en los campos numéricos → mismo patrón de casteo estricto que exige `executeWorkflow` (ver nodo 01, nodo 08, `37-call-asesor-dentista.md`).
+  - `.toNumber()` en los campos numéricos → mismo patrón de casteo estricto que exige `executeWorkflow` (ver nodo 09, `09-call-asesor-dentista.md`).
 
 - **Comportamiento**: Ejecuta "Renegociación de turno" con el mensaje real del paciente. **No** se conecta a `Sanitizar formato`/`Execute a SQL query` de "Cerebro del agente" — decisión 5 del plan, "Renegociación de turno" maneja su propio envío con su propia cola de salida (nodos 16-22).
 
@@ -47,9 +47,12 @@
 - **Notas / gotchas**:
   - **No confundir con el nodo homónimo de "Detectar turnos afectados" (nodo 08)** — mismo nombre visible, mismo sub-workflow invocado, pero nodos distintos en workflows distintos: este arranca desde una respuesta real del paciente (`es_inicio = false`), el otro desde la detección del turno afectado (`es_inicio = true`).
   - Sin conexión de salida es intencional, no un bug — replica la decisión 5 del plan (a diferencia de `Call 'Asesor dentista'`, que si conecta a la cola de salida de "Cerebro del agente" porque ese sub-workflow no tiene la suya propia).
-  - **Bug cosmético en el mapeo de `nombre`**: el valor está puesto como `=={{ $('Preparar entrada').item.json.nombre }}` (doble `=`), así que el sub-workflow recibe `nombre` con un `=` pegado adelante (ej. `=Dueño`). Observado en el retest del 2026-09-10 (ejec. 7791/7824 de `qaIjHARdOqVI2nIt`). No rompe nada — el agente igual saluda bien porque el modelo ignora el `=` — pero conviene sacarle un `=` cuando se toque el nodo. Debería ser `={{ $('Preparar entrada').item.json.nombre }}`.
+  - **Bug cosmético en el mapeo de `nombre`**: el valor está puesto como `=={{ $('Preparar entrada').item.json.nombre }}` (doble `=`), así que el sub-workflow recibe `nombre` con un `=` pegado adelante (ej. `=<nombre del paciente>`). Observado en el retest del 2026-09-10 (ejec. 7791/7824 de `qaIjHARdOqVI2nIt`). No rompe nada — el agente igual saluda bien porque el modelo ignora el `=` — pero conviene sacarle un `=` cuando se toque el nodo. Debería ser `={{ $('Preparar entrada').item.json.nombre }}`. Confirmado que sigue así en n8n al 2026-09-24 (sin cambios desde el retest).
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado (paso 5 del plan), `n8n_validate_workflow`: 0 errores.
   - 2026-09-08 (`fix-enrutamiento-renegociacion.md`): quedó aguas abajo de `Marcar renegociación como notificada` (nodo 27), no directo del `If`.
   - 2026-09-10 (`ruteo-renegociacion-multiturno.md`): volvió a colgar **directo** de la rama `true` del `If` al borrarse `Marcar renegociación como notificada`. Re-probado end-to-end: los mensajes 2, 3, 4… del paciente durante una renegociación `pendiente` ahora sí entran por acá (antes caían en el `AI Agent` normal).
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
+    sin cambios de contenido (el bug cosmético del `nombre` sigue presente),
+    renumerada de 25 a 13 según el orden real del flujo.

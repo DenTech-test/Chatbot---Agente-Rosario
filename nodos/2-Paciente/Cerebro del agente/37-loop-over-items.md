@@ -1,0 +1,55 @@
+# Nodo 37: Loop Over Items
+
+- **ID en n8n**: `8410c075-b1a2-494f-84d6-6f31c453ffa0`
+- **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
+- **Tipo**: Split In Batches (`n8n-nodes-base.splitInBatches`, v3)
+- **Nombre visible**: Loop Over Items
+- **Grupo funcional**: Envío de la respuesta por WhatsApp
+- **Estado**: Productivo
+
+- **Descripción**:
+  Procesa los mensajes divididos de a uno, en loop, para mandarlos por
+  WhatsApp con una pausa entre cada uno (simula que una persona escribe
+  varios mensajes seguidos, no un párrafo pegado).
+
+- **Rol en el sistema**:
+  Es el mecanismo estándar de n8n para iterar ítem por ítem cuando hace
+  falta una acción entre cada uno (acá, `Esperar 2 segundos` +
+  `HTTP Request`).
+
+- **Credenciales**: N/A.
+
+- **Entradas**: N ítems `{ mensaje, conversationId, accountId }` de
+  `Limpiar mensajes` (primera pasada) o de `Esperar 2 segundos` (vuelta del
+  loop). Viene de: `Limpiar mensajes`, `Esperar 2 segundos`.
+
+- **Parámetros técnicos**:
+  - `options: {}` (tamaño de batch por defecto: 1 ítem por vuelta).
+
+- **Expresiones clave**: N/A.
+
+- **Comportamiento**: En cada vuelta, saca un ítem del lote y lo manda por
+  el output "loop"; cuando ya no quedan ítems, emite por el output "done"
+  (sin conexión, no se usa).
+
+- **Salidas**: un ítem por vez (output "loop") hasta agotar el lote.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Limpiar mensajes`, `Esperar 2 segundos`.
+  - Nodo(s) siguiente(s):
+
+    | Rama / output | Condición | Nodo destino |
+    |---|---|---|
+    | done (output 0) | lote agotado | (sin conexión) |
+    | loop (output 1) | quedan ítems | `Esperar 2 segundos` |
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - El output "done" queda sin conectar a propósito — el workflow no
+    necesita hacer nada más una vez enviados todos los mensajes, cada envío
+    ya ocurrió dentro del loop (vía `HTTP Request`, nodo 39).
+
+- **Historial de cambios**:
+  - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
+    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

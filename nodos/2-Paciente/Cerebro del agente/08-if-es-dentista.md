@@ -1,4 +1,4 @@
-# Nodo 36: If: ¿es dentista?
+# Nodo 08: If: ¿es dentista?
 
 - **ID en n8n**: `94c4fe59-357d-40c9-8f52-b3e87438a713`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
@@ -35,8 +35,9 @@
 
 - **Comportamiento**:
   - `true` (`rol == "dentista"`) → `Call 'Asesor dentista'`.
-  - `false` (cualquier otro valor, en la práctica `cliente`) → `Edit Fields`
-    → `AI Agent` (agente de pacientes).
+  - `false` (cualquier otro valor, en la práctica `cliente`) → `Buscar
+    renegociación activa` (rama paciente completa: enrutamiento de
+    renegociación antes de llegar al `AI Agent`).
 
 - **Salidas**: mismo ítem, sin transformar.
 
@@ -47,17 +48,23 @@
     | Rama / output | Condición | Nodo destino |
     |---|---|---|
     | true | `rol == "dentista"` | `Call 'Asesor dentista'` |
-    | false | `rol != "dentista"` | `Edit Fields` |
+    | false | `rol != "dentista"` | `Buscar renegociación activa` |
 
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Se inserta entre `Guardar mensaje del usuario` y el `AI Agent` de
-    pacientes — antes de este cambio, `Guardar mensaje del usuario`
+  - Se inserta entre `Guardar mensaje del usuario` y el resto del pipeline
+    de pacientes — antes de este cambio, `Guardar mensaje del usuario`
     conectaba directo a `AI Agent`.
-  - Verificado contra n8n el 2026-08-10 vía `n8n_get_workflow` (modo
-    `structure`+`filtered`): el enrutamiento coincide exactamente con el
-    diseño del plan, `n8n_validate_workflow` sin errores.
+  - La rama `false` ya no va directo a `Edit Fields`/`AI Agent`: desde
+    `fix-enrutamiento-renegociacion.md` (2026-09-08) pasa primero por
+    `Buscar renegociación activa` → `If: ¿tiene renegociación activa?` (ver
+    nodos 11-13). Esta nota quedó desactualizada en ese punto hasta esta
+    revisión (2026-09-24).
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado, insertado en el pipeline principal.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
+    corregido el destino de la rama `false` (pasa a `Buscar renegociación
+    activa`, no directo a `Edit Fields`) y renumerada de 36 a 08 según el
+    orden real del flujo.

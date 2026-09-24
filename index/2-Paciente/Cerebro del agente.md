@@ -1,0 +1,331 @@
+# Índice del flujo: Cerebro del agente
+
+- **ID del workflow**: `5ap95dap1xBGUVTw`
+- **Grupo**: `2-Paciente`
+- **Estado**: Productivo
+- **`updatedAt` documentado**: 2026-09-10T02:21:58.090Z
+
+## Visión global
+
+Este es el workflow central del sistema: recibe cada mensaje ya normalizado
+que le pasa "Recepción anterior", resuelve la identidad del cliente
+(existente o nuevo), decide si quien escribe es paciente o dentista, y —
+del lado paciente — si tiene una renegociación de turno activa antes de
+llegar al `AI Agent` que genera la respuesta real. La respuesta del `AI
+Agent` pasa por una cadena de verificación de grounding (con un reintento)
+antes de sanitizarse a formato WhatsApp, dividirse en mensajes cortos y
+enviarse a Chatwoot con una pausa entre cada uno. Empieza en `Llamada de
+recepción` (trigger) y termina en `HTTP Request` (envío) y `Execute a SQL
+query` (persistencia del historial), ambos nodos hoja.
+
+A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error`
+(`GauPCQRT2vpzfG9C`, grupo `8-Programados`).
+
+## Nodos principales
+
+**Resolución de identidad del cliente**
+- `01-llamada-de-recepcion.md` → trigger, entrada desde "Recepción anterior".
+- `02-buscar-cliente-por-telefono.md` → busca el cliente por teléfono.
+- `03-cliente-existe.md` → bifurca existente/nuevo.
+- `04-crear-cliente-nuevo.md` → crea el registro si no existía (rama lateral).
+
+**Preparación del contexto**
+- `05-traer-historial-de-conversacion.md` → últimos 10 mensajes (para el reintento).
+- `06-preparar-entrada.md` → arma el ítem único que usa el resto del flujo.
+- `07-guardar-mensaje-del-usuario.md` → persiste el mensaje entrante.
+
+**Enrutamiento cliente/dentista**
+- `08-if-es-dentista.md` → bifurca paciente/dentista.
+- `09-call-asesor-dentista.md` → ejecuta "Asesor dentista" (rama dentista).
+- `10-filtrar-cierre1.md` → corte `NO_RESPONDER` de la rama dentista.
+
+**Enrutamiento cliente/renegociación (Fase 3)**
+- `11-buscar-renegociacion-activa.md` → chequea renegociación pendiente/vencida.
+- `12-if-tiene-renegociacion-activa.md` → bifurca a Renegociación o al flujo normal.
+- `13-call-renegociacion-de-turno.md` → ejecuta "Renegociación de turno" (rama lateral, terminal).
+
+**Generación de la respuesta (agente de pacientes)**
+- `14-edit-fields.md` → arma `conversationId`/`accountId` + notas de renegociación.
+- `15-ai-agent.md` → genera la respuesta del agente de pacientes.
+- `16-openai-chat-model.md` → modelo de lenguaje (compartido con el reintento).
+- `17-postgres-chat-memory.md` → memoria de conversación (solo agente principal).
+- `18-call-agendar-turno.md` → tool: agendar turno nuevo.
+- `19-call-consultar-mis-turnos.md` → tool: traer turnos vigentes.
+- `20-call-cancelar-turno.md` → tool: cancelar turno.
+- `21-call-consultar-disponibilidad.md` → tool: horarios libres.
+- `22-call-reagendar-turno.md` → tool: reagendar turno.
+- `23-call-derivar-a-dentista.md` → tool: derivar a dentista.
+- `24-call-guardar-nombre-completo.md` → tool: guardar nombre completo.
+
+**Verificación de grounding (con reintento)**
+- `25-verificar-grounding.md` → chequea si la respuesta está respaldada por herramienta.
+- `26-if-grounded.md` → bifurca ok/reintento.
+- `27-if-ya-reintento.md` → bifurca primer intento/ya reintentó.
+- `28-preparar-reintento.md` → arma el texto del segundo intento.
+- `29-ai-agent-reintento.md` → segundo intento del agente (sin memoria).
+- `30-armar-mensaje-de-fallback.md` → mensaje neutro tras agotar el reintento.
+- `31-avisar-dentista-verificacion.md` → avisa al dentista del fallo de grounding.
+
+**Detección de fin de conversación**
+- `32-filtrar-cierre.md` → corte `NO_RESPONDER` de la rama paciente.
+
+**Persistencia y envío por WhatsApp**
+- `33-execute-a-sql-query.md` → guarda la respuesta del agente.
+- `34-sanitizar-formato.md` → markdown → formato WhatsApp.
+- `35-dividir-respuestas.md` → separa en mensajes cortos.
+- `36-limpiar-mensajes.md` → recorta y descarta mensajes vacíos.
+- `37-loop-over-items.md` → itera mensaje por mensaje.
+- `38-esperar-2-segundos.md` → pausa entre mensajes.
+- `39-http-request.md` → envía cada mensaje a Chatwoot.
+
+## Conexiones y lógica
+
+### Resolución de identidad del cliente
+
+- **`Llamada de recepción` → `Buscar cliente por telefono`**
+  - **Razón**: primer paso de todo el flujo, resolver quién escribe.
+  - **Lógica**: pasa el ítem del trigger sin modificar.
+
+- **`Buscar cliente por telefono` → `Cliente existe`**
+  - **Razón**: decidir si hace falta crear el cliente antes de seguir.
+  - **Lógica**: `SELECT ... WHERE numero = $1`, `alwaysOutputData` (0 filas → `{}`).
+
+`Cliente existe` bifurca entre cliente existente y cliente nuevo:
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| true | `id !== undefined` | `Traer historial de conversacion` |
+| false | `id === undefined` | `Crear cliente nuevo` |
+
+- **`Crear cliente nuevo` → `Traer historial de conversacion`**
+  - **Razón**: rama lateral — una vez creado el cliente nuevo, converge al
+    mismo punto que la rama de cliente existente.
+  - **Lógica**: `INSERT INTO clientes (...) VALUES ($1, $2, 'cliente') RETURNING ...`.
+
+### Preparación del contexto
+
+- **`Traer historial de conversacion` → `Preparar entrada`**
+  - **Razón**: el historial reciente hace falta armado antes de construir
+    el ítem único del flujo (lo usa `Preparar reintento` más adelante).
+  - **Lógica**: `SELECT contenido, rol ... ORDER BY created_at DESC LIMIT 10`.
+
+- **`Preparar entrada` → `Guardar mensaje del usuario`**
+  - **Razón**: recién con el ítem único armado (10 campos) se puede
+    persistir el mensaje entrante con los datos correctos.
+  - **Lógica**: Code node — junta trigger + cliente + fecha/hora de {{CIUDAD}}.
+
+- **`Guardar mensaje del usuario` → `If: ¿es dentista?`**
+  - **Razón**: el mensaje se guarda **siempre**, incluso si el agente
+    después decide no responder.
+  - **Lógica**: `INSERT INTO mensajes_historial (...) VALUES ($1, $2, 'user', $3)`.
+
+### Enrutamiento cliente/dentista
+
+`If: ¿es dentista?` es el punto de bifurcación completa de qué agente responde:
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| true | `rol == "dentista"` | `Call 'Asesor dentista'` |
+| false | `rol != "dentista"` | `Buscar renegociación activa` |
+
+- **`Call 'Asesor dentista'` → `Filtrar cierre1`**
+  - **Razón**: la respuesta del sub-agente dentista también puede cortarse
+    en un cierre de cortesía, con su propio filtro duplicado.
+  - **Lógica**: ejecuta el sub-workflow "Asesor dentista" con 6 inputs mapeados.
+
+- **`Filtrar cierre1` → `Execute a SQL query`, `Sanitizar formato`** (fan-out)
+  - **Razón**: converge al mismo destino que la rama paciente, para no
+    duplicar la lógica de persistencia/envío.
+  - **Lógica**: `output != 'NO_RESPONDER'` dejar pasar.
+
+### Enrutamiento cliente/renegociación (Fase 3)
+
+- **`If: ¿es dentista?` (false) → `Buscar renegociación activa`**
+  - **Razón**: antes de llegar al `AI Agent` normal, hay que chequear si
+    el paciente tiene una renegociación pendiente o recién vencida.
+  - **Lógica**: `SELECT ... FROM renegociaciones_activas ... WHERE cliente_id = $1 AND (estado='pendiente' OR (estado='vencida' AND updated_at > now() - interval '7 days'))`.
+
+- **`Buscar renegociación activa` → `If: ¿tiene renegociación activa?`**
+  - **Razón**: traducir la fila (o su ausencia) a una decisión de ruteo.
+  - **Lógica**: `alwaysOutputData`, 0 o 1 fila.
+
+`If: ¿tiene renegociación activa?` bifurca entre atender con el agente de
+Renegociación o seguir el flujo normal de pacientes:
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| true | `estado === 'pendiente'` | `Call 'Renegociación de turno'` (terminal) |
+| false | sin fila `pendiente` (vacío, o `vencida`) | `Edit Fields` |
+
+### Generación de la respuesta (agente de pacientes)
+
+- **`Edit Fields` → `AI Agent`**
+  - **Razón**: antes de entrar al agente, arma un contexto seguro
+    (`conversationId`/`accountId`) y las notas de renegociación
+    pendiente/vencida que el `systemMessage` interpola.
+  - **Lógica**: 4 assignments, 2 fijos y 2 con ternario sobre `estado`.
+
+- **`AI Agent` → `Verificar grounding`** (main)
+  - **Razón**: la respuesta del modelo no se manda directo al paciente —
+    primero pasa por el chequeo de código que confirma que cada afirmación
+    esté respaldada por una llamada a herramienta.
+  - **Lógica**: `text = {{ $('Preparar entrada').item.json.chatInput }}`, `systemMessage` con prompt completo (ver `prompt de agentes/cerebro/prompt-cerebro.md`).
+
+Conexiones LangChain del `AI Agent` (no son `main`, se cuentan aparte):
+`OpenAI Chat Model` → `ai_languageModel` (a `AI Agent` y `AI
+Agent(reintento)`); `Postgres Chat Memory` → `ai_memory` (solo a `AI
+Agent`); las 7 tools (`Call 'Agendar turno'`, `Call 'Consultar mis
+turnos'`, `Call 'Cancelar turno'`, `Call 'Consultar disponibilidad'`,
+`Call 'Reagendar turno'`, `Call 'Derivar a dentista'`, `Call 'Guardar
+nombre completo'`) → `ai_tool` (a los dos agentes, `AI Agent` y `AI
+Agent(reintento)`).
+
+### Verificación de grounding (con reintento)
+
+- **`Verificar grounding` → `If: ¿grounded?`**
+  - **Razón**: separar el camino feliz del camino de reintento.
+  - **Lógica**: Code — 4 chequeos de texto (disponibilidad, agendado,
+    cancelado, reagendado) contra si la tool correspondiente corrió en
+    este turno.
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| true | `grounded === true` | `Filtrar cierre` |
+| false | `grounded === false` | `If: ¿ya reintentó?` |
+
+`If: ¿ya reintentó?` decide si corresponde un segundo intento o el fallback final:
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| false | `esReintento === false` | `Preparar reintento` |
+| true | `esReintento === true` | `Armar mensaje de fallback` |
+
+- **`Preparar reintento` → `AI Agent(reintento)`**
+  - **Razón**: arma el texto de entrada del segundo intento (historial +
+    corrección interna con el motivo del fallo), ya que el reintento no
+    tiene memoria de LangChain conectada.
+  - **Lógica**: Code — invierte el historial de `Traer historial de
+    conversacion` y arma un único string.
+
+- **`AI Agent(reintento)` → `Verificar grounding`** (loop)
+  - **Razón**: la segunda respuesta pasa por el mismo chequeo que la
+    primera — si vuelve a fallar, `esReintento: true` corta el loop en
+    `If: ¿ya reintentó?`.
+  - **Lógica**: `text = {{ $json.textoParaReintento }}`, mismas 7 tools,
+    `systemMessage` drifteado respecto al de `AI Agent` (ver
+    `29-ai-agent-reintento.md`).
+
+- **`Armar mensaje de fallback` → `Filtrar cierre`, `Avisar dentista
+  (verificación)`** (fan-out)
+  - **Razón**: cuando ni el intento original ni el reintento lograron una
+    respuesta respaldada, se manda un mensaje neutro al paciente y se
+    avisa a un dentista en paralelo.
+  - **Lógica**: Code — elige 1 de 3 mensajes neutros al azar.
+
+### Detección de fin de conversación
+
+- **`If: ¿grounded?` (true) y `Armar mensaje de fallback` → `Filtrar
+  cierre`** (fan-in)
+  - **Razón**: único punto de corte de `NO_RESPONDER` para toda la rama
+    paciente, sin importar si la respuesta vino del camino feliz o del
+    fallback.
+  - **Lógica**: `output != 'NO_RESPONDER'` deja pasar.
+
+### Persistencia y envío por WhatsApp
+
+- **`Filtrar cierre` → `Sanitizar formato`, `Execute a SQL query`** (fan-out)
+  - **Razón**: mismo destino que recibe la rama dentista desde `Filtrar
+    cierre1` — el resto del pipeline de salida es compartido entre ambos
+    roles.
+  - **Lógica**: fan-out directo, sin transformar.
+
+- **`Sanitizar formato` → `Dividir respuestas`**
+  - **Razón**: convertir el markdown del modelo a formato WhatsApp antes
+    de dividirlo en mensajes.
+  - **Lógica**: negrita `**`→`*`, viñetas, saca `¿`/`¡`, relaja 3 tildes.
+
+- **`Dividir respuestas` → `Limpiar mensajes`**
+  - **Razón**: separar el texto en párrafos, cada uno un mensaje.
+  - **Lógica**: `split(/\n\n+/)`.
+
+- **`Limpiar mensajes` → `Loop Over Items`**
+  - **Razón**: última limpieza antes de iterar.
+  - **Lógica**: `.trim()` + filtra vacíos.
+
+`Loop Over Items` itera mensaje por mensaje:
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| done (output 0) | lote agotado | (sin conexión) |
+| loop (output 1) | quedan ítems | `Esperar 2 segundos` |
+
+- **`Esperar 2 segundos` → `HTTP Request`, `Loop Over Items`** (fan-out)
+  - **Razón**: pausar 2s antes de enviar cada mensaje, y a la vez seguir
+    pidiendo el próximo ítem del loop.
+  - **Lógica**: `Wait` fijo de 2 segundos.
+
+- **`HTTP Request`** (nodo hoja)
+  - **Razón**: envío real del mensaje a Chatwoot (WhatsApp).
+  - **Lógica**: `POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`.
+
+- **`Execute a SQL query`** (nodo hoja, recibe de `Filtrar cierre1` y
+  `Filtrar cierre`)
+  - **Razón**: persiste la respuesta del agente en `mensajes_historial`.
+  - **Lógica**: `INSERT ... VALUES ($1, $2, 'assistant', $3)`.
+
+## Notas del canvas
+
+- **Sticky Note** (`d7d87779-d4a0-4392-ae3a-474eaafdaae4`): "## DEFINIR — si
+  no hay match (cliente nuevo), definir con Dueño qué pasa --> ¿se crea el
+  registro acá o lo hace una herramienta del agente más adelante? (queda
+  pendiente, no bloquea la estructura base)." — **quedó desactualizada**:
+  en la práctica el nodo `Crear cliente nuevo` (04) sí crea el registro
+  acá, dentro del flujo principal. Ver `03-cliente-existe.md`.
+
+## Llamadas a otros workflows
+
+| Nodo | Workflow llamado (ID) | Para qué |
+|---|---|---|
+| `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Generar la respuesta cuando quien escribe es un dentista |
+| `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Atender al paciente mientras tiene una renegociación de turno pendiente |
+| `Call 'Agendar turno'` (tool) | Agendar turno (`mzjO31ZGj9opz0d4`) | Agendar un turno nuevo |
+| `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente |
+| `Call 'Cancelar turno'` (tool) | Cancelar turno (`PG4C3sSwatVgIMjx`) | Cancelar un turno existente |
+| `Call 'Consultar disponibilidad'` (tool) | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | Traer horarios libres antes de agendar/reagendar |
+| `Call 'Reagendar turno'` (tool) | Reagendar turno (`ffX2QZ5G98mx0J4U`) | Reagendar un turno existente |
+| `Call 'Derivar a dentista'` (tool) | Derivar a dentista (`z976901fyjbuhaBy`) | Etiquetar la conversación cuando ninguna otra tool resuelve el pedido |
+| `Call 'Guardar nombre completo'` (tool) | Guardar nombre completo (`2aHYnB21hGXWIoKQ`) | Guardar el nombre completo de un paciente nuevo |
+| `Avisar dentista (verificación)` | Derivar a dentista (`z976901fyjbuhaBy`) | Avisar a un dentista cuando la respuesta no se pudo respaldar ni con el reintento |
+
+## Estado actual del flujo
+
+- **Implementados**: resolución de identidad, enrutamiento
+  paciente/dentista, enrutamiento a renegociación, generación de la
+  respuesta con 7 tools, verificación de grounding con un reintento (ver
+  gotcha de reconexión abajo), sanitizado y envío por WhatsApp — 39 nodos
+  funcionales documentados en `nodos/2-Paciente/Cerebro del agente/` (más 1
+  Sticky Note, resumida arriba).
+- **En desarrollo**: N/A.
+- **Pendientes**:
+  - `futuras mejoras/plan-verificar-grounding.md` sigue listando, como
+    pendiente, un "quinto chequeo" en `Verificar grounding` (reagendar/
+    cancelar sin haber llamado antes a `Call 'Consultar mis turnos'`) —
+    todavía no está en el código real. Ese mismo plan también da por
+    desconectada la cadena completa desde 2026-08-17; el workflow real hoy
+    la tiene reconectada — ver "Discrepancias" en
+    `project status/node-list-sistema.md`.
+  - `AI Agent(reintento)` tiene el `systemMessage` drifteado respecto al
+    de `AI Agent` (le falta la sección de seguridad, el pipeline de ruteo,
+    y tiene un horario de atención desactualizado) — ver
+    `29-ai-agent-reintento.md`.
+
+## Historial de cambios
+
+- 2026-07-24 y siguientes: versiones previas de este índice
+  (`index/index-Cerebro del agente.md`), reemplazadas por esta.
+- 2026-09-24 (L2, operación `documentacion-flujos.md`): índice reescrito en
+  `index/2-Paciente/` con el formato nuevo agrupado por función. Verificado
+  nodo por nodo contra `n8n_get_workflow` (updatedAt
+  2026-09-10T02:21:58.090Z). Se documentó la reconexión no registrada de la
+  cadena de verificación de grounding y el drift del prompt del reintento
+  (ver "Discrepancias" en `project status/node-list-sistema.md`).

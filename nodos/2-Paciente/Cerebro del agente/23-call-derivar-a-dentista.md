@@ -1,4 +1,4 @@
-# Nodo 39: Call 'Derivar a dentista' (Cerebro del agente)
+# Nodo 23: Call 'Derivar a dentista' (Cerebro del agente)
 
 - **ID en n8n**: `efb36803-4e46-4437-8a50-b0b95e78613f`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
@@ -51,7 +51,10 @@
 
 - **Conexiones**:
   - Nodo(s) anterior(es): N/A (tool, `ai_tool`).
-  - Nodo(s) siguiente(s): `AI Agent` (vía `ai_tool`).
+  - Nodo(s) siguiente(s): `AI Agent` **y** `AI Agent(reintento)` (vía
+    `ai_tool`, a los dos) — las 7 tools de pacientes (18-24) están
+    conectadas a ambos agentes, para que el reintento del nodo 29 pueda
+    volver a llamar a cualquier herramienta.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -67,3 +70,20 @@
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado (paso 8ter), probado y verificado en producción.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
+    sin cambios de parámetros, se corrigió la conexión de salida (también
+    va a `AI Agent(reintento)`, agregado después de esta nota) y se agregó
+    el bloque "Sub-workflow invocado". Renumerada de 39 a 23 según el orden
+    real del flujo.
+
+---
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Derivar a dentista` (`z976901fyjbuhaBy`).
+- **Tools que expone**: N/A — sub-workflow simple, no actúa como un agente
+  con múltiples tools propias.
+- **Input que espera**: `{ account_id: number, conversation_id: number,
+  motivo: string }`.
+- **Output que devuelve**: array de labels actualizado de la conversación en
+  Chatwoot (no un `{ output: <texto> }` — es una tool intermedia).

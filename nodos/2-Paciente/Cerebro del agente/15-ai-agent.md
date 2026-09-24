@@ -1,0 +1,125 @@
+# Nodo 15: AI Agent
+
+- **ID en n8n**: `5985527e-ef54-416d-a623-1217b5a1ff22`
+- **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
+- **Tipo**: AI Agent (`@n8n/n8n-nodes-langchain.agent`, v3.1)
+- **Nombre visible**: AI Agent
+- **Grupo funcional**: Generación de la respuesta del agente de pacientes
+- **Estado**: Productivo
+
+- **Descripción**:
+  Es el "cerebro" del lado paciente: recibe el mensaje del cliente, su
+  identidad, el contexto temporal y las notas de renegociación, y genera la
+  respuesta de texto — agendar, cancelar, reagendar, consultar
+  disponibilidad, derivar a dentista, etc., vía las tools conectadas.
+
+- **Rol en el sistema**:
+  Es el único nodo que decide qué le contesta el bot a un paciente (cuando
+  no hay renegociación activa ni el mensaje es de un dentista). Su salida
+  alimenta la cadena de verificación de grounding (nodo 25) antes de
+  llegar a la cola de salida real.
+
+- **Credenciales**: N/A directamente (usa la credencial del `OpenAI Chat
+  Model` conectado).
+
+- **Entradas**:
+  - `{ conversationId, accountId, notaRenegociacionPendiente,
+    notaRenegociacionVencida }` (main, de `Edit Fields`) + `OpenAI Chat
+    Model` (`ai_languageModel`) + `Postgres Chat Memory` (`ai_memory`) + 7
+    tools (`ai_tool`, ver "Tools adjuntas"). El `text` del agente lee
+    `chatInput` de `Preparar entrada` directo (ver "Parámetros técnicos"),
+    no de `Edit Fields`.
+
+- **Parámetros técnicos**:
+  - `promptType`: `define`.
+  - `text`: `={{ $('Preparar entrada').item.json.chatInput }}`.
+  - `options.systemMessage`: ver bloque "Configuración de IA" abajo.
+
+- **Expresiones clave**:
+  - `{{ $('Preparar entrada').item.json.chatInput }}` → mensaje actual del
+    paciente, tomado de `Preparar entrada` (no de `Edit Fields`, que solo
+    propaga 4 campos, ninguno es `chatInput`).
+  - Dentro del `systemMessage`, varias referencias a `$('Preparar
+    entrada')` y a `$('Edit Fields')` (las dos notas de renegociación) — ver
+    el archivo del prompt.
+
+- **Comportamiento**:
+  Genera una respuesta en texto siguiendo el `systemMessage` (identidad,
+  seguridad, tablas de referencia, resolución de fechas, tono, pipelines de
+  acción 0-8). No tiene lógica condicional propia en n8n — toda la lógica
+  de negocio vive en el prompt + las tools.
+
+- **Salidas**:
+  - `output`: texto de respuesta generado por el modelo (puede ser el
+    sentinel `NO_RESPONDER`).
+  - Va a: `Verificar grounding`.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Edit Fields` (main), `OpenAI Chat Model`
+    (ai_languageModel), `Postgres Chat Memory` (ai_memory), 7 tools
+    (ai_tool: `Call 'Agendar turno'`, `Call 'Consultar mis turnos'`, `Call
+    'Cancelar turno'`, `Call 'Consultar disponibilidad'`, `Call 'Reagendar
+    turno'`, `Call 'Derivar a dentista'`, `Call 'Guardar nombre
+    completo'`).
+  - Nodo(s) siguiente(s): `Verificar grounding` (main).
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - La salida de este nodo **no** va directo a `Filtrar cierre` — desde que
+    se armó la cadena de verificación de grounding (2026-08-10) pasa
+    primero por `Verificar grounding` → `If: ¿grounded?` (nodos 25-26). Ver
+    la discrepancia sobre `futuras mejoras/plan-verificar-grounding.md` en
+    `project status/node-list-sistema.md`: ese plan decía que la cadena
+    había quedado desconectada (bypass a `Filtrar cierre` directo) desde el
+    2026-08-17, pero el workflow real hoy (2026-09-24) la tiene
+    reconectada.
+
+- **Historial de cambios**:
+  - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
+    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+
+---
+
+## Configuración de IA
+
+- **Modelo**: `gpt-5.6-terra` (vía `OpenAI Chat Model`, ver
+  `16-openai-chat-model.md`).
+- **Temperature / parámetros de generación**: no configurados explícitamente
+  (`options: {}` vacío) — ver discrepancia sobre `reasoningEffort` en
+  `16-openai-chat-model.md`.
+- **System prompt**: puntero a `prompt de agentes/cerebro/prompt-cerebro.md`
+  (no se copia acá, ~14.000 caracteres).
+  - **Comparación con el archivo de referencia** (paso 5 de la sección 3 del
+    plan de documentación, cierra también la verificación 0.1 del Omega):
+    las primeras ~15 líneas y las últimas ~10 del `systemMessage` real
+    coinciden exactamente con `prompt-cerebro.md` (a partir de la línea 471,
+    después del separador `---` que cierra el changelog en la línea 469).
+    **No coincide completo**: el archivo (encabezado "v31") declara, en su
+    sección "Índice" y como pipeline propio, un punto **"9. Consultar mis
+    turnos"** — pero el `systemMessage` real de este nodo no tiene esa
+    sección: se detiene en el pipeline "8. Cierre de conversación" y salta
+    directo a "## Contexto de esta conversación". El índice real (dentro
+    del propio `systemMessage`) es internamente consistente consigo mismo
+    (no lista un bullet 9), solo está desactualizado respecto del archivo
+    del repo. Ver fila de "Discrepancias" en
+    `project status/node-list-sistema.md`.
+- **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de
+  cada una):
+  - `Call 'Agendar turno'` → sub-workflow `Agendar turno` (`mzjO31ZGj9opz0d4`).
+  - `Call 'Consultar mis turnos'` → sub-workflow `Consultar mis turnos`
+    (`SuvpnwCy2yUryDpF`).
+  - `Call 'Cancelar turno'` → sub-workflow `Cancelar turno`
+    (`PG4C3sSwatVgIMjx`).
+  - `Call 'Consultar disponibilidad'` → sub-workflow `Consultar
+    disponibilidad` (`O0HPAy2gzbT3uveh`).
+  - `Call 'Reagendar turno'` → sub-workflow `Reagendar turno`
+    (`ffX2QZ5G98mx0J4U`).
+  - `Call 'Derivar a dentista'` → sub-workflow `Derivar a dentista`
+    (`z976901fyjbuhaBy`).
+  - `Call 'Guardar nombre completo'` → sub-workflow `Guardar nombre
+    completo` (`2aHYnB21hGXWIoKQ`).
+  - Las 7 tools están conectadas también a `AI Agent(reintento)` (nodo 29).
+- **Memoria / contexto**: `Postgres Chat Memory` (nodo 17), `sessionKey =
+  {{ $json.conversationId.toString() }}`, `contextWindowLength = 15`.
+  Solo conectada a este nodo, no a `AI Agent(reintento)`.

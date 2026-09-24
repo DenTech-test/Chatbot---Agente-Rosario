@@ -1,4 +1,4 @@
-# Nodo 37: Call 'Asesor dentista'
+# Nodo 09: Call 'Asesor dentista'
 
 - **ID en n8n**: `6fe41e2b-d33d-4ab6-97f4-e0fcf74a1556`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
@@ -52,13 +52,12 @@
   - `{ output: string }` — mismo shape que produce el `AI Agent` de
     pacientes, para que el resto del pipeline (`Sanitizar formato`,
     `Execute a SQL query`) no necesite ningún cambio.
-  - Va a: `Sanitizar formato` y `Execute a SQL query` (mismo fan-out que
-    tenía `AI Agent` antes de este cambio — ahora comparten destino con la
-    salida del `Filtrar cierre` del lado paciente).
+  - Va a: `Filtrar cierre1` (ver nota abajo — ya no es un fan-out directo a
+    `Sanitizar formato`/`Execute a SQL query`).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `If: ¿es dentista?` (rama true).
-  - Nodo(s) siguiente(s): `Sanitizar formato`, `Execute a SQL query` (fan-out).
+  - Nodo(s) siguiente(s): `Filtrar cierre1`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -67,15 +66,23 @@
     en la primera pasada, este nodo había quedado sin conexión de salida —
     ejecutaba "Asesor dentista" pero el resultado no llegaba a ningún lado
     (ni se enviaba por WhatsApp ni se guardaba). Dueño lo corrigió
-    conectándolo a `Sanitizar formato` y `Execute a SQL query`, confirmado
-    con las dos conexiones presentes.
-  - Este nodo **no pasa** por `Filtrar cierre` (el `Filter` que corta la
-    respuesta cuando el `AI Agent` de pacientes devuelve `NO_RESPONDER`) —
-    a propósito, el criterio de cierre de conversación es específico de
-    pacientes, no se extendió a dentistas (ver
-    `nodos/nodos-Cerebro del agente/01-filtrar-cierre.md`).
+    conectándolo a `Sanitizar formato` y `Execute a SQL query`.
+  - **Actualización 2026-09-24**: hoy la salida pasa primero por
+    `Filtrar cierre1` (nodo 10, duplicado homónimo de `Filtrar cierre` con
+    la misma condición `output != 'NO_RESPONDER'`), y recién desde ahí sigue
+    a `Sanitizar formato`/`Execute a SQL query`. No hay registro en los
+    planes del repo de cuándo se agregó ese nodo intermedio — no se inventa
+    la fecha, ver "A confirmar con Dueño".
+  - Este nodo **no pasa** por `Filtrar cierre` (el nodo 32, el mismo `Filter`
+    que corta la respuesta cuando el `AI Agent` de pacientes devuelve
+    `NO_RESPONDER`) — pasa por su propio duplicado `Filtrar cierre1`, con la
+    misma lógica pero instanciado aparte para la rama dentista.
 
 - **Historial de cambios**:
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
+    corregida la conexión de salida (pasa por `Filtrar cierre1`, nodo nuevo
+    no documentado antes) y renumerada de 37 a 09 según el orden real del
+    flujo.
   - 2026-08-10: nodo creado; conexión de salida faltante corregida el mismo
     día tras detectarla en la verificación contra n8n.
   - 2026-08-11: **bug real encontrado y corregido durante la prueba end-to-end
