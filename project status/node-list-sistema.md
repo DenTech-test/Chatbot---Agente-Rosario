@@ -10,7 +10,7 @@
 | L0 | Preparación: estructura por grupos, plantilla nueva, notas existentes movidas | ✅ | 2026-09-24 | `94fde6f` |
 | L1 | `1-Entrada`: Recepción anterior | ✅ | 2026-09-24 | `771c95e` |
 | L2 | `2-Paciente`: Cerebro del agente | ✅ | 2026-09-24 | `335a878` |
-| L3 | `2-Paciente`: las 5 tools del paciente | ✅ | 2026-09-24 | ver git log |
+| L3 | `2-Paciente`: las 5 tools del paciente | ✅ | 2026-09-24 | `ce443cf` |
 | L4 | `4-Compartidas` + `6-Calendar` | ⬜ | | |
 | L5 | `3-Dentista` (parte A): Asesor, Bloquear horario y 4 tools simples | ⬜ | | |
 | L6 | `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista) | ⬜ | | |
