@@ -1,0 +1,84 @@
+# Nodo 02: Traer turno
+
+- **ID en n8n**: `af16a2ed-83f0-4a35-bb77-ba8c78c33a9c`
+- **Workflow / archivo**: `"Reagendar turno"` (`ffX2QZ5G98mx0J4U`)
+- **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6)
+- **Nombre visible**: Traer turno
+- **Grupo funcional**: Validación de titularidad del turno
+- **Estado**: Productivo
+
+- **Descripción**:
+  Busca el turno a reagendar, validando que exista, esté confirmado y
+  pertenezca al cliente que pide el cambio. Trae también los datos
+  necesarios para revalidar el nuevo horario, calcular si el turno ya pasó
+  y, si hace falta revertir, volver al horario anterior.
+
+- **Rol en el sistema**:
+  Es el filtro de seguridad y de datos: sin esta validación, cualquier
+  cliente podría reagendar el turno de otro pasando cualquier `turno_id`.
+
+- **Credenciales**:
+  - `Postgres account` (id `BxgCJtUlvqAcshZQ`)
+
+- **Entradas**:
+  - `turno_id`, `cliente_id` (desde el trigger).
+
+- **Parámetros técnicos**:
+  - Operation: Execute Query
+  - Query:
+    ```sql
+    SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id, t.tratamiento_id, t.google_event_id, c.google_calendar_id,
+      (t.fecha + t.hora_inicio) > now() AS es_futuro
+    FROM turnos t JOIN clientes c ON c.id = t.dentista_id
+    WHERE t.id = $1 AND t.cliente_id = $2 AND t.estado = 'confirmado'
+    ```
+  - Query Replacement: `={{[ $json.turno_id, $json.cliente_id] }}`
+
+- **Expresiones clave**:
+  - `{{[ $json.turno_id, $json.cliente_id] }}` → parámetros posicionales
+    `$1`/`$2`.
+
+- **Comportamiento**:
+  Filtra por `id`, `cliente_id` (titularidad) y `estado = 'confirmado'`. El
+  join contra `clientes c ON c.id = t.dentista_id` trae el
+  `google_calendar_id` del dentista dueño del turno. También calcula
+  `es_futuro` comparando `fecha + hora_inicio` contra `now()`. Si no
+  encuentra fila (turno inexistente, de otro cliente, o no confirmado), el
+  siguiente nodo (`If: ¿turno existe?`) evalúa `dentista_id` vacío.
+
+- **Salidas**:
+  - Una fila (o ninguna) con `id`, `fecha`, `hora_inicio`, `hora_fin`,
+    `dentista_id`, `tratamiento_id`, `google_event_id`,
+    `google_calendar_id`, `es_futuro`.
+  - Va a `If: ¿turno existe?`.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Reagendar turno` (trigger)
+  - Nodo(s) siguiente(s): `If: ¿turno existe?`
+
+- **Manejo de errores (configuración)**:
+  N/A (comportamiento por defecto de n8n).
+
+- **Notas / gotchas**:
+  - `t.cliente_id = $2` es el filtro que garantiza que un cliente no pueda
+    reagendar el turno de otro.
+  - **Zona horaria**: `es_futuro` compara `(t.fecha + t.hora_inicio) >
+    now()` sin pasar `now()` a hora de {{CIUDAD}}, y Supabase corre en UTC
+    (3 horas adelante). Esto hace que un turno de hoy que todavía no pasó
+    pueda aparecer como "ya pasó" hasta 3 horas antes de su horario real —
+    ver `today's plan/zona-horaria.md` (paso 1 de sus "Próximos pasos",
+    confirmado ⬜ pendiente el 24/09: la consulta real sigue con `now()`
+    sin `AT TIME ZONE`).
+  - La query trae más campos que los que usaba la versión archivada
+    (`Archivo/Reagendar turno/nodes/02-traer-turno.md`): antes no traía
+    `id`, `fecha`, `hora_inicio` ni `hora_fin` del propio turno — estos se
+    agregaron para poder calcular `es_futuro` y para poder revertir el
+    turno a su horario anterior si falla la sincronización (nodos 15-16).
+
+- **Historial de cambios**:
+  - 2026-08-07: Documentación inicial (query sin `id`/`fecha`/`hora_inicio`/`hora_fin`/`es_futuro`).
+  - Fecha no registrada (antes de 2026-08-16): se agregaron esos campos
+    para soportar la validación "¿turno es futuro?" y la reversión ante
+    fallo de sync.
+  - 2026-09-24: Nota reescrita contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
+    movida a `nodos/2-Paciente/Reagendar turno/`.
