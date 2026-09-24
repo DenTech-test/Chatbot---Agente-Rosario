@@ -1,10 +1,10 @@
-# Nodo 08: Call 'Reagendar turno (dentista)'
+# Nodo 10: Call 'Reagendar turno (dentista)'
 
 - **ID en n8n**: `c578ba1b-6e1f-4b14-b45b-b7a324e8bbf3`
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
 - **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
 - **Nombre visible**: Call 'Reagendar turno (dentista)'
-- **Grupo funcional**: Tool del `AI Agent` — regla 4 (reagendar turno de un paciente)
+- **Grupo funcional**: Tool del `AI Agent` — pipeline 5 (reagendar el turno de un paciente)
 - **Estado**: Productivo, probado el 2026-08-10 (paso 6.8).
 
 - **Descripción**:
@@ -34,7 +34,7 @@
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo.
 
-- **Comportamiento**: Se dispara en la regla 4, después de identificar el
+- **Comportamiento**: Se dispara en el pipeline 5, después de identificar el
   turno sin ambigüedad, validar disponibilidad (vía `Call 'Consultar
   disponibilidad'`) y obtener confirmación del dentista.
 
@@ -50,12 +50,16 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Depende de `Call 'Consultar disponibilidad'` (nota 09) para no reagendar
-    a un horario ya ocupado — esa tool tiene un gap pendiente
-    (`hora_deseada` sin mapear), ver nota 09.
+  - Depende de `Call 'Consultar disponibilidad'` (nota 11) para no reagendar
+    a un horario ya ocupado — el gap que tenía esa tool (`hora_deseada` sin
+    mapear) ya está cerrado, ver `11-call-consultar-disponibilidad-asesor-dentista.md`.
 
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado (paso 6.6), apuntando al sub-workflow clonado.
+  - 2026-09-24 (L5): nota revisada, renumerada de 08 a 10. Verificado contra
+    n8n (updatedAt 2026-09-23T15:05:14.818Z): sin cambios de contenido; el
+    gap de `Call 'Consultar disponibilidad'` del que depende este pipeline
+    ya está cerrado, ver `11-call-consultar-disponibilidad-asesor-dentista.md`.
 
 ## Sub-workflow invocado
 

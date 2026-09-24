@@ -1,4 +1,4 @@
-# Nodo 12: Buscar calendario del dentista (Bloquear horario)
+# Nodo 06: Buscar calendario del dentista (Bloquear horario)
 
 - **ID en n8n**: `18b9fb1b-7117-4293-bb9e-e0414e452f92`
 - **Workflow / archivo**: "Bloquear horario" (`pysarHA4RAN2DVit`).
@@ -56,3 +56,8 @@
 - **Historial de cambios**:
   - 2026-08-11: nodo creado como parte de la extensión "bloqueos visibles en
     Google Calendar", probado con un bloqueo real de 4 días (17 al 20/08).
+  - 2026-09-24 (L5): nota revisada, renumerada de 12 a 06. Verificado contra
+    n8n (updatedAt 2026-09-11T23:19:35.699Z): query, credencial y conexiones
+    sin cambios — sigue recibiendo un ítem por tramo/día de "Insertar
+    bloqueo" (rediseñado, ver `05-insertar-bloqueo.md`), el shape de entrada
+    no cambió para este nodo.

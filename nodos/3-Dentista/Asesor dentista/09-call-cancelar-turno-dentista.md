@@ -1,10 +1,10 @@
-# Nodo 07: Call 'Cancelar turno (dentista)'
+# Nodo 09: Call 'Cancelar turno (dentista)'
 
 - **ID en n8n**: `0fffd506-4434-4427-a696-4f427e805b9a`
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
 - **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
 - **Nombre visible**: Call 'Cancelar turno (dentista)'
-- **Grupo funcional**: Tool del `AI Agent` — regla 3 (cancelar turno de un paciente)
+- **Grupo funcional**: Tool del `AI Agent` — pipeline 4 (cancelar el turno de un paciente)
 - **Estado**: Productivo, probado el 2026-08-10 (paso 6.8).
 
 - **Descripción**:
@@ -33,7 +33,7 @@
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo, nunca decidido por el modelo.
 
-- **Comportamiento**: Se dispara en la regla 3, recién después de que el
+- **Comportamiento**: Se dispara en el pipeline 4, recién después de que el
   dentista confirmó explícitamente cuál turno cancelar (nunca ante
   ambigüedad — reforzado en el `systemMessage`).
 
@@ -48,12 +48,14 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Reforzado en las reglas 3/4 del `systemMessage` (2026-08-10) que el
+  - Reforzado en los pipelines 4/5 del `systemMessage` (2026-08-10) que el
     agente nunca debe elegir un turno por su cuenta ante ambigüedad — ver
     `04-ai-agent-asesor-dentista.md`.
 
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado (paso 6.5), apuntando al sub-workflow clonado.
+  - 2026-09-24 (L5): nota revisada, renumerada de 07 a 09. Verificado contra
+    n8n (updatedAt 2026-09-23T15:05:14.818Z): sin cambios de contenido.
 
 ## Sub-workflow invocado
 

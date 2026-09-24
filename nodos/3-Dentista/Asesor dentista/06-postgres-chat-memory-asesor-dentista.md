@@ -1,4 +1,4 @@
-# Nodo 03: Postgres Chat Memory (Asesor dentista)
+# Nodo 06: Postgres Chat Memory (Asesor dentista)
 
 - **ID en n8n**: `85eba9ec-71ea-431b-b6af-7ea3cc828fde`
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
@@ -9,7 +9,7 @@
 
 - **Descripción**:
   Guarda y recupera el historial de la conversación con el dentista en la
-  tabla `n8n_chat_histories`, con ventana de 25 mensajes — misma
+  tabla `n8n_chat_histories`, con ventana de 15 mensajes — misma
   infraestructura de memoria que usa "Cerebro del agente", pero con su
   propia clave de sesión.
 
@@ -26,13 +26,13 @@
 - **Parámetros técnicos**:
   - `sessionIdType`: `customKey`.
   - `sessionKey`: `={{ $json.conversationId }}`.
-  - `contextWindowLength`: `25`.
+  - `contextWindowLength`: `15`.
 
 - **Expresiones clave**:
   - `{{ $json.conversationId }}` → id de la conversación de Chatwoot, usado
     como clave para agrupar los mensajes de esta sesión.
 
-- **Comportamiento**: Antes de cada respuesta, recupera hasta 25 mensajes
+- **Comportamiento**: Antes de cada respuesta, recupera hasta 15 mensajes
   previos de la misma sesión; después de cada turno, guarda el mensaje nuevo.
 
 - **Salidas**:
@@ -62,4 +62,13 @@
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado como parte del paso 6.2.
   - 2026-08-10: corregidos los 2 bugs de configuración (`sessionKey` y
-    `contextWindowLength`) durante la prueba manual del paso 6.8.
+    `contextWindowLength`, este último puesto en `25`) durante la prueba
+    manual del paso 6.8.
+  - 2026-09-2x (fecha exacta no registrada en ningún plan del repo, ver
+    `today's plan/no-atiendo-ese-dia-cascada.md` paso 2 que ya cita
+    "`contextWindowLength` 15 en Postgres Chat Memory" como dato vigente):
+    `contextWindowLength` bajado de `25` a `15`, alineado con el mismo valor
+    que usa "Cerebro del agente".
+  - 2026-09-24 (L5): nota revisada y renumerada de 03 a 06 contra n8n
+    (updatedAt 2026-09-23T15:05:14.818Z); `contextWindowLength` corregido de
+    25 a 15 (valor real).

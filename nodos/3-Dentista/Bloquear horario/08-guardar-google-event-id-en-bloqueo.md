@@ -1,4 +1,4 @@
-# Nodo 14: Guardar google_event_id en bloqueo
+# Nodo 08: Guardar google_event_id en bloqueo
 
 - **ID en n8n**: `558e9e72-ab8a-4a6f-9cd9-9c3b9a6e7fd9`
 - **Workflow / archivo**: "Bloquear horario" (`pysarHA4RAN2DVit`).
@@ -38,12 +38,13 @@
 - **Comportamiento**: Por cada fila del bloqueo, actualiza esa fila
   puntual con el `google_event_id` del evento que le corresponde.
 
-- **Salidas**: `{ success: true }` por fila. No conecta a ningún nodo más —
-  es el nodo final del sub-workflow.
+- **Salidas**: `{ id }` (id de la fila de `bloqueos_agenda` actualizada) por
+  tramo. Va a: `Call 'Detectar turnos afectados'` — **ya no es el nodo
+  final** del sub-workflow (ver "Notas / gotchas").
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Crear evento bloque en google calendar`.
-  - Nodo(s) siguiente(s): `None` (nodo final).
+  - Nodo(s) siguiente(s): `Call 'Detectar turnos afectados'`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -55,9 +56,22 @@
   - Requiere que `bloqueos_agenda` tenga la columna `google_event_id`
     (agregada con `ALTER TABLE public.bloqueos_agenda ADD COLUMN
     google_event_id text;`, corrido por Dueño en el SQL Editor de Supabase
-    el 2026-08-11 — la tabla no la tenía desde su creación original,
-    confirmado con `mcp__supabase__list_tables`).
+    el 2026-08-11 — la tabla no la tenía desde su creación original).
+  - **Ya no es el nodo final del workflow**: desde que "Bloquear horario" se
+    enganchó con la cascada de renegociación
+    (`today's plan/renegociacion-turnos.md`, paso 2), la salida de este nodo
+    sigue hacia `Call 'Detectar turnos afectados'`. Si esta query no
+    devuelve filas (0 tramos insertados — no debería pasar en la práctica,
+    llega siempre al menos un tramo por la rama `false` del `If`), el nodo
+    siguiente no tendría de dónde leer `dentista_id`/`fecha`/etc.
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado, confirmado guardando los 4 `google_event_id`
-    de la prueba real (ejecución `3091`).
+    de la prueba real (ejecución `3091`) — nodo final del workflow en ese
+    momento.
+  - 2026-08-11 (más tarde, `today's plan/renegociacion-turnos.md`, paso 2):
+    conectado a `Call 'Detectar turnos afectados'`, dejó de ser el nodo
+    final.
+  - 2026-09-24 (L5): nota revisada, renumerada de 14 a 08. Verificado contra
+    n8n (updatedAt 2026-09-11T23:19:35.699Z): conexión de salida
+    confirmada, query sin cambios.

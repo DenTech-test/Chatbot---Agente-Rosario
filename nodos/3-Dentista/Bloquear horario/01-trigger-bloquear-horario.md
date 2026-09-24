@@ -1,4 +1,4 @@
-# Nodo 10: When Executed by Another Workflow (trigger de "Bloquear horario")
+# Nodo 01: When Executed by Another Workflow (trigger de "Bloquear horario")
 
 - **ID en n8n**: `71a5ddd3-b7d0-433b-a03c-48e4d27f99dd`
 - **Workflow / archivo**: "Bloquear horario" (`pysarHA4RAN2DVit`).
@@ -30,11 +30,11 @@
 
 - **Comportamiento**: Pasa los 6 campos tal cual al siguiente nodo.
 
-- **Salidas**: mismo objeto recibido. Va a: `Insertar bloqueo`.
+- **Salidas**: mismo objeto recibido. Va a: `Chequear bloqueo existente`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `None`.
-  - Nodo(s) siguiente(s): `Insertar bloqueo`.
+  - Nodo(s) siguiente(s): `Chequear bloqueo existente`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -44,10 +44,21 @@
     soportar bloqueos de varios días con horas distintas en los extremos
     (decisión 7bis de `asesor-dentista.md`). `fecha_inicio = fecha_fin`
     cuando es un solo día.
-  - Existe un workflow duplicado y viejo, también llamado "Bloquear
-    horario" (id `GsDehwDC9UZrV8px`, 1 solo nodo, inactivo, intento suelto
-    de 2026-08-08 antes de definir el diseño final). No está conectado a
-    nada — Dueño tiene pendiente confirmar si lo borra, no bloquea nada.
+  - La nota anterior (movida por el L0) mencionaba un workflow duplicado y
+    viejo, también llamado "Bloquear horario" (id `GsDehwDC9UZrV8px`, 1 solo
+    nodo, inactivo, intento suelto de 2026-08-08 antes de definir el diseño
+    final). Confirmado el 24/09 con `n8n_get_workflow` sobre ese ID: **ya no
+    existe** (`404 Not Found`) — se borró en algún momento no registrado en
+    ningún plan del repo. Dato corregido en esta revisión.
 
 - **Historial de cambios**:
   - 2026-08-09: nodo creado con el diseño de rango multi-día ya definido.
+  - 2026-09-24 (L5, renumerada de 10 a 01): nota revisada contra n8n
+    (updatedAt 2026-09-11T23:19:35.699Z). Conexión de salida corregida:
+    ya no va directo a `Insertar bloqueo`, sino a `Chequear bloqueo
+    existente` (nodo nuevo agregado por
+    `today's plan/plan maestro de mejora/cobertura-parcial-bloqueo.md`, que
+    reescribió todo el tramo de inserción para soportar cobertura parcial de
+    rangos). Los 6 campos de entrada, sin cambios. Corregido además el dato
+    del workflow duplicado `GsDehwDC9UZrV8px`: confirmado que ya no existe en
+    n8n (ver "Notas / gotchas").

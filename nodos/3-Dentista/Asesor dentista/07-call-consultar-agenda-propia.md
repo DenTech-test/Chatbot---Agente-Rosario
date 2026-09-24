@@ -1,10 +1,10 @@
-# Nodo 05: Call 'Consultar agenda propia'
+# Nodo 07: Call 'Consultar agenda propia'
 
 - **ID en n8n**: `7ab992b9-6440-4e55-a184-0036ea41308e`
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
 - **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
 - **Nombre visible**: Call 'Consultar agenda propia'
-- **Grupo funcional**: Tool del `AI Agent` — regla 1 (consultar agenda propia)
+- **Grupo funcional**: Tool del `AI Agent` — pipeline 1 (consultar agenda propia)
 - **Estado**: Productivo. Reconectada desde "Cerebro del agente" sin cambios en su contenido.
 
 - **Descripción**:
@@ -14,7 +14,7 @@
 - **Rol en el sistema**:
   Es la única fuente de datos reales de turnos del dentista — sin ella, el
   agente tendría que inventar la agenda, algo explícitamente prohibido en
-  el `systemMessage`. También es un prerrequisito de las reglas 3 y 4
+  el `systemMessage`. También es un prerrequisito de los pipelines 4 y 5
   (cancelar/reagendar), que la llaman primero para identificar el `turno_id`
   real antes de actuar.
 
@@ -36,7 +36,7 @@
     workflow, no algo que el modelo pueda inventar o confundir.
 
 - **Comportamiento**: Se dispara cuando el modelo decide que corresponde
-  (regla 1, o como paso previo de las reglas 3/4), ejecuta el sub-workflow
+  (pipeline 1, o como paso previo de los pipelines 4/5), ejecuta el sub-workflow
   con `dentista_id` fijo, y devuelve el resultado al `AI Agent` como
   contexto de la tool call.
 
@@ -56,7 +56,7 @@
     2026-08-07 (ver contexto en `asesor-dentista.md`). El único cambio acá
     es "quién la llama": antes era una tool de "Cerebro del agente", ahora
     de "Asesor dentista".
-  - Reforzado en el `systemMessage` (reglas 3 y 4) que hay que volver a
+  - Reforzado en el `systemMessage` (pipelines 4 y 5) que hay que volver a
     llamar a esta tool en cada pedido de cancelar/reagendar, aunque ya se
     haya llamado antes en la misma conversación — el agente llegó a confiar
     en memoria vieja y no vio turnos nuevos creados después (hallazgo
@@ -65,6 +65,10 @@
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado (paso 6.3), apuntando al sub-workflow ya
     existente, `dentista_id` fijo.
+  - 2026-09-24 (L5): nota revisada, renumerada de 05 a 07 (el `systemMessage`
+    pasó de 6 reglas a 10 pipelines numerados; sin cambios de contenido en
+    este nodo). Verificado contra n8n (updatedAt
+    2026-09-23T15:05:14.818Z): `description` y mapeo sin cambios.
 
 ## Sub-workflow invocado
 

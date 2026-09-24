@@ -1,0 +1,93 @@
+# Nodo 17: Call 'Stock'
+
+- **ID en n8n**: `86d0087b-6ef8-4792-a342-0debc82077a5`
+- **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
+- **Tipo**: Execute Workflow (`n8n-nodes-base.executeWorkflow`, v1.3) — ejecución directa, no una tool del `AI Agent`
+- **Nombre visible**: Call 'Stock'
+- **Grupo funcional**: Derivación al asistente de Stock (pipeline 7)
+- **Estado**: Productivo, retest end-to-end 4/4 por WhatsApp (2026-09-16, ver `today's plan/control-de-stock.md` paso 16).
+
+- **Descripción**:
+  Ejecuta el sub-workflow "Stock" con el mismo mensaje que le escribió el
+  dentista, y devuelve su respuesta como respuesta final de "Asesor
+  dentista" — el dentista nunca ve el sentinel `DERIVAR_STOCK`, recibe
+  directo lo que contesta Stock.
+
+- **Rol en el sistema**:
+  Es el punto de enganche entre los dos agentes: mantiene la lógica de
+  insumos/stock en un asistente separado (prompt propio, tools propias) en
+  vez de sumarla al prompt ya extenso de "Asesor dentista" — mismo criterio
+  de separación de responsabilidades que ya se usó para crear "Asesor
+  dentista" como agente aparte del de pacientes.
+
+- **Credenciales**: N/A directamente (las tiene el sub-workflow invocado).
+
+- **Entradas**: ítem que llega por la rama `true` de `If: ¿deriva a stock?`
+  (la salida del `AI Agent`, con `output: 'DERIVAR_STOCK'`) — pero los
+  inputs que manda no salen de ahí, sino del trigger original (ver
+  "Parámetros técnicos").
+
+- **Parámetros técnicos**:
+  - Source: Database → workflow "Stock" (`p3z8kXAtFMURi26C`).
+  - Workflow Inputs (`mappingMode: defineBelow`):
+    - `dentista_id`: `={{ $('When Executed by Another Workflow').item.json.dentista_id }}`
+    - `nombre`: `={{ $('When Executed by Another Workflow').item.json.nombre }}`
+    - `chatInput`: `={{ $('When Executed by Another Workflow').item.json.chatInput }}`
+    - `conversationId`: `={{ $('When Executed by Another Workflow').item.json.conversationId }}`
+  - `convertFieldsToString: true`.
+
+- **Expresiones clave**:
+  - `{{ $('When Executed by Another Workflow').item.json.<campo> }}` → lee
+    los 4 campos por nombre de nodo, no del ítem actual (que en este punto
+    es la salida del `AI Agent`/`If`, no la del trigger) — mismo patrón que
+    `Edit Fields` (nodo 03).
+  - **`chatInput` es el mensaje original del dentista, no `DERIVAR_STOCK`**:
+    Stock recibe la pregunta real ("cómo estamos de guantes", "vino Dueño"),
+    no el sentinel — el sentinel solo existe para que este `If` sepa que hay
+    que derivar.
+
+- **Comportamiento**: Ejecuta "Stock" con los 4 inputs mapeados, esperando su
+  respuesta (no es fire-and-forget: el resultado se usa como respuesta
+  final).
+
+- **Salidas**: `{ output: <texto de Stock> }` — mismo shape que devuelve el
+  `AI Agent` de "Asesor dentista", así "Cerebro del agente" no tiene que
+  distinguir si la respuesta vino de "Asesor dentista" o de "Stock" vía
+  derivación.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `If: ¿deriva a stock?` (rama `true`).
+  - Nodo(s) siguiente(s): `None` (nodo final de esta rama).
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - **El sentinel duplica un turno en la memoria compartida** (mismo
+    `conversationId` que usa "Cerebro del agente" y otros agentes) — el
+    dentista escribe una vez, pero quedan dos turnos en
+    `n8n_chat_histories`/`mensajes_historial`: el mensaje original y la
+    respuesta `DERIVAR_STOCK` del `AI Agent` de "Asesor dentista", más el
+    intercambio real con "Stock". Aceptado igual que ya lo está para
+    `NO_RESPONDER` (nota de diseño del changelog v19 de
+    `prompt-asesor-dentista.md`).
+  - No completa `modificado_por` ni ningún campo de `turnos` — no escribe en
+    la base directamente, solo reenvía el mensaje.
+
+- **Historial de cambios**:
+  - 2026-09-16 (`today's plan/control-de-stock.md`, paso 16): nodo creado,
+    conectado a la rama `true` de `If: ¿deriva a stock?`, retest end-to-end
+    4/4 el mismo día.
+  - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
+    2026-09-23T15:05:14.818Z).
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Stock` (`p3z8kXAtFMURi26C`) — documentación
+  completa diferida al L10 (espera los pasos 42 y 47 de
+  `today's plan/control-de-stock.md`).
+- **Tools que expone**: N/A a los efectos de este nodo — "Stock" es en sí
+  mismo otro agente con `AI Agent` propio (modelo `gpt-5.6-terra`,
+  `reasoningEffort: low`, mismo patrón que "Asesor dentista"), documentado
+  recién en el L10.
+- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string }` — sin `contextoTemporal` ni `rol`, a diferencia de "Asesor dentista" (confirmado en `control-de-stock.md`, paso 16).
+- **Output que devuelve**: `{ output: string }`.

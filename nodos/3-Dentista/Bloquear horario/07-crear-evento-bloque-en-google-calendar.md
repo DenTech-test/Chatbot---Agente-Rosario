@@ -1,4 +1,4 @@
-# Nodo 13: Crear evento bloque en google calendar
+# Nodo 07: Crear evento bloque en google calendar
 
 - **ID en n8n**: `9261eb0c-de73-4d7f-a876-640cd828b917`
 - **Workflow / archivo**: "Bloquear horario" (`pysarHA4RAN2DVit`).
@@ -24,13 +24,10 @@
   update/delete todavía).
 
 - **Credenciales**:
-  - `Google Calendar - Clínica rosario` (`googleCalendarOAuth2Api`, id `PlZ11gRe5Yc83HUJ`) — vía Predefined Credential Type.
-  - El nodo conserva además una referencia guardada a `Header Auth - Agent
-    Bot (Recepción Anterior)` (`FYcxpI51skYx27JV`) en el bloque de
-    credenciales, pero **no se usa**: el campo `authentication` está en
-    `predefinedCredentialType` / `googleCalendarOAuth2Api`, así que esa
-    referencia queda inerte (resto de una configuración anterior mal
-    hecha — ver "Notas / gotchas").
+  - `Google Calendar account - Agente Rosario` (`googleCalendarOAuth2Api`,
+    id `eCXzXyJlThce1mKA`) — vía Predefined Credential Type. Distinta, en
+    nombre e id, de la que documentaba la nota anterior (`Google Calendar -
+    Clínica rosario`, id `PlZ11gRe5Yc83HUJ`) — ver "Notas / gotchas".
 
 - **Entradas**:
   - `{ id, dentista_id, fecha, hora_inicio, hora_fin, motivo }` (de `Insertar bloqueo`) + `{ google_calendar_id }` (de `Buscar calendario del dentista`).
@@ -68,8 +65,11 @@
   - Nodo(s) anterior(es): `Buscar calendario del dentista`.
   - Nodo(s) siguiente(s): `Guardar google_event_id en bloqueo`.
 
-- **Manejo de errores (configuración)**: N/A (default de n8n — si falla,
-  corta el workflow para esa fila).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput` —
+  si falla la creación del evento en Google Calendar, el workflow sigue
+  igual con la salida regular (no corta la ejecución de ese tramo). Esto
+  **no** coincide con lo que documentaba la nota anterior ("N/A, default de
+  n8n — corta el workflow"); ver "Notas / gotchas".
 
 - **Notas / gotchas**:
   - Usa `HTTP Request` con credencial predefinida, **no** el nodo nativo
@@ -97,7 +97,26 @@
   - Confirmado el fix con la ejecución `3091` (`finished: true`), 4 eventos
     creados en el Google Calendar del dentista (`Dentista A - Turnos`,
     confirmado por `id`/`htmlLink` de la respuesta de Google).
+  - **Credencial cambiada, sin registro en ningún plan del repo**: la
+    credencial real hoy (`Google Calendar account - Agente Rosario`, id
+    `eCXzXyJlThce1mKA`) no es la que documentaba la nota anterior
+    (`Google Calendar - Clínica rosario`, id `PlZ11gRe5Yc83HUJ`) — ver "A
+    confirmar con Dueño" en `project status/node-list-sistema.md`.
+  - **`onError` no documentado antes**: el nodo tiene
+    `continueRegularOutput` — la nota anterior decía "N/A, default de n8n".
+    Con `continueRegularOutput`, si Google Calendar falla, el flujo sigue
+    con la salida normal en vez de cortar; los nodos siguientes
+    (`Guardar google_event_id en bloqueo`, que hace un `UPDATE` con
+    `$json.id` de la respuesta de Google) recibirían un ítem sin `id` real
+    si esto pasa — no confirmado si hay una guarda para ese caso.
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado, 2 bugs de configuración corregidos en la misma
     sesión (ver "Notas / gotchas"), confirmado funcionando end-to-end.
+  - 2026-09-2x (fecha exacta no registrada en ningún plan del repo):
+    credencial cambiada de `Google Calendar - Clínica rosario`
+    (`PlZ11gRe5Yc83HUJ`) a `Google Calendar account - Agente Rosario`
+    (`eCXzXyJlThce1mKA`); `onError` seteado a `continueRegularOutput`.
+  - 2026-09-24 (L5): nota revisada, renumerada de 13 a 07. Verificado contra
+    n8n (updatedAt 2026-09-11T23:19:35.699Z): credencial y `onError`
+    corregidos a los valores reales (ver "Notas / gotchas").

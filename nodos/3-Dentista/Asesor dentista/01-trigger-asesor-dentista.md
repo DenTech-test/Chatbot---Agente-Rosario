@@ -37,11 +37,11 @@
 
 - **Salidas**:
   - Mismo objeto de 6 campos que recibió.
-  - Va a: `AI Agent`.
+  - Va a: `Traer agenda del dentista`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `None` (nodo de inicio del workflow).
-  - Nodo(s) siguiente(s): `AI Agent`.
+  - Nodo(s) siguiente(s): `Traer agenda del dentista`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -56,3 +56,8 @@
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado como parte del workflow nuevo "Asesor dentista".
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-23T15:05:14.818Z);
+    conexión de salida corregida — ya no va directo a `AI Agent`, sino a
+    `Traer agenda del dentista` (nodo nuevo agregado por
+    `today's plan/agenda-dentista-y-preview-afectados.md`, paso 4). Resto del
+    nodo (6 campos de entrada) sin cambios.

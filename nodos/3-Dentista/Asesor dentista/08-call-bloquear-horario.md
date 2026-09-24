@@ -1,10 +1,10 @@
-# Nodo 06: Call 'Bloquear horario'
+# Nodo 08: Call 'Bloquear horario'
 
 - **ID en n8n**: `dfadfd46-36bb-44ba-aaa1-8b405f3ffe3b`
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
 - **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
 - **Nombre visible**: Call 'Bloquear horario'
-- **Grupo funcional**: Tool del `AI Agent` — regla 2 (bloquear un horario)
+- **Grupo funcional**: Tool del `AI Agent` — pipeline 3 (bloquear un horario / no atender un día)
 - **Estado**: Productivo, probado en producción el 2026-08-11 (paso 10).
 
 - **Descripción**:
@@ -62,7 +62,7 @@
   - `$fromAI('fecha_inicio', ...)`, etc. → el modelo completa estos 5 campos
     en base a la conversación.
 
-- **Comportamiento**: Se dispara en la regla 2, después de que el dentista
+- **Comportamiento**: Se dispara en el pipeline 3, después de que el dentista
   confirma los datos del bloqueo. Ejecuta "Bloquear horario" con los 6
   parámetros y devuelve el resultado.
 
@@ -95,6 +95,15 @@
   - 2026-08-09/10: nodo creado (paso 6.4), `description` original (sin el
     ejemplo resuelto de los extremos).
   - 2026-08-11: `description` reescrita tras el bug 1 del paso 10.
+  - 2026-09-2x (`today's plan/plan maestro de mejora/cobertura-parcial-bloqueo.md`):
+    el sub-workflow invocado (`Bloquear horario`) cambió de comportamiento
+    (cobertura parcial de rangos, resultado `ya_bloqueado`/`bloqueo_nuevo`/
+    `bloqueo_parcial`) — la `description` de esta tool no cambió, pero el
+    `systemMessage` del `AI Agent` sí (pipeline 3, pasos 6-7, ver
+    `04-ai-agent-asesor-dentista.md`).
+  - 2026-09-24 (L5): nota revisada, renumerada de 06 a 08. Verificado contra
+    n8n (updatedAt 2026-09-23T15:05:14.818Z): `description` y `workflowId`
+    sin cambios respecto a lo ya documentado.
 
 ## Sub-workflow invocado
 
