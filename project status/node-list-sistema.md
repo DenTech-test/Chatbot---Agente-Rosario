@@ -12,7 +12,7 @@
 | L2 | `2-Paciente`: Cerebro del agente | ✅ | 2026-09-24 | `335a878` |
 | L3 | `2-Paciente`: las 5 tools del paciente | ✅ | 2026-09-24 | `ce443cf` |
 | L4 | `4-Compartidas` + `6-Calendar` | ✅ | 2026-09-24 | `27e6534` |
-| L5 | `3-Dentista` (parte A): Asesor, Bloquear horario y 4 tools simples | ✅ | 2026-09-24 | ver git log |
+| L5 | `3-Dentista` (parte A): Asesor, Bloquear horario y 4 tools simples | ✅ | 2026-09-24 | `bd7db0e` |
 | L6 | `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista) | ⬜ | | |
 | L7 | `5-Renegociación` (los 4) | ⬜ | | |
 | L8 | `8-Programados` (los 3) | ⬜ | | |
