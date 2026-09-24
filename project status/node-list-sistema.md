@@ -13,7 +13,7 @@
 | L3 | `2-Paciente`: las 5 tools del paciente | ✅ | 2026-09-24 | `ce443cf` |
 | L4 | `4-Compartidas` + `6-Calendar` | ✅ | 2026-09-24 | `27e6534` |
 | L5 | `3-Dentista` (parte A): Asesor, Bloquear horario y 4 tools simples | ✅ | 2026-09-24 | `bd7db0e` |
-| L5b | Corrección post-auditoría del L5 (Cerebro, Asesor, Bloquear horario, Reagendar y Cancelar) | ✅ | 2026-09-24 | ver git log |
+| L5b | Corrección post-auditoría del L5 (Cerebro, Asesor, Bloquear horario, Reagendar y Cancelar) | ✅ | 2026-09-24 | `c0b22a4` |
 | L6 | `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista) | ⬜ | | |
 | L7 | `5-Renegociación` (los 4) | ⬜ | | |
 | L8 | `8-Programados` (los 3) | ⬜ | | |
