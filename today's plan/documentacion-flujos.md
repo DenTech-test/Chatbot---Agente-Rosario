@@ -151,6 +151,87 @@ La documentación de n8n quedó atrás. Al 2026-09-24:
    workflow.
 9. **Si el MCP de n8n no responde**, se para. No se documenta con lo que diga
    un plan.
+11. **Chequeo fino (sale de la auditoría del L5, 2026-09-24)**:
+   - las conexiones se comparan **una por una** (origen → destino, con índice
+     de salida) contra la lista de n8n, no por total. En el L2 el total daba
+     35/35 con una conexión equivocada;
+   - en cada Postgres o `Execute Workflow` seguido de un If "¿existe?/¿hay
+     algo?", se mira `alwaysOutputData`. Si no está, la nota dice "con 0 filas
+     el flujo se corta acá y el If no corre" y se anota el gotcha de
+     sub-workflow sin respuesta (sección 5) en "A confirmar";
+   - "se copia completo" es completo: ni cuerpos de funciones como
+     `{ /* … */ }` ni `$fromAI(...)` abreviados (cada `$fromAI` con sus tres
+     argumentos literales);
+   - un gotcha que compara con otro workflow ("el Cerebro usa otra
+     credencial") se verifica en n8n, nunca en `Archivo/`.
+
+---
+
+## Para el orquestador (sesión de Opus que lanza los lotes)
+
+Desde el 2026-09-24 los lotes no los arranca el dueño a mano: una sesión de
+Opus hace de orquestador y lanza un subagente Sonnet por lote (herramienta
+`Agent`, `model: "sonnet"`, en segundo plano), **uno por vez**. Frase del
+dueño para arrancar: *"leé el handoff y seguí con la documentación como
+orquestador"*.
+
+**Ciclo por lote**:
+1. Lanzar el Sonnet con el encargo de abajo.
+2. Al terminar: control liviano sin releer workflows (`git show --name-only`
+   del commit: solo `nodos/`, `index/` y el node-list; `git status` sin
+   restos; la fila del lote en el node-list). Si la fila quedó "ver git log",
+   completar el hash con un commit chico.
+3. ✅ → siguiente lote. 🟡 → relanzar el mismo encargo (sigue desde donde
+   quedó). ⛔ → resolver la duda técnica y relanzar, o llevarle la pregunta al
+   dueño si es de gusto/prioridad.
+4. **Después del L9**: auditoría final con un subagente Opus de solo lectura
+   (mismo formato que las del L1 y L5: 3-4 notas al azar campo por campo contra
+   n8n, conexiones una por una, formato, datos reales, hallazgos para el dueño
+   por urgencia). Hallazgos del sistema → `today's plan/hallazgos-documentacion.md`.
+
+**Cosas que ya pasaron y cómo se manejan**:
+- **Modo plan**: si el dueño activa el modo plan, los subagentes que están
+  corriendo quedan en solo lectura y paran. Se retoma lo que dejaron en disco.
+- **Límite de uso de la cuenta**: el Sonnet se corta a mitad de lote. Revisar
+  `git status`: si las notas están escritas, lanzar un Sonnet que solo haga el
+  chequeo, el node-list y el commit.
+- **Reescribir el historial de git** (`filter-repo`): el modo automático lo
+  bloquea; lo corre el dueño con `!`.
+
+**Encargo para cada Sonnet** (completar `<lote>`; no poner nombres reales acá):
+
+```
+Trabajás en el repo del proyecto (tu carpeta de trabajo actual; Windows,
+Bash es Git Bash, rutas con comillas). Primero leé `AGENTS.md`, en
+especial "Datos de la clínica (nunca valores reales en el repo)".
+
+Tarea: Leé `today's plan/documentacion-flujos.md` y hacé el próximo lote
+pendiente según `project status/node-list-sistema.md` (debería ser el <lote>).
+Un solo lote, y al terminar parás. Barandas clave: 6 (marcadores), 10
+(formato) y 11 (chequeo fino).
+
+Marcadores: cuando leas en n8n un valor real (pinData, systemMessage, queries,
+mensajes), escribilo con su marcador. La tabla marcador ↔ valor real está en
+`config/datos-clinica.local.md` (fuera de git): leela antes de empezar.
+Dentistas siempre con la misma letra (`Dentista A`…`D`), pacientes reales
+`Paciente Pn`. IDs de workflow/nodo/credencial y nombres literales de
+credenciales de n8n se copian tal cual.
+
+Hay un hook de pre-commit que rechaza datos reales: si rechaza, reemplazá por
+el marcador y reintentá. NUNCA `--no-verify`. No cambies el autor de git.
+
+Sos un subagente orquestado por Opus y NO podés hablar con el dueño: donde el
+plan dice "se para y se pregunta", parás y lo explicás en el informe; los
+"⚠️ a confirmar" se anotan en el node-list y se sigue. Si el contexto se llena,
+corte seguro (baranda 8) y reportás 🟡. No arranques el lote siguiente. No
+hagas push. Nunca `git add -A` ni `git add .`: solo `nodos/`, `index/` y
+`project status/node-list-sistema.md` (más las extras del lote). MCP de n8n
+solo lectura.
+
+Informe final (solo esto): Lote / Estado (✅/🟡/⛔) / Commit / Chequeo por
+workflow / Comparación del prompt (si el lote tiene agente) / Discrepancias y
+"A confirmar" (una línea c/u) / ¿Hook rechazó algo? / Dudas.
+```
 
 ---
 
@@ -647,6 +728,36 @@ se hace **el primer lote que no esté ✅**.
     grep por esos nombres; el plan no se lee entero, que es enorme.
 - **Prompt**: se compara con `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md`.
 - **Después del L5, pedirle a Dueño la segunda auditoría de Opus.**
+
+### L5b — Corrección post-auditoría (2026-09-24)
+
+La segunda auditoría de Opus (después del L5) dio FALLA por formato y
+comportamiento mal descrito, sin datos inventados. Se corrige solo esto, contra
+n8n (leer cada workflow una vez), aplicando la baranda 11:
+
+- **Cerebro del agente** (`5ap95dap1xBGUVTw`): la cadena de grounding está
+  **desconectada** (verificado el 2026-09-24: `AI Agent → Filtrar cierre`
+  directo; nada alimenta `Verificar grounding`). Corregir
+  `index/2-Paciente/Cerebro del agente.md` (conexión `AI Agent →`), las notas
+  15 y 25-31 (Estado "Deprecado"/"Pendiente de implementar" según
+  `futuras mejoras/plan-verificar-grounding.md`, y sus conexiones), la fila de
+  "Discrepancias" que dice "reconectada y en producción" y la de "A confirmar"
+  sobre lo mismo (pasa a apuntar a `today's plan/hallazgos-documentacion.md`,
+  tema 3). Rehacer el chequeo de conexiones del Cerebro una por una.
+- **Asesor dentista**: nota 05, sacar el gotcha de "el Cerebro usa otra
+  credencial OpenAI" (en n8n usan la misma); notas 08, 09, 11, 14 y 15, copiar
+  cada `$fromAI(...)` literal; en la 11, sacar el "ver A confirmar" que no
+  tiene fila.
+- **Bloquear horario**, nota 03 (`Calcular tramos sin cubrir`): código completo,
+  sin cuerpos abreviados.
+- **Reagendar turno** 02/03 y **Cancelar turno** 02/03: con 0 filas el flujo se
+  corta en `Traer turno` (no tiene `alwaysOutputData`) y el If no corre. Se
+  corrige la descripción y se agrega el gotcha, apuntando a
+  `hallazgos-documentacion.md`, tema 1.
+- Historial del node-list del L2: sacar la cita a un archivo de planes de Claude
+  que no está en el repo.
+- Commit: `Docs L5b: correcciones de la auditoría del L5`. Fila L5b en la
+  tabla de lotes.
 
 ### L6 — `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista)
 

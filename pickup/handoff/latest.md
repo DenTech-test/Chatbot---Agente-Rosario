@@ -44,22 +44,38 @@
 > |---|---|---|
 > | **Arrancar por el escalón 2b** (refrescar la auditoría del Asesor y Stock, y comparar `prompt-cerebro.md` con n8n), y seguir sin pausa con el 3 (bloques PT-BR de los 4 agentes) y el 4 (aplicar en `es-AR`) | `today's plan/idioma-portugues-switch.md`, sección `## Escalones`, desde `**2b — Refrescar la auditoría.` | Decisiones en `### Decisiones nuevas (2026-09-23, sesión de planificación con stock ya terminado)`; SQL de insumos en `### Base de datos`; bitácora en `idioma-portugues-switch-proceso.md`, `## Decisiones 6 a 10 (2026-09-23)` |
 >
-> **Documentar todos los flujos (2026-09-24, operación nueva, nada hecho
-> todavía):** la escribe Sonnet, un lote por sesión (L0 a L10); Opus audita
-> después del L1, del L5 y del L9. El avance vive en
-> `project status/node-list-sistema.md`, que lo crea el L0.
+> **Documentar todos los flujos — hecho hasta el L5, auditado (2026-09-24).**
+> L0 a L5 ✅ (15 workflows). La segunda auditoría de Opus encontró errores de
+> formato y de descripción (nada inventado) → **sigue el L5b (corrección) y
+> después L6 a L9**. Se corre con una sesión de Opus como **orquestador** que
+> lanza un Sonnet por lote, uno por vez. Frase del dueño: *"leé el handoff y
+> seguí con la documentación como orquestador"*.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **Lote L0** (preparación: estructura por grupos y mover las 77 notas existentes), después L1 y siguientes, **uno por sesión** | `today's plan/documentacion-flujos.md`, sección `## 7. Lotes` (el primer lote que no esté ✅ en el node-list) | Barandas en `## 1. Barandas (leer antes de cada lote)`; bitácora en `documentacion-flujos-proceso.md` |
+> | **L5b** (corrección post-auditoría), después **L6 a L9** y la auditoría final | `today's plan/documentacion-flujos.md`: sección `## Para el orquestador (sesión de Opus que lanza los lotes)` (ciclo, encargo para cada Sonnet, qué hacer si se corta) y `### L5b — Corrección post-auditoría (2026-09-24)` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); barandas 6, 10 y 11 en `## 1. Barandas` |
 >
-> Cómo correrlo (una conversación por lote, nunca todo de una ni en
-> paralelo; permisos si se deja de fondo; orden sugerido para una mañana): en el
-> plan, sección `## Para Dueño: cómo correrlo`.
+> **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
+> aparecieron problemas de producción. **Urgente: cancelar o reagendar del
+> lado paciente contestan "error del sistema" si el turno no existe** (tema 1).
+> También: la verificación de grounding del Cerebro está apagada desde el 17/08,
+> `reasoningEffort` distinto de lo documentado, `modificado_por` sin completar,
+> prompts desfasados y 8 preguntas cortas para el dueño.
 >
-> Frase para Sonnet: *"Leé `today's plan/documentacion-flujos.md` y hacé el
-> próximo lote pendiente según `project status/node-list-sistema.md`. Un solo
-> lote, y al terminar parás."*
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | Tema 1 y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y `zona-horaria.md` |
+>
+> **Datos de la clínica como marcadores (2026-09-24, hecho y subido):** el repo
+> ya no tiene datos reales (personas, clínica, hosts): se limpió también el
+> historial de git y se hizo push forzado. Reglas en AGENTS.md, sección
+> `## Datos de la clínica (nunca valores reales en el repo)`; valores reales solo
+> en `config/datos-clinica.local.md` (fuera de git); hook de pre-commit activo;
+> prompts para pegar en n8n con `python scripts/armar-prompt.py "<prompt>.md"`.
+> Pendiente del dueño: re-clonar el repo en cualquier otra copia (otra PC, cloud)
+> y cargar `SUPABASE_PROJECT_REF` en el environment de la nube. El MCP de
+> Supabase local sigue con timeout (ya pasaba antes); usar el conector de
+> claude.ai.
 >
 > **Plan Omega (cerrar planes viejos, 2026-09-23):** inventario de todo lo
 > abierto en `today's plan/` con qué le falta a cada plan y dónde está el
