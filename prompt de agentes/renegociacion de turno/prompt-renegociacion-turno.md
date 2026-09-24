@@ -1,5 +1,11 @@
 # Prompt — Renegociación de turno (Dentech) — v10, cruce contra prompt-cerebro.md/prompt-asesor-dentista.md + v9
 
+> **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
+> `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
+> pegarlo en n8n, armar la versión completa con
+> `python scripts/armar-prompt.py "<este archivo>"` (queda en
+> `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
 **2026-09-16 — v10, cruce contra `prompt-cerebro.md` y
 `prompt-asesor-dentista.md` para ver qué le faltaba a este agente de lo que
 ya está validado en los otros dos:** a pedido de Dueño, se leyeron los dos

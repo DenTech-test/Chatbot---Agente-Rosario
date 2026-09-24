@@ -1,5 +1,11 @@
 # Prompt — Stock — v8 (agregar insumo + mínimo) + v7 (elegir insumo por lista) + v6 (pregunta por turno terminado) + v5 (fix pipeline 2 vs. 4) + v4 (recuento periódico) + v3 (confirmación suelta) + v2 (cierre de día) + v1
 
+> **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
+> `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
+> pegarlo en n8n, armar la versión completa con
+> `python scripts/armar-prompt.py "<este archivo>"` (queda en
+> `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
 **2026-09-23 — v8, agregar un insumo nuevo con mínimo a tener (paso 47 de
 `today's plan/control-de-stock.md`, decisión 36):** en la reunión del 23/09
 los dentistas preguntaron por insumos que no están cargados (implantes). No

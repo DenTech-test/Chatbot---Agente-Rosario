@@ -237,6 +237,34 @@ Bot de WhatsApp para gestionar turnos de una clínica dental (agendar,
 cancelar, reprogramar), distinguiendo entre pacientes y dentistas. Ver
 `CONTEXT.md` para el detalle completo del objetivo — no se duplica acá.
 
+## Datos de la clínica (nunca valores reales en el repo)
+
+El repo es una plantilla replicable para cualquier clínica. Todo dato que
+cambiaría con otra clínica se escribe como **marcador**; los valores reales
+viven solo en `config/datos-clinica.local.md` (en `.gitignore`). La ficha
+vacía para una clínica nueva es `config/datos-clinica.example.md`.
+
+- **Personas**: `Dueño` (el dueño del proyecto), `Dentista A`/`B`/`C`/`D`
+  (siempre la misma letra para la misma persona), `Paciente P1`, `P2`…
+  Nombres de ejemplo genéricos en pruebas se pueden usar.
+- **Contacto**: `<tel-redactado>`, `<email-redactado>`, `<TELEGRAM_CHAT_ID>`.
+- **Clínica** (sobre todo en `prompt de agentes/`): `{{NOMBRE_CLINICA}}`,
+  `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}`.
+- **Instalación**: `<N8N_HOST>`, `<CHATWOOT_HOST>`, `<SUPABASE_PROJECT_REF>`,
+  `<WEBHOOK_PATH>`, `<GCAL_ID_n>`. Los IDs de workflow, nodo y credencial de
+  n8n **sí** se escriben tal cual, igual que los nombres literales de recursos
+  de n8n.
+- **Prompts para pegar en n8n**: `python scripts/armar-prompt.py "<prompt>.md"`
+  arma la versión con los valores reales en `prompt de agentes/_para-pegar/`
+  (fuera de git). Nunca se pega en n8n un prompt con `{{…}}` sin completar.
+- **Supabase MCP**: `.mcp.json` usa `${SUPABASE_PROJECT_REF}`; el valor va en
+  `.claude/settings.local.json` → `env` (local) o en las variables del
+  environment (sesiones en la nube).
+- **Barrera automática**: `scripts/hooks/pre-commit` rechaza commits con
+  valores reales o con teléfonos/emails/identifiers de WhatsApp. Se activa una
+  vez por clon con `git config core.hooksPath scripts/hooks`. No saltearlo con
+  `--no-verify`: si frena, reemplazar el dato por su marcador.
+
 ## Mapa de carpetas
 
 | Carpeta/archivo | Qué contiene | Cuándo leerlo |

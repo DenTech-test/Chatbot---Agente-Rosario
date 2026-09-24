@@ -1,0 +1,4 @@
+#!/bin/sh
+# Frena commits con datos reales de la clínica. Activar una vez por clon con:
+#   git config core.hooksPath scripts/hooks
+exec python "$(git rev-parse --show-toplevel)/scripts/hooks/check_datos.py"

@@ -112,16 +112,16 @@ La documentación de n8n quedó atrás. Al 2026-09-24:
    Telegram), las API keys, las contraseñas y los números de teléfono o chat IDs
    reales se escriben como `<redactado>`. Los IDs de credencial de n8n (ej.
    `BxgCJtUlvqAcshZQ`) **sí** se copian: no son secretos.
-   **Datos personales (regla de Dueño, 2026-09-24)**: nada de Dueño ni de
-   pacientes o dentistas reales queda en la documentación. En los ejemplos
-   (sobre todo los que salen de `pinData`) y en cualquier campo, se escribe
-   `<redactado>` en lugar de: teléfonos, identifiers de WhatsApp
-   (`…@s.whatsapp.net`), emails, nombres y apellidos de personas reales
-   (incluido el de Dueño), `conversation_id`/`contact_id` de Chatwoot y el
-   path o la URL de los webhooks. Antes del commit se hace un grep, en los
-   archivos del lote, de `whatsapp.net`, `@gmail` y de los datos que el encargo
-   de la sesión lista como "datos personales a tapar" (no se escriben acá para
-   no dejarlos en el repo): tiene que dar vacío.
+   **Datos de la clínica (regla de Dueño, 2026-09-24)**: ningún dato real de
+   personas, de la clínica o de la instalación queda en la documentación. Se
+   usan los marcadores de la sección "Datos de la clínica" de AGENTS.md
+   (`Dueño`, `Dentista A`-`D`, `Paciente Pn`, `{{NOMBRE_CLINICA}}`,
+   `<N8N_HOST>`, `<tel-redactado>`, etc.). Lo que se lee de n8n (sobre todo el
+   `pinData` y los `systemMessage`) trae valores reales: se escriben como
+   marcador. La comparación de prompts se hace después de reemplazar los
+   marcadores (o con `scripts/armar-prompt.py`). Los valores reales están en
+   `config/datos-clinica.local.md` (fuera de git) y el hook de pre-commit
+   rechaza el commit si alguno se coló.
 10. **Formato (sale de la auditoría del L1)**:
    - las expresiones se copian enteras, nunca abreviadas con `...`;
    - al terminar el lote, la numeración queda corrida (`01`…`NN`, sin huecos

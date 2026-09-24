@@ -1,5 +1,11 @@
 # Prompt — Asesor Dentista ({{NOMBRE_CLINICA}}) — v23 (agregar insumo) + v22 (respuesta a "¿todo en orden?") + v21 (asistencia suelta) + v20 (respuesta al cierre de día) + v19 (derivación a Stock) + v18, cobertura parcial en bloqueos + v17 (tratamiento en la agenda propia) + v16 (palanca 4) + v15
 
+> **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
+> `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
+> pegarlo en n8n, armar la versión completa con
+> `python scripts/armar-prompt.py "<este archivo>"` (queda en
+> `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
 **2026-09-23 — v23, el pipeline 7 también deriva el pedido de agregar un
 insumo nuevo (paso 47 de `today's plan/control-de-stock.md`, decisión 36):**
 Stock ahora puede dar de alta insumos. Se suma "o quiere agregar un insumo

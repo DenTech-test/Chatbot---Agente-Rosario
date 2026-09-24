@@ -12,3 +12,9 @@ node_modules/
 # Basura de sistema operativo
 .DS_Store
 Thumbs.db
+
+# Datos reales de la clínica (ver config/datos-clinica.example.md)
+config/*.local.md
+
+# Prompts armados con datos reales para pegar en n8n
+prompt de agentes/_para-pegar/

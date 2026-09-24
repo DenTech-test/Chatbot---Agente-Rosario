@@ -1,5 +1,11 @@
 # Prompt — Cerebro del agente ({{NOMBRE_CLINICA}}) — v31, nota de renegociación pendiente/vencida en el bloque de contexto + v30 + v29 + v28 (palanca 4) + v27
 
+> **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
+> `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
+> pegarlo en n8n, armar la versión completa con
+> `python scripts/armar-prompt.py "<este archivo>"` (queda en
+> `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
 **2026-09-08 — v31, nota de renegociación (pendiente/vencida) en el bloque
 "Contexto de esta conversación" (planes `today's plan/renegociacion-vencida.md`
 Parte B + `today's plan/fix-enrutamiento-renegociacion.md`):** los dos planes
