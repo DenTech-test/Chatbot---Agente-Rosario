@@ -1,0 +1,49 @@
+# Nodo 10: Buscar contacto en Chatwoot (cancelar dentista)
+
+- **ID en n8n**: `d102096d-0dd7-4c34-acf3-78b779495d61`
+- **Workflow / archivo**: "Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`).
+- **Tipo**: HTTP Request (`n8n-nodes-base.httpRequest`, v4.5, GET)
+- **Nombre visible**: Buscar contacto en Chatwoot (cancelar dentista)
+- **Grupo funcional**: Aviso al paciente — búsqueda de contacto en Chatwoot
+- **Estado**: Productivo.
+
+- **Descripción**:
+  Busca el contacto de Chatwoot del paciente por su teléfono.
+
+- **Rol en el sistema**:
+  Primer paso de la cadena de aviso al paciente (Función 2 de
+  `today's plan/notificacion-acciones-dentista.md`) — corre en paralelo a
+  `Call 'Sincronizar turno con Calendar'`, sin esperarlo.
+
+- **Credenciales**:
+  - `Header Auth - Agente (chatwoot admin)` (id `Go0HhtlskCjSC2sV`).
+
+- **Entradas**: ítem de `Traer turno` (vía `Update rows in a table`). Viene
+  de: `Update rows in a table` (en paralelo con `Call 'Sincronizar turno con
+  Calendar'`).
+
+- **Parámetros técnicos**:
+  - Method: `GET`.
+  - URL: `=https://<CHATWOOT_HOST>/api/v1/accounts/1/contacts/search?q={{ $('Traer turno').item.json.telefono_paciente }}`.
+  - Authentication: `Generic Credential Type` → `Header Auth`.
+
+- **Expresiones clave**:
+  - `$('Traer turno').item.json.telefono_paciente` → teléfono a buscar.
+
+- **Comportamiento**: Devuelve la lista de contactos que matchean ese teléfono.
+
+- **Salidas**: `{ payload: [{ id, ... }] }`. Va a: `Buscar conversación vigente (cancelar dentista)`.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Update rows in a table`.
+  - Nodo(s) siguiente(s): `Buscar conversación vigente (cancelar dentista)`.
+
+- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+
+- **Notas / gotchas**: `account_id` fijo en `1` en la URL (decisión 4 de
+  `notificacion-acciones-dentista.md`). Mismo patrón que el nodo homónimo de
+  "Agendar turno (dentista)" y "Reagendar turno (dentista)".
+
+- **Historial de cambios**:
+  - 2026-09-12/16 (aprox.): nodo creado.
+  - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.

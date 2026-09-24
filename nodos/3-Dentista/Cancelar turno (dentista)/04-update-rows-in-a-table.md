@@ -1,0 +1,70 @@
+# Nodo 04: Update rows in a table (Cancelar turno (dentista))
+
+- **ID en n8n**: `f9fdcb58-1d40-4f1b-9ad2-421b79d84557`
+- **Workflow / archivo**: "Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`).
+- **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6, `operation: update`)
+- **Nombre visible**: Update rows in a table
+- **Grupo funcional**: Persistencia de la cancelación
+- **Estado**: Productivo.
+
+- **Descripción**:
+  Actualiza el turno a `estado = 'cancelado'`.
+
+- **Rol en el sistema**:
+  Es la escritura real que efectiviza la cancelación en `turnos` — libera el
+  horario para que `Consultar disponibilidad` vuelva a ofrecerlo. Es
+  irreversible: a partir de acá no hay ningún nodo que "revierta" la
+  cancelación (decisión 3 de `today's plan/notificacion-acciones-dentista.md`).
+
+- **Credenciales**:
+  - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
+
+- **Entradas**:
+  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente }` (de `Traer turno`, vía la rama `true` de `If`).
+  - Viene de: `If` (rama true).
+
+- **Parámetros técnicos**:
+  - `schema`: `public`, `table`: `turnos`, `operation`: `update`.
+  - Columnas mapeadas: `id = {{ $('When Executed by Another Workflow').item.json.turno_id }}`, `estado = "cancelado"` (matching column: `id`).
+
+- **Expresiones clave**:
+  - `{{ $('When Executed by Another Workflow').item.json.turno_id }}` →
+    referencia directa al trigger.
+
+- **Comportamiento**: Actualiza solo `estado` de la fila con ese `id`, sin
+  tocar el resto de columnas.
+
+- **Salidas**: `{ success: true }`. Va a **dos ramas en paralelo**: `Call
+  'Sincronizar turno con Calendar'` (borra el evento de Calendar) y `Buscar
+  contacto en Chatwoot (cancelar dentista)` (arranca el aviso al paciente,
+  sin esperar el resultado de la sincronización — decisión 3 de
+  `notificacion-acciones-dentista.md`).
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `If` (rama true).
+  - Nodo(s) siguiente(s): `Call 'Sincronizar turno con Calendar'`, `Buscar contacto en Chatwoot (cancelar dentista)`.
+
+- **Manejo de errores (configuración)**: N/A.
+
+- **Notas / gotchas**:
+  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
+    paso 4 — sigue sin aplicarse en este workflow; tema 5 de
+    `today's plan/hallazgos-documentacion.md`).
+  - A diferencia del nodo homónimo del "Cancelar turno" original (que
+    conectaba directo a un único `Borrar turno en Google Calendar`, HTTP
+    DELETE), este ahora dispara **dos ramas en paralelo**: la sincronización
+    con Calendar (vía sub-workflow compartido) y el aviso al paciente. El
+    aviso **no espera** el resultado de la sincronización: al paciente
+    siempre se le confirma la cancelación (ya es un hecho en base), aunque
+    el borrado del evento de Calendar falle.
+
+- **Historial de cambios**:
+  - 2026-08-09: nodo clonado tal cual del original.
+  - 2026-09-12/16 (aprox.): recableado — antes iba directo a `Borrar turno en
+    Google Calendar` (HTTP DELETE), ahora dispara en paralelo `Call
+    'Sincronizar turno con Calendar'` y la cadena de aviso al paciente
+    (`today's plan/notificacion-acciones-dentista.md`, Función 2).
+  - 2026-09-24 (L6): nota revisada contra n8n (updatedAt
+    2026-09-16T22:57:50.479Z); renumerada de 18 a 04; reescrita la sección
+    "Salidas"/"Conexiones" (la nota vieja decía que iba a "Borrar turno en
+    Google Calendar", que ya no existe).

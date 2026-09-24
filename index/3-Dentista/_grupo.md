@@ -10,9 +10,13 @@ nunca se invocan directo desde fuera de este grupo, solo desde el Asesor
 (salvo "Detectar turnos afectados", que "Bloquear horario" invoca en el
 grupo `5-Renegociación`).
 
-**Pendiente (L6)**: "Agendar turno (dentista)", "Cancelar turno (dentista)"
-y "Reagendar turno (dentista)" todavía no están documentados en la
-estructura nueva — sus filas quedan en ⬜ hasta ese lote.
+"Agendar turno (dentista)", "Cancelar turno (dentista)" y "Reagendar turno
+(dentista)" son clones de sus equivalentes de paciente (`2-Paciente`), con la
+autorización cambiada de `cliente_id` a `dentista_id` y una cadena extra que
+avisa al paciente por WhatsApp cuando el dentista actúa sobre su turno (ver
+`today's plan/notificacion-acciones-dentista.md`). Los tres invocan a
+`Sincronizar turno con Calendar` (`6-Calendar`), igual que sus equivalentes
+de paciente.
 
 ## Workflows
 
@@ -24,9 +28,9 @@ estructura nueva — sus filas quedan en ⬜ hasta ese lote.
 | Consultar bloqueos propios | `939oGHOgnuYil45K` | Simple (`workflow.md`) | Lista los bloqueos de agenda vigentes del dentista | `nodos/3-Dentista/Consultar bloqueos propios/workflow.md` |
 | Buscar paciente por nombre | `Tg36zktXWXiLjkjT` | Simple (`workflow.md`) | Busca pacientes por coincidencia parcial de nombre | `nodos/3-Dentista/Buscar paciente por nombre/workflow.md` |
 | Consultar turnos afectados por bloqueo | `PNAjDFEmBDfemoZP` | Simple (`workflow.md`) | Preview de qué turnos confirmados caen dentro de un rango a bloquear | `nodos/3-Dentista/Consultar turnos afectados por bloqueo/workflow.md` |
-| Agendar turno (dentista) | `2LPXRyLlHfLdU4lH` | ⬜ pendiente L6 | Agenda un turno nuevo en nombre del dentista | — |
-| Cancelar turno (dentista) | `dOYqA4iAM1OVenKT` | ⬜ pendiente L6 | Cancela el turno de un paciente en nombre del dentista | — |
-| Reagendar turno (dentista) | `lY33QUWMDnhzyZMX` | ⬜ pendiente L6 | Reagenda el turno de un paciente en nombre del dentista | — |
+| Agendar turno (dentista) | `2LPXRyLlHfLdU4lH` | Por nodo | Agenda un turno nuevo en nombre del dentista y avisa al paciente por WhatsApp | `nodos/3-Dentista/Agendar turno (dentista)/`, `index/3-Dentista/Agendar turno (dentista).md` |
+| Cancelar turno (dentista) | `dOYqA4iAM1OVenKT` | Por nodo | Cancela el turno de un paciente en nombre del dentista y avisa por WhatsApp | `nodos/3-Dentista/Cancelar turno (dentista)/`, `index/3-Dentista/Cancelar turno (dentista).md` |
+| Reagendar turno (dentista) | `lY33QUWMDnhzyZMX` | Por nodo | Reagenda el turno de un paciente en nombre del dentista y avisa por WhatsApp | `nodos/3-Dentista/Reagendar turno (dentista)/`, `index/3-Dentista/Reagendar turno (dentista).md` |
 
 ## Cómo se llaman entre sí y con otros grupos
 
@@ -44,10 +48,15 @@ estructura nueva — sus filas quedan en ⬜ hasta ese lote.
 | Asesor dentista → `Call 'Consultar turnos afectados por bloqueo'` | Consultar turnos afectados por bloqueo (`PNAjDFEmBDfemoZP`) | Preview de a quién afecta un bloqueo |
 | Asesor dentista → `Call 'Stock'` | Stock (`p3z8kXAtFMURi26C`, grupo `7-Stock`) | Derivar consultas/avisos de insumos y asistencia |
 | Bloquear horario → `Call 'Detectar turnos afectados'` | Detectar turnos afectados (`QQNHlE4sFH5Lt74l`, grupo `5-Renegociación`) | Arrancar la cascada de renegociación de los turnos afectados |
+| Agendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Crear el evento del turno agendado en Google Calendar |
+| Cancelar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado en Google Calendar |
+| Reagendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Actualizar el evento del turno reagendado en Google Calendar |
 
 ## Historial de cambios
 
 - 2026-09-24: Creado en el L5, con las 6 filas de workflows documentados en
-  este lote (Asesor dentista, Bloquear horario y las 4 tools simples) y la
-  tabla de llamadas entre workflows. Las 3 filas de "Agendar/Cancelar/
-  Reagendar turno (dentista)" quedan pendientes del L6.
+  ese lote (Asesor dentista, Bloquear horario y las 4 tools simples) y la
+  tabla de llamadas entre workflows.
+- 2026-09-24 (L6): agregadas las 3 filas de "Agendar/Cancelar/Reagendar turno
+  (dentista)" (documentación completa, `Por nodo`) y sus 3 llamadas a
+  `Sincronizar turno con Calendar` (`6-Calendar`).
