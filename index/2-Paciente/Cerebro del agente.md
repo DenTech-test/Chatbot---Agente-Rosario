@@ -12,9 +12,12 @@ que le pasa "Recepción anterior", resuelve la identidad del cliente
 (existente o nuevo), decide si quien escribe es paciente o dentista, y —
 del lado paciente — si tiene una renegociación de turno activa antes de
 llegar al `AI Agent` que genera la respuesta real. La respuesta del `AI
-Agent` pasa por una cadena de verificación de grounding (con un reintento)
-antes de sanitizarse a formato WhatsApp, dividirse en mensajes cortos y
-enviarse a Chatwoot con una pausa entre cada uno. Empieza en `Llamada de
+Agent` va **directo** a `Filtrar cierre` antes de sanitizarse a formato
+WhatsApp, dividirse en mensajes cortos y enviarse a Chatwoot con una pausa
+entre cada uno. Hay una cadena de verificación de grounding con reintento
+(nodos 25-31) armada en el canvas, pero **desconectada**: nada la alimenta,
+así que nunca se ejecuta (ver "Verificación de grounding" más abajo y
+`today's plan/hallazgos-documentacion.md`, tema 3). Empieza en `Llamada de
 recepción` (trigger) y termina en `HTTP Request` (envío) y `Execute a SQL
 query` (persistencia del historial), ambos nodos hoja.
 
@@ -165,10 +168,11 @@ Renegociación o seguir el flujo normal de pacientes:
     pendiente/vencida que el `systemMessage` interpola.
   - **Lógica**: 4 assignments, 2 fijos y 2 con ternario sobre `estado`.
 
-- **`AI Agent` → `Verificar grounding`** (main)
-  - **Razón**: la respuesta del modelo no se manda directo al paciente —
-    primero pasa por el chequeo de código que confirma que cada afirmación
-    esté respaldada por una llamada a herramienta.
+- **`AI Agent` → `Filtrar cierre`** (main)
+  - **Razón**: la respuesta del modelo pasa directo a la detección de cierre
+    de conversación. La cadena de verificación de grounding (nodos 25-31)
+    está armada pero **desconectada** — no se interpone acá (ver bloque
+    "Verificación de grounding" abajo).
   - **Lógica**: `text = {{ $('Preparar entrada').item.json.chatInput }}`, `systemMessage` con prompt completo (ver `prompt de agentes/cerebro/prompt-cerebro.md`).
 
 Conexiones LangChain del `AI Agent` (no son `main`, se cuentan aparte):
@@ -180,7 +184,20 @@ turnos'`, `Call 'Cancelar turno'`, `Call 'Consultar disponibilidad'`,
 nombre completo'`) → `ai_tool` (a los dos agentes, `AI Agent` y `AI
 Agent(reintento)`).
 
-### Verificación de grounding (con reintento)
+### Verificación de grounding (con reintento) — desconectada, código muerto
+
+**Ningún nodo del flujo alimenta a `Verificar grounding`** (confirmado
+2026-09-24, modo `structure`): `AI Agent` conecta directo a `Filtrar
+cierre` (ver arriba), no a `Verificar grounding`. La única conexión de
+entrada a `Verificar grounding` es la que cierra el loop, desde `AI
+Agent(reintento)` — pero nada dispara ese nodo en primer lugar, porque
+`Preparar reintento` (que lo alimenta) tampoco tiene forma de arrancar sin
+que `Verificar grounding` haya corrido antes. Es un subgrafo cerrado sobre
+sí mismo, inalcanzable desde el resto del workflow: los 7 nodos (25-31)
+están completos en el canvas pero nunca se ejecutan. Las conexiones de
+abajo documentan cómo está cableado el subgrafo (por si se reconecta), no
+un camino que hoy recorra una ejecución real. Ver
+`today's plan/hallazgos-documentacion.md`, tema 3.
 
 - **`Verificar grounding` → `If: ¿grounded?`**
   - **Razón**: separar el camino feliz del camino de reintento.
@@ -224,12 +241,15 @@ Agent(reintento)`).
 
 ### Detección de fin de conversación
 
-- **`If: ¿grounded?` (true) y `Armar mensaje de fallback` → `Filtrar
-  cierre`** (fan-in)
+- **`AI Agent` → `Filtrar cierre`** (única entrada real hoy)
   - **Razón**: único punto de corte de `NO_RESPONDER` para toda la rama
-    paciente, sin importar si la respuesta vino del camino feliz o del
-    fallback.
+    paciente.
   - **Lógica**: `output != 'NO_RESPONDER'` deja pasar.
+
+`Filtrar cierre` también recibe, por cableado, de `If: ¿grounded?` (true) y
+de `Armar mensaje de fallback` — pero esas dos conexiones son parte del
+subgrafo desconectado de "Verificación de grounding" de arriba: nunca
+aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 
 ### Persistencia y envío por WhatsApp
 
@@ -301,19 +321,22 @@ Agent(reintento)`).
 
 - **Implementados**: resolución de identidad, enrutamiento
   paciente/dentista, enrutamiento a renegociación, generación de la
-  respuesta con 7 tools, verificación de grounding con un reintento (ver
-  gotcha de reconexión abajo), sanitizado y envío por WhatsApp — 39 nodos
+  respuesta con 7 tools, sanitizado y envío por WhatsApp — 39 nodos
   funcionales documentados en `nodos/2-Paciente/Cerebro del agente/` (más 1
   Sticky Note, resumida arriba).
 - **En desarrollo**: N/A.
 - **Pendientes**:
-  - `futuras mejoras/plan-verificar-grounding.md` sigue listando, como
-    pendiente, un "quinto chequeo" en `Verificar grounding` (reagendar/
-    cancelar sin haber llamado antes a `Call 'Consultar mis turnos'`) —
-    todavía no está en el código real. Ese mismo plan también da por
-    desconectada la cadena completa desde 2026-08-17; el workflow real hoy
-    la tiene reconectada — ver "Discrepancias" en
-    `project status/node-list-sistema.md`.
+  - La cadena de verificación de grounding con reintento (nodos 25-31) está
+    construida pero **desconectada** (confirmado 2026-09-24: `AI Agent` →
+    `Filtrar cierre` directo, nada alimenta `Verificar grounding`). Es el
+    mismo estado que describe `futuras mejoras/plan-verificar-grounding.md`
+    desde el bypass del 2026-08-17 — no hubo reconexión ni cambio de
+    estado. Ese plan también sigue listando, como pendiente, un "quinto
+    chequeo" en `Verificar grounding` (reagendar/cancelar sin haber llamado
+    antes a `Call 'Consultar mis turnos'`) — todavía no está en el código.
+    Decisión pendiente del dueño (reconectar tras resolver el bug de
+    razonamiento filtrado, o borrar la cadena): ver
+    `today's plan/hallazgos-documentacion.md`, tema 3.
   - `AI Agent(reintento)` tiene el `systemMessage` drifteado respecto al
     de `AI Agent` (le falta la sección de seguridad, el pipeline de ruteo,
     y tiene un horario de atención desactualizado) — ver
@@ -326,6 +349,12 @@ Agent(reintento)`).
 - 2026-09-24 (L2, operación `documentacion-flujos.md`): índice reescrito en
   `index/2-Paciente/` con el formato nuevo agrupado por función. Verificado
   nodo por nodo contra `n8n_get_workflow` (updatedAt
-  2026-09-10T02:21:58.090Z). Se documentó la reconexión no registrada de la
-  cadena de verificación de grounding y el drift del prompt del reintento
-  (ver "Discrepancias" en `project status/node-list-sistema.md`).
+  2026-09-10T02:21:58.090Z). Documentó — por error — la cadena de
+  verificación de grounding como reconectada; corregido en el L5b.
+- 2026-09-24 (L5b, corrección post-auditoría): corregida la conexión real
+  de `AI Agent` (va a `Filtrar cierre`, no a `Verificar grounding`) y el
+  estado de la cadena de verificación de grounding: sigue **desconectada**
+  (nada alimenta a `Verificar grounding`), no reconectada como documentó el
+  L2 por error. Verificado de nuevo contra `n8n_get_workflow` modo
+  `structure` (35/35 conexiones `main` una por una). Ver
+  `today's plan/hallazgos-documentacion.md`, tema 3.

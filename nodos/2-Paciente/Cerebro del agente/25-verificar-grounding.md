@@ -5,7 +5,8 @@
 - **Tipo**: Code (`n8n-nodes-base.code`, v2, JavaScript)
 - **Nombre visible**: Verificar grounding
 - **Grupo funcional**: Verificación de grounding (red de seguridad contra afirmaciones sin respaldo de herramienta)
-- **Estado**: Productivo — cadena reconectada, ver "Notas / gotchas".
+- **Estado**: Pendiente de implementar — nodo completo en el canvas, pero la
+  cadena está desconectada (nunca se ejecuta). Ver "Notas / gotchas".
 
 - **Descripción**:
   Analiza el texto que devolvió `AI Agent` y detecta, con reglas de texto
@@ -20,7 +21,10 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ output: string }` de `AI Agent`. Viene de: `AI Agent`.
+- **Entradas**: `{ output: string }` de `AI Agent(reintento)` — es la
+  **única** conexión de entrada real (confirmado 2026-09-24, modo
+  `structure`). `AI Agent` no conecta acá: va directo a `Filtrar cierre`
+  (ver `15-ai-agent.md`). Viene de: `AI Agent(reintento)`.
 
 - **Parámetros técnicos**: código completo (crítico):
   ```js
@@ -99,8 +103,8 @@
   esReintento: boolean }`. Va a: `If: ¿grounded?`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `AI Agent`, `AI Agent(reintento)` (ambos
-    conectan acá).
+  - Nodo(s) anterior(es): `AI Agent(reintento)` únicamente — `AI Agent` no
+    conecta acá (ver "Notas / gotchas").
   - Nodo(s) siguiente(s): `If: ¿grounded?`.
 
 - **Manejo de errores (configuración)**: N/A.
@@ -112,16 +116,18 @@
     mis turnos'` en ese mismo turno (bug de ambigüedad conocido, ver
     `futuras mejoras/plan-verificar-grounding.md`, "quinto chequeo",
     todavía sin agregar al código real).
-  - **Cadena reconectada, plan de referencia desactualizado**:
-    `futuras mejoras/plan-verificar-grounding.md` (2026-08-17) dice que
-    esta cadena se desconectó (bypass: `AI Agent` → `Filtrar cierre`
-    directo) por un bug de razonamiento interno filtrado al paciente,
-    quedando pospuesta "sin fecha fija". El workflow real hoy (2026-09-24)
-    tiene la cadena **reconectada** (`AI Agent` → `Verificar grounding`,
-    como documentan las conexiones de arriba) — no hay registro en el repo
-    de cuándo se reconectó ni de si el bug de razonamiento interno se
-    resolvió. Ver "Discrepancias" y "A confirmar con Dueño" en
-    `project status/node-list-sistema.md`.
+  - **Cadena sigue desconectada — código muerto**: `AI Agent` conecta
+    directo a `Filtrar cierre`, no a este nodo (confirmado 2026-09-24, modo
+    `structure`: la única entrada real de `Verificar grounding` es `AI
+    Agent(reintento)`, y nada dispara ese loop en primer lugar). Es el
+    mismo estado de bypass que describe
+    `futuras mejoras/plan-verificar-grounding.md` desde el 2026-08-17 (por
+    un bug de razonamiento interno filtrado al paciente): no hubo
+    reconexión. El L2 de esta documentación había registrado, por error,
+    que la cadena estaba reconectada y en producción — corregido en el
+    L5b. Decisión pendiente del dueño (reconectar tras resolver el bug, o
+    borrar la cadena): ver `today's plan/hallazgos-documentacion.md`, tema
+    3.
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado, como parte de la cadena de verificación de
@@ -130,6 +136,8 @@
     `Filtrar cierre` directo) por un bug de razonamiento interno filtrado
     al paciente — ver `futuras mejoras/plan-verificar-grounding.md`.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
-    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z): la cadena
-    está reconectada (fecha exacta de reconexión no documentada en el
-    repo).
+    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z). Documentó
+    — por error — la cadena como reconectada.
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido — la cadena
+    sigue desconectada, sin cambios desde el bypass del 2026-08-17.
+    Verificado contra n8n de nuevo (modo `structure`).

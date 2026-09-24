@@ -5,7 +5,8 @@
 - **Tipo**: AI Agent (`@n8n/n8n-nodes-langchain.agent`, v3.1)
 - **Nombre visible**: AI Agent(reintento)
 - **Grupo funcional**: Verificación de grounding — segundo intento del agente de pacientes
-- **Estado**: Productivo
+- **Estado**: Pendiente de implementar — parte de la cadena de grounding
+  desconectada (nodos 25-31), nunca se ejecuta. Ver `25-verificar-grounding.md`.
 
 - **Descripción**:
   Segundo intento del agente de pacientes, disparado cuando `Verificar
@@ -60,6 +61,9 @@
     grounding con reintento.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido el Estado
+    ("Pendiente de implementar", no "Productivo") — la cadena de grounding
+    sigue desconectada, ver `25-verificar-grounding.md`.
 
 ---
 

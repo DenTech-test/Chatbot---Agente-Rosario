@@ -5,7 +5,8 @@
 - **Tipo**: Code (`n8n-nodes-base.code`, v2, JavaScript)
 - **Nombre visible**: Preparar reintento
 - **Grupo funcional**: Verificación de grounding
-- **Estado**: Productivo
+- **Estado**: Pendiente de implementar — parte de la cadena de grounding
+  desconectada (nodos 25-31), nunca se ejecuta. Ver `25-verificar-grounding.md`.
 
 - **Descripción**:
   Arma el texto de entrada para el segundo intento del agente: reconstruye
@@ -68,3 +69,6 @@
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido el Estado
+    ("Pendiente de implementar", no "Productivo") — la cadena de grounding
+    sigue desconectada, ver `25-verificar-grounding.md`.

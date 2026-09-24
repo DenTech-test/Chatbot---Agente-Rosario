@@ -42,15 +42,20 @@
   Filtra por `id`, `cliente_id` (titularidad) y `estado = 'confirmado'`. El
   join contra `clientes c ON c.id = t.dentista_id` trae el
   `google_calendar_id` del dentista dueño del turno. También calcula
-  `es_futuro` comparando `fecha + hora_inicio` contra `now()`. Si no
-  encuentra fila (turno inexistente, de otro cliente, o no confirmado), el
-  siguiente nodo (`If: ¿turno existe?`) evalúa `dentista_id` vacío.
+  `es_futuro` comparando `fecha + hora_inicio` contra `now()`. Este nodo
+  **no tiene `alwaysOutputData`** (confirmado contra n8n, modo `filtered`):
+  si el turno no existe, es de otro cliente o no está confirmado, la query
+  no devuelve ninguna fila y **el nodo no emite ningún ítem** — no es que
+  `If: ¿turno existe?` reciba un ítem con `dentista_id` vacío para evaluar,
+  directamente no corre, y el sub-workflow entero se corta acá sin devolver
+  nada. Ver "Notas / gotchas".
 
 - **Salidas**:
-  - Una fila (o ninguna) con `id`, `fecha`, `hora_inicio`, `hora_fin`,
-    `dentista_id`, `tratamiento_id`, `google_event_id`,
-    `google_calendar_id`, `es_futuro`.
-  - Va a `If: ¿turno existe?`.
+  - Una fila con `id`, `fecha`, `hora_inicio`, `hora_fin`, `dentista_id`,
+    `tratamiento_id`, `google_event_id`, `google_calendar_id`, `es_futuro`
+    — o **ningún ítem** si no matcheó nada (sin `alwaysOutputData`, 0 filas
+    de Postgres = 0 ítems de salida, no un ítem vacío).
+  - Va a `If: ¿turno existe?` (cuando hay ítem).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Reagendar turno` (trigger)
@@ -62,6 +67,16 @@
 - **Notas / gotchas**:
   - `t.cliente_id = $2` es el filtro que garantiza que un cliente no pueda
     reagendar el turno de otro.
+  - **Patrón de "sub-workflow sin respuesta" (turno inexistente/ajeno/no
+    confirmado)**: sin `alwaysOutputData`, cuando la query no matchea, el
+    workflow se corta acá — `If: ¿turno existe?` no llega a correr — y
+    "Reagendar turno" no devuelve nada al que lo llamó. Si quien invoca es
+    el `AI Agent` del Cerebro, recibe "The workflow did not return a
+    response" y el paciente termina escuchando "error del sistema" en vez
+    de "no encontré ese turno". Mismo patrón ya conocido en el proyecto
+    (ver `Cancelar turno/02-traer-turno.md`, mismo bug). Fix pendiente
+    (patrón estándar: `alwaysOutputData` + rama explícita de "turno no
+    encontrado") — ver `today's plan/hallazgos-documentacion.md`, tema 1.
   - **Zona horaria**: `es_futuro` compara `(t.fecha + t.hora_inicio) >
     now()` sin pasar `now()` a hora de {{CIUDAD}}, y Supabase corre en UTC
     (3 horas adelante). Esto hace que un turno de hoy que todavía no pasó
@@ -82,3 +97,7 @@
     fallo de sync.
   - 2026-09-24: Nota reescrita contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`.
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido el comportamiento
+    con 0 filas (el nodo no emite ítem, no "emite uno con `dentista_id`
+    vacío") y agregado el gotcha de sub-workflow sin respuesta — ver
+    `today's plan/hallazgos-documentacion.md`, tema 1.

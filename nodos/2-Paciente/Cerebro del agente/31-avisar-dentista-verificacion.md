@@ -5,7 +5,8 @@
 - **Tipo**: Execute Workflow (`n8n-nodes-base.executeWorkflow`, v1.3)
 - **Nombre visible**: Avisar dentista (verificación)
 - **Grupo funcional**: Verificación de grounding — aviso al dentista cuando la respuesta no se pudo respaldar
-- **Estado**: Productivo
+- **Estado**: Pendiente de implementar — parte de la cadena de grounding
+  desconectada (nodos 25-31), nunca se ejecuta. Ver `25-verificar-grounding.md`.
 
 - **Descripción**:
   Etiqueta la conversación en Chatwoot (vía "Derivar a dentista") cuando el
@@ -63,3 +64,6 @@
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido el Estado
+    ("Pendiente de implementar", no "Productivo") — la cadena de grounding
+    sigue desconectada, ver `25-verificar-grounding.md`.

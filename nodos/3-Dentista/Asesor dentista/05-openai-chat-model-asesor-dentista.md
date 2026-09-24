@@ -44,11 +44,6 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Usa una credencial `OpenAi account` distinta en id (`zo6bVOy7danTBQuk`) a
-    la que usa "Cerebro del agente" (`zZhU9jyhIcYQ8Kpa`) — mismo servicio
-    OpenAI, pero dos credenciales separadas dadas de alta en n8n. No es un
-    error, solo una diferencia a tener en cuenta si algún día hay que
-    rotar/revisar claves de API.
   - **`reasoningEffort` real (`low`) no coincide con `today's plan/modelo-por-agente.md`**,
     que registra `high` como aplicado y "verificado por MCP" el 2026-09-06
     para este mismo nodo. Hoy (24/09) el valor real es `low`. No hay ningún
@@ -65,3 +60,8 @@
   - 2026-09-24 (L5): nota revisada contra n8n (updatedAt
     2026-09-23T15:05:14.818Z); modelo confirmado `gpt-5.6-terra`, pero
     `reasoningEffort` real es `low`, no `high` (ver "Notas / gotchas").
+  - 2026-09-24 (L5b, corrección post-auditoría): sacado el gotcha de
+    "credencial distinta a la de Cerebro del agente" — verificado de nuevo
+    contra n8n (los dos `OpenAI Chat Model`, de este workflow y de "Cerebro
+    del agente"): ambos usan la **misma** credencial `OpenAi account` (id
+    `zo6bVOy7danTBQuk`). El dato anterior era incorrecto.

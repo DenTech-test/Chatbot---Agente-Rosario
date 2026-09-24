@@ -34,9 +34,12 @@
     válida, no un error."
   - `workflowId`: `PNAjDFEmBDfemoZP` ("Consultar turnos afectados por
     bloqueo").
-  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
-    `fecha_inicio`, `fecha_fin`, `hora_inicio`, `hora_fin`: modo IA
-    (`$fromAI(...)`).
+  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo); los
+    otros 4, en modo IA, literales:
+    - `fecha_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha_inicio', \`\`, 'string') }}`
+    - `fecha_fin`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha_fin', \`\`, 'string') }}`
+    - `hora_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_inicio', \`\`, 'string') }}`
+    - `hora_fin`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_fin', \`\`, 'string') }}`
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo.
@@ -69,6 +72,9 @@
     `PNAjDFEmBDfemoZP`.
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): completados los 4
+    `$fromAI(...)` literales (antes abreviados), verificado contra n8n modo
+    `filtered`.
 
 ## Sub-workflow invocado
 

@@ -5,7 +5,8 @@
 - **Tipo**: If (`n8n-nodes-base.if`, v2.3)
 - **Nombre visible**: If: ¿grounded?
 - **Grupo funcional**: Verificación de grounding
-- **Estado**: Productivo
+- **Estado**: Pendiente de implementar — parte de la cadena de grounding
+  desconectada (nodos 25-31), nunca se ejecuta. Ver `25-verificar-grounding.md`.
 
 - **Descripción**:
   Decide si la respuesta del `AI Agent` pasa directo a la cola de salida
@@ -48,10 +49,13 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: ver `25-verificar-grounding.md` para la
-  discrepancia sobre el estado real (reconectado) vs. lo que dice
-  `futuras mejoras/plan-verificar-grounding.md`.
+- **Notas / gotchas**: este nodo nunca corre en la práctica — ver
+  `25-verificar-grounding.md` para el detalle de por qué la cadena está
+  desconectada.
 
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido el Estado
+    ("Pendiente de implementar", no "Productivo") — la cadena sigue
+    desconectada, no reconectada como documentó el L2 por error.

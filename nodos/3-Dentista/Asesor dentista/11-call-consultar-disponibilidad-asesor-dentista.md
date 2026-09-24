@@ -44,13 +44,17 @@
     ofrecer opciones cuando la hora propuesta no está disponible o cuando no
     se pidió una hora puntual."
   - `workflowId`: `O0HPAy2gzbT3uveh` ("Consultar disponibilidad").
-  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
-    `tratamiento_id`, `fecha`, `hora_deseada`: modo IA (`$fromAI(...)`).
+  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo); los
+    otros 3, en modo IA, literales:
+    - `tratamiento_id`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tratamiento_id', \`\`, 'number') }}`
+    - `fecha`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha', \`\`, 'string') }}`
+    - `hora_deseada`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_deseada', \`\`, 'string') }}`
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo, nunca decidido por el modelo.
-  - `$fromAI('hora_deseada', ``, 'string')` → nuevo respecto a la versión
-    documentada por el L0: hoy sí mapea este campo.
+  - `$fromAI('hora_deseada', ``, 'string')` (ver "Parámetros técnicos") →
+    nuevo respecto a la versión documentada por el L0: hoy sí mapea este
+    campo.
 
 - **Comportamiento**: Se dispara en los pipelines 5 (reagendar) y 6 (agendar
   un turno nuevo), antes de confirmar el horario nuevo con el dentista.
@@ -73,8 +77,7 @@
     explícitamente sobre `hora_deseada_disponible`. No hay ningún plan en el
     repo que documente cuándo se cerró (no aparece en
     `agenda-dentista-y-preview-afectados.md` ni en
-    `cobertura-parcial-bloqueo.md`, los dos planes de fuente de este lote) —
-    ver "A confirmar con Dueño".
+    `cobertura-parcial-bloqueo.md`, los dos planes de fuente de este lote).
 
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado (paso 6.7), apuntando al sub-workflow compartido.
@@ -86,6 +89,11 @@
     gap.
   - 2026-09-24 (L5): nota reescrita, renumerada de 09 a 11. Verificado
     contra n8n (updatedAt 2026-09-23T15:05:14.818Z): gap cerrado.
+  - 2026-09-24 (L5b, corrección post-auditoría): completados los 3
+    `$fromAI(...)` literales de `tratamiento_id`/`fecha`/`hora_deseada`
+    (antes abreviados), verificado contra n8n modo `filtered`; sacada la
+    referencia a una fila de "A confirmar con Dueño" que no existía en el
+    node-list.
 
 ## Sub-workflow invocado
 

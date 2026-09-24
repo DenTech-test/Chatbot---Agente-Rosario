@@ -32,8 +32,7 @@
     original del trigger vía `$('When Executed by Another Workflow').first()`.
   - Viene de: `Chequear bloqueo existente`.
 
-- **Parámetros técnicos** (resumen; ~75 líneas, código crítico así que se
-  copia completo):
+- **Parámetros técnicos**: código completo (crítico, ~90 líneas):
   ```javascript
   // Ventana pedida por el dentista (viene del trigger de este mismo workflow)
   const trigger = $('When Executed by Another Workflow').first().json;
@@ -51,32 +50,63 @@
     .map(item => item.json)
     .filter(row => row.id !== undefined);
 
-  function aSegundos(hora) { /* HH:MM:SS -> segundos */ }
-  function aHora(segundos) { /* segundos -> HH:MM:SS */ }
-  function diasEntre(inicio, fin) { /* un día por cada fecha del rango, UTC */ }
+  function aSegundos(hora) {
+    const [h, m, s] = hora.split(':').map(Number);
+    return h * 3600 + m * 60 + (s || 0);
+  }
+  function aHora(segundos) {
+    const h = String(Math.floor(segundos / 3600)).padStart(2, '0');
+    const m = String(Math.floor((segundos % 3600) / 60)).padStart(2, '0');
+    const s = String(segundos % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  // Un día por cada fecha del rango pedido (mismo generate_series de la SQL, en JS)
+  function diasEntre(inicio, fin) {
+    const dias = [];
+    let actual = new Date(`${inicio}T00:00:00Z`);
+    const limite = new Date(`${fin}T00:00:00Z`);
+    while (actual <= limite) {
+      dias.push(actual.toISOString().slice(0, 10));
+      actual.setUTCDate(actual.getUTCDate() + 1);
+    }
+    return dias;
+  }
 
   const tramosSinCubrir = [];
 
   for (const dia of diasEntre(fechaInicio, fechaFin)) {
-    // Ventana pedida para este día puntual (mismo CASE WHEN que la SQL)
+    // Ventana pedida para este día puntual (mismo CASE WHEN que usan
+    // "Chequear bloqueo existente" e "Insertar bloqueo")
     const ventanaInicio = aSegundos(dia === fechaInicio && horaInicioPedida ? horaInicioPedida : '00:00:00');
     const ventanaFin = aSegundos(dia === fechaFin && horaFinPedida ? horaFinPedida : '23:59:59');
 
-    // Bloqueos existentes de este día, fusionados si se tocan o se solapan
+    // Bloqueos existentes de este día, fusionados si se tocan o se solapan entre sí
     const ocupados = existentes
       .filter(b => b.fecha === dia)
       .map(b => ({ inicio: aSegundos(b.hora_inicio), fin: aSegundos(b.hora_fin) }))
       .sort((a, b) => a.inicio - b.inicio)
-      .reduce((fusionados, b) => { /* fusiona solapados/contiguos */ }, []);
+      .reduce((fusionados, b) => {
+        const ultimo = fusionados[fusionados.length - 1];
+        if (ultimo && b.inicio <= ultimo.fin) {
+          ultimo.fin = Math.max(ultimo.fin, b.fin);
+        } else {
+          fusionados.push({ ...b });
+        }
+        return fusionados;
+      }, []);
 
     // Resta: ventana pedida menos los bloqueos existentes ya fusionados
     let cursor = ventanaInicio;
     for (const bloqueo of ocupados) {
       if (bloqueo.inicio > cursor) {
         tramosSinCubrir.push({
-          dentista_id: dentistaId, fecha: dia,
-          hora_inicio: aHora(cursor), hora_fin: aHora(Math.min(bloqueo.inicio, ventanaFin)),
-          motivo, hubo_bloqueo_previo: ocupados.length > 0,
+          dentista_id: dentistaId,
+          fecha: dia,
+          hora_inicio: aHora(cursor),
+          hora_fin: aHora(Math.min(bloqueo.inicio, ventanaFin)),
+          motivo,
+          hubo_bloqueo_previo: ocupados.length > 0,
         });
       }
       cursor = Math.max(cursor, bloqueo.fin);
@@ -84,9 +114,12 @@
     }
     if (cursor < ventanaFin) {
       tramosSinCubrir.push({
-        dentista_id: dentistaId, fecha: dia,
-        hora_inicio: aHora(cursor), hora_fin: aHora(ventanaFin),
-        motivo, hubo_bloqueo_previo: ocupados.length > 0,
+        dentista_id: dentistaId,
+        fecha: dia,
+        hora_inicio: aHora(cursor),
+        hora_fin: aHora(ventanaFin),
+        motivo,
+        hubo_bloqueo_previo: ocupados.length > 0,
       });
     }
   }
@@ -95,6 +128,7 @@
   if (tramosSinCubrir.length === 0) {
     return existentes.map(row => ({ json: { ...row, ya_bloqueado: true } }));
   }
+
   return tramosSinCubrir.map(t => ({ json: t }));
   ```
 
@@ -143,3 +177,6 @@
     `If` (que hasta entonces conectaban directo).
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-11T23:19:35.699Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): código completado (antes
+    tenía 3 cuerpos de función abreviados con comentarios), verificado
+    contra n8n modo `filtered`.

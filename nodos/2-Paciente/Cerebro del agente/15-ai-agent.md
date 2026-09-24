@@ -16,8 +16,9 @@
 - **Rol en el sistema**:
   Es el único nodo que decide qué le contesta el bot a un paciente (cuando
   no hay renegociación activa ni el mensaje es de un dentista). Su salida
-  alimenta la cadena de verificación de grounding (nodo 25) antes de
-  llegar a la cola de salida real.
+  va directo a la cola de salida real (`Filtrar cierre`, nodo 32) — la
+  cadena de verificación de grounding (nodos 25-31) está armada en el
+  canvas pero desconectada, ver "Notas / gotchas".
 
 - **Credenciales**: N/A directamente (usa la credencial del `OpenAI Chat
   Model` conectado).
@@ -52,7 +53,7 @@
 - **Salidas**:
   - `output`: texto de respuesta generado por el modelo (puede ser el
     sentinel `NO_RESPONDER`).
-  - Va a: `Verificar grounding`.
+  - Va a: `Filtrar cierre`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Edit Fields` (main), `OpenAI Chat Model`
@@ -61,23 +62,27 @@
     'Cancelar turno'`, `Call 'Consultar disponibilidad'`, `Call 'Reagendar
     turno'`, `Call 'Derivar a dentista'`, `Call 'Guardar nombre
     completo'`).
-  - Nodo(s) siguiente(s): `Verificar grounding` (main).
+  - Nodo(s) siguiente(s): `Filtrar cierre` (main).
 
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - La salida de este nodo **no** va directo a `Filtrar cierre` — desde que
-    se armó la cadena de verificación de grounding (2026-08-10) pasa
-    primero por `Verificar grounding` → `If: ¿grounded?` (nodos 25-26). Ver
-    la discrepancia sobre `futuras mejoras/plan-verificar-grounding.md` en
-    `project status/node-list-sistema.md`: ese plan decía que la cadena
-    había quedado desconectada (bypass a `Filtrar cierre` directo) desde el
-    2026-08-17, pero el workflow real hoy (2026-09-24) la tiene
-    reconectada.
+  - La salida de este nodo va **directo** a `Filtrar cierre` — la cadena de
+    verificación de grounding con reintento (nodos 25-31) está armada en el
+    canvas desde el 2026-08-10, pero sigue **desconectada** desde el bypass
+    del 2026-08-17 (`futuras mejoras/plan-verificar-grounding.md`):
+    confirmado de nuevo el 2026-09-24 (modo `structure`), nada alimenta
+    `Verificar grounding`. El L2 de esta documentación había registrado por
+    error que la cadena estaba reconectada; corregido en el L5b. Ver
+    `today's plan/hallazgos-documentacion.md`, tema 3.
 
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
-    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+    Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z). Documentó
+    — por error — la salida como conectada a `Verificar grounding`.
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido — la salida real
+    va a `Filtrar cierre`; la cadena de verificación de grounding sigue
+    desconectada. Verificado contra n8n de nuevo (modo `structure`).
 
 ---
 

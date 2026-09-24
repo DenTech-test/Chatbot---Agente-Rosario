@@ -27,7 +27,7 @@
     que el dentista confirme cuál cancelar. Parámetro: turno_id, tomado de
     la respuesta de Consultar agenda propia, nunca inventado."
   - `workflowId`: `dOYqA4iAM1OVenKT` ("Cancelar turno (dentista)").
-  - `workflowInputs` → `turno_id`: `$fromAI('turno_id', ..., 'number')`;
+  - `workflowInputs` → `turno_id`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('turno_id', \`\`, 'number') }}`;
     `dentista_id`: `={{ $json.dentista_id }}` (fijo).
 
 - **Expresiones clave**:
@@ -56,6 +56,9 @@
   - 2026-08-09/10: nodo creado (paso 6.5), apuntando al sub-workflow clonado.
   - 2026-09-24 (L5): nota revisada, renumerada de 07 a 09. Verificado contra
     n8n (updatedAt 2026-09-23T15:05:14.818Z): sin cambios de contenido.
+  - 2026-09-24 (L5b, corrección post-auditoría): completado el `$fromAI(...)`
+    literal de `turno_id` (antes abreviado), verificado contra n8n modo
+    `filtered`.
 
 ## Sub-workflow invocado
 

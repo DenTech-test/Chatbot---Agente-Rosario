@@ -30,8 +30,13 @@
 
 - **Comportamiento**:
   Si `dentista_id` no vino vacío, el turno existe y es válido → sigue a
-  chequear si es futuro. Si vino vacío, el turno no existe / no es del
-  cliente / no está confirmado → corta a `Edit Fields`.
+  chequear si es futuro. **En la práctica, la rama false casi nunca se
+  ejecuta**: `Traer turno` (nodo 02) no tiene `alwaysOutputData`, así que
+  cuando el turno no existe/no es del cliente/no está confirmado, ese nodo
+  no emite ningún ítem — este `If` directamente no corre, y el
+  sub-workflow se corta en `Traer turno` sin devolver nada (patrón de
+  "sub-workflow sin respuesta"). Ver "Notas / gotchas" y
+  `02-traer-turno.md`.
 
 - **Salidas**:
 
@@ -52,6 +57,10 @@
   como proxy de "turno no encontrado/no autorizado"). La rama true ya no
   va directo a `Revalidar slot libre` como en la versión archivada — ahora
   pasa primero por `¿Turno es futuro?` (nodo nuevo).
+  - **La rama false es en gran medida código muerto**: existe para el caso
+    "turno no encontrado", pero sin `alwaysOutputData` en `Traer turno` ese
+    caso nunca llega a este `If` — el sub-workflow ya cortó antes. Ver
+    `today's plan/hallazgos-documentacion.md`, tema 1.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial (rama true iba directo a `Revalidar
@@ -59,3 +68,6 @@
   - Fecha no registrada: se intercaló `¿Turno es futuro?` en la rama true.
   - 2026-09-24: Nota reescrita contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`.
+  - 2026-09-24 (L5b, corrección post-auditoría): corregido — la rama false
+    no se dispara con un ítem "vacío": el nodo anterior directamente no
+    emite ítem sin match. Agregado el gotcha de sub-workflow sin respuesta.

@@ -25,8 +25,12 @@
 - **Parámetros técnicos**:
   - `workflowId`: `pysarHA4RAN2DVit` ("Bloquear horario").
   - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
-    `fecha_inicio`, `fecha_fin`, `hora_inicio`, `hora_fin`, `motivo`: modo
-    IA (`$fromAI(...)`).
+    los otros 5, en modo IA, literales:
+    - `fecha_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha_inicio', \`\`, 'string') }}`
+    - `fecha_fin`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha_fin', \`\`, 'string') }}`
+    - `hora_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_inicio', \`\`, 'string') }}`
+    - `hora_fin`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_fin', \`\`, 'string') }}`
+    - `motivo`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('motivo', \`\`, 'string') }}`
   - `description` (texto real cargado en n8n al 2026-08-11, versión
     corregida tras el bug del mismo día):
     ```
@@ -59,8 +63,8 @@
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo, no lo decide el modelo.
-  - `$fromAI('fecha_inicio', ...)`, etc. → el modelo completa estos 5 campos
-    en base a la conversación.
+  - Los 5 `$fromAI(...)` de arriba → el modelo completa estos 5 campos en
+    base a la conversación.
 
 - **Comportamiento**: Se dispara en el pipeline 3, después de que el dentista
   confirma los datos del bloqueo. Ejecuta "Bloquear horario" con los 6
@@ -104,6 +108,9 @@
   - 2026-09-24 (L5): nota revisada, renumerada de 06 a 08. Verificado contra
     n8n (updatedAt 2026-09-23T15:05:14.818Z): `description` y `workflowId`
     sin cambios respecto a lo ya documentado.
+  - 2026-09-24 (L5b, corrección post-auditoría): completados los 5
+    `$fromAI(...)` literales (antes abreviados), verificado contra n8n modo
+    `filtered`.
 
 ## Sub-workflow invocado
 

@@ -29,9 +29,12 @@
     workflow). `⚠️ a confirmar con Dueño` si es un descuido o intencional
     (ver "A confirmar con Dueño").
   - `workflowId`: `2LPXRyLlHfLdU4lH` ("Agendar turno (dentista)").
-  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
-    `cliente_id`, `tratamiento_id`, `fecha`, `hora_inicio`: modo IA
-    (`$fromAI(...)`).
+  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo); los
+    otros 4, en modo IA, literales:
+    - `cliente_id`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cliente_id', \`\`, 'number') }}`
+    - `tratamiento_id`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tratamiento_id', \`\`, 'number') }}`
+    - `fecha`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha', \`\`, 'string') }}`
+    - `hora_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora_inicio', \`\`, 'string') }}`
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo, nunca decidido por el modelo.
@@ -61,6 +64,9 @@
     nuevo ("Agendar un turno nuevo").
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
+  - 2026-09-24 (L5b, corrección post-auditoría): completados los 4
+    `$fromAI(...)` literales (antes abreviados), verificado contra n8n modo
+    `filtered`.
 
 ## Sub-workflow invocado
 
