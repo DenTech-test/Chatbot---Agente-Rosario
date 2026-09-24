@@ -112,6 +112,26 @@ La documentación de n8n quedó atrás. Al 2026-09-24:
    Telegram), las API keys, las contraseñas y los números de teléfono o chat IDs
    reales se escriben como `<redactado>`. Los IDs de credencial de n8n (ej.
    `BxgCJtUlvqAcshZQ`) **sí** se copian: no son secretos.
+   **Datos personales (regla de Dueño, 2026-09-24)**: nada de Dueño ni de
+   pacientes o dentistas reales queda en la documentación. En los ejemplos
+   (sobre todo los que salen de `pinData`) y en cualquier campo, se escribe
+   `<redactado>` en lugar de: teléfonos, identifiers de WhatsApp
+   (`…@s.whatsapp.net`), emails, nombres y apellidos de personas reales
+   (incluido el de Dueño), `conversation_id`/`contact_id` de Chatwoot y el
+   path o la URL de los webhooks. Antes del commit se hace un grep, en los
+   archivos del lote, de `whatsapp.net`, `@gmail` y de los datos que el encargo
+   de la sesión lista como "datos personales a tapar" (no se escriben acá para
+   no dejarlos en el repo): tiene que dar vacío.
+10. **Formato (sale de la auditoría del L1)**:
+   - las expresiones se copian enteras, nunca abreviadas con `...`;
+   - al terminar el lote, la numeración queda corrida (`01`…`NN`, sin huecos
+     ni sufijos como `19b`), renumerando con `git mv` y actualizando el título
+     `# Nodo NN:` y las referencias "nodo NN" dentro de las notas y del index;
+     las ramas laterales van a continuación de la rama principal;
+   - se citan solo archivos del repo (nunca memorias de Claude como
+     `project_*` o `feedback_*`);
+   - la fila del lote en la tabla "Lotes" del node-list se completa antes del
+     commit (el hash se pone en un segundo commit chico o se deja "ver git log").
 7. **Un solo lote por sesión.**
    - Al terminarlo: commit y **parar**. No se arranca el siguiente, aunque sobre
      contexto.

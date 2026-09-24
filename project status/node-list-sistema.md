@@ -8,7 +8,7 @@
 | Lote | Contenido | Estado | Fecha | Commit |
 |---|---|---|---|---|
 | L0 | Preparación: estructura por grupos, plantilla nueva, notas existentes movidas | ✅ | 2026-09-24 | (se completa al commitear) |
-| L1 | `1-Entrada`: Recepción anterior | ⬜ | | |
+| L1 | `1-Entrada`: Recepción anterior | ✅ | 2026-09-24 | `77b5f4b` |
 | L2 | `2-Paciente`: Cerebro del agente | ⬜ | | |
 | L3 | `2-Paciente`: las 5 tools del paciente | ⬜ | | |
 | L4 | `4-Compartidas` + `6-Calendar` | ⬜ | | |
@@ -22,7 +22,7 @@
 ## Workflows
 | Grupo | Workflow | ID | Nodos | Tipo de doc | Estado | `updatedAt` documentado | Fecha | Chequeo | Lote |
 |---|---|---|---|---|---|---|---|---|---|
-| `1-Entrada` | Recepción anterior | `v0AU0ExcDt4flZK9` | 32 | | ⬜ | | | | L1 |
+| `1-Entrada` | Recepción anterior | `v0AU0ExcDt4flZK9` | 32 | Por nodo | ✅ | 2026-08-17T16:28:05.740Z | 2026-09-24 | 29/29 nodos · 29/29 conexiones | L1 |
 | `2-Paciente` | Cerebro del agente | `5ap95dap1xBGUVTw` | 40 | | ⬜ | | | | L2 |
 | `2-Paciente` | Agendar turno | `mzjO31ZGj9opz0d4` | 17 | | ⬜ | | | | L3 |
 | `2-Paciente` | Reagendar turno | `ffX2QZ5G98mx0J4U` | 18 | | ⬜ | | | | L3 |
@@ -63,6 +63,10 @@
 ## Discrepancias (fuente vs n8n)
 | Fecha | Workflow / nodo | Fuente | Qué dice la fuente | Qué hay en n8n |
 |---|---|---|---|---|
+| 2026-09-24 | Recepción anterior / Verificar debounce | `Archivo/recepción de mensajes/nodes/11-verificar-debounce.md` | La condición leía directo `{{ JSON.parse($json.message.first()).source_id }}`, sin guarda | La condición real es `{{ $json.message ? JSON.parse($json.message.first()).source_id : '' }}` (agrega una guarda ternaria para cuando `message` no existe) |
+| 2026-09-24 | Recepción anterior / Unir mensajes | `Archivo/recepción de mensajes/nodes/21-unir-mensajes.md` | La nota decía que el ID ya se había corregido el 2026-07-24 al valor real de "Recepción anterior" (`f116a949-57aa-4131-a342-29b82ed37153`) | El ID real del nodo en n8n es `633a6a78-9b7b-46ad-85ab-d59a2884f9ab`. Comportamiento (código) sin cambios, solo el ID estaba mal |
+| 2026-09-24 | Recepción anterior / Descarga Audio | `Archivo/recepción de mensajes/nodes/17-descarga-audio.md` | Credencial "Header Auth account" | Credencial real: "Header Auth  (descargar audio)" (id `D2cQn1QsIcdtU2RM`) |
+| 2026-09-24 | Recepción anterior / OpenAI | `Archivo/recepción de mensajes/nodes/18-openai.md` | Credencial "n8n free OpenAI API credits" | Credencial real: "OpenAi account" (id `zo6bVOy7danTBQuk`) |
 
 ## A confirmar con Dueño
 | Fecha | Workflow / nodo | Qué falta saber |
@@ -70,3 +74,4 @@
 
 ## Historial de cambios
 - 2026-09-24: L0 — estructura por grupos creada, notas existentes movidas sin cambios (77 notas: 41 de Asesor dentista + 1 de Cerebro del agente + 27 de Renegociación de turno + 8 de Limpieza de historial).
+- 2026-09-24: L1 — `Recepción anterior` documentada completa: 29 notas de nodo (más 3 Sticky Notes resumidas en el index) en `nodos/1-Entrada/Recepción anterior/`, índice nuevo en `index/1-Entrada/Recepción anterior.md` e `index/1-Entrada/_grupo.md`. Verificado nodo por nodo contra `n8n_get_workflow` (updatedAt 2026-08-17T16:28:05.740Z, sin cambios durante la sesión). Chequeo mecánico: 29/29 IDs de nodo únicos, 29/29 conexiones documentadas, 29/29 archivos citados en el index existen. 4 discrepancias encontradas contra las notas archivadas viejas (ver tabla arriba); 0 datos a confirmar con Dueño.
