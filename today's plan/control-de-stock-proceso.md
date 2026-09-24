@@ -926,3 +926,52 @@ corregido en `control-de-stock.md`).
   ya se cuentan por par, y el prompt (regla 4 y pipeline 2, paso 3) ya
   confirma el cambio con la unidad antes de ajustar ("¿te resto 5 pares de
   guantes…?").
+
+## Decisión 35 / paso 34d (2026-09-23, sesión 21)
+
+- El bug, leído con n8n-mcp (`n8n_executions`): ejec. 9185 (agente `Stock`,
+  mensaje y respuesta "No encontré ningún insumo cargado como 'anestesias'")
+  y 9187 (`Consultar stock` con `insumo_nombre: "anestesias"` → 0 filas).
+- Queries reales leídas del workflow (`n8n_get_workflow`, modo `filtered`):
+  `Consultar stock del consultorio` y `Buscar insumo` (en `Ajustar stock`)
+  usan `unaccent(nombre) ILIKE unaccent('%' || $2 || '%')`. `Registrar
+  recuento` y `Registrar cierre de día` ya reciben `insumo_id`: no tienen el
+  problema.
+- Tools del agente `Stock` leídas: `Call 'Ajustar stock'` pasa
+  `insumo_nombre` por `$fromAI`; `Respuesta ok` de `Ajustar stock` ya arma el
+  mensaje con el nombre real del insumo, así que no hay que tocarla.
+- `insumos` del consultorio 1 consultada (`execute_sql`): el nombre real es
+  `Anestesia (carpule)`, 10 insumos activos.
+- Extensiones instaladas: `unaccent` sí, `pg_trgm` no (uno de los motivos
+  para descartar la búsqueda por parecido).
+- SQL nueva de `Consultar stock` probada sin escribir, con "anestesias" y el
+  dentista 9: devuelve los 10 insumos con `coincide_nombre = false`.
+- Antecedente: el fix "similarity()/trigramas" ya estaba anotado como idea
+  suelta en el handoff (sesión 12, "Fragilidad anotada, sin resolver"). En
+  la sesión 13 se destrabó contestando "anestesia" en singular, sin
+  arreglarlo.
+- Precedente del patrón elegido: el pipeline 4 (recuento) del prompt de
+  Stock ya llama a "Consultar stock" sin nombre y compara contra el listado
+  (paso 2 del pipeline).
+
+## Decisión 36 / paso 47 (2026-09-23, sesión 25)
+
+- Origen: reunión con los dentistas del 23/09 (demo de stock, todas las
+  pruebas salieron bien). Preguntaron por insumos que no están cargados
+  (implantes, de uso esporádico) y el agente no tenía forma de darlos de alta.
+- Trade-off preguntado a Dueño: con los esporádicos, ¿avisar solo en 0 (como
+  hoy) o con un "mínimo a tener"? Eligió el mínimo.
+- Leído por MCP: columnas de `insumos` y `movimientos_stock` (sin triggers:
+  los flujos actualizan `stock_actual` a mano), `CHECK` de `tipo` (4 valores,
+  se usa `ajuste` para no tocarlo), vista `consumo_diario_insumos` (un
+  insumo sin receta ni estimado no entra: queda "Sin datos"), query de la
+  planilla (40b) y de `Generar lista` (41), workflow publicado de `Consultar
+  stock` (`BcSkTYcF7NFZAuyK`) y la extensión `unaccent` (está instalada).
+- SQL de `Agregar insumo` probada con `BEGIN … ROLLBACK` (columna creada
+  adentro de la transacción): los casos `ok`, `ya_existe` (con mayúsculas,
+  espacios y tilde de más) y `sin_consultorio` (dentista 11). Verificado
+  después que no quedó nada escrito.
+- Hallazgo de la demo: `hora_cierre_dia` del consultorio 1 quedó en 20:00
+  (se cargó para disparar `Enviar cierre de día` a mano). Los workflows de
+  cierre y barrido están inactivos, así que no sale nada, pero hay que
+  volverla a `NULL`.

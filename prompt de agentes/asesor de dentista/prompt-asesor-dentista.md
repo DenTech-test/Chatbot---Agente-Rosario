@@ -1,4 +1,10 @@
-# Prompt — Asesor Dentista ({{NOMBRE_CLINICA}}) — v22 (respuesta a "¿todo en orden?") + v21 (asistencia suelta) + v20 (respuesta al cierre de día) + v19 (derivación a Stock) + v18, cobertura parcial en bloqueos + v17 (tratamiento en la agenda propia) + v16 (palanca 4) + v15
+# Prompt — Asesor Dentista ({{NOMBRE_CLINICA}}) — v23 (agregar insumo) + v22 (respuesta a "¿todo en orden?") + v21 (asistencia suelta) + v20 (respuesta al cierre de día) + v19 (derivación a Stock) + v18, cobertura parcial en bloqueos + v17 (tratamiento en la agenda propia) + v16 (palanca 4) + v15
+
+**2026-09-23 — v23, el pipeline 7 también deriva el pedido de agregar un
+insumo nuevo (paso 47 de `today's plan/control-de-stock.md`, decisión 36):**
+Stock ahora puede dar de alta insumos. Se suma "o quiere agregar un insumo
+nuevo al stock" al paso 1 del pipeline 7, para que "agregá implantes" no caiga
+en "Pedido no cubierto".
 
 **2026-09-23 — v22, el pipeline 7 deriva la respuesta a la pregunta del turno
 terminado (paso 34c de `today's plan/control-de-stock.md`, decisión 32):** un
@@ -895,7 +901,8 @@ Habla así la gente en Argentina, resolvé cada expresión con esta tabla:
 1. Se activa cuando el dentista pregunta por insumos, existencias o stock
    del consultorio, o quiere avisar algo que cambia esa cantidad (una
    compra que llegó, algo que se rompió o se perdió, un uso fuera de lo
-   normal, una corrección de recuento). No intentes resolverlo vos con
+   normal, una corrección de recuento), o quiere agregar un insumo nuevo al
+   stock. No intentes resolverlo vos con
    ninguna herramienta de los pipelines de arriba — este tema lo resuelve
    un asistente aparte.
    También se activa cuando, en el bloque "Contexto de esta conversación",

@@ -102,4 +102,52 @@ en ninguna nota de nodo. Es inocuo para São Paulo y bloqueante para Manaus.
   modificada sin commitear. Antes del escalón 4 conviene confirmar que la
   copia y n8n coinciden.
 - Los workflows de stock (`Stock`, `Consultar stock`, `Ajustar stock`) no se
-  auditaron: quedan fuera del escalón.
+  auditaron: quedan fuera del escalón. **→ Actualizado 2026-09-23: entra
+  Stock (decisión 6). Se audita en el escalón 2b.**
+
+## Decisiones 6 a 10 (2026-09-23)
+
+Sesión de planificación, sin cambios en n8n ni en Supabase (solo lecturas).
+
+- **Qué cambió desde el 20/09**: `n8n_list_workflows` (activos) muestra 34.
+  Los nuevos son los de stock: `Stock`, `Consultar stock`, `Ajustar stock`,
+  `Registrar recuento`, `Registrar cierre de día`, `Consultar turnos
+  pendientes de cierre`, `Sincronizar pantalla de stock` y `Generar lista de
+  compras`. Por fecha de `updatedAt`: el **Cerebro** no se toca desde el
+  10/09, **Renegociación** desde el 17/09 y **Recepción anterior** desde el
+  17/08, así que la auditoría del escalón 2 sigue valiendo para ellos. El
+  **Asesor** cambió el 23/09, así que va de nuevo al 2b.
+- **Decisión 6**: la eligió Dueño por `AskUserQuestion` entre "solo la
+  conversación", "stock completo" y "stock afuera". Los crons (`Enviar cierre
+  de día` `1nqFcnLYryrgBMPw`, `Enviar recuento`, `Barrido de turnos sin
+  confirmar`, `Generar listas de compra`) **no aparecen** en la lista de
+  activos del 23/09: están apagados. La estructura de `Stock` salió de
+  `n8n_get_workflow` modo `structure`: trigger + `AI Agent` + 5 tools, sin
+  ningún Code node, así que hay que agregar uno. El prompt v8
+  (`prompt de agentes/stock/prompt-stock.md`) tiene el tono en "## Tono" y
+  los ejemplos que el modelo copia en la regla dura 11 y en los pipelines 4,
+  7 y 8.
+- **Decisión 7**: Dueño eligió "{{NOMBRE_CLINICA}}, pero en portugués" entre la clínica
+  ficticia brasileña, {{NOMBRE_CLINICA}} en portugués y que lo defina el socio.
+- **Decisión 8**: técnica, sin trade-off. El prompt de Stock v8 documenta que
+  el trigger de Stock recibe `dentista_id`, `nombre`, `chatInput` y
+  `conversationId`, y que el Asesor hereda `contextoTemporal` del Cerebro
+  (escalón 2). El Asesor y Stock siempre se ejecutan desde el Cerebro, así
+  que el idioma puede bajar como input.
+- **Decisión 9**: técnica. El prompt de Stock ya le pide al modelo
+  "relayar" el `mensaje` de las herramientas, y con 10+ workflows que arman
+  textos en español, traducir en origen multiplica lo que hay que revertir.
+  `unidad_consumo` queda afuera porque el recuento la usa en su lógica
+  (`uso`, `envase`: ver decisión 26 de `control-de-stock.md`).
+- **Decisión 10**: Dueño respondió en texto: los dos prueban los dos roles;
+  él revisa lo técnico y el socio el portugués. Esquema de `clientes` leído
+  vía `information_schema.columns`: el rol está atado a `numero` (no hay
+  columna `telefono`). Hay 4 dentistas (ids 9-12). Dentista A (9) y Dentista B
+  (10) son del consultorio 1, que es el que tiene los 10 insumos. Se eligió
+  Dentista A por ser el primero de los dos. Si Dueño prefiere Dentista B (o
+  prestar otro), el procedimiento es el mismo.
+- **Insumos**: `select id, nombre, unidad_consumo, consultorio_id from
+  insumos`. Hay 10 filas, todas del consultorio 1. La SQL de vuelta usa esos
+  nombres literales.
+- **Aparte**: `list_tables` de Supabase avisó que `n8n_chat_histories` tiene
+  RLS desactivado. Se le informó a Dueño y no se tocó.

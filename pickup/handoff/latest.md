@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — control de stock (estado al cierre del 2026-09-23, sesiones 14 a 17)
+# RETOMAR AQUÍ — control de stock (estado al cierre del 2026-09-23, sesiones 14 a 24)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -14,18 +14,86 @@
 >
 > | Qué falta | Dónde leerlo en el plan | Archivos extra |
 > |---|---|---|
-> | **Pregunta por turno terminado** (sesión 15) — Dueño arma en n8n y se prueba | Paso **34c**: buscar `**34c.` (dentro del paso 34). Contexto y porqué: decisión **32**, buscar `### 32.` | Prompts ya escritos: `prompt de agentes/stock/prompt-stock.md` (v6) y `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (v22) |
-> | **Guarda de dos crons** (sesión 14) | Sección `### Guarda de los crons de cierre y barrido (sesión 14, 2026-09-22)` | — |
-> | **Estado de compra en la planilla** (sesión 16: rojo/naranja/gris). **Reemplaza** a "Planilla lee la vista" de la sesión 14: su query ya lee la vista | Sección `### Diseño — paso 40b (2026-09-23, sesión 16): estado de compra en la planilla`. Porqué: decisión **33**, buscar `### 33.` | Bitácora de la prueba: `today's plan/control-de-stock-proceso.md`, sección `## Decisión 33 / paso 40b` |
-> | **Paso 41, lista de compra** (sesión 14) | Sección `### Diseño de nodos — paso 41 (2026-09-22, sesión 14): generar la lista de compras` | — |
-> | **Historial de movimientos por mes** (sesión 17): una pestaña por mes en la planilla de stock, con quién movió qué, cuánto y por qué, agrupado por día. Claude ya diseñó y probó la consulta a la base; falta que Dueño arme los nodos en n8n y probarlo | Sección `### Diseño de nodos — paso 39c (2026-09-23, sesión 17): historial de movimientos por mes` (nodos, consulta, pruebas). Porqué: decisión **34**, buscar `### 34.` | Bitácora de la prueba: `today's plan/control-de-stock-proceso.md`, sección `## Decisión 34 / paso 39c` |
-> | Después: **paso 42** (enviar la lista y confirmar la compra), todavía sin diseñar | Sección `### Escalón 3 — listas de compra` de la **Etapa 2** (la segunda vez que aparece; la primera es del plan viejo). Ya anotado para el 42: correr `proxima_compra` al confirmar y decidir qué pasa si nadie confirma (al final de la sección del paso 41) | — |
+> | **Paso 42** (enviar la lista de compra y confirmar la compra), todavía sin diseñar | Sección `### Escalón 3 — listas de compra` de la **Etapa 2** (la segunda vez que aparece; la primera es del plan viejo). Ya anotado para el 42: correr `proxima_compra` al confirmar y decidir qué pasa si nadie confirma (al final de la sección del paso 41) | — |
 >
-> Las tandas (34c, sesión 14, 40b y 39c) no dependen entre sí. Si Dueño no dice
-> cuál, preguntarle por cuál arrancar.
+> | **Paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`), diseñado y con la SQL probada con ROLLBACK, **nada aplicado**: falta la migración (Claude, con OK) y que Dueño arme los nodos y suba los prompts | Decisión **36** y sección `### Diseño — paso 47 (2026-09-23, sesión 25)` | `prompt-stock.md` v8 y `prompt-asesor-dentista.md` v23 ya escritos |
 >
-> **Otros temas (no stock):** *"leé el handoff para el tema de portugués"* →
-> `pickup/handoff/archivo/handoff-hasta-2026-09-20.md` (entrada "sesión 2").
+> No queda ninguna otra tanda independiente de stock pendiente de esta
+> cascada — ver los cierres de sesión 24 más abajo.
+>
+> **Cerrado (sesión 24, 2026-09-23): paso 41 (lista de compra) y paso 39c
+> prueba 5 (caso del día 1)** — los dos probados y verificados. Detalle en la
+> entrada de sesión más abajo. Nada pendiente de ninguno de los dos.
+>
+> **Cerrado (sesión 22, 2026-09-23): paso 34d, elegir el insumo por lista, no
+> por texto** — 5/5 probado por WhatsApp. Detalle en la entrada de sesión más
+> abajo. Nada pendiente de esto.
+>
+> **Cerrado (sesión 23, 2026-09-23): paso 40b, prueba extra con
+> `proxima_compra` real** — rojo, naranja real y gris confirmados por Dueño
+> en la planilla. Detalle en `today's plan/control-de-stock.md`, sección
+> `### Diseño — paso 40b`, bloque "✅ CERRADO (2026-09-23, sesión 23)". Nada
+> pendiente de esto.
+>
+> **PRÓXIMA SESIÓN (2026-09-24): portugués.** Dueño arranca con el switch de
+> idioma. Plan actualizado el 23/09 con stock ya terminado (decisiones 6 a 10:
+> Stock entra solo en la conversación, {{NOMBRE_CLINICA}} habla portugués, 2 perillas en
+> vez de 4, pruebas con el socio en los dos roles).
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | **Arrancar por el escalón 2b** (refrescar la auditoría del Asesor y Stock, y comparar `prompt-cerebro.md` con n8n), y seguir sin pausa con el 3 (bloques PT-BR de los 4 agentes) y el 4 (aplicar en `es-AR`) | `today's plan/idioma-portugues-switch.md`, sección `## Escalones`, desde `**2b — Refrescar la auditoría.` | Decisiones en `### Decisiones nuevas (2026-09-23, sesión de planificación con stock ya terminado)`; SQL de insumos en `### Base de datos`; bitácora en `idioma-portugues-switch-proceso.md`, `## Decisiones 6 a 10 (2026-09-23)` |
+>
+> **Documentar todos los flujos (2026-09-24, operación nueva, nada hecho
+> todavía):** la escribe Sonnet, un lote por sesión (L0 a L10); Opus audita
+> después del L1, del L5 y del L9. El avance vive en
+> `project status/node-list-sistema.md`, que lo crea el L0.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | **Lote L0** (preparación: estructura por grupos y mover las 77 notas existentes), después L1 y siguientes, **uno por sesión** | `today's plan/documentacion-flujos.md`, sección `## 7. Lotes` (el primer lote que no esté ✅ en el node-list) | Barandas en `## 1. Barandas (leer antes de cada lote)`; bitácora en `documentacion-flujos-proceso.md` |
+>
+> Cómo correrlo (una conversación por lote, nunca todo de una ni en
+> paralelo; permisos si se deja de fondo; orden sugerido para una mañana): en el
+> plan, sección `## Para Dueño: cómo correrlo`.
+>
+> Frase para Sonnet: *"Leé `today's plan/documentacion-flujos.md` y hacé el
+> próximo lote pendiente según `project status/node-list-sistema.md`. Un solo
+> lote, y al terminar parás."*
+>
+> **Plan Omega (cerrar planes viejos, 2026-09-23):** inventario de todo lo
+> abierto en `today's plan/` con qué le falta a cada plan y dónde está el
+> detalle. Se retoma desde `today's plan/plan-omega.md`, sección `## Fase 0`.
+> La verificación 0.1 del Omega es la misma que el escalón 2b de portugués:
+> se hace una sola vez.
+>
+> **Zona horaria (2026-09-23, plan nuevo, nada aplicado):** n8n está en hora
+> de Nueva York y la base en UTC. Lo urgente son 5 consultas que hoy muestran
+> turnos como "ya pasados" hasta 3 horas antes (y esconden los bloqueos de
+> hoy desde las 21:00). Dueño eligió corregir la zona en toda la instancia.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | **Dueño**: cambiar las 5 consultas en n8n y publicar; después, las 2 variables de Easypanel + reinicio (antes del paso 46 de stock). **Claude**: verificar y archivar | `today's plan/zona-horaria.md`, secciones `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` | Pruebas en `## Verificación`; bitácora en `zona-horaria-proceso.md` |
+>
+> Aparte, sin decidir: Supabase avisa que `n8n_chat_histories` tiene RLS
+> desactivado. Dueño está avisado y no se tocó.
+>
+> **Reducir el gasto de OpenAI (2026-09-24, evaluación aprobada, nada
+> aplicado).** Va **último** en el orden que eligió Dueño: documentación →
+> zona horaria → paso 47 de stock → esto. Lo más importante: no hace falta un
+> enrutador con IA para pacientes, porque ya se rutea por código. El gasto
+> está en que cada mensaje de stock pasa por el Asesor, que solo contesta
+> `DERIVAR_STOCK`, y además el Cerebro sigue sin `reasoningEffort: low`.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | **Dueño**: pasar los números de OpenAI Usage de los últimos 2 días (gasto por modelo, input con y sin descuento, output). **Después**: palanca 2 (Cerebro en `low`) y el plan formal de la palanca 1 | `today's plan/reduccion-tokens-openai.md`, secciones `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` | Antecedente: `optimizacion-tokens-palanca-4.md` (recorte de prompts del 07/09, dio 2-6 %) |
+>
+> **Otros temas (no stock):** el portugués ya no se retoma desde el handoff
+> archivado: se retoma desde el plan (fila de arriba). El archivado
+> (`pickup/handoff/archivo/handoff-hasta-2026-09-20.md`, entrada "sesión 2")
+> queda como historial.
 > *"leé el handoff para el historial de turnos"* → el plan
 > `today's plan/historial-de-turnos.md`.
 >
@@ -43,6 +111,145 @@
 > bloque** abajo, y vuelve a leer el archivo justo antes de editarlo. Nunca
 > reescribir el archivo entero ni renumerar decisiones o pasos sin antes
 > buscar el número más alto en el plan.
+
+## Nuevo (2026-09-23): zona horaria de los flujos — plan `zona-horaria.md`
+
+**Plan:** `today's plan/zona-horaria.md` (qué cambia Dueño y cómo se prueba) y
+`today's plan/zona-horaria-proceso.md` (de dónde sale cada dato).
+
+Qué pasó: Dueño preguntó si había que pasar los flujos de Nueva York a Buenos
+Aires. Se revisaron los 39 workflows del sistema activo. Dos problemas: (1) la
+instancia de n8n está en Nueva York (confirmado con la ejecución 9346, hora
+`-04:00`), lo que correría 1-2 horas los 3 crons que hoy están apagados; (2)
+la base está en UTC y 5 consultas comparan turnos contra "ahora" sin pasar a
+hora {{CIUDAD}} — esto sí falla hoy. Dueño eligió cambiar la zona de toda la
+instancia (Easypanel) en vez de workflow por workflow. El plan tuvo una
+segunda pasada de revisión que corrigió 7 errores de la primera versión
+(listados al final del plan). Nada tocado en n8n ni en la base (solo
+lecturas).
+
+## Cerrado (2026-09-23, sesión 24): paso 41 (lista de compra) y paso 39c prueba 5 (caso del día 1)
+
+**Paso 41** (sección `### Diseño de nodos — paso 41` en el plan): Dueño armó
+el sub-workflow `Generar lista de compra` y el cron `Generar listas de
+compra`. Prueba: `proxima_compra` = mañana y `dias_entre_compras = 7` en el
+consultorio 1, guantes en 30, silano en 0. Dueño corrió primero el
+sub-workflow suelto y después el cron completo — la segunda corrida venció
+las listas de la primera y generó las definitivas, que es el comportamiento
+esperado del diseño (no un bug). Resultado verificado contra la base: lista
+con proveedor 1 → 1 caja de guantes; lista sin proveedor → 1 frasco de
+adhesivo y 1 de silano, igual que la cuenta a mano. Base restaurada.
+
+**Paso 39c, prueba 5** (sección `### Diseño de nodos — paso 39c`, bloque
+`#### Pruebas del paso 39c`): se forzó el caso del día 1 cambiando a mano
+`Meses a sincronizar` para que siempre sincronice el mes actual y el
+anterior, y se disparó el sub-workflow `Sincronizar pantalla de stock` dos
+veces seguidas (ejec. 9294 y 9295, revisadas nodo por nodo). Las dos
+corridas dieron 2 ítems en `Esperar pestaña` y `Escribir hoja del mes`, la
+pestaña nueva (agosto) se creó sin pisar la existente (septiembre, con sus
+movimientos reales), y la segunda corrida quedó idéntica a la primera.
+Dueño revirtió el código y publicó el workflow (seguía sin publicar desde el
+23/09 16:29). **Paso 39c queda 5/5, completo.**
+
+Ninguno de los dos pasos dejó nada pendiente propio. El único pendiente de
+la cascada de stock sigue siendo el paso 42, sin diseñar (ver tabla de
+arriba).
+
+## Nuevo (2026-09-23, sesión 21): el bot no reconoce "anestesias" — decisión 35, paso 34d
+
+**Plan:** `today's plan/control-de-stock.md` → decisión **35** (qué y por
+qué) y sección `### Diseño — paso 34d (2026-09-23, sesión 21): elegir el
+insumo por lista, no por texto` (qué arma Dueño en n8n, el texto del prompt
+v7 y cómo se prueba). Bitácora: `today's plan/control-de-stock-proceso.md`,
+`## Decisión 35 / paso 34d`.
+
+Qué pasó: en la ejec. 9185, "vinieron todos, pero en la extracción usé 2
+anestesias" terminó en "No encontré ningún insumo cargado como
+'anestesias'": la búsqueda compara texto y el insumo se llama `Anestesia
+(carpule)`. Dueño pidió un fix de raíz (que el dentista escriba como habla,
+en plural o con sinónimos) diseñado por Opus, para que lo implemente con
+Sonnet. Decisión: el agente elige el insumo mirando la lista del consultorio
+(como ya hace el recuento) y las herramientas que escriben reciben siempre
+`insumo_id`. Descartados: sacar la S final y la búsqueda por parecido de
+letras. Nada tocado en n8n ni en la base (solo lecturas y una consulta de
+prueba sin escritura).
+
+## Cerrado (2026-09-23, sesión 22): 39c pruebas 1-4 y 34d completo (5/5), dos fixes de prompt en el camino
+
+**39c**: Dueño armó los nodos 5-10 y el Merge `Esperar pestaña` (nodo 6b,
+diseñado para el caso del día 1). Se encontraron y corrigieron 2 bugs reales
+de pegado antes de probar (query duplicada en `Consultar movimientos del
+mes`, body mal armado en `Escribir hoja del mes`) y un hueco de diseño real
+(`Create sheet` con *On Error → Continue* sale con 0 ítems cuando la pestaña
+ya existe, cortando el sub-workflow sin avisar — de ahí salió el Merge).
+Pruebas 1 a 4 del plan, todas ✅. **Falta la prueba 5** (caso del día 1), ver
+tabla de arriba.
+
+**34d** (decisión 35, diseño de Opus): se armaron los 3 cambios (`Consultar
+stock`, `Ajustar stock`, prompt v7) — 2 bugs reales de pegado en `Ajustar
+stock` corregidos antes de probar (texto de más en `Buscar insumo`, código
+viejo sin reemplazar en `Evaluar coincidencias`). Las 5 pruebas ✅, pero dos
+necesitaron un ajuste del prompt en el camino: el modelo no seguía la regla
+11 tal como estaba escrita (con "fresas" pidió el nombre exacto en vez de
+mostrar la lista; con dos insumos parecidos eligió uno sin preguntar). Se
+agregaron dos ejemplos concretos a la regla 11 (mismo patrón que ya tenía el
+pipeline 4) y ahí sí funcionó a la primera en el reintento. Prompt sigue en
+v7 (los ejemplos se sumaron dentro de la misma versión). Detalle completo en
+el plan, al final de `#### Pruebas del paso 34d`.
+
+Base de prueba restaurada después de cada prueba de las dos tandas
+(movimientos, `stock_actual`, estado de turnos 97-101, insumo temporal
+`[PRUEBA] Anestesia tópica` borrado). La planilla de Sheets quedó
+desactualizada por el borrado del ajuste de la última prueba del 34d —
+se corrige solo con la próxima sincronización real, o disparando el
+sub-workflow `Sincronizar pantalla de stock` a mano.
+
+## Cerrado (2026-09-23, sesión 20): 34c probado 5/5 por WhatsApp — dos bugs reales encontrados y corregidos
+
+**Plan:** `today's plan/control-de-stock.md` → paso **34c** (buscar `**34c.`,
+dentro del paso 34), bloque "✅ CERRADO (2026-09-23, sesión 20)".
+
+Qué pasó: Dueño armó los 4 cambios en n8n (query + Code de "Consultar turnos
+pendientes de cierre", workflow nuevo "Preguntar por turno terminado",
+prompts Stock v6 y Asesor v22); Claude los revisó contra el diseño sin
+diferencias, y se corrieron las 5 pruebas por WhatsApp con Dentista A. Todas
+pasaron. Dos hallazgos reales en el camino, ninguno del prompt:
+- El workflow nuevo quedó sin el `timezone` del workflow (Buenos Aires) al
+  duplicarlo — corregido a mano por Dueño en Settings antes de probar.
+- "Consultar turnos pendientes de cierre" quedó con el cambio guardado pero
+  **sin publicar** (mismo patrón que la sesión 13) — hizo fallar la prueba 3
+  la primera vez; Dueño publicó y se reintentó con éxito.
+
+Base de prueba restaurada (turnos 97-101 a su estado y fecha original,
+`hora_cierre_dia` en NULL, sin movimientos ni mensajes de la prueba).
+
+## Nuevo (2026-09-23, sesión 19): paso 40b aplicado, NO cerrado — falta una prueba extra
+
+**Plan:** `today's plan/control-de-stock.md` → sección `### Diseño — paso 40b
+(2026-09-23, sesión 16): estado de compra en la planilla`, bloque "🟡
+Aplicado por Dueño" al final de esa sección.
+
+Qué pasó: Dueño aplicó los 3 cambios (query, mapeo, formato condicional) en
+n8n y Sheets. En el camino apareció un bug real: el formato condicional
+apuntaba a la columna E, pero la planilla real tiene una columna A vacía
+antes de "Insumo" que corre todo un lugar — `Estado` quedó en F. Corregido.
+Probado el caso base (sin `proxima_compra` cargada en ningún consultorio):
+adhesivo en naranja, silano en gris, resto sin color — correcto.
+
+**No está cerrado**: falta la prueba con `proxima_compra` real (rojo y el
+naranja "de verdad", el que compara contra la fecha de compra en vez de
+`dias_alerta`). Dueño prefirió dejarlo pendiente por ahora en vez de cargar
+datos de prueba en el momento. Cuando se retome: Claude carga
+`proxima_compra` + stock bajo en algún insumo, Dueño ejecuta el sub-workflow
+de nuevo, se confirman los 3 colores, y Claude restaura la base.
+
+## Cerrado (2026-09-23, sesión 18): guarda de los dos crons
+
+**Plan:** `today's plan/control-de-stock.md` → sección `### Guarda de los
+crons de cierre y barrido (sesión 14, 2026-09-22)`, bloque "✅ CERRADO
+(2026-09-23)" al final de esa sección.
+
+Probada y cerrada. Base de prueba restaurada. No queda nada pendiente de esto.
 
 ## Nuevo (2026-09-23, sesión 17): historial de movimientos por mes — decisión 34, paso 39c
 
@@ -165,6 +372,11 @@ resuelto con "Convertir en rango" y volviendo a sincronizar. Confirmado
 arreglado.
 
 ### Fragilidad anotada, sin resolver — no bloquea el cierre de esta etapa
+
+**Actualización (2026-09-23, sesión 21):** diseñado el fix de raíz, que
+reemplaza la idea de trigramas de abajo. Ver decisión **35** y paso **34d**
+en el plan (entrada de la sesión 21, arriba).
+
 
 `Buscar insumo` (en `Ajustar stock`) y `Consultar stock` matchean por
 `ILIKE '%texto%'`, sensible a plural/singular exacto — "anestesias" no

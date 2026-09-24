@@ -1335,8 +1335,41 @@ pendiente y fuera de esta etapa).
       reactivarlo en el paso 46, para que coincida con lo documentado.
 
     **34c. Preguntar por cada turno 15 min después de que termina (decisión
-    32, 2026-09-23).** 🟡 SQL probada en la base y prompts escritos (Stock v6,
-    Asesor v22); falta que Dueño lo arme en n8n y probarlo.
+    32, 2026-09-23).** ✅ CERRADO (2026-09-23, sesión 20): los 4 cambios en
+    n8n (query + Code de "Consultar turnos pendientes de cierre", workflow
+    nuevo "Preguntar por turno terminado", prompts Stock v6 y Asesor v22)
+    aplicados y probados 5/5 por WhatsApp con Dentista A. Base de prueba
+    restaurada. Dos hallazgos reales de esta sesión, ninguno del prompt:
+
+    - **Timezone del workflow nuevo, sin copiar al duplicar**: "Enviar cierre
+      de día" tiene `settings.timezone = "America/Argentina/Buenos_Aires"`
+      explícito; el duplicado "Preguntar por turno terminado" quedó sin ese
+      campo (probablemente se perdió al tocar "Save successful production
+      executions"), así que el cron `*/15 8-21 * * *` iba a evaluarse con el
+      timezone default de la instancia (Nueva York), no el de {{CIUDAD}}.
+      Dueño lo corrigió a mano en Settings del workflow antes de probar.
+    - **Sub-workflow guardado pero no publicado** (mismo patrón que la
+      sesión 13): el cambio del punto 1 ("Consultar turnos pendientes de
+      cierre" — columna `preguntado` + Code con `turnos_preguntados`) quedó
+      en el borrador pero la versión activa seguía siendo la vieja. La
+      prueba 3 falló la primera vez por esto (el agente no tenía
+      `turnos_preguntados` y preguntó "¿a cuál turno te referís?" en vez de
+      cerrar los dos preguntados). Dueño publicó el workflow y se reintentó
+      con éxito.
+
+    **Resultado real de las 5 pruebas** (turnos de prueba 97-101 re-fechados
+    a hoy con horarios ad hoc, restaurados después):
+    1. Turno suelto (97, único en ventana) → pregunta de un solo turno,
+       formato exacto. ✅
+    2. Turno siguiente (98) sin contestar el 97 → pregunta nueva lista los
+       dos. ✅
+    3. "Todo en orden" → cerró 97 y 98 (`atendido`, insumos descontados);
+       99 (terminó después de la pregunta) siguió `confirmado`. ✅ (en el
+       segundo intento, tras publicar el fix del punto 1)
+    4. Turnos 99 (pendiente de antes), 100 (Juan) y 101 preguntados juntos;
+       "faltó Juan" → 100 `ausente`, 99 y 101 `atendido`. ✅
+    5. Con todo contestado, `Enviar cierre de día` a mano →
+       `cantidad: 0`, no mandó nada. ✅
 
     **Qué se reutiliza**: el turno ya se puede marcar suelto (34b:
     `turno_ids` en `Registrar cierre de día`), y el Asesor ya deriva a Stock
@@ -1474,6 +1507,13 @@ pendiente y fuera de esta etapa).
     del cierre de la noche recibe las dos cosas (su pregunta y el cierre).
     Queda en el cierre de las 20:00 de prueba; al fijar la hora real en el
     corte, conviene que sea al menos 30 min después del último turno habitual.
+
+    **34d. Elegir el insumo mirando la lista, no comparando texto (decisión
+    35, 2026-09-23, sesión 21).** Bug real: "usé 2 anestesias" no encontró
+    `Anestesia (carpule)` por el plural. Diseño completo, cambios y pruebas en
+    la sección `### Diseño — paso 34d (2026-09-23, sesión 21): elegir el
+    insumo por lista, no por texto` (más abajo, después de la guarda de los
+    crons). 🔴 Diseñado, sin implementar.
 
 35. **Barrido diario de turnos sin confirmar** (decisión 8): descuenta con
     `confirmado = false` y deja el turno en `atendido`. **✅ CERRADO, construido
@@ -1928,7 +1968,7 @@ y se encontraron y corrigieron 2 bugs reales más, ninguno de diseño:
 (documentación de nodo/index/node-list, postergado desde varias sesiones
 atrás) y el paso 39b (eventos de calendario), que espera el corte (paso 46).
 
-### Diseño de nodos — paso 39c (2026-09-23, sesión 17): historial de movimientos por mes
+### Diseño de nodos — paso 39c ✅ CERRADO (2026-09-23, sesión 17; probado 5/5, sesiones 22 y 24): historial de movimientos por mes
 
 39c. **Pestaña "Movimientos <mes> <año>" en la planilla de stock (decisión
     34).** Se agrega al final del sub-workflow `Sincronizar planilla de
@@ -1964,7 +2004,8 @@ entre `/d/` y `/edit`. Lo usa el nodo 10.
 #### Nodos nuevos del sub-workflow `Sincronizar pantalla de stock`
 
 Van a continuación de `Escribir filas`, en serie: `Escribir filas` →
-5 → 6 → 7 → 8 → 9 → 10.
+5 → 6 → 6b → 7 → 8 → 9 → 10. El 6b recibe además una segunda flecha
+directa desde el 5 (ver nodo 6b).
 
 **Nodo 5: `Meses a sincronizar`** (`n8n-nodes-base.code`, modo **Run Once for
 All Items**)
@@ -1991,9 +2032,11 @@ return meses.map(m => ({
 }));
 ```
 
-**Conecta a:** `Crear pestaña del mes`.
+**Conecta a:** `Crear pestaña del mes` **y** `Esperar pestaña` (input 2).
+Son dos flechas que salen del mismo nodo.
 
-**Nodo 6: `Crear pestaña del mes`** (`n8n-nodes-base.googleSheets`, v4.7)
+**Nodo 6: `Crear pestaña del mes`** (`n8n-nodes-base.googleSheets`, v4.7;
+en n8n quedó con el nombre `Create sheet`)
 
 | Campo | Valor |
 |---|---|
@@ -2002,12 +2045,50 @@ return meses.map(m => ({
 | Document | la planilla de stock (de la lista) |
 | Title | `={{ $json.pestana }}` |
 | Settings → On Error | **Continue** |
+| Settings → Always Output Data | **activado** |
 
 **Por qué On Error → Continue**: salvo la primera vez de cada mes, la pestaña
 ya existe y Google devuelve error. Ese error es lo normal, así que se sigue
-de largo. Como el ítem que sale de acá puede ser el error y no los datos,
-los nodos siguientes leen de `Meses a sincronizar`, no de `$json`.
-**Conecta a:** `Vaciar pestaña del mes`.
+de largo.
+
+**Corrección (2026-09-23, ejec. 9163)**: el diseño original suponía que el
+error salía como un ítem y el flujo seguía. No es así: cuando la pestaña ya
+existe, el nodo termina "bien" pero **sin ningún ítem**, y el sub-workflow
+se corta ahí sin avisar. Always Output Data hace que salga un ítem vacío,
+y con eso alcanza los días 2 a 31 (un solo mes). **El día 1 no alcanza**,
+porque se sincronizan dos meses:
+- Primera sincronización del día 1: la pestaña del mes nuevo se crea (sale 1
+  ítem) y la del mes anterior da error (no sale nada). Como salió algo,
+  Always Output Data no actúa, así que el mes anterior no se vacía ni se
+  consulta. Además, el nodo 9 igual recorre los dos meses y le escribe
+  "Sin movimientos este mes todavía." en A1, encima de lo que había.
+- Siguientes sincronizaciones del día 1: las dos pestañas ya existen, sale
+  **un solo** ítem vacío ligado a los dos meses, y `.item` no sabe a qué
+  mes corresponde (error o un solo mes vaciado).
+
+Por eso lo que sale de este nodo no se usa más: el 6b espera a que termine
+y pasa adelante los ítems de `Meses a sincronizar`.
+**Conecta a:** `Esperar pestaña` (input 1).
+
+**Nodo 6b: `Esperar pestaña`** (`n8n-nodes-base.merge`, v3)
+
+| Campo | Valor |
+|---|---|
+| Mode | Choose Branch |
+| Output Type | Wait for Both Inputs to Arrive |
+| Output | Input 2 Data |
+| Input 1 | ← `Crear pestaña del mes` |
+| Input 2 | ← `Meses a sincronizar` |
+
+**Por qué**: el Merge no arranca hasta que terminan las dos entradas. Así la
+pestaña siempre está creada antes de vaciarla, pero lo que sigue adelante son
+los ítems de `Meses a sincronizar`: uno por mes y bien ligados. No importa
+cuántos ítems saque el nodo 6 (0, 1, 2 o un error). Los nodos 7 a 9 siguen
+leyendo `$('Meses a sincronizar').item`, así que no hay que cambiar ninguna
+expresión. Always Output Data en el nodo 6 sigue haciendo falta: asegura
+que a la entrada 1 llegue algo, así el Merge no se queda esperando.
+**Conecta a:** `Vaciar pestaña del mes` (sacar la conexión directa
+`Crear pestaña del mes` → `Vaciar pestaña del mes`).
 
 **Nodo 7: `Vaciar pestaña del mes`** (`n8n-nodes-base.googleSheets`, v4.7)
 
@@ -2200,6 +2281,46 @@ más una compra, un recuento y un ajuste del 31/08:
    por turno y la de la extracción con el cambio. Después Claude restaura la
    base (movimientos de prueba, stock y estado de los turnos), igual que en
    la sesión 13.
+5. **Caso del día 1** (se agregó después de la ejec. 9163, ver nodo 6b). En
+   `Meses a sincronizar` cambiar por un rato `hoy.day === 1` por `true` y
+   disparar el sub-workflow **dos veces**:
+   - 1ª: se crea "Movimientos agosto 2026" y la de septiembre ya existía
+     (caso mezclado). Las dos pestañas tienen que quedar escritas, y la de
+     septiembre con sus movimientos, no con "Sin movimientos este mes
+     todavía.".
+   - 2ª: las dos ya existen. En la ejecución tienen que verse 2 ítems en
+     `Esperar pestaña` y 2 en `Escribir hoja del mes`, y las dos pestañas
+     tienen que quedar iguales que en la 1ª.
+   Después volver a `hoy.day === 1`, borrar la pestaña de agosto si no se
+   quiere y **publicar** el workflow (el borrador con Always Output Data del
+   23/09 16:29 todavía no estaba publicado).
+
+**Estado (2026-09-23, revisión de ejecuciones):**
+- Ejec. 9162: la pestaña de septiembre se creó bien y la consulta del nodo 8
+  falló por un bloque `SELECT m.local_ts, …` pegado dos veces. **Ya está
+  corregido** en n8n.
+- Ejec. 9163: se cortó en `Create sheet` con 0 ítems porque la pestaña ya
+  existía (ver la corrección del nodo 6). Always Output Data ya está en el
+  borrador, pero sin publicar. **Falta**: agregar el nodo 6b, publicar y
+  correr las pruebas 1, 2 y 5.
+
+**✅ CERRADO (2026-09-23, sesión 24) — prueba 5, caso del día 1**: se cambió
+`Meses a sincronizar` a mano (`const meses = [hoy, hoy.minus({ months: 1
+})];`, sin el `if` del día 1) y se disparó el sub-workflow dos veces
+seguidas.
+- 1ª corrida (ejec. 9294): `Esperar pestaña` y `Escribir hoja del mes` con 2
+  ítems. Se creó "Movimientos agosto 2026" (`Sin movimientos este mes
+  todavía.`, correcto, no hay datos reales de agosto) y "Movimientos
+  septiembre 2026" quedó con sus 4 movimientos reales de Dentista A, sin
+  pisarse.
+- 2ª corrida (ejec. 9295): mismos 2 ítems en los mismos nodos, las dos
+  pestañas quedaron idénticas a la 1ª corrida — nada duplicado ni pisado
+  distinto.
+- Dueño revirtió `Meses a sincronizar` al `if (hoy.day === 1)` original y
+  **publicó** el workflow (seguía sin publicar desde el borrador del 23/09
+  16:29 con Always Output Data).
+
+**Paso 39c queda 5/5, completo.**
 
 ### Escalón 3 — listas de compra
 
@@ -2303,7 +2424,7 @@ No lleva nodos nuevos ni cron, porque la vista siempre está al día.
 de guantes tiene que pasar de ~27 (335/12, con el estimado viejo) a ~117
 (335/2,857).
 
-### Diseño de nodos — paso 41 (2026-09-22, sesión 14): generar la lista de compras
+### Diseño de nodos — paso 41 ✅ CERRADO (2026-09-22, sesión 14; probado 2026-09-23, sesión 24): generar la lista de compras
 
 **SQL escrita y verificada en la base** (transacción revertida): con compra
 mañana cada 7 días, guantes en 30 y silano en 0, genera 2 listas. Proveedor
@@ -2436,6 +2557,19 @@ guantes. Dueño ejecuta el cron a mano, Claude revisa `listas_compra` /
 `listas_compra_items` y después restaura todo (`proxima_compra` en NULL,
 listas de prueba borradas, stock original).
 
+**✅ CERRADO (2026-09-23, sesión 24)**: Dueño armó el sub-workflow `Generar
+lista de compra` y el cron `Generar listas de compra`. Prueba con
+`proxima_compra` = mañana, `dias_entre_compras = 7`, guantes en 30 y silano
+en 0: Dueño corrió el sub-workflow suelto (listas 7-8) y después el cron
+completo (21:12:05), que venció esas dos y generó las listas 9-10 —
+comportamiento esperado, ya anotado en el diseño ("corrida dos veces
+seguidas, la segunda vence las 2 anteriores"). Resultado verificado contra
+la base, coincide con la cuenta a mano: lista con proveedor 1 → 1 caja de
+guantes; lista sin proveedor → 1 frasco de adhesivo y 1 de silano. Base
+restaurada (`proxima_compra`/`dias_entre_compras` en NULL, stock de guantes
+y silano a su valor original, las 4 listas de prueba borradas). Pendiente
+para el paso 42, sin cambios: ver el bloque de arriba.
+
 ### Diseño — paso 40b (2026-09-23, sesión 16): estado de compra en la planilla
 
 Tres cambios, todos de Dueño: uno en n8n (query), otro en n8n (mapeo) y el
@@ -2551,6 +2685,34 @@ silano en gris y el resto sin color, en ese orden. Para ver rojo y
 naranja reales, Claude pone `proxima_compra` y stock bajo en la base, Dueño
 ejecuta de nuevo y después Claude restaura todo.
 
+**✅ CERRADO (2026-09-23, sesión 23) — probado con `proxima_compra` real:**
+
+- Los 3 cambios (query, mapeo, formato condicional) están hechos en n8n y
+  Sheets.
+- **Bug real encontrado y corregido al aplicarlo**: las 3 reglas de formato
+  condicional se habían escrito contra `$E2`/`A2:G1000` asumiendo que
+  "Insumo" arranca en la columna A, pero la planilla real tiene una columna
+  A vacía antes de "Insumo" — todo corrido un lugar. `Estado` quedó en **F**,
+  no en E. Corregido a `$F2` con rango `B2:H1000` en las 3 reglas.
+- **Caso base probado y correcto** (sesión 19): con todos los consultorios en
+  `proxima_compra IS NULL` (estado real hoy), el adhesivo de prueba salió
+  naranja, el silano gris y el resto sin color — tal cual lo esperado.
+- **Prueba extra probada y correcta** (sesión 23): Claude cargó
+  `proxima_compra` = hoy + 10 y `dias_entre_compras` = 30 en el Consultorio 1,
+  y bajó el stock de Eyectores (id 4, a 40) y Agujas dentales (id 6, a 15)
+  para forzar los dos casos que faltaban. Verificado primero contra la base
+  con la query completa antes de pedirle a Dueño que corriera el
+  sub-workflow. Resultado en la planilla, confirmado por Dueño: Eyectores y
+  el Adhesivo de prueba en **rojo** (el adhesivo pasó de naranja a rojo
+  porque ahora compara contra `proxima_compra` en vez de `dias_alerta` — con
+  3 unidades y consumo diario ~0,57, no llega a los 10 días), Agujas
+  dentales en **naranja real** (con 15 unidades y consumo diario ~0,43 llega
+  a la próxima compra pero no a la siguiente: 15 − 0,43×10 ≈ 10,7 restantes,
+  contra 0,43×37 ≈ 15,9 que necesita para el ciclo completo), Silano en
+  **gris** (sin `consumo_diario`, no cambia con `proxima_compra`) y el resto
+  sin color. Base restaurada (Eyectores 242, Agujas dentales 149,
+  `proxima_compra`/`dias_entre_compras` del Consultorio 1 en NULL).
+
 ### Guarda de los crons de cierre y barrido (sesión 14, 2026-09-22)
 
 Leído por MCP: `Enviar recuento` ya filtra bien (`JOIN consultorios` +
@@ -2596,6 +2758,485 @@ aunque alguien los active por error. **Efecto en las pruebas manuales**:
 disparados a mano, tampoco hacen nada hasta el corte. Para probarlos hay que
 poner `hora_cierre_dia` en un valor dentro de una prueba y volverlo a `NULL`
 después.
+
+**✅ CERRADO (2026-09-23)**: probado ejecutando solo el nodo `Dentistas a
+revisar` de cada workflow (no el workflow completo, para no disparar el envío
+real de WhatsApp) con `hora_cierre_dia = '20:00:00'` en el Consultorio 1.
+`Enviar cierre de día` devolvió a Dentista A (9) y Dentista B (10) con sus datos
+completos; `Barrido de turnos sin confirmar` devolvió los mismos dos
+`dentista_id`. Antes de la guarda, los dos daban 0 filas con `NULL`. Base
+restaurada (`hora_cierre_dia` de vuelta en `NULL`).
+
+### Diseño — paso 34d (2026-09-23, sesión 21): elegir el insumo por lista, no por texto
+
+*Diseñado por Opus a pedido de Dueño. Lo implementa Dueño (con Sonnet) en
+n8n. Porqué completo en la decisión **35**; bitácora en
+`control-de-stock-proceso.md`, `## Decisión 35 / paso 34d`.*
+
+**El bug** (ejec. 9185, 23/09 18:43): "vinieron todos, pero en la extracción
+usé 2 anestesias" → el agente llamó a `Consultar stock` con
+`insumo_nombre: "anestesias"` (ejec. 9187), la consulta busca
+`ILIKE '%anestesias%'`, el insumo se llama `Anestesia (carpule)` → 0 filas →
+"No encontré ningún insumo cargado como 'anestesias'". `Ajustar stock` →
+`Buscar insumo` tiene la misma búsqueda. `Registrar cierre de día` y
+`Registrar recuento` no: ya reciben `insumo_id`.
+
+**La idea**: la base deja de adivinar el insumo por texto. El agente ve la
+lista del consultorio y elige él, como ya hace en el recuento (pipeline 4,
+paso 2 del prompt). Ninguna herramienta que escribe en la base recibe un
+nombre: todas reciben `insumo_id`.
+
+Son tres cambios. Van juntos (el prompt v7 asume A y B), se publican juntos y
+recién ahí se prueba.
+
+#### A. `Consultar stock` (workflow `BcSkTYcF7NFZAuyK`): si el nombre no coincide, devolver la lista completa
+
+**Nodo `Consultar stock del consultorio`**, reemplazar la query (el
+`queryReplacement` no cambia):
+
+```sql
+WITH base AS (
+  SELECT i.id, i.nombre, i.unidad_consumo, i.stock_actual, i.consumo_diario_estimado,
+         i.dias_alerta, i.es_critico,
+         CASE WHEN i.consumo_diario_estimado > 0
+              THEN round(i.stock_actual / i.consumo_diario_estimado)
+              ELSE NULL END AS dias_estimados_restantes
+  FROM insumos i
+  WHERE i.consultorio_id = (SELECT consultorio_id FROM clientes WHERE id = $1)
+    AND i.activo
+), filtrado AS (
+  SELECT * FROM base
+  WHERE $2::text IS NULL OR unaccent(nombre) ILIKE unaccent('%' || $2 || '%')
+)
+SELECT *, true AS coincide_nombre FROM filtrado
+UNION ALL
+SELECT *, false AS coincide_nombre FROM base
+WHERE NOT EXISTS (SELECT 1 FROM filtrado)
+ORDER BY nombre
+```
+
+Si el nombre coincide con algo, devuelve lo mismo que hoy. Si no coincide con
+nada, devuelve todos los insumos activos del consultorio con
+`coincide_nombre = false`. Probada en la base (solo lectura) con
+"anestesias" y el dentista 9: devuelve los 10 insumos, incluido
+`Anestesia (carpule)`.
+
+**Nodo `Code in JavaScript`**, reemplazar el código:
+
+```js
+const rows = $input.all().map(i => i.json).filter(r => r && r.id);
+const coincide_nombre = rows[0]?.coincide_nombre ?? true;
+const insumos = rows.map(({ coincide_nombre, ...r }) => r);
+return [{ json: { cantidad: insumos.length, coincide_nombre, insumos } }];
+```
+
+`cantidad: 0` ahora solo pasa si el consultorio no tiene insumos cargados.
+
+**Descripción de la tool `Call 'Consultar stock'`** (en el agente `Stock`):
+
+> Consulta el stock de insumos del consultorio del dentista que está
+> escribiendo. Si se pasa insumo_nombre, filtra por ese nombre (ignora
+> tildes/mayúsculas, puede devolver varios). Si ese nombre no coincide con
+> ningún insumo, devuelve el listado completo con coincide_nombre: false,
+> para que elijas vos el insumo que corresponde. Si insumo_nombre va vacío,
+> devuelve el listado completo. No pedir dentista_id, se completa solo.
+> Devuelve {cantidad, coincide_nombre, insumos: [...]}, cada insumo con id,
+> nombre, unidad_consumo, stock_actual, consumo_diario_estimado, dias_alerta,
+> es_critico, dias_estimados_restantes. cantidad: 0 significa que el
+> consultorio no tiene insumos cargados, no es un error.
+
+#### B. `Ajustar stock` (workflow `EDgQdsBlFBtw5kWW`): recibir `insumo_id` en vez del nombre
+
+1. **Trigger `When Executed by Another Workflow`**: cambiar el input
+   `insumo_nombre` por `insumo_id`, tipo `number`. Los demás
+   (`dentista_id`, `delta`, `nota`) quedan igual.
+2. **Nodo `Buscar insumo`**, query nueva:
+   ```sql
+   SELECT id, nombre, stock_actual, unidad_consumo
+   FROM insumos
+   WHERE id = $2
+     AND consultorio_id = (SELECT consultorio_id FROM clientes WHERE id = $1)
+     AND activo
+   ```
+   `queryReplacement`: `={{ [$json.dentista_id, $json.insumo_id] }}`.
+   El filtro por consultorio se queda: impide que un dentista toque un
+   insumo de otro consultorio aunque el agente pase un id equivocado.
+3. **Nodo `Evaluar coincidencias`**: como el id es único, el caso `ambiguo`
+   desaparece. Código nuevo:
+   ```js
+   const rows = $input.all().map(i => i.json).filter(r => r && r.id);
+   const trigger = $('When Executed by Another Workflow').first().json;
+
+   if (rows.length === 0) {
+     return [{ json: {
+       resultado: 'no_encontrado',
+       mensaje: 'Ese insumo no está cargado en tu consultorio.'
+     } }];
+   }
+
+   return [{ json: {
+     resultado: 'ok',
+     insumo_id: rows[0].id,
+     insumo_nombre: rows[0].nombre,
+     unidad_consumo: rows[0].unidad_consumo,
+     delta: trigger.delta,
+     dentista_id: trigger.dentista_id,
+     nota: trigger.nota ?? null
+   } }];
+   ```
+   El resto del workflow no cambia: `Respuesta ok` ya arma el mensaje con el
+   nombre real del insumo (`$('Evaluar coincidencias')…insumo_nombre`), así
+   que la confirmación dice "Anestesia (carpule)" aunque el dentista haya
+   escrito "anestesias".
+4. **Tool `Call 'Ajustar stock'`** (en el agente `Stock`): refrescar el
+   esquema de inputs para que aparezca `insumo_id` y desaparezca
+   `insumo_nombre`. Valor de `insumo_id`:
+   `={{ $fromAI('insumo_id', 'el campo id del insumo, sacado de Consultar stock', 'number') }}`.
+   Descripción nueva:
+
+   > Ajusta manualmente el stock de un insumo del consultorio del dentista
+   > que está escribiendo: registra un movimiento de tipo 'ajuste' y
+   > actualiza stock_actual en la misma operación. insumo_id es el campo id
+   > que devolvió Consultar stock, nunca un nombre. delta va siempre con
+   > signo (negativo resta, positivo suma) en la unidad_consumo del insumo —
+   > nunca un valor final, nunca convertido de unidad de compra. nota es
+   > opcional, un motivo corto. No pedir dentista_id, se completa solo.
+   > Confirmar el cambio con el dentista antes de llamar a esta herramienta.
+   > Devuelve resultado: 'ok' (con stock_actual y mensaje ya armado con el
+   > nombre del insumo) o 'no_encontrado' (con mensaje).
+
+#### C. Prompt de Stock v7 (`prompt de agentes/stock/prompt-stock.md`)
+
+Agregar la entrada v7 en el encabezado del archivo (qué cambió y por qué,
+apuntando a este paso) y actualizar ahí las descripciones de las dos tools
+(A y B). Cambios en el System Message:
+
+1. **Regla dura 11 nueva** (al final de las reglas duras, para no renumerar
+   las que ya se citan por número):
+
+   > 11. **Cómo elegir el insumo.** El dentista nombra los insumos como le
+   >     sale ("anestesias", "carpules", "guantes"), no como están cargados.
+   >     Elegí vos el insumo del listado que te devolvió "Consultar stock",
+   >     con el mismo criterio del recuento: ignorá tildes, mayúsculas y
+   >     plural, y aceptá sinónimos, abreviaturas o un nombre parcial.
+   >     - Si hay **un solo** insumo que corresponde con claridad, usalo sin
+   >       preguntar y **nombralo tal como está cargado** en la confirmación
+   >       o en la respuesta (ej. "registré 2 de Anestesia (carpule)"), así el
+   >       dentista ve cuál elegiste.
+   >     - Si hay **más de uno** que podría ser, preguntá cuál, nombrando las
+   >       opciones. Nunca elijas por un parecido dudoso (igual que la regla 7
+   >       con los pacientes).
+   >     - Si **ninguno** corresponde, decile que ese insumo no está cargado y
+   >       mostrale la lista de nombres.
+   >     Nunca le pidas al dentista que escriba el nombre "tal como figura":
+   >     encontrarlo es tu trabajo.
+
+2. **Regla dura 2**, reemplazar entera (el `ambiguo` de "Ajustar stock" ya no
+   existe):
+
+   > 2. A "Ajustar stock" nunca le pases un nombre: siempre el `insumo_id`
+   >    (campo `id`) que te devolvió "Consultar stock", elegido con la regla
+   >    11.
+
+3. **Regla dura 5**, agregar al final:
+
+   > Lo mismo vale para "Consultar stock" con `coincide_nombre: false`: no
+   > encontró el nombre literal y te devuelve el listado completo para que
+   > elijas vos el insumo (regla 11). Nunca le digas al dentista que no lo
+   > encontraste sin antes mirar esa lista.
+
+4. **Pipeline 1, paso 2**, reemplazar:
+
+   > 2. Si `coincide_nombre` es `false`, el nombre no coincidió literal e
+   >    `insumos` es el listado completo: elegí el insumo con la regla 11 y
+   >    seguí con el paso 3 como si hubiera venido solo ese. Si `cantidad` es
+   >    0, decile que el consultorio no tiene insumos cargados.
+   >    → Regla dura 5 y 11.
+   >    - Herramienta: ninguna.
+
+5. **Pipeline 2**:
+   - Paso 2: "Consultar stock" deja de ser condicional. Siempre se llama,
+     porque de ahí sale el `insumo_id` (y el `stock_actual` si dio un valor
+     final). Elegir el insumo con la regla 11.
+     `- Herramienta: Consultar stock (siempre).`
+   - Paso 3: la confirmación nombra el insumo como está cargado ("¿te resto
+     2 de Anestesia (carpule), quedarían en 76?").
+   - Paso 4: llamar a "Ajustar stock" con el **`insumo_id`**, el `delta` con
+     signo y la `nota`.
+   - Paso 5: sacar el caso `ambiguo`. `no_encontrado` ahora solo pasa si el
+     id no es del consultorio: volvé a llamar a "Consultar stock" y elegí de
+     nuevo; si sigue sin aparecer, avisale con el `mensaje`.
+
+6. **Pipeline 3, paso 5**, reemplazar "llamá a 'Consultar stock' con el
+   nombre del insumo para obtener su `id`" por:
+
+   > llamá a "Consultar stock" con el nombre del insumo y elegí su `id` con
+   > la regla 11 (aunque venga `coincide_nombre: false`). En la confirmación
+   > final, nombrá el insumo como está cargado.
+
+El pipeline 4 (recuento) no cambia: ya trabaja así.
+
+#### Pruebas del paso 34d
+
+Publicar antes `Consultar stock`, `Ajustar stock` y `Stock` (guardar no
+alcanza; pasó en las sesiones 13 y 20). Turnos 97-101 sirven hasta el 24/09;
+después hay que re-fecharlos. Claude restaura la base al final
+(movimientos de la prueba, `stock_actual`, estado de los turnos y el insumo
+temporal).
+
+1. **El caso real**: "vinieron todos, pero en la extracción usé 2
+   anestesias" → no pregunta el nombre, registra el cierre con el ajuste de
+   `Anestesia (carpule)` = 2 en el turno 99 y lo nombra así en la respuesta.
+2. **Sinónimo**: mismo cierre con "usé 2 carpules" → igual que el 1.
+3. **No existe**: "se me rompieron 3 fresas" → dice que no está cargado y
+   muestra la lista. No registra nada.
+4. **Ambiguo**: Claude carga temporalmente un insumo activo "Anestesia
+   tópica" en el consultorio 1 → "usé 2 anestesias" → pregunta cuál de las
+   dos. Después Claude borra el insumo temporal.
+5. **Ajuste manual** por `Ajustar stock`: "se me rompieron 4 pares de
+   guantes" → confirma con "Guantes de nitrilo", ajusta −4 por `insumo_id` y
+   la planilla se sincroniza.
+
+**✅ CERRADO (2026-09-23, sesión 21/22) — 5/5 probado por WhatsApp con
+Dentista A, código sin cambios, dos fixes de prompt en el camino.**
+
+Los cambios A y B (código n8n) funcionaron a la primera. Los tres bugs reales
+que aparecieron fueron todos de pegado en n8n al armar el diseño (query
+duplicada en `Consultar movimientos del mes` del paso 39c, texto de más
+pegado en `Buscar insumo`, código viejo sin reemplazar en `Evaluar
+coincidencias`) — no del diseño en sí, corregidos antes de esta tanda de
+pruebas.
+
+Ya en las pruebas del 34d, el código (`Consultar stock` con
+`coincide_nombre`) funcionó siempre a la primera. Lo que falló dos veces fue
+que el modelo no seguía la regla 11 tal como estaba escrita:
+- **Prueba 3** (ejec. 9220): con "fresas" (0 insumos parecidos), en vez de
+  mostrar la lista completa pidió "indicame cómo figura el insumo" — lo que
+  la regla 11 prohíbe explícitamente. Se agregó un ejemplo concreto a la
+  regla ("Ejemplo (ninguno corresponde)"); reintentado, mostró la lista
+  completa sin pedir nada.
+- **Prueba 4** (ejec. 9241/9248): con dos insumos que contienen "anestesia"
+  (`Anestesia (carpule)` y el temporal `[PRUEBA] Anestesia tópica`), eligió
+  la de prueba por su cuenta sin preguntar — la tool sí había devuelto las
+  dos opciones, el modelo no siguió "nunca elijas por un parecido dudoso".
+  Se agregó un segundo ejemplo ("Ejemplo (más de uno corresponde)");
+  reintentado, preguntó "¿Te referís a 2 unidades de Anestesia (carpule) o
+  de [PRUEBA] Anestesia tópica?" y respetó la elección.
+
+**Aprendizaje**: en este prompt, un ejemplo concreto corrigió el
+comportamiento donde la regla en prosa no alcanzaba, en los dos casos a la
+primera. Sigue el mismo patrón que el pipeline 4 (que ya tenía ejemplos al
+final). Prompt en `prompt-stock.md`, sigue siendo v7 (los ejemplos se
+agregaron dentro de la misma versión, no ameritó un v8).
+
+Base de prueba restaurada después de cada prueba (movimientos, `stock_actual`,
+estado de los turnos 97-101 y el insumo temporal `[PRUEBA] Anestesia tópica`,
+borrado). Pendiente sin resolver, sin bloquear el cierre: el fraseo de la
+prueba 1 nombró el insumo como "anestesia" en vez de "Anestesia (carpule)"
+tal como pide la regla 11 — no se reforzó con ejemplo porque no impide nada
+(el registro en la base fue correcto), solo es menos explícito de lo pedido.
+
+### Diseño — paso 47 (2026-09-23, sesión 25): agregar insumo nuevo + mínimo a tener
+
+Qué y por qué en la **decisión 36**. Son 7 cambios. El orden importa solo en
+el primero: la columna tiene que existir antes que todo lo demás.
+
+**Paso 0, antes que nada (limpieza de la reunión del 23/09)**:
+`hora_cierre_dia` del consultorio 1 quedó en `'20:00:00'` después de la demo
+del cierre de día. Hay que volverla a `NULL`. Los turnos 97-101 quedaron
+`atendido`, con `dentista_id = 10` y fecha 23/09. Se restauran (dentista 9,
+21/09, `confirmado`, borrando los movimientos de receta de la demo y
+devolviendo `stock_actual`) solo con el OK de Dueño.
+
+**✅ Hecho (2026-09-23, sesión 25, con OK de Dueño)**: en una sola
+transacción se devolvieron los 25 movimientos de receta de la demo a
+`stock_actual`, se borraron esos movimientos, los turnos 97-101 volvieron a
+dentista 9, 21/09 y `confirmado`, y `hora_cierre_dia` volvió a `NULL`.
+Verificado después. Los ajustes y recuentos que hicieron los dentistas en la
+reunión quedan (son de prueba y se purgan en el corte).
+
+#### 1. Migración (la aplica Claude con el OK de Dueño)
+
+```sql
+ALTER TABLE insumos ADD COLUMN stock_minimo numeric NULL CHECK (stock_minimo >= 0);
+```
+
+Con `NULL` en todas las filas, ningún flujo cambia de comportamiento.
+
+#### 2. Sub-workflow nuevo `Agregar insumo`
+
+**Nodo 1: `When Executed by Another Workflow`**, inputs: `dentista_id`
+(number), `nombre` (string), `unidad` (string), `stock_inicial` (number) y
+`stock_minimo` (string, porque `$fromAI` no maneja bien los valores vacíos,
+ver `project_fromai_json_rechaza_listas_vacias`).
+
+**Nodo 2: `Agregar insumo en la base`** (Postgres, Execute Query, credencial
+`Postgres account`). Query Replacement:
+`={{ [$json.dentista_id, $json.nombre, $json.unidad, $json.stock_inicial, $json.stock_minimo ?? ''] }}`
+
+```sql
+WITH d AS (
+  SELECT consultorio_id FROM clientes
+  WHERE id = $1 AND rol = 'dentista' AND consultorio_id IS NOT NULL
+),
+existe AS (
+  SELECT i.id, i.nombre FROM insumos i
+  JOIN d ON d.consultorio_id = i.consultorio_id
+  WHERE i.activo
+    AND lower(unaccent(trim(i.nombre))) = lower(unaccent(trim($2)))
+  LIMIT 1
+),
+ins AS (
+  INSERT INTO insumos (consultorio_id, nombre, unidad_consumo, unidad_compra,
+                       consumo_por_compra, stock_actual, stock_minimo)
+  SELECT d.consultorio_id, trim($2), trim($3), trim($3), 1, $4::numeric,
+         NULLIF(trim($5), '')::numeric
+  FROM d
+  WHERE NOT EXISTS (SELECT 1 FROM existe) AND $4::numeric >= 0
+  RETURNING id, nombre, unidad_consumo, stock_actual, stock_minimo
+),
+mov AS (
+  INSERT INTO movimientos_stock (insumo_id, tipo, cantidad, dentista_id, confirmado, nota)
+  SELECT id, 'ajuste', stock_actual, $1, true, 'alta de insumo nuevo'
+  FROM ins WHERE stock_actual > 0
+  RETURNING id
+)
+SELECT json_build_object(
+  'resultado', CASE WHEN NOT EXISTS (SELECT 1 FROM d) THEN 'sin_consultorio'
+                    WHEN EXISTS (SELECT 1 FROM existe) THEN 'ya_existe'
+                    WHEN EXISTS (SELECT 1 FROM ins) THEN 'ok'
+                    ELSE 'error' END,
+  'mensaje', COALESCE(
+    (SELECT 'Insumo agregado: ' || nombre || ', ' || stock_actual::float8 || ' ' || unidad_consumo
+            || COALESCE(', mínimo ' || stock_minimo::float8, '') || '.' FROM ins),
+    (SELECT 'Ya existe un insumo cargado como ' || nombre || '.' FROM existe),
+    CASE WHEN NOT EXISTS (SELECT 1 FROM d) THEN 'Tu usuario no tiene un consultorio asociado.' END,
+    'No se pudo agregar el insumo.'),
+  'consultorio_id', (SELECT consultorio_id FROM d),
+  'insumo', (SELECT json_build_object('id', id::int, 'nombre', nombre,
+             'stock_actual', stock_actual::float8, 'unidad', unidad_consumo,
+             'stock_minimo', stock_minimo::float8) FROM ins),
+  'movimientos', (SELECT count(*) FROM mov)::int
+) AS resultado
+```
+
+**Por qué así**:
+- **El consultorio sale del dentista**, nunca del agente. Así sirve para
+  cualquier clínica.
+- **El `SELECT` final es un agregado**: devuelve siempre una fila, aunque no
+  se haya insertado nada. No hace falta `alwaysOutputData` y no puede pasar el
+  patrón de "sub-workflow sin respuesta".
+- **Sin `stock_actual` a mano por fuera del `INSERT`**: el insumo nace con su
+  stock y el movimiento `ajuste` con nota "alta de insumo nuevo" lo deja en el
+  historial del mes. No se toca el `CHECK` de `tipo`. Si nace en 0, no hay
+  movimiento, porque sumar 0 no dice nada.
+- **Duplicados**: se compara sin tildes, sin mayúsculas y sin espacios de más.
+  Es una red de seguridad: el que decide si "implante" y "implantes" son lo
+  mismo es el agente, con la regla 11.
+
+**Nodo 3: `Call 'Sincronizar planilla de stock'`** (Execute Workflow, igual
+que en `Ajustar stock`, con **On Error → Continue**). En "Workflow Inputs",
+`consultorio_id` = `={{ $json.resultado.consultorio_id ?? 1 }}`.
+
+**Nodo 4: `Respuesta`** (Code):
+```js
+return [{ json: $('Agregar insumo en la base').first().json.resultado }];
+```
+Va con referencia explícita por la corrección de la sesión 12: el nodo de
+Sheets queda en el medio.
+
+**Probada sin escribir (2026-09-23, sesión 25)**, dentro de `BEGIN …
+ROLLBACK` y con la columna creada en la misma transacción:
+- dentista 10 + "Implantes", 3 unidades, mínimo 2 → `ok`, 1 movimiento,
+  mensaje "Insumo agregado: Implantes, 3 unidad, mínimo 2.".
+- dentista 9 + "  GUANTES de nitrilo " → `ya_existe` (Guantes de nitrilo).
+- dentista 9 + "anestesia (carpulé)" → `ya_existe` (Anestesia (carpule)).
+- dentista 11 (Dentista C, sin consultorio) → `sin_consultorio`.
+- Después del `ROLLBACK`: la columna no existe y el id máximo de `insumos`
+  sigue en 10.
+
+#### 3. Tool nueva en el agente `Stock`: `Call 'Agregar insumo'`
+
+`dentista_id` igual que en `Call 'Ajustar stock'`. El resto con `$fromAI`:
+- `nombre`: `={{ $fromAI('nombre', 'nombre del insumo nuevo, como lo dijo el dentista, con mayúscula inicial', 'string') }}`
+- `unidad`: `={{ $fromAI('unidad', 'cómo se cuenta: unidad, par, caja, frasco, etc.', 'string') }}`
+- `stock_inicial`: `={{ $fromAI('stock_inicial', 'cuántos tiene ahora, en esa unidad', 'number') }}`
+- `stock_minimo`: `={{ $fromAI('stock_minimo', 'cuántos quiere tener siempre como mínimo; texto vacío si no dio mínimo', 'string') }}`
+
+Descripción:
+
+> Agrega un insumo nuevo al stock del consultorio del dentista que está
+> escribiendo. Usar solo después de llamar a Consultar stock y confirmar
+> que no hay ningún insumo parecido cargado, y después de que el dentista
+> confirmó los datos. stock_inicial es cuántos tiene ahora (0 si no tiene).
+> stock_minimo es opcional: texto vacío si no lo dio. No pedir dentista_id,
+> se completa solo. Devuelve resultado: 'ok' (con mensaje ya armado),
+> 'ya_existe' (con el nombre del que ya está), 'sin_consultorio' o 'error'.
+
+#### 4. `Consultar stock` (`BcSkTYcF7NFZAuyK`), nodo `Consultar stock del consultorio`
+
+En el `SELECT` del CTE `base`, agregar `i.stock_minimo,` después de
+`i.es_critico,`. El Code node no se toca: ya pasa todas las columnas.
+
+#### 5. Planilla: `Sincronizar pantalla de stock` (`Cycu3ROINJr965W0`), nodo `Consultar stock de planilla`
+
+- En el CTE `base`, agregar `i.stock_minimo,` después de `i.es_critico,`.
+- En `con_estado`, justo después de `WHEN b.stock_actual <= 0 THEN 'Comprar ya'`:
+  ```sql
+  WHEN b.stock_minimo IS NOT NULL AND b.stock_actual < b.stock_minimo THEN 'Comprar ya'
+  ```
+  Tiene que ir antes de `consumo_diario IS NULL`. Si no, un esporádico por
+  debajo del mínimo caería en "Sin datos" y quedaría en gris.
+
+#### 6. Lista de compra: sub-workflow `Generar lista de compra`, nodo `Generar lista`
+
+En el CTE `calculo`, envolver el `CASE … END AS cantidad_sugerida` actual:
+```sql
+GREATEST(
+  CASE … END,   -- el CASE actual, sin tocar
+  CASE WHEN i.stock_minimo IS NOT NULL
+       THEN ceil(GREATEST(0, i.stock_minimo - i.stock_actual) / i.consumo_por_compra)
+       ELSE 0 END
+) AS cantidad_sugerida
+```
+Ejemplo: implantes, mínimo 2, 0 en stock. El `CASE` actual da 1 (regla de
+"sin consumo y en 0") y el del mínimo da 2, así que se piden 2. Con 1 en
+stock: el actual da 0 y el del mínimo da 1, así que se pide 1, igual que el
+rojo de la planilla.
+
+#### 7. Prompts
+
+- **Stock v8** (`prompt de agentes/stock/prompt-stock.md`): pipeline 8 nuevo
+  "Agregar insumo", regla 11 (ofrecer agregarlo cuando no existe), pipeline 1
+  paso 3 (avisar por debajo del mínimo), pipeline 5 e índice. El texto
+  completo está en el archivo.
+- **Asesor v23** (`prompt de agentes/asesor de dentista/prompt-asesor-dentista.md`):
+  el pipeline 7 (Derivar a Stock) suma "o quiere agregar un insumo nuevo".
+
+Publicar cada workflow tocado (`Consultar stock`, `Sincronizar pantalla de
+stock`, `Generar lista de compra`, `Agregar insumo`, el agente `Stock` y el
+Asesor). El patrón "guardado pero sin publicar" ya pasó dos veces.
+
+#### Pruebas del paso 47
+
+Por WhatsApp con Dentista A o Dentista B. Después de cada una, Claude verifica
+contra la base y restaura.
+1. **Alta con mínimo**: "compré 3 implantes, no están cargados" → ofrece
+   agregarlo, pide unidad y mínimo, confirma y lo crea. En la planilla aparece
+   en gris y en el historial figura "alta de insumo nuevo" a nombre del
+   dentista.
+2. **Baja del mínimo**: "usé 2 implantes" (ajuste de siempre) → queda 1, en
+   rojo. "¿Cuántos implantes me quedan?" → avisa que está por debajo del
+   mínimo.
+3. **Duplicado**: "agregá guantes" → encuentra Guantes de nitrilo y pregunta si
+   es ese, sin crear nada.
+4. **Sin mínimo**: "agregá hilo de sutura, tengo 10" → no insiste con el
+   mínimo, lo crea en gris.
+5. **Lista de compra**: con `proxima_compra` de prueba, correr `Generar lista
+   de compra` a mano → los implantes entran con lo que falta para llegar al
+   mínimo.
+6. **Restaurar**: borrar los insumos de prueba y sus movimientos, y volver
+   `proxima_compra` a `NULL`.
 
 ### Preparación y corte (decisión 28)
 
@@ -3131,6 +3772,110 @@ recuento corrige el stock, también queda en el historial con la diferencia
 ("Recuento: Guantes de nitrilo −6 pares").
 
 Implementación en el **paso 39c**.
+
+### 35. El insumo lo elige el agente mirando la lista, no la base comparando texto
+
+*Bug real encontrado por Dueño, 2026-09-23 (sesión 21). Fix diseñado por
+Opus.*
+
+"Usé 2 anestesias en la extracción" terminó en "No encontré ningún insumo
+cargado como 'anestesias'", porque el insumo se llama `Anestesia (carpule)` y
+la búsqueda compara texto: "anestesias" con S no está dentro de "Anestesia
+(carpule)".
+
+**Decisión**: la base deja de adivinar a qué insumo se refiere el dentista.
+`Consultar stock`, cuando el nombre no coincide, le devuelve al agente la
+lista completa del consultorio, y el agente elige. Las herramientas que
+escriben en la base reciben siempre el número del insumo (`insumo_id`), nunca
+un nombre.
+
+**Por qué**: el dentista tiene que poder escribir como habla ("usé 5
+anestesias", "2 carpules", "un anestésico") sin aprenderse cómo está cargado
+cada insumo. Entender eso es lenguaje, y el lenguaje lo resuelve el modelo,
+no una comparación de texto. La lista de un consultorio es corta (10 hoy,
+del orden de 100 en una clínica grande), así que mostrársela entera no
+cuesta casi nada. Además, el recuento (pipeline 4) ya funciona así desde el
+paso 36 y no dio problemas.
+
+**Cómo elige el agente** (va como regla dura en el prompt):
+- **Un solo insumo corresponde con claridad** → lo usa sin preguntar y lo
+  **nombra tal como está cargado** en la respuesta ("registré 2 de Anestesia
+  (carpule)"). Así no se pregunta de más, y si eligió mal, el dentista lo ve
+  en el momento.
+- **Más de uno podría ser** → pregunta cuál, con las opciones.
+- **Ninguno** → dice que no está cargado y muestra la lista.
+
+**Lo que se descartó**:
+- **Sacar la S final antes de buscar**: arregla "anestesias", pero no
+  "carpules" (no está en el nombre), ni "anestésicos", ni plurales como
+  "lápices".
+- **Búsqueda por parecido de letras** (trigramas, `pg_trgm`): no entiende
+  sinónimos y necesita un umbral de parecido. Si es permisivo, puede
+  **descontar stock del insumo equivocado sin avisar**, que es peor que no
+  encontrarlo. Tampoco está instalada en la base.
+- **Contestar el nombre exacto y seguir** (lo que se hizo en la sesión 13):
+  sirve para destrabar una prueba, pero deja el problema para cada dentista y
+  cada mensaje.
+
+Implementación en el **paso 34d**.
+
+### 36. El dentista puede agregar un insumo nuevo por WhatsApp, con un "mínimo a tener" opcional
+
+*Pedido de los dentistas en la reunión del 2026-09-23 (implantes). Decidida
+con Dueño ese mismo día (sesión 25).*
+
+El agente de Stock suma una herramienta, "Agregar insumo". Si el dentista
+nombra algo que no está cargado ("compré 3 implantes"), el bot ofrece
+agregarlo. Pide en un solo mensaje lo que falte: cómo lo cuenta (unidad),
+cuántos tiene ahora y, opcional, **cuántos quiere tener siempre como
+mínimo**. Confirma y lo crea. El insumo aparece en la planilla y el alta
+queda en el historial del mes a nombre de quien lo cargó.
+
+El mínimo es una columna nueva, `insumos.stock_minimo` (vacía = sin
+mínimo). Si el stock queda **por debajo** del mínimo, la planilla lo pinta en
+rojo ("Comprar ya") y la lista de compra pide lo que falta para volver a
+llegar. Ejemplo: implantes con mínimo 2. Con 2 en stock no pasa nada. Se usa
+uno y queda 1: se pinta en rojo y la lista pide 1.
+
+**Por qué el mínimo (elegido por Dueño)**: los implantes son de uso
+esporádico. Un mes no se usa ninguno y otro mes se usan 3, así que no hay
+consumo diario que calcular (decisiones 10 y 31) y hoy se verían en gris
+hasta llegar a 0. Los dentistas dijeron que los compran "para tener", y eso
+es justamente un mínimo. La decisión 33 descartó un mínimo fijo **para todos
+los insumos**, porque para lo que se gasta todos los días la fecha de compra
+dice más que un número. Esta decisión no la contradice: el mínimo es
+opcional y está pensado para lo esporádico. Si un insumo tiene consumo y
+además mínimo, gana el que pida más.
+
+**Por qué pide tan poco**: solo nombre, unidad, cantidad y mínimo, que es lo
+que el dentista sabe decir sin pensar. El resto queda con valores por
+defecto y se completa a mano si hace falta: la unidad de compra es la misma
+que la de uso, `consumo_por_compra = 1`, sin proveedor y no crítico. Pedir
+proveedor o cuántos trae la caja convierte un mensaje en un formulario.
+
+**Reabre algo descartado el 2026-09-16**: esa vez se descartó que el bot
+creara insumos, por dos motivos: juntar 5 o 6 datos (unidades, conversión,
+crítico, consumo estimado) en un chat apurado, y el riesgo de ensuciar los
+cálculos de agotamiento con datos mal cargados. Tampoco había evidencia de
+que fuera a pedirse. Ahora cambian las tres cosas:
+- **Hay evidencia**: los dentistas lo pidieron en la reunión.
+- **Se piden 2 o 3 datos**, no 6.
+- **No ensucia los cálculos**: un insumo creado por el bot nace sin receta y
+  sin `consumo_diario_estimado`. Así no entra en la vista
+  `consumo_diario_insumos`, y la planilla y la lista lo tratan solo por su
+  stock y su mínimo. Ningún número inventado llega al cálculo de
+  agotamiento.
+
+**Contra duplicados**: antes de crear, el agente mira la lista con la regla
+11 (si hay algo parecido, pregunta "¿es este?"). Como red de seguridad, la
+base no crea uno con el mismo nombre (sin tildes ni mayúsculas) que otro ya
+activo.
+
+**Lo que queda afuera**: dar de baja un insumo, cambiar el mínimo de uno que
+ya existe y cargarle receta a uno nuevo. Hoy se hacen a mano; si se piden, se
+diseñan aparte.
+
+Implementación en el **paso 47**.
 
 ## Verificación de esta etapa
 

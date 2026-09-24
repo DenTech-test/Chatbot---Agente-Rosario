@@ -1,5 +1,11 @@
 # Plan: registrar toda la documentación del sistema + archivar planificaciones
 
+> **2026-09-24**: las Partes 1 y 3 ya no se ejecutan desde acá, sino desde
+> `today's plan/documentacion-flujos.md` (lotes L0-L10). Hubo un cambio
+> respecto de 1.1: las carpetas se agrupan **por función**, no copiando las de
+> n8n (decisión de Dueño), así que el input pendiente ya no hace falta. La
+> Parte 2 sigue abierta en `plan-omega.md`.
+
 > Meta-plan (proceso, no feature). Se archiva apenas se completa. Decisiones ya
 > tomadas con Dueño el 2026-09-06 vía `AskUserQuestion`; queda 1 input suyo
 > pendiente (estructura de carpetas de n8n).
