@@ -1,4 +1,4 @@
-# Nodo 35: Guardar etiquetas
+# Nodo 04: Guardar etiquetas
 
 - **ID en n8n**: `77f2fbb9-0968-4300-a1a6-96a4fee3953f`
 - **Workflow / archivo**: "Derivar a dentista" (`z976901fyjbuhaBy`).
@@ -58,3 +58,6 @@
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado, probado y verificado.
+  - 2026-09-24: nota movida a `nodos/4-Compartidas/Derivar a dentista/`
+    (estructura nueva del L4), renumerada de `35` a `04`. Revisada contra
+    n8n (updatedAt 2026-09-06T20:01:03.695Z); sin cambios de comportamiento.

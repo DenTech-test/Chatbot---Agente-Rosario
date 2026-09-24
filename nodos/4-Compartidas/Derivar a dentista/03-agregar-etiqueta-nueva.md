@@ -1,4 +1,4 @@
-# Nodo 34: Agregar etiqueta nueva
+# Nodo 03: Agregar etiqueta nueva
 
 - **ID en n8n**: `bedb909f-0178-4138-a26d-569b7db9d115`
 - **Workflow / archivo**: "Derivar a dentista" (`z976901fyjbuhaBy`).
@@ -13,7 +13,7 @@
 
 - **Rol en el sistema**:
   Es el paso intermedio entre el GET y el POST — arma la lista final que se
-  va a guardar, evitando perder etiquetas existentes (ver `33-traer-etiquetas-actuales.md`).
+  va a guardar, evitando perder etiquetas existentes (ver `02-traer-etiquetas-actuales.md`).
 
 - **Credenciales**: N/A.
 
@@ -56,3 +56,6 @@
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado.
+  - 2026-09-24: nota movida a `nodos/4-Compartidas/Derivar a dentista/`
+    (estructura nueva del L4), renumerada de `34` a `03`. Revisada contra
+    n8n (updatedAt 2026-09-06T20:01:03.695Z); sin cambios de comportamiento.

@@ -1,4 +1,4 @@
-# Nodo 33: Traer etiquetas actuales
+# Nodo 02: Traer etiquetas actuales
 
 - **ID en n8n**: `799c4fe6-5667-4192-ab2d-046c1221a6a8`
 - **Workflow / archivo**: "Derivar a dentista" (`z976901fyjbuhaBy`).
@@ -46,10 +46,16 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Reusa el mismo host (`<CHATWOOT_HOST>`) y credencial
-    que ya usaba el proyecto para hablar con Chatwoot desde "Cerebro del
-    agente" (`nodos/nodos-Cerebro del agente`/`Archivo/cerebro del
-    agente/nodes/15-http-request.md`) — no se inventó un patrón nuevo.
+  - Reusa el mismo host (`<CHATWOOT_HOST>`) y credencial que ya usaba el
+    proyecto para hablar con Chatwoot desde "Cerebro del agente"
+    (`nodos/2-Paciente/Cerebro del agente/39-http-request.md`) — no se
+    inventó un patrón nuevo.
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado.
+  - 2026-09-24: nota movida a `nodos/4-Compartidas/Derivar a dentista/`
+    (estructura nueva del L4), renumerada de `33` a `02`; corregida la
+    referencia cruzada al nodo de Chatwoot de "Cerebro del agente"
+    (`39-http-request.md` en la estructura nueva, antes citaba una ruta
+    vieja). Revisada contra n8n (updatedAt 2026-09-06T20:01:03.695Z); sin
+    cambios de comportamiento.

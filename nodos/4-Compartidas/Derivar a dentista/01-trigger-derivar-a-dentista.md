@@ -1,4 +1,4 @@
-# Nodo 32: When Executed by Another Workflow (trigger de "Derivar a dentista")
+# Nodo 01: When Executed by Another Workflow (trigger de "Derivar a dentista")
 
 - **ID en n8n**: `7b4ee6f5-c1e0-4076-98b1-3cf8622c1aef`
 - **Workflow / archivo**: "Derivar a dentista" (`z976901fyjbuhaBy`).
@@ -48,3 +48,6 @@
 
 - **Historial de cambios**:
   - 2026-08-10: workflow creado y activado.
+  - 2026-09-24: nota movida a `nodos/4-Compartidas/Derivar a dentista/`
+    (estructura nueva del L4), renumerada de `32` a `01`. Revisada contra
+    n8n (updatedAt 2026-09-06T20:01:03.695Z); sin cambios de comportamiento.
