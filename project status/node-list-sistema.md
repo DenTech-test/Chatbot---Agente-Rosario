@@ -15,7 +15,7 @@
 | L5 | `3-Dentista` (parte A): Asesor, Bloquear horario y 4 tools simples | ✅ | 2026-09-24 | `bd7db0e` |
 | L5b | Corrección post-auditoría del L5 (Cerebro, Asesor, Bloquear horario, Reagendar y Cancelar) | ✅ | 2026-09-24 | `c0b22a4` |
 | L6 | `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista) | ✅ | 2026-09-24 | `3f71d5d` |
-| L7 | `5-Renegociación` (los 4) | ✅ | 2026-09-24 | ver git log |
+| L7 | `5-Renegociación` (los 4) | ✅ | 2026-09-24 | `8da2f4e` |
 | L8 | `8-Programados` (los 3) | ⬜ | | |
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ⬜ | | |
 | L10 | `7-Stock` (espera pasos 42 y 47 de control-de-stock.md) | ⬜ | | |
