@@ -18,7 +18,7 @@
 | L7 | `5-Renegociación` (los 4) | ✅ | 2026-09-24 | `8da2f4e` |
 | L8 | `8-Programados` (los 3) | ✅ | 2026-09-25 | `dca63e7` |
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
-| L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | |
+| L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | `155ccff` |
 | L10 | `7-Stock` (espera pasos 42 y 47 de control-de-stock.md) | ⬜ | | |
 
 ## Workflows
