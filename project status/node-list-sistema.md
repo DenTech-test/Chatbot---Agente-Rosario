@@ -17,7 +17,7 @@
 | L6 | `3-Dentista` (parte B): Agendar, Cancelar y Reagendar (dentista) | ✅ | 2026-09-24 | `3f71d5d` |
 | L7 | `5-Renegociación` (los 4) | ✅ | 2026-09-24 | `8da2f4e` |
 | L8 | `8-Programados` (los 3) | ✅ | 2026-09-25 | `dca63e7` |
-| L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | ver git log |
+| L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
 | L10 | `7-Stock` (espera pasos 42 y 47 de control-de-stock.md) | ⬜ | | |
 
 ## Workflows
