@@ -43,7 +43,7 @@
 
 - **Expresiones clave**:
   - `now() - r.created_at > interval '72 hours'` → condición 1 de vencimiento: plazo fijo de 72 h desde que se creó la renegociación (no se reinicia si el paciente contesta).
-  - `(t.fecha + t.hora_inicio) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')` → condición 2: el turno afectado ya pasó, aunque no hayan pasado las 72 h. `t.fecha + t.hora_inicio` es un `timestamp` sin zona (hora de pared en Rosario); `now() AT TIME ZONE '...'` convierte la hora UTC del servidor a esa misma hora de pared, para comparar pared contra pared (ver `today's plan/zona-horaria.md`).
+  - `(t.fecha + t.hora_inicio) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')` → condición 2: el turno afectado ya pasó, aunque no hayan pasado las 72 h. `t.fecha + t.hora_inicio` es un `timestamp` sin zona (hora de pared en {{CIUDAD}}); `now() AT TIME ZONE '...'` convierte la hora UTC del servidor a esa misma hora de pared, para comparar pared contra pared (ver `today's plan/zona-horaria.md`).
 
 - **Comportamiento**: Devuelve una fila por cada renegociación vencida, con todos los datos que necesitan los nodos siguientes (turno, paciente, dentista) para no tener que volver a consultarlos.
 

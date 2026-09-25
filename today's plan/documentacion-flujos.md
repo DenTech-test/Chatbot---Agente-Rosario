@@ -882,6 +882,54 @@ n8n (leer cada workflow una vez), aplicando la baranda 11:
 7. Commit `Docs L9: mapa del sistema, borrado de estructura vieja, AGENTS.md`.
    **Pedirle a Dueño la auditoría final de Opus.**
 
+### L9b — Corrección post-auditoría final (2026-09-25)
+
+La auditoría final de Opus dio **PASA CON CORRECCIONES**: de 5 notas revisadas
+campo por campo, ninguna falló en algo que obligue a rehacer un lote, y las
+conexiones de "Cancelar turno (dentista)" dieron 14/14. El único dato real (la
+ciudad, en `Vencer renegociaciones/02`) ya lo tapó el orquestador. Se corrige
+esto, releyendo en n8n solo lo necesario:
+
+1. `nodos/5-Renegociación/Renegociación de turno/07-call-reagendar-turno-renegociacion.md`:
+   agregar en "Parámetros técnicos" el `description` literal de la tool (leerlo
+   en n8n); pasar los dos `$fromAI` a un bloque de código con la expresión
+   completa; y anotar en "Notas / gotchas" que ese `description` manda a usar
+   "Consultar mis turnos", una tool que este agente no tiene
+   (`hallazgos-documentacion.md`, tema 11).
+2. `index/3-Dentista/Cancelar turno (dentista).md` (línea ~82): poner el texto
+   literal del `mensaje`, sin `"..."`. En la lógica `Traer turno → If`, cambiar
+   "0 filas = vacío" por "con 0 filas el If no corre (sin `alwaysOutputData`)".
+3. `nodos/3-Dentista/Cancelar turno (dentista)/03-if.md`,
+   `nodos/3-Dentista/Reagendar turno (dentista)/03-if-turno-existe.md` e
+   `index/3-Dentista/Reagendar turno (dentista).md` (líneas ~53-54): aplicar la
+   misma corrección que el L5b hizo en las versiones del paciente. Con 0 filas
+   `Traer turno` no emite ítem, el If no corre y en la práctica la rama false no
+   se usa.
+4. `nodos/2-Paciente/Cancelar turno/03-if.md`: en "Entradas", sacar
+   "(o item vacío)" y agregar `id`.
+5. `index/2-Paciente/Cerebro del agente.md` (línea ~149): copiar completa la
+   query de `Buscar renegociación activa`.
+6. `nodos/8-Programados/Limpieza - Purgar memoria n8n_chat_histories/06-purgar-mensajes-viejos.md`
+   (Entradas) y su index (líneas ~74-75): corregir. Si `Calcular corte seguro`
+   no devuelve ítem, el flujo no vuelve a `Loop sesiones` y la corrida termina
+   ahí, no sigue con la sesión siguiente.
+7. `nodos/5-Renegociación/Vencer renegociaciones/04-marcar-renegociacion-vencida.md`
+   (línea ~34) y su index (líneas ~46-49): aclarar que con 0 ítems termina toda
+   la corrida, no solo esa rama, y que pasa lo mismo si `Call 'Cancelar turno'`
+   no devuelve nada (`hallazgos-documentacion.md`, tema 10).
+8. `index/_sistema.md`: marcar la fila `Cerebro del agente → Avisar dentista
+   (verificación)` como "desconectada (cadena de grounding apagada,
+   `hallazgos-documentacion.md` tema 3)".
+
+Pregunta para Dueño antes del lote: `AGENTS.md:279` remite a la sección "Flujos
+activos en paralelo", que se borró en el L9. ¿Se saca la referencia o se apunta
+a "Documentación de workflows"? No es texto de la sección 8, así que el Sonnet
+no lo toca sin respuesta.
+
+Commit: `Docs L9b: correcciones de la auditoría final`. Fila L9b en la tabla de
+lotes. Son workflows chicos o correcciones puntuales: no hace falta el ahorro de
+tokens de workflows grandes.
+
 ### L10 — `7-Stock` (recién cuando `control-de-stock.md` cierre los pasos 42 y 47)
 
 - Antes de arrancar, confirmar con Dueño que los pasos 42 y 47 están cerrados.

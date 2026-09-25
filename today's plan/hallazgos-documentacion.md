@@ -127,11 +127,76 @@ L4 ya están respondidas y marcadas ✅.
 | g | Bloquear horario / mismo nodo + `Guardar google_event_id en bloqueo` | Si falla crear el evento, el flujo sigue y guarda un id vacío: ¿se blinda? |
 | h | Cerebro / `AI Agent(reintento)` | Ver tema 3. |
 
+## Agregado 2026-09-25: lotes L6 a L9 y auditoría final
+
+Aparecieron al documentar los lotes L6 a L8 y en la auditoría final de Opus.
+Nada se tocó en n8n. Evidencia en las notas citadas y en `node-list-sistema.md`.
+
+### 9. 🔴 El tema 1 también afecta a los clones del dentista
+
+"Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`) y "Reagendar turno (dentista)"
+(`lY33QUWMDnhzyZMX`): `Traer turno` tampoco tiene `alwaysOutputData`. Con 0
+filas el sub-workflow no responde. **Decidir** si se arreglan en la misma
+pasada que el tema 1. Lo más probable es que sí, porque es el mismo arreglo.
+
+### 10. 🟠 "Vencer renegociaciones" puede dejar renegociaciones vencidas sin avisar
+
+`Lrwhqj6rgUkI7zDc`, cron cada hora.
+- No tiene `errorWorkflow`: si falla `Avisar al paciente` (Chatwoot), el turno
+  ya se canceló y la renegociación ya quedó `vencida`, y nadie se entera.
+- Si `Marcar renegociación vencida` o `Call 'Cancelar turno'` devuelven 0
+  ítems, termina toda la corrida, no solo esa rama. Pasa, por ejemplo, si el
+  turno ya no está `confirmado`, porque "Cancelar turno" (paciente) no responde
+  (tema 1). Esa renegociación queda `vencida` sin aviso y no se vuelve a
+  intentar. Las que venían después esperan a la hora siguiente.
+- Pruebas no registradas: V8 (renegociación sin `conversation_id` → aviso por
+  Telegram) y 2.C (el agente no dice que canceló sin haber cancelado), de
+  `plan maestro de mejora/retest-renegociacion-pendientes.md`.
+
+### 11. 🟡 La tool `Call 'Reagendar turno'` de Renegociación tiene la descripción del Cerebro
+
+"Renegociación de turno" (`qaIjHARdOqVI2nIt`): el `description` le dice al
+modelo que la use "solo después de llamar a Consultar mis turnos", pero este
+agente no tiene esa tool y el `turno_id` viene fijo. El modelo se puede trabar
+y no llegar a confirmar el reagendado. Arreglo: escribir un `description` propio.
+
+### 12. 🟡 Los cron no avisan si fallan
+
+Ninguno de los de `8-Programados` (los 2 de Limpieza y Notificación de error)
+ni "Vencer renegociaciones" tiene `errorWorkflow`. Solo está confirmado en
+Recepción anterior y Cerebro del agente. **Decidir**: ¿se les pone
+"Notificación de error" a todos los cron? ¿Se revisan uno por uno los ~26
+workflows?
+
+### 13. 🟢 Menores
+
+- "Limpieza - Purgar memoria n8n_chat_histories" (`JEBhk4uylKdWfKNZ`),
+  `Calcular corte seguro`: si no encuentra un corte seguro, devuelve `[]` y
+  termina la corrida. Las sesiones siguientes no se purgan. Es un caso raro,
+  pero si pasa, se repite en cada corrida.
+- "Agendar turno (dentista)", `Send a text message`: tiene el mismo problema
+  que la pregunta b del tema 8 (usa `$('Insertar turno')` en vez de `Preparar
+  id para sync`). ¿Se corrigen los dos juntos?
+- "Limpieza - Resumir y purgar mensajes_historial" tiene su propia zona horaria
+  (Buenos Aires). ¿Sirve como alternativa para `zona-horaria.md`: configurar la
+  zona en cada workflow en vez de usar `AT TIME ZONE` en cada consulta?
+- ¿Siguen abiertos `retest-renegociacion-pendientes.md`,
+  `4-cancelar-desde-renegociacion.md` y `renegociacion-vencida.md`, o se
+  cerraron en alguna sesión que no quedó en el repo?
+- Hook de pre-commit: revisa línea por línea, así que no detecta un nombre
+  partido entre dos líneas ni la variante sin tilde del nombre de `Dentista C`.
+  Hay casos así en planes viejos: `cambio-prompt-agente.md:196`,
+  `faq-info-general-cerebro.md:128`, `llenar-datos-consultorio.md:218` y el
+  handoff archivado hasta el 19/09. **Decidir** si se tapan y si se refuerza el
+  hook. Además, "hora de pared en" + la ciudad real se coló en una nota del L7
+  (ya tapado el 25/09): conviene revisar si el hook busca la ciudad.
+
 ## Próximos pasos
 
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
    probar por WhatsApp con un turno inexistente y uno ajeno.
-2. Tema 2 en la misma pasada (mismo patrón).
+2. Tema 2 en la misma pasada (mismo patrón), y el tema 9 si el dueño aprueba.
+   El tema 10 (Vencer renegociaciones) mejora solo con el tema 1.
 3. Tema 3: decisión del dueño (reconectar o borrar) → si reconectar, reabrir
    `plan-verificar-grounding.md`.
 4. Temas 4 a 6: se aplican en sus planes (tokens, historial, zona horaria).
