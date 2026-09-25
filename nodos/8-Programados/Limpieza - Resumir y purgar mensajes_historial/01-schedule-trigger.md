@@ -1,7 +1,7 @@
 # Nodo 01: Schedule Trigger
 
 - **ID en n8n**: `c9f5e2eb-fb53-4333-8ac7-b0470a853bb8`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Schedule Trigger (`n8n-nodes-base.scheduleTrigger`, v1.3)
 - **Nombre visible**: Schedule Trigger
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -25,6 +25,12 @@
   - Trigger Interval: Días
   - Días entre corridas: 1
   - Hora del disparo (`triggerAtHour`): 3 (03:00, horario de baja actividad)
+  - `settings.timezone` del workflow (no del nodo): `America/Argentina/Buenos_Aires`
+    — este workflow tiene su propia zona horaria seteada a nivel workflow, a
+    diferencia del resto de los workflows documentados hasta el L7 (que no
+    tienen `timezone` en `settings` y corren con el default de la instancia
+    de n8n, Nueva York — ver `today's plan/zona-horaria.md`). Las 03:00 de
+    este disparo son 03:00 hora de {{CIUDAD}}, no 03:00 Nueva York.
 
 - **Expresiones clave**:
   N/A
@@ -57,3 +63,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); corregido en el cierre del lote: se agrega el `timezone` propio del workflow (`America/Argentina/Buenos_Aires`), que no estaba documentado.

@@ -1,7 +1,7 @@
 # Nodo 02: Conversaciones a archivar
 
 - **ID en n8n**: `4cf69735-477e-40ee-a18a-b621c0dcff26`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6, Execute Query)
 - **Nombre visible**: Conversaciones a archivar
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -61,3 +61,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").

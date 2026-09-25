@@ -1,7 +1,7 @@
 # Nodo 06: Generar resumen
 
 - **ID en n8n**: `f9c0072a-8f8a-4619-ade3-1a3fa3a942df`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: OpenAI (`@n8n/n8n-nodes-langchain.openAi`, v2.3, Resource: Text, Operation: Message a Model)
 - **Nombre visible**: Generar resumen
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -64,3 +64,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").

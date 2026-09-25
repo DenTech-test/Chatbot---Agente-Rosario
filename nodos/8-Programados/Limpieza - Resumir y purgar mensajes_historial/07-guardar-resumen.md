@@ -1,7 +1,7 @@
 # Nodo 07: Guardar resumen
 
 - **ID en n8n**: `ed7b636b-2ef3-4b70-a99d-d537907a9eb7`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6, Execute Query)
 - **Nombre visible**: Guardar resumen
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -66,3 +66,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").

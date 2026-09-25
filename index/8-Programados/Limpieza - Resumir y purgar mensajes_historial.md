@@ -1,4 +1,4 @@
-# Índice del flujo: Limpieza de historial
+# Índice del flujo: Limpieza - Resumir y purgar mensajes_historial
 
 ## Visión global
 
@@ -30,7 +30,11 @@ cumple el plazo.
 - **`Schedule Trigger` → `Conversaciones a archivar`**
   - **Razón**: arranca el ciclo una vez al día, sin depender de ningún
     evento externo.
-  - **Lógica**: sin condición — dispara siempre a las 03:00.
+  - **Lógica**: sin condición — dispara siempre a las 03:00. Este workflow
+    tiene `settings.timezone: America/Argentina/Buenos_Aires`, a diferencia
+    del resto de los workflows documentados (que corren con el default de
+    la instancia, Nueva York) — las 03:00 son hora de {{CIUDAD}}, no de
+    Nueva York.
 
 - **`Conversaciones a archivar` → `Loop conversaciones`**
   - **Razón**: solo interesa procesar conversaciones ya inactivas (90+
@@ -87,7 +91,7 @@ cumple el plazo.
 
 - **`Purgar mensajes crudos` → `Loop conversaciones`**
   - **Razón**: cierra el ciclo, mismo patrón que `Purgar mensajes viejos`
-    en `Limpieza de memoria`.
+    en "Limpieza - Purgar memoria n8n_chat_histories".
   - **Lógica**: `DELETE FROM mensajes_historial WHERE conversation_id =
     $1`.
 
@@ -116,3 +120,14 @@ cumple el plazo.
 - 2026-08-10 — Documentado (index, notas de nodo, node-list) tras
   confirmar contra n8n que el intervalo de retención quedó en `90 days`
   (valor de producción, no el usado durante la prueba).
+- 2026-09-24 (L8) — Índice movido de `index/index-Limpieza de historial.md`
+  a `index/8-Programados/`, sin cambios de contenido. Releído contra n8n
+  (`updatedAt` 2026-08-07T15:53:11.167Z, sin cambios): las 8 notas de nodo y
+  este índice coincidían exactos, ninguna discrepancia.
+- 2026-09-24 (cierre del lote L8) — chequeo mecánico contra n8n (mismo
+  `updatedAt`): se corrigieron 2 cosas que había dejado el subagente
+  anterior — la nota 05 (`Armar transcript`) no tenía el código completo
+  (era corto y crítico, baranda 11) y la nota 01 (`Schedule Trigger`) no
+  documentaba que este workflow tiene su propia `timezone`
+  (`America/Argentina/Buenos_Aires`) en `settings`, a diferencia del resto
+  de los workflows ya documentados.

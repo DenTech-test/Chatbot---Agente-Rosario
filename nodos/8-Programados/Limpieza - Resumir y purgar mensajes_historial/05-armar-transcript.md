@@ -1,7 +1,7 @@
 # Nodo 05: Armar transcript
 
 - **ID en n8n**: `2383bd71-dd1d-4e9c-b90c-78aa9aac1d9b`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Code (`n8n-nodes-base.code`, v2, JavaScript)
 - **Nombre visible**: Armar transcript
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -26,11 +26,22 @@
 - **Parámetros técnicos**:
   - Modo: Run Once for All Items
   - Lenguaje: JavaScript
-  - Código: junta todas las filas de entrada, arma un string
-    `"rol: contenido"` por línea, y devuelve un solo item con
-    `conversation_id`/`telefono` (leídos de `Conversaciones a archivar`, no
-    de las filas de mensajes), `cantidad_mensajes` (`rows.length`) y el
-    `transcript` completo.
+  - Código completo (11 líneas, corto y crítico — arma la materia prima del
+    resumen que después habilita el borrado, se copia entero por la
+    baranda 11):
+    ```javascript
+    const rows = $input.all().map(item => item.json);
+    const transcript = rows.map(r => `${r.rol}: ${r.contenido}`).join('\n');
+
+    return [{
+      json: {
+        conversation_id: $('Conversaciones a archivar').item.json.conversation_id,
+        telefono: $('Conversaciones a archivar').item.json.telefono,
+        cantidad_mensajes: rows.length,
+        transcript
+      }
+    }];
+    ```
 
 - **Expresiones clave**:
   - `$('Conversaciones a archivar').item.json.conversation_id` /
@@ -63,3 +74,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); corregido en el cierre del lote: se agrega el código completo del nodo (antes solo resumido en prosa), por ser corto y crítico (baranda 11).

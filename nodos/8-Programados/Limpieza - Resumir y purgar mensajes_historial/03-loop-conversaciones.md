@@ -1,7 +1,7 @@
 # Nodo 03: Loop conversaciones
 
 - **ID en n8n**: `2f7db602-ce91-4c16-8a3e-ad9ee033bb2b`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Split In Batches (`n8n-nodes-base.splitInBatches`, v3)
 - **Nombre visible**: Loop conversaciones
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -59,3 +59,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").

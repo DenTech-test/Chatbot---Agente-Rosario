@@ -1,7 +1,7 @@
 # Nodo 04: Traer mensajes de la conversación
 
 - **ID en n8n**: `802c7c49-ca0b-461d-82a9-ef6adec16706`
-- **Workflow / archivo**: `Limpieza - Resumir y purgar mensajes_historial.json`
+- **Workflow / archivo**: "Limpieza - Resumir y purgar mensajes_historial" (`JdPyPr0gZHzYdD3z`)
 - **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.6, Execute Query)
 - **Nombre visible**: Traer mensajes de la conversación
 - **Grupo funcional**: forma parte de la limpieza periódica de `mensajes_historial`
@@ -58,3 +58,4 @@
 
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
+  - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").
