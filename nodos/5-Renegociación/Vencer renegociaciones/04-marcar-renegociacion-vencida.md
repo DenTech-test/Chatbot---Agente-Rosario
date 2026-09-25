@@ -31,7 +31,7 @@
 - **Expresiones clave**:
   - `AND estado = 'pendiente'` → guarda de carrera: si el paciente resolvió la renegociación (reagendó, canceló) entre el `SELECT` de `Renegociaciones a vencer` y esta corrida, no la pisa.
 
-- **Comportamiento**: Si el `UPDATE` afecta 0 filas (la guarda de carrera se activó), el `RETURNING id` no emite ítem y, por el comportamiento nativo de n8n con 0 ítems, esa rama del loop termina ahí — no cancela el turno ni avisa al paciente.
+- **Comportamiento**: Si el `UPDATE` afecta 0 filas (la guarda de carrera se activó), el `RETURNING id` no emite ítem y este nodo no corre para ese ítem del loop. Como no vuelve nada a `Loop Over Items`, no es solo esa rama la que corta: **termina toda la corrida** — las renegociaciones que quedaban después en la lista de `Renegociaciones a vencer` no se procesan esa vez, y hay que esperar a la corrida siguiente (`today's plan/hallazgos-auditoria-final.md`, tema 10). Mismo efecto si `Call 'Cancelar turno'` (nodo 05) no devuelve ítem (ver esa nota).
 
 - **Salidas**: `{ id }` si se marcó `vencida`; nada si la guarda de carrera cortó → `Call 'Cancelar turno'`.
 
@@ -39,11 +39,21 @@
   - Nodo(s) anterior(es): `Loop Over Items` (output 1, loop).
   - Nodo(s) siguiente(s): `Call 'Cancelar turno'`.
 
-- **Manejo de errores (configuración)**: N/A. Sin `alwaysOutputData` — con 0 filas el flujo se corta acá y `Call 'Cancelar turno'` no llega a correr (comportamiento deseado en este caso, a diferencia del patrón "sub-workflow sin respuesta": acá el 0-filas es la guarda de carrera funcionando, no un bug).
+- **Manejo de errores (configuración)**: N/A. Sin `alwaysOutputData` — con 0 filas este nodo no corre y `Call 'Cancelar turno'` no llega a ejecutarse. Que la guarda de carrera corte es comportamiento deseado (a diferencia del patrón "sub-workflow sin respuesta": acá el 0-filas es la guarda funcionando, no un bug); lo que **no** es deseado es el efecto colateral — al no volver nada a `Loop Over Items`, toda la corrida termina ahí, no solo el ítem con la guarda activada.
 
 - **Notas / gotchas**:
   - Verificación 3 (`renegociacion-vencida.md`, "## Verificación") prueba justo este camino: marcar la fila `resuelta` a mano entre el `SELECT` y el barrido, y confirmar que este `UPDATE` no toca nada.
+  - **La corrida entera corta, no solo esa rama**: si este `UPDATE` afecta 0
+    filas, o si `Call 'Cancelar turno'` (nodo 05) no devuelve ítem (por
+    ejemplo porque el turno ya no está `confirmado`, tema 1 de
+    `hallazgos-documentacion.md`), no vuelve nada a `Loop Over Items` y las
+    renegociaciones siguientes de esa corrida quedan sin procesar hasta la
+    hora siguiente. Sin aviso de error propio (tema 12 de
+    `hallazgos-auditoria-final.md`). Ver
+    `today's plan/hallazgos-auditoria-final.md`, tema 10.
 
 - **Historial de cambios**:
   - 2026-09-08 (`renegociacion-vencida.md`, Parte A): nodo creado.
   - 2026-09-24: primera documentación (L7).
+  - 2026-09-25 (L9b): aclarado que con 0 ítems (acá o en `Call 'Cancelar
+    turno'`) termina toda la corrida, no solo la rama de ese ítem.

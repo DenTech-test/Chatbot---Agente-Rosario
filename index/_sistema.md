@@ -35,7 +35,7 @@ dispare.
 | Recepción anterior → `Call 'Cerebro del agente'1` | Cerebro del agente (`5ap95dap1xBGUVTw`) | Execute Workflow |
 | Cerebro del agente → `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Execute Workflow |
 | Cerebro del agente → `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Execute Workflow |
-| Cerebro del agente → `Avisar dentista (verificación)` | Derivar a dentista (`z976901fyjbuhaBy`) | Execute Workflow |
+| Cerebro del agente → `Avisar dentista (verificación)` | Derivar a dentista (`z976901fyjbuhaBy`) | Execute Workflow — **desconectada** (cadena de grounding apagada, `today's plan/hallazgos-documentacion.md`, tema 3) |
 | Cerebro del agente → `Call 'Agendar turno'` | Agendar turno (`mzjO31ZGj9opz0d4`) | toolWorkflow |
 | Cerebro del agente → `Call 'Consultar mis turnos'` | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | toolWorkflow |
 | Cerebro del agente → `Call 'Cancelar turno'` | Cancelar turno (`PG4C3sSwatVgIMjx`) | toolWorkflow |
@@ -88,3 +88,6 @@ L5; las llamadas *dentro* de Stock se agregan recién en el L10).
   se llaman entre sí" de los 8 `_grupo.md` ya escritos (L1-L8) y el tipo de
   cada nodo (Execute Workflow / toolWorkflow) verificado contra las notas de
   nodo ya escritas, sin volver a leer n8n (baranda del L9: "sin MCP").
+- 2026-09-25 (L9b): marcada la fila `Cerebro del agente → Avisar dentista
+  (verificación)` como desconectada (cadena de grounding apagada, ver
+  `today's plan/hallazgos-documentacion.md`, tema 3).

@@ -146,7 +146,26 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error`
 - **`If: ¿es dentista?` (false) → `Buscar renegociación activa`**
   - **Razón**: antes de llegar al `AI Agent` normal, hay que chequear si
     el paciente tiene una renegociación pendiente o recién vencida.
-  - **Lógica**: `SELECT ... FROM renegociaciones_activas ... WHERE cliente_id = $1 AND (estado='pendiente' OR (estado='vencida' AND updated_at > now() - interval '7 days'))`.
+  - **Lógica**:
+    ```sql
+    SELECT r.id, r.turno_id, r.dentista_id, t.tratamiento_id,
+           r.estado, r.motivo,
+           t.fecha, t.hora_inicio,
+           to_char(t.fecha, 'YYYY-MM-DD') AS turno_fecha,
+           t.hora_inicio                  AS turno_hora,
+           den.nombre                     AS dentista_nombre
+    FROM renegociaciones_activas r
+    JOIN turnos   t   ON t.id  = r.turno_id
+    JOIN clientes den ON den.id = r.dentista_id
+    WHERE r.cliente_id = $1
+      AND (
+            r.estado = 'pendiente'
+         OR (r.estado = 'vencida' AND r.updated_at > now() - interval '7 days')
+      )
+    ORDER BY r.created_at DESC
+    LIMIT 1
+    ```
+    Query Replacement: `={{ [$('Preparar entrada').item.json.clienteId] }}`.
 
 - **`Buscar renegociación activa` → `If: ¿tiene renegociación activa?`**
   - **Razón**: traducir la fila (o su ausencia) a una decisión de ruteo.
@@ -358,3 +377,6 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
   L2 por error. Verificado de nuevo contra `n8n_get_workflow` modo
   `structure` (35/35 conexiones `main` una por una). Ver
   `today's plan/hallazgos-documentacion.md`, tema 3.
+- 2026-09-25 (L9b): copiada completa la query de `Buscar renegociación
+  activa` (antes abreviada con `...`), verificada contra n8n modo
+  `filtered`.

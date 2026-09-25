@@ -30,6 +30,12 @@
 - **Comportamiento**:
   - `true` (turno encontrado) → `¿Turno es futuro?`.
   - `false` (turno no encontrado/no autorizado) → `Edit Fields`.
+  - **En la práctica, la rama false casi nunca se ejecuta**: `Traer turno`
+    (nodo 02) no tiene `alwaysOutputData`, así que cuando el turno no
+    existe/no es del dentista/no está confirmado, ese nodo no emite ningún
+    ítem — este `If` directamente no corre, y el sub-workflow se corta en
+    `Traer turno` sin devolver nada (patrón de "sub-workflow sin
+    respuesta"). Ver "Notas / gotchas" y `02-traer-turno.md`.
 
 - **Salidas**: mismo ítem, sin transformar.
 
@@ -48,6 +54,11 @@
   - Mismo patrón que el `If` (sin nombre distintivo) de "Cancelar turno
     (dentista)" — acá sí tiene un nombre descriptivo (`If: ¿turno existe?`),
     heredado del workflow original de pacientes.
+  - **La rama false es en gran medida código muerto**: existe para el caso
+    "turno no encontrado", pero sin `alwaysOutputData` en `Traer turno` ese
+    caso nunca llega a este `If` — el sub-workflow ya cortó antes. Mismo
+    patrón que "Reagendar turno" (paciente). Ver
+    `today's plan/hallazgos-documentacion.md`, tema 1.
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
@@ -57,3 +68,6 @@
     pero en n8n hoy pasa primero por `¿Turno es futuro?` (nodo agregado
     después de que se escribió la nota original); actualizado el campo
     "Entradas" con el shape real (que creció).
+  - 2026-09-25 (L9b): agregado el mismo gotcha que el L5b aplicó a
+    "Reagendar turno" (paciente) — con 0 filas `Traer turno` no emite ítem,
+    este `If` no corre, y en la práctica la rama false no se usa.

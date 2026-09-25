@@ -44,9 +44,12 @@ que el dentista no atiende.
     el paciente resolvió la renegociación justo antes de esta corrida, la
     guarda corta acá y no se cancela nada.
   - **Lógica**: `Marcar renegociación vencida` con `RETURNING id`; si
-    devuelve 0 filas, esa rama del loop termina sin llamar a
-    `Call 'Cancelar turno'` (comportamiento nativo de n8n con 0 ítems, no
-    un bug de "sub-workflow sin respuesta" — acá es la guarda funcionando).
+    devuelve 0 filas (comportamiento nativo de n8n con 0 ítems, no un bug
+    de "sub-workflow sin respuesta" — acá es la guarda funcionando) o si
+    `Call 'Cancelar turno'` no devuelve nada, no vuelve ningún ítem a
+    `Loop Over Items`: **termina toda la corrida**, no solo esa rama — las
+    renegociaciones siguientes de la lista quedan sin procesar hasta la
+    hora siguiente (`today's plan/hallazgos-auditoria-final.md`, tema 10).
 
 ### Aviso al paciente (o caso borde)
 
@@ -88,6 +91,10 @@ que el dentista no atiende.
   - El resto de la batería de pruebas de `retest-renegociacion-pendientes.md`
     sección 7, bloque 3 (V2 a V9) — parcialmente cubierto según ese mismo
     documento, sin confirmación de cierre completo.
+  - Si `Marcar renegociación vencida` o `Call 'Cancelar turno'` devuelven 0
+    ítems, termina toda la corrida (no solo esa rama) y sin aviso de error
+    propio — `today's plan/hallazgos-auditoria-final.md`, tema 10 (se
+    arregla después del tema 1 de `hallazgos-documentacion.md`).
 
 ## Historial de cambios
 
@@ -105,3 +112,6 @@ que el dentista no atiende.
   este workflow).
 - 2026-09-24: primera documentación completa (L7) — este workflow nunca
   había tenido notas ni índice en el repo.
+- 2026-09-25 (L9b): aclarado que con 0 ítems en `Marcar renegociación
+  vencida` o `Call 'Cancelar turno'` termina toda la corrida, no solo la
+  rama de esa renegociación.

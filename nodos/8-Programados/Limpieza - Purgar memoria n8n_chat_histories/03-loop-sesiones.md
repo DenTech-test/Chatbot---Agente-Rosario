@@ -50,11 +50,18 @@
 
 - **Notas / gotchas**:
   Si una sesión no tiene corte seguro esa vuelta (ver `Calcular corte
-  seguro`), no llega ningún item a `Purgar mensajes viejos`, pero el loop
-  igual avanza a la siguiente sesión — no se traba.
+  seguro`), no llega ningún ítem a `Purgar mensajes viejos` — y como ese
+  nodo tampoco corre, no vuelve nada acá: la corrida entera termina ahí, no
+  avanza a la sesión siguiente (corregido en el L9b; ver `06-purgar-mensajes-viejos.md`
+  y `today's plan/hallazgos-auditoria-final.md`, tema 13a).
 
 - **Historial de cambios**:
   - 2026-08-07: Creación del nodo, activo desde entonces.
   - 2026-09-24: primera documentación (L8); revisada contra n8n (updatedAt
     del workflow 2026-08-29T15:13:21.797Z), sin cambios de contenido salvo
     formato del campo "Workflow / archivo".
+  - 2026-09-25 (L9b): corregido el gotcha — decía que el loop "no se traba"
+    y avanzaba igual a la sesión siguiente; en realidad, sin ítem de vuelta
+    desde `Purgar mensajes viejos` la corrida entera termina ahí. Corrección
+    de consistencia con `06-purgar-mensajes-viejos.md` (no era una de las 8
+    correcciones listadas del lote, pero quedaba contradictoria con ella).

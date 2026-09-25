@@ -38,7 +38,9 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
 
 - **`Traer turno` → `If`**
   - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `dentista_id` vino con valor (0 filas = vacío).
+  - **Lógica**: evalúa si `dentista_id` vino con valor. `Traer turno` no
+    tiene `alwaysOutputData`: con 0 filas el `If` no corre (no recibe ningún
+    ítem) y el sub-workflow se corta ahí, sin devolver nada.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -79,7 +81,7 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
 
 - **`If` (false) → `Edit Fields`**
   - **Razón**: dar un mensaje claro sin distinguir "no existe" de "es de otro dentista".
-  - **Lógica**: `{ mensaje: "...", cancelado: false }`, fijo.
+  - **Lógica**: `{ mensaje: "Ese turno ya no está disponible para cancelar.", cancelado: false }`, fijo.
 
 ## Estado actual del flujo
 
@@ -112,3 +114,7 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
   movida a `_eliminados/` (20, nodo ya no existe), 9 notas nuevas (05-08,
   10-14). Verificado contra n8n en modo `full` (updatedAt
   2026-09-16T22:57:50.479Z).
+- 2026-09-25 (L9b): corregido el texto literal del `mensaje` de `Edit Fields`
+  (antes `"..."`) y la descripción de `Traer turno → If` con 0 filas (el `If`
+  no corre, en vez de "0 filas = vacío"). Verificado contra n8n (modo
+  `filtered`).

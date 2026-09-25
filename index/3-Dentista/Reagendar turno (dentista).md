@@ -46,7 +46,10 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   - **Lógica**: join `turnos`/`clientes` filtrando por `id`, `dentista_id` y `estado = 'confirmado'`; calcula `es_futuro` (sin corregir zona horaria) y trae los datos que necesitan la revalidación, la sincronización y el aviso.
 
 - **`Traer turno` → `If: ¿turno existe?`**
-  - **Lógica**: evalúa si `dentista_id` vino con valor.
+  - **Lógica**: evalúa si `dentista_id` vino con valor. `Traer turno` no
+    tiene `alwaysOutputData`: con 0 filas el `If` no corre (no recibe ningún
+    ítem) y el sub-workflow se corta ahí, sin devolver nada — en la práctica
+    la rama false casi no se usa.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -135,3 +138,6 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   28→08, 29→09, 30→10), 1 movida a `_eliminados/` (31, nodo ya no existe), 11
   notas nuevas (04, 11-16, 18-22). Verificado contra n8n en modo `full`
   (updatedAt 2026-09-16T22:54:36.622Z).
+- 2026-09-25 (L9b): corregido "0 filas = vacío" por "con 0 filas el `If` no
+  corre (sin `alwaysOutputData`)", mismo ajuste que el L5b aplicó a
+  "Reagendar turno" (paciente).

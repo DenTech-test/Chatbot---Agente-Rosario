@@ -22,11 +22,18 @@
 - **Credenciales**: N/A directamente.
 
 - **Parámetros técnicos**:
+  - `description` de la tool (literal):
+    ```
+    Reagenda (cambia fecha/hora de) un turno existente y actualiza el evento del calendario. Usar solo después de llamar a Consultar mis turnos y de que el paciente confirme cuál turno reagendar y a qué fecha/hora nueva. Si la nueva fecha/hora no fue chequeada antes, primero llamar a Consultar disponibilidad con el mismo dentista_id. Parámetros: turno_id (de Consultar mis turnos, nunca inventado), nueva_fecha (YYYY-MM-DD), nueva_hora_inicio (HH:MM).
+    ```
   - Workflow Inputs (`mappingMode: defineBelow`):
     - `turno_id`: `={{ $('When Executed by Another Workflow').item.json.turno_id }}` — **fijo**, no en modo IA.
     - `cliente_id`: `={{ $('When Executed by Another Workflow').item.json.cliente_id }}` — **fijo**.
-    - `nueva_fecha`: `` $fromAI('nueva_fecha', ``, 'string') ``.
-    - `nueva_hora_inicio`: `` $fromAI('nueva_hora_inicio', ``, 'string') ``.
+    - `nueva_fecha` y `nueva_hora_inicio` (los dos `$fromAI`, literales):
+      ```
+      nueva_fecha: ={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_fecha', ``, 'string') }}
+      nueva_hora_inicio: ={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_hora_inicio', ``, 'string') }}
+      ```
 
 - **Expresiones clave**:
   - `turno_id` fijo desde el trigger → a diferencia de cómo lo usa el `AI Agent` normal de pacientes (que primero llama "Consultar mis turnos" para que el modelo identifique cuál turno), acá ya se sabe de entrada cuál turno se está renegociando, no hace falta que el modelo lo adivine ni pregunte.
@@ -41,8 +48,19 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**:
+  - **`description` heredado del Cerebro**: el texto le dice al modelo que la
+    use "solo después de llamar a Consultar mis turnos" y que saque el
+    `turno_id` de ahí, pero este agente (Renegociación) no tiene esa tool — el
+    `turno_id` ya viene fijo desde el trigger. El modelo se puede trabar
+    tratando de cumplir una instrucción que no puede ejecutar en vez de
+    confirmar el reagendado. Pendiente: un `description` propio para este
+    agente (`today's plan/hallazgos-auditoria-final.md`, tema 11).
 
 - **Historial de cambios**:
   - 2026-08-11: tool conectada (paso 4 del plan). Confirmada en producción moviendo un turno real (ejecución `3420`).
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 15 a 07, `$fromAI(...)` completados literales, referencia a `Cerrar renegociación si corresponde` corregida (nota 13 de "Reagendar turno").
+  - 2026-09-25 (L9b): agregado el `description` literal de la tool y el
+    gotcha de que manda a usar "Consultar mis turnos" (tool que este agente
+    no tiene); los dos `$fromAI(...)` pasados a bloque de código con la
+    expresión completa.

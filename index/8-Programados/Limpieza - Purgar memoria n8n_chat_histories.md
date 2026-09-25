@@ -71,15 +71,21 @@ nunca deja un mensaje `tool` huérfano.
   - **Razón**: cierra el ciclo, mismo patrón que `Purgar mensajes crudos`
     en "Limpieza - Resumir y purgar mensajes_historial".
   - **Lógica**: `DELETE FROM n8n_chat_histories WHERE session_id = $1 AND
-    id < $2`. Si `Calcular corte seguro` no devolvió ítem esa vuelta, este
-    nodo no se ejecuta y el loop sigue igual con la sesión siguiente.
+    id < $2`. Si `Calcular corte seguro` no devuelve ítem esa vuelta, este
+    nodo no se ejecuta y **no vuelve nada a `Loop sesiones`**: la corrida
+    termina ahí, no sigue con la sesión siguiente
+    (`today's plan/hallazgos-auditoria-final.md`, tema 13a).
 
 ## Estado actual del flujo
 
 - **Implementados**: los 6 nodos, activo en producción desde 2026-08-07.
 - **En desarrollo**: ninguno.
-- **Pendientes**: ninguno propio. No resuelve el caso límite de una sesión
-  que supera el umbral *entre* dos corridas del trigger — ver nota 06.
+- **Pendientes**:
+  - No resuelve el caso límite de una sesión que supera el umbral *entre*
+    dos corridas del trigger — ver nota 06.
+  - Si `Calcular corte seguro` no encuentra un corte seguro para una sesión,
+    la corrida entera termina ahí y las sesiones siguientes de esa vuelta no
+    se purgan (`today's plan/hallazgos-auditoria-final.md`, tema 13a).
 
 ## Historial de cambios
 
@@ -93,3 +99,6 @@ nunca deja un mensaje `tool` huérfano.
   índice). La documentación archivada (`Archivo/Limpieza de memoria/`)
   describía el intervalo de 10 minutos, ya desactualizado — corregido contra
   n8n (ver "Discrepancias" del node-list).
+- 2026-09-25 (L9b) — corregido el comportamiento con 0 ítems de `Calcular
+  corte seguro`: la corrida termina ahí (no sigue con la sesión siguiente
+  como decía este índice antes).

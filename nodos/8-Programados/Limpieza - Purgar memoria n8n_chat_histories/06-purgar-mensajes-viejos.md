@@ -22,8 +22,10 @@
 
 - **Entradas**:
   - `{ session_id, id_corte }` desde `Calcular corte seguro`. Si ese nodo no
-    devolvió ningún item (nada que purgar esa vuelta), este nodo simplemente
-    no se ejecuta para esa vuelta del loop.
+    devuelve ningún ítem (nada que purgar esa vuelta), este nodo no se
+    ejecuta — y al no ejecutarse, tampoco llega ningún ítem de vuelta a
+    `Loop sesiones`: la corrida termina ahí mismo, sin seguir con la sesión
+    siguiente (`today's plan/hallazgos-auditoria-final.md`, tema 13a).
 
 - **Parámetros técnicos**:
   - Operation: Execute Query
@@ -65,9 +67,20 @@
   error 400 volviera a aparecer en producción con esta protección activa, la
   alternativa más robusta (purgar en el momento, enganchado al final de cada
   turno de "Cerebro del agente") queda para una iteración futura.
+  - **La corrida corta en vez de seguir con la sesión siguiente**: si
+    `Calcular corte seguro` no encuentra un corte seguro (`return []`), este
+    nodo no corre, no vuelve nada a `Loop sesiones`, y toda la corrida
+    termina ahí — las sesiones que quedaban después en la lista de
+    `Sesiones a purgar` no se purgan esa vez. Es un caso raro, pero si pasa
+    se repite en cada corrida con la misma sesión atascada primero en la
+    fila. Arreglo pendiente: que el loop siga con la sesión siguiente en vez
+    de cortar (`today's plan/hallazgos-auditoria-final.md`, tema 13a).
 
 - **Historial de cambios**:
   - 2026-08-07: Creación del nodo, activo desde entonces.
   - 2026-09-24: primera documentación (L8); revisada contra n8n (updatedAt
     del workflow 2026-08-29T15:13:21.797Z), sin cambios de contenido salvo
     formato del campo "Workflow / archivo" y de la credencial.
+  - 2026-09-25 (L9b): corregido "Entradas" y agregado el gotcha de que, sin
+    ítem de `Calcular corte seguro`, la corrida entera termina ahí (no sigue
+    con la sesión siguiente como decía la nota anterior).
