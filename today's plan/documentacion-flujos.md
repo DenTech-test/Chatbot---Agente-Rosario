@@ -895,7 +895,7 @@ esto, releyendo en n8n solo lo necesario:
    en n8n); pasar los dos `$fromAI` a un bloque de código con la expresión
    completa; y anotar en "Notas / gotchas" que ese `description` manda a usar
    "Consultar mis turnos", una tool que este agente no tiene
-   (`hallazgos-documentacion.md`, tema 11).
+   (`hallazgos-auditoria-final.md`, tema 11).
 2. `index/3-Dentista/Cancelar turno (dentista).md` (línea ~82): poner el texto
    literal del `mensaje`, sin `"..."`. En la lógica `Traer turno → If`, cambiar
    "0 filas = vacío" por "con 0 filas el If no corre (sin `alwaysOutputData`)".
@@ -916,7 +916,7 @@ esto, releyendo en n8n solo lo necesario:
 7. `nodos/5-Renegociación/Vencer renegociaciones/04-marcar-renegociacion-vencida.md`
    (línea ~34) y su index (líneas ~46-49): aclarar que con 0 ítems termina toda
    la corrida, no solo esa rama, y que pasa lo mismo si `Call 'Cancelar turno'`
-   no devuelve nada (`hallazgos-documentacion.md`, tema 10).
+   no devuelve nada (`hallazgos-auditoria-final.md`, tema 10).
 8. `index/_sistema.md`: marcar la fila `Cerebro del agente → Avisar dentista
    (verificación)` como "desconectada (cadena de grounding apagada,
    `hallazgos-documentacion.md` tema 3)".
@@ -951,6 +951,9 @@ tokens de workflows grandes.
 - Los workflows de más de ~20 nodos (seguro `Stock`) se hacen con el ahorro de
   tokens de la sección `## Para el orquestador`, cada uno con su propio
   subagente. Los chicos van juntos.
+- Anotar en "A confirmar" que los cron de Stock, cuando se activen, llevan
+  "Notificación de error" como `errorWorkflow` (`hallazgos-auditoria-final.md`,
+  decisión 2).
 - **Prompt**: se compara con `prompt de agentes/stock/prompt-stock.md`.
 - Al terminar, actualizar `index/_sistema.md` con las llamadas de Stock
   (incluida `Asesor → Call 'Stock'`) y marcar la Fase 4 del Omega como

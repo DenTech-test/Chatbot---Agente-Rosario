@@ -54,18 +54,30 @@
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
 > | **L9b** y, cuando stock cierre los pasos 42 y 47, **L10** | `today's plan/documentacion-flujos.md`: `### L9b — Corrección post-auditoría final (2026-09-25)` y `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md` |
-> | Hallazgos nuevos del sistema (L6 a L9): temas 9 a 13 | `today's plan/hallazgos-documentacion.md`, `## Agregado 2026-09-25` | — |
 >
 > **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
 > aparecieron problemas de producción. **Urgente: cancelar o reagendar del
-> lado paciente contestan "error del sistema" si el turno no existe** (tema 1).
+> lado paciente y dentista contestan "error del sistema" si el turno no existe** (tema 1).
 > También: la verificación de grounding del Cerebro está apagada desde el 17/08,
 > `reasoningEffort` distinto de lo documentado, `modificado_por` sin completar,
 > prompts desfasados y 8 preguntas cortas para el dueño.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | Tema 1 y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y `zona-horaria.md` |
+> | Tema 1 (incluye los 2 clones del dentista) y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y `zona-horaria.md` |
+>
+> **Hallazgos de la auditoría final (2026-09-25, nada aplicado):** plan propio,
+> continuación del anterior. "Vencer renegociaciones" puede dejar renegociaciones
+> vencidas sin avisar al paciente (va **después** del tema 1 de arriba). La tool
+> de reagendar de Renegociación tiene la descripción del Cerebro. Los cron no
+> avisan si fallan. Menores: el hook de pre-commit tiene huecos (se refuerza y se
+> tapan 4 archivos viejos) y hay 2 pruebas de renegociación sin correr (V8 y
+> 2.C). Frase: *"leé el handoff y arranquemos con los hallazgos de la auditoría
+> final"*. No es para la sesión siguiente: se hace cuando Dueño lo elija.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | Temas 10 a 13, en el orden de `## Próximos pasos` (el 9 va con el tema 1 de `hallazgos-documentacion.md`) | `today's plan/hallazgos-auditoria-final.md`, secciones `## Temas, por urgencia`, `## Próximos pasos` y `## Verificación` | Pruebas V8 y 2.C en `today's plan/plan maestro de mejora/retest-renegociacion-pendientes.md`; bitácora en `hallazgos-auditoria-final-proceso.md` |
 >
 > **Datos de la clínica como marcadores (2026-09-24, hecho y subido):** el repo
 > ya no tiene datos reales (personas, clínica, hosts): se limpió también el
