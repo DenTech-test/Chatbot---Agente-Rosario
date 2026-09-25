@@ -53,7 +53,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **Antes del L9b, preguntarle a Dueño** qué se hace con `AGENTS.md:279` (remite a una sección borrada). Después, **L9b** y, cuando stock cierre los pasos 42 y 47, **L10** | `today's plan/documentacion-flujos.md`: `### L9b — Corrección post-auditoría final (2026-09-25)` y `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md` |
+> | **L9b** y, cuando stock cierre los pasos 42 y 47, **L10** | `today's plan/documentacion-flujos.md`: `### L9b — Corrección post-auditoría final (2026-09-25)` y `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md` |
 > | Hallazgos nuevos del sistema (L6 a L9): temas 9 a 13 | `today's plan/hallazgos-documentacion.md`, `## Agregado 2026-09-25` | — |
 >
 > **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar

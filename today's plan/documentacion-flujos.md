@@ -921,10 +921,8 @@ esto, releyendo en n8n solo lo necesario:
    (verificación)` como "desconectada (cadena de grounding apagada,
    `hallazgos-documentacion.md` tema 3)".
 
-Pregunta para Dueño antes del lote: `AGENTS.md:279` remite a la sección "Flujos
-activos en paralelo", que se borró en el L9. ¿Se saca la referencia o se apunta
-a "Documentación de workflows"? No es texto de la sección 8, así que el Sonnet
-no lo toca sin respuesta.
+`AGENTS.md:279` (remitía a una sección borrada): **resuelto** por el
+orquestador el 2026-09-25 con OK de Dueño. No es parte del lote.
 
 Commit: `Docs L9b: correcciones de la auditoría final`. Fila L9b en la tabla de
 lotes. Son workflows chicos o correcciones puntuales: no hace falta el ahorro de

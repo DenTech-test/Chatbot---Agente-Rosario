@@ -276,7 +276,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `resultados esperados/Comportamiento esperado del bot.md` | Recorrido paso a paso del "debería ser" completo del bot: lado cliente, lado dentista, renegociación de turnos (tercer cerebro) y una sección transversal. **Sin estados** (no ✅/⬜) — es la foto de lo que el bot tiene que ser, no un registro de progreso. Complementa a `Acciones esperadas del agente.md` (ese es inventario de tools con estado; este es comportamiento end-to-end por rol) | Antes de probar una acción/feature (para saber qué comportamientos NO deberían romperse), después de probarla (verificar que sigan cumpliéndose), y al diseñar una feature nueva (que no contradiga lo listado) |
 | `REFERENCES.md` | Patrones útiles, sub-agentes, esquemas de servicios externos (WhatsApp/Supabase/Google Calendar), uso de Context7 para docs de n8n, uso del MCP `n8n-mcp` en modo lectura (incluye `n8n_executions`) y catálogo de skills de `n8n-skills` relevantes | Tarea sobre convenciones, patrones o formatos de servicios externos a reutilizar; también antes de usar herramientas de gestión del MCP de n8n (ejecuciones, workflows) |
 | `inspiración flujos/` | Imágenes de referencia visual (capturas de flujos vistos en internet/YouTube) que podrían servir para este proyecto — disposición de nodos, conexiones entre flujos, etc. Complementa a `REFERENCES.md` (esa es texto/patrones, esta es referencia visual) | Antes de diseñar o modificar el flujo n8n activo, como fuente de ideas de estructura |
-| `flows/<nombre-del-flujo>/` | El workflow n8n exportado de cada flujo **activo** (puede haber más de uno en paralelo, ver "Flujos activos en paralelo" abajo) | Tarea sobre el flujo n8n en el que se está trabajando |
+| `flows/<nombre-del-flujo>/` | El workflow n8n exportado de cada flujo **activo** (puede haber más de uno en paralelo, ver "Documentación de workflows" abajo) | Tarea sobre el flujo n8n en el que se está trabajando |
 | `prompt de agentes/<nombre-del-agente>/prompt-<nombre-del-agente>.md` | Copia de referencia del `systemMessage`/prompt real cargado en el nodo `AI Agent` de ese agente (ej. `cerebro/prompt-cerebro.md` para "Cerebro del agente", `asesor de dentista/prompt-asesor-dentista.md` para "Asesor Dentista"), con un encabezado de metadata (qué es, cuándo se actualiza, variables) antes del texto del prompt en sí | Antes de modificar el `systemMessage` de un agente en n8n (para no perder de vista qué decía antes) y después de modificarlo (para que la copia no quede desactualizada) |
 | `nodos/<grupo>/<workflow>/` | Documentación de cada workflow vivo de n8n, agrupada por función (`1-Entrada`, `2-Paciente`, `3-Dentista`, `4-Compartidas`, `5-Renegociación`, `6-Calendar`, `7-Stock`, `8-Programados`). Workflow grande: una nota por nodo (`NN-<slug>.md`, plantilla `guías de escritura/1. nodes/readme-nodes-2.md`). Workflow simple (≤4 nodos, sin ramas): una sola `workflow.md` (plantilla `readme-workflow-simple.md`). Notas de nodos borrados en `_eliminados/` | Entender o modificar un workflow sin abrir n8n; actualizar después de cualquier cambio en ese workflow |
 | `index/_sistema.md` e `index/<grupo>/` | `_sistema.md`: mapa de grupos y todas las llamadas entre workflows. `<grupo>/_grupo.md`: qué workflows tiene el grupo y cómo se llaman. `<grupo>/<workflow>.md`: conexiones y porqué de un workflow grande (plantilla `guías de escritura/2. index/readme-index.md`) | Visión global del sistema o de un grupo; saber quién llama a quién antes de cambiar un workflow |
@@ -312,6 +312,35 @@ quién llama a quién, y el `updatedAt` en `node-list-sistema.md`. Si
 `n8n_list_workflows` muestra un `updatedAt` más nuevo que el documentado, la
 documentación de ese workflow está vieja: revisarla contra n8n antes de
 confiar en ella.
+
+**Cómo documentar bien un workflow** (sale de las 3 auditorías de la
+documentación inicial, 2026-09-24/25; aplica a cualquier nota nueva o
+actualización):
+- **Leer n8n, no los planes**: todo dato sale de `n8n_get_workflow`. Si no
+  está en n8n, se escribe `⚠️ a confirmar con Dueño` y se agrega la fila en el
+  node-list. Nunca se completa un campo de memoria.
+- **Copiar completo**: queries, código y expresiones se copian literales, sin
+  `...` ni `/* … */`. Cada `$fromAI` va con sus 3 argumentos, en bloque de
+  código. El `description` de cada tool también se copia.
+- **Conexiones una por una** (origen → destino, con índice de salida), nunca
+  por total: en una auditoría, el total dio 35/35 con una conexión equivocada.
+- **0 filas**: en cada Postgres o `Execute Workflow` seguido de un If, mirar
+  `alwaysOutputData`. Si no está, la nota dice que con 0 filas el flujo se corta
+  ahí (el If no corre) y, si es un sub-workflow, que no responde.
+- **Datos de la clínica**: solo marcadores (sección "Datos de la clínica"),
+  **nunca el valor real al lado del marcador**. Antes del commit, un grep con
+  los valores de `config/datos-clinica.local.md` sobre lo escrito, porque el
+  hook no detecta un valor partido entre dos líneas.
+- **Comparar con otro workflow**: si una nota dice "el X usa otra
+  credencial/otro modelo", verificarlo en n8n, nunca en `Archivo/`.
+- **Numeración corrida** (`01`…`NN`, sin huecos) y solo citas a archivos del
+  repo.
+- **Problemas del sistema** que aparezcan al documentar (no de la
+  documentación) no se arreglan en la nota: se anotan en "A confirmar" y se
+  avisan a Dueño.
+- **Si se borra o renombra una sección o un archivo** (de AGENTS.md o de la
+  documentación), buscar con grep quién lo nombra y actualizarlo en el mismo
+  commit.
 
 Lo que **no** va por workflow (queda a nivel proyecto, compartido):
 `REFERENCES.md`, `CONTEXT.md`, `guías de escritura/`, `inspiración flujos/`,
@@ -439,3 +468,4 @@ para ver el mapa completo de proyectos conectados.
 
 ## Historial de cambios
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
+- 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.
