@@ -35,6 +35,15 @@
 > `### Diseño — paso 40b`, bloque "✅ CERRADO (2026-09-23, sesión 23)". Nada
 > pendiente de esto.
 >
+> **Forma de trabajo — decisión pendiente de Dueño (2026-09-25).** Pasar del
+> modo manual a un ciclo automático (Claude planifica, Codex construye en n8n,
+> Dueño solo prueba por WhatsApp). Nada aplicado: el MCP de n8n sigue en solo
+> lectura. Dueño lo evalúa antes de decidir.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | Dueño decide (E0) y contesta las 3 preguntas; si aprueba, E1 a E3 sin pausa | `futuras mejoras/ciclo-automatico-de-trabajo.md`, secciones `## Decisiones que quedan para Dueño` y `## Escalones de adopción` | Bitácora: `futuras mejoras/ciclo-automatico-de-trabajo-proceso.md` |
+>
 > **PRÓXIMA SESIÓN (2026-09-24): portugués.** Dueño arranca con el switch de
 > idioma. Plan actualizado el 23/09 con stock ya terminado (decisiones 6 a 10:
 > Stock entra solo en la conversación, {{NOMBRE_CLINICA}} habla portugués, 2 perillas en
