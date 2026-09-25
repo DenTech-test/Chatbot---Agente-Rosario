@@ -44,16 +44,17 @@
 > |---|---|---|
 > | **Arrancar por el escalón 2b** (refrescar la auditoría del Asesor y Stock, y comparar `prompt-cerebro.md` con n8n), y seguir sin pausa con el 3 (bloques PT-BR de los 4 agentes) y el 4 (aplicar en `es-AR`) | `today's plan/idioma-portugues-switch.md`, sección `## Escalones`, desde `**2b — Refrescar la auditoría.` | Decisiones en `### Decisiones nuevas (2026-09-23, sesión de planificación con stock ya terminado)`; SQL de insumos en `### Base de datos`; bitácora en `idioma-portugues-switch-proceso.md`, `## Decisiones 6 a 10 (2026-09-23)` |
 >
-> **Documentar todos los flujos — hecho hasta el L9, auditado (2026-09-25).**
-> L0 a L9 ✅ (todos los workflows salvo Stock). La auditoría final de Opus dio
-> **PASA CON CORRECCIONES** (el dato real que encontró ya se tapó). **Sigue el
-> L9b** (8 correcciones chicas, un Sonnet), después el L10 (Stock), cuando
-> cierren los pasos 42 y 47 de stock. Se corre como orquestador: *"leé el
-> handoff y seguí con la documentación como orquestador"*.
+> **Documentar todos los flujos — L0 a L9b ✅, auditado (2026-09-25).**
+> Están documentados todos los workflows salvo Stock. La auditoría final dio
+> "pasa con correcciones" y esas correcciones ya se aplicaron en el L9b. **Solo
+> falta el L10 (Stock)**, que **no se arranca** hasta que cierren los pasos 42 y
+> 47 de `control-de-stock.md` (decisión de Dueño, 25/09: documentar Stock cuando
+> esté completo). Se corre como orquestador: *"leé el handoff y seguí con la
+> documentación como orquestador"*.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **L9b** y, cuando stock cierre los pasos 42 y 47, **L10** | `today's plan/documentacion-flujos.md`: `### L9b — Corrección post-auditoría final (2026-09-25)` y `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md` |
+> | **L10** (Stock), después de cerrar los pasos 42 y 47 | `today's plan/documentacion-flujos.md`, `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md`; reglas en AGENTS.md, "Cómo documentar bien un workflow" |
 >
 > **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
 > aparecieron problemas de producción. **Urgente: cancelar o reagendar del
