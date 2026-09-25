@@ -44,16 +44,14 @@
 > |---|---|---|
 > | **Arrancar por el escalón 2b** (refrescar la auditoría del Asesor y Stock, y comparar `prompt-cerebro.md` con n8n), y seguir sin pausa con el 3 (bloques PT-BR de los 4 agentes) y el 4 (aplicar en `es-AR`) | `today's plan/idioma-portugues-switch.md`, sección `## Escalones`, desde `**2b — Refrescar la auditoría.` | Decisiones en `### Decisiones nuevas (2026-09-23, sesión de planificación con stock ya terminado)`; SQL de insumos en `### Base de datos`; bitácora en `idioma-portugues-switch-proceso.md`, `## Decisiones 6 a 10 (2026-09-23)` |
 >
-> **Documentar todos los flujos — hecho hasta el L5, auditado (2026-09-24).**
-> L0 a L5 ✅ (15 workflows). La segunda auditoría de Opus encontró errores de
-> formato y de descripción (nada inventado) → **sigue el L5b (corrección) y
-> después L6 a L9**. Se corre con una sesión de Opus como **orquestador** que
-> lanza un Sonnet por lote, uno por vez. Frase del dueño: *"leé el handoff y
-> seguí con la documentación como orquestador"*.
+> **Documentar todos los flujos — hecho hasta el L9 (2026-09-25).** L0 a L9 ✅
+> (todos los workflows de la tabla salvo Stock). L10 (Stock) espera los pasos
+> 42 y 47 de `control-de-stock.md`. Falta la auditoría final de Opus sobre el
+> L9 (mismo formato que las del L1 y L5).
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **L5b** (corrección post-auditoría), después **L6 a L9** y la auditoría final | `today's plan/documentacion-flujos.md`: sección `## Para el orquestador (sesión de Opus que lanza los lotes)` (ciclo, encargo para cada Sonnet, qué hacer si se corta) y `### L5b — Corrección post-auditoría (2026-09-24)` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); barandas 6, 10 y 11 en `## 1. Barandas` |
+> | **L10** (Stock), recién cuando cierren los pasos 42 y 47 de `control-de-stock.md`; antes, la auditoría final de Opus sobre el L9 | `today's plan/documentacion-flujos.md`, sección `### L10 — \`7-Stock\`` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa completo en `index/_sistema.md` |
 >
 > **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
 > aparecieron problemas de producción. **Urgente: cancelar o reagendar del

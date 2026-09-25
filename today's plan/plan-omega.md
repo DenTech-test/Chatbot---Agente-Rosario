@@ -47,7 +47,7 @@ original en la sección indicada**, no trabajar desde este resumen. Cuando un
 | `historial-de-turnos.md` | Guardar la historia de cada turno para estadísticas | 🔧 falta completar `modificado_por` en n8n | 2 |
 | `latest.md` (duración custom de turnos) | Turnos más largos o más cortos que lo estándar | ❓ no consta nada aplicado; la segunda mitad ⏳ | 0 |
 | `llenar-datos-consultorio.md` | Datos reales de la clínica y de los dentistas | ⏳ lo que falta está repetido en el doc 3; se funde con él | 1 |
-| `registro-y-archivo.md` | Documentar todo el sistema y ordenar los planes | 🔧 es la Fase 4 de este plan | 4 |
+| `registro-y-archivo.md` | Documentar todo el sistema y ordenar los planes | ✅ 2026-09-25 (salvo Stock, L10) — hecha con documentacion-flujos.md | 4 |
 | `plan maestro de mejora/1-fixes-de-prompt.md` | 4 fixes de prompt (A-D) | ❓ A y C ya están en n8n; B y D del Cerebro, a verificar. Después 🧪 | 0 → 3 |
 | `plan maestro de mejora/2-revision-de-sistema.md` | Registro de 8 huecos que necesitan n8n | 📦 G, K y F ya resueltos; E, H, I y J son features nuevas | 1 |
 | `plan maestro de mejora/3-info-necesaria-del-dueno.md` | Lo que hay que preguntarles a los dentistas | ⏳ | aparte |
@@ -201,6 +201,8 @@ abierto. Nunca se archiva con una prueba en rojo.
 ---
 
 ## Fase 4: documentación, una sola tanda (Claude por MCP en modo lectura)
+
+> ✅ 2026-09-25 (salvo Stock): hecha con documentacion-flujos.md.
 
 > **2026-09-24**: esta fase se ejecuta con `today's plan/documentacion-flujos.md`
 > (Sonnet, un lote por sesión). Los workflows y las fuentes de abajo ya están

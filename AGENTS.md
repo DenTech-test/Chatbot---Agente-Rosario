@@ -154,17 +154,18 @@ del flujo real) donde no hace falta.
    - *Herramientas*: MCP de n8n en modo lectura, para referenciar el estado
      real del canvas mientras se explica cada paso.
 6. **Cuando el flujo funciona y está probado en n8n**:
-   - Escribir una nota nueva por cada nodo agregado, usando la plantilla de
-     `guías de escritura/1. nodes/readme-nodes-2.md`, y guardarla en
-     `nodos/nodos-<nombre-del-flujo>/` (crear la subcarpeta si es la primera
-     nota de ese flujo).
-   - Actualizar `project status/node-list-<nombre-del-flujo-activo>.md`
-     (marcar el nodo como ✅ y agregar la fila si es nuevo). Ver
-     "Registro de nodos por flujo (plantilla + instancia)" más abajo si
-     ese archivo todavía no existe para el flujo activo.
-   - Actualizar `index/index-<nombre-del-flujo>.md` con las conexiones
-     nuevas y el porqué, usando la plantilla de
-     `guías de escritura/2. index/readme-index.md`.
+   - Escribir o actualizar la documentación del workflow tocado en
+     `nodos/<grupo>/<workflow>/`: una nota por nodo nuevo o cambiado
+     (plantilla `guías de escritura/1. nodes/readme-nodes-2.md`) o, si el
+     workflow es simple, su `workflow.md` (plantilla
+     `readme-workflow-simple.md`). Si un nodo se borró, mover su nota a
+     `_eliminados/` con `git mv`. Si la feature creó un workflow nuevo, ubicarlo
+     en el grupo que corresponda por función.
+   - Si cambiaron conexiones, actualizar `index/<grupo>/<workflow>.md`; si
+     cambió quién llama a quién, también `index/<grupo>/_grupo.md` e
+     `index/_sistema.md`.
+   - Actualizar la fila del workflow en `project status/node-list-sistema.md`
+     con el `updatedAt` de n8n que quedó documentado.
    - *Herramientas*: lectura/escritura de archivos del proyecto. Se puede
      reconsultar el MCP de n8n en modo lectura si hace falta confirmar algún
      parámetro exacto que quedó configurado.
@@ -223,7 +224,7 @@ comporta como debería.
    del flujo de feature nueva).
 5. **Registrar el hallazgo**:
    - Si el bug/fix queda confirmado y afecta un nodo ya documentado,
-     actualizar la nota de ese nodo en `nodos/nodos-<nombre-del-flujo>/`.
+     actualizar la nota de ese nodo en `nodos/<grupo>/<workflow>/` y el `updatedAt` en `project status/node-list-sistema.md`.
    - Si es un hallazgo nuevo sin nodo asociado todavía, o el fix sigue
      pendiente de que Dueño lo aplique, dejarlo registrado en
      `pickup/handoff/latest.md` hasta que se resuelva.
@@ -277,10 +278,10 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `inspiración flujos/` | Imágenes de referencia visual (capturas de flujos vistos en internet/YouTube) que podrían servir para este proyecto — disposición de nodos, conexiones entre flujos, etc. Complementa a `REFERENCES.md` (esa es texto/patrones, esta es referencia visual) | Antes de diseñar o modificar el flujo n8n activo, como fuente de ideas de estructura |
 | `flows/<nombre-del-flujo>/` | El workflow n8n exportado de cada flujo **activo** (puede haber más de uno en paralelo, ver "Flujos activos en paralelo" abajo) | Tarea sobre el flujo n8n en el que se está trabajando |
 | `prompt de agentes/<nombre-del-agente>/prompt-<nombre-del-agente>.md` | Copia de referencia del `systemMessage`/prompt real cargado en el nodo `AI Agent` de ese agente (ej. `cerebro/prompt-cerebro.md` para "Cerebro del agente", `asesor de dentista/prompt-asesor-dentista.md` para "Asesor Dentista"), con un encabezado de metadata (qué es, cuándo se actualiza, variables) antes del texto del prompt en sí | Antes de modificar el `systemMessage` de un agente en n8n (para no perder de vista qué decía antes) y después de modificarlo (para que la copia no quede desactualizada) |
-| `nodos/nodos-<nombre-del-flujo>/` | Una nota por nodo de ese flujo, con la plantilla de `guías de escritura/1. nodes/readme-nodes-2.md` | Documentar un nodo de un flujo activo |
-| `index/index-<nombre-del-flujo>.md` | Índice de ese flujo: visión global, nodos principales, conexiones y por qué, estado actual, con la plantilla de `guías de escritura/2. index/readme-index.md` | Tarea sobre la visión global de un flujo activo |
-| `project status/node-list.md` | **Plantilla vacía**, no se completa directamente. Base para copiar al arrancar un flujo nuevo | Al arrancar un flujo nuevo, para copiarla a `node-list-<nombre-del-flujo>.md` |
-| `project status/node-list-<nombre-del-flujo-activo>.md` | Estado real de qué nodos del flujo activo ya tienen su nota escrita (✅/⬜/🟡), instancia de la plantilla de arriba | Saber qué falta documentar del flujo activo, sin abrir n8n |
+| `nodos/<grupo>/<workflow>/` | Documentación de cada workflow vivo de n8n, agrupada por función (`1-Entrada`, `2-Paciente`, `3-Dentista`, `4-Compartidas`, `5-Renegociación`, `6-Calendar`, `7-Stock`, `8-Programados`). Workflow grande: una nota por nodo (`NN-<slug>.md`, plantilla `guías de escritura/1. nodes/readme-nodes-2.md`). Workflow simple (≤4 nodos, sin ramas): una sola `workflow.md` (plantilla `readme-workflow-simple.md`). Notas de nodos borrados en `_eliminados/` | Entender o modificar un workflow sin abrir n8n; actualizar después de cualquier cambio en ese workflow |
+| `index/_sistema.md` e `index/<grupo>/` | `_sistema.md`: mapa de grupos y todas las llamadas entre workflows. `<grupo>/_grupo.md`: qué workflows tiene el grupo y cómo se llaman. `<grupo>/<workflow>.md`: conexiones y porqué de un workflow grande (plantilla `guías de escritura/2. index/readme-index.md`) | Visión global del sistema o de un grupo; saber quién llama a quién antes de cambiar un workflow |
+| `project status/node-list-sistema.md` | Registro único de documentación: cada workflow con su estado (✅/🟡/⬜), el `updatedAt` de n8n que está documentado, discrepancias encontradas y datos a confirmar | Saber qué está documentado y si quedó viejo (comparando `updatedAt` con `n8n_list_workflows`), sin abrir n8n |
+| `today's plan/documentacion-flujos.md` | Guía de la operación que armó la estructura de documentación (lotes L0-L10) | Solo mientras quede algún lote abierto (hoy: L10, Stock) |
 | `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y "Archivar un flujo" abajo) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
 | `scripts/` | Vacía por ahora — destino futuro para scripts compartidos entre flujos | Si se agregan scripts propios del proyecto |
 | `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
@@ -295,47 +296,26 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 Nota: `obsidian vault/` existe en disco pero no es una carpeta activa del
 proyecto — no se consulta ni se actualiza como parte del flujo de trabajo.
 
-## Flujos activos en paralelo
+## Documentación de workflows
 
-Cada flujo/agente (recepción de mensajes, agendamiento, cancelación, etc.) es
-un **workflow n8n separado con su propio JSON** — no ramas de un mismo canvas.
-Esto calza con el patrón de sub-agentes de `REFERENCES.md`: cada uno se puede
-probar y versionar por separado, y se conectan entre sí vía nodos tipo
-"Execute Workflow" cuando uno deriva al otro.
+Cada workflow de n8n es un **workflow separado con su propio JSON** (patrón de
+sub-agentes de `REFERENCES.md`), conectados vía "Execute Workflow" o
+`toolWorkflow`. La documentación sigue esa misma unidad: **una carpeta por
+workflow**, agrupada por función en `nodos/<grupo>/<workflow>/`, con su índice
+en `index/<grupo>/` y su fila en `project status/node-list-sistema.md`. El
+nombre de la carpeta es el nombre exacto del workflow en n8n.
 
-Puede haber **más de un flujo activo a la vez** (ej. "Recepción de mensajes" y
-"Cerebro del agente" trabajándose en paralelo). Cada flujo activo vive
-repartido en 4 carpetas top-level del proyecto (no anidadas entre sí, para
-tenerlas a primera vista), identificado siempre por el mismo
-`<nombre-del-flujo>` en las cuatro:
+**Regla de mantenimiento**: después de cualquier cambio en un workflow (nodo
+nuevo, parámetro cambiado, recableado, workflow nuevo), actualizar su carpeta en
+`nodos/`, su índice si cambiaron conexiones, `index/_sistema.md` si cambió
+quién llama a quién, y el `updatedAt` en `node-list-sistema.md`. Si
+`n8n_list_workflows` muestra un `updatedAt` más nuevo que el documentado, la
+documentación de ese workflow está vieja: revisarla contra n8n antes de
+confiar en ella.
 
-| Archivo/carpeta | Qué contiene |
-|---|---|
-| `flows/<nombre-del-flujo>/` | El workflow de n8n exportado, fuente de verdad de ese flujo |
-| `nodos/nodos-<nombre-del-flujo>/` | Una nota por nodo agregado de ese flujo, con la plantilla de `guías de escritura/1. nodes/readme-nodes-2.md` |
-| `index/index-<nombre-del-flujo>.md` | Índice de ese flujo: visión global, nodos principales, conexiones y por qué, estado actual, con la plantilla de `guías de escritura/2. index/readme-index.md` |
-| `project status/node-list-<nombre-del-flujo>.md` | Estado de qué nodos de ese flujo ya tienen su nota escrita (✅/⬜/🟡) — evita tener que abrir n8n para saber qué falta documentar. Es una instancia de la plantilla `project status/node-list.md` (ver "Registro de nodos por flujo" más abajo) |
-
-Antes de tocar cualquiera de estas carpetas, confirmar sobre qué
-`<nombre-del-flujo>` se está trabajando si no es obvio por el pedido — con
-varios flujos en paralelo, escribir en la subcarpeta equivocada mezcla la
-documentación de dos flujos distintos.
-
-Lo que **no** va por flujo (queda a nivel proyecto, compartido): `REFERENCES.md`,
-`CONTEXT.md`, `guías de escritura/`, `inspiración flujos/`,
+Lo que **no** va por workflow (queda a nivel proyecto, compartido):
+`REFERENCES.md`, `CONTEXT.md`, `guías de escritura/`, `inspiración flujos/`,
 `resultados esperados/`, `pickup/handoff/`, `today's plan/`, `scripts/`.
-
-## Registro de nodos por flujo (plantilla + instancia)
-
-`project status/node-list.md` es una **plantilla vacía**, no se completa
-nunca directamente. Al arrancar a documentar un flujo (por ejemplo, al
-terminar el paso 6 del "Flujo de trabajo" por primera vez para ese flujo), se
-copia a `project status/node-list-<nombre-del-flujo>.md` (mismo formato de
-nombre en español que usa `Archivo/<nombre-del-flujo>/`, ej.
-`node-list-recepción de mensajes.md`) y esa copia es la que se completa y
-actualiza de ahí en adelante. Esto permite tener, si hiciera falta, más de un
-registro de nodos a la vista sin que se pisen entre sí, y mantiene siempre
-disponible un punto de partida limpio para el próximo flujo.
 
 ## Archivar un flujo
 
@@ -352,12 +332,10 @@ ya está terminado y va a empezar otro), seguir este procedimiento:
    contenido de ese flujo puntual (los demás flujos activos en paralelo no
    se tocan):
    - `flows/<nombre-del-flujo>/` → `Archivo/<nombre-del-flujo>/flow.json`
-   - `index/index-<nombre-del-flujo>.md` → `Archivo/<nombre-del-flujo>/index.md`
-   - `project status/node-list-<nombre-del-flujo>.md` →
-     `Archivo/<nombre-del-flujo>/node-list.md` (el archivo se renombra al
-     nombre genérico dentro del archivo, ya que ahí no hace falta distinguir
-     de qué flujo es — la carpeta contenedora ya lo dice)
-   - `nodos/nodos-<nombre-del-flujo>/` → `Archivo/<nombre-del-flujo>/nodes/`
+   - `nodos/<grupo>/<workflow>/` → `Archivo/<workflow>/nodes/` (con `git mv`)
+   - `index/<grupo>/<workflow>.md` (si existe) → `Archivo/<workflow>/index.md`
+   - La fila del workflow en `project status/node-list-sistema.md` se marca
+     "archivado → `Archivo/<workflow>/`" (no se borra)
    - **Si `flows/<nombre-del-flujo>/` tiene más de un export JSON** (exports
      acumulados con número entre paréntesis, ej. `Cerebro del agente(4).json`,
      `(6).json`, `(7).json`): copiar **todos**, tal cual, sin renombrar a un
@@ -368,15 +346,8 @@ ya está terminado y va a empezar otro), seguir este procedimiento:
      anterior" vs "Recepción de mensajes", que son diseños distintos, no
      versiones numeradas del mismo). Dejar esa aclaración en la línea "Fuente
      de verdad" del `index.md` copiado.
-3. Una vez confirmada la copia, borrar `flows/<nombre-del-flujo>/`,
-   `nodos/nodos-<nombre-del-flujo>/`, `index/index-<nombre-del-flujo>.md` y
-   `project status/node-list-<nombre-del-flujo>.md` (ya quedaron copiados
-   dentro del archivo). Como ahora es exactamente la subcarpeta/archivo con
-   ese `<nombre-del-flujo>` la que se elimina, archivar un flujo no afecta a
-   los demás flujos activos en paralelo que sigan en esas mismas carpetas
-   top-level. `project status/node-list.md` (la plantilla) no se toca —
-   sigue vacía, lista para copiarse de nuevo cuando arranque el próximo
-   flujo.
+3. Una vez confirmada la copia, borrar `flows/<nombre-del-flujo>/` si existe,
+   y sacar el workflow de `index/<grupo>/_grupo.md` y de `index/_sistema.md`.
 4. Confirmarle a Dueño qué se archivó y dónde quedó, antes de dar la tarea
    por cerrada.
 
@@ -465,3 +436,6 @@ Revisar `today's plan/latest.md` si existe un archivo con tareas activas.
 
 Volver a `AI Folder System/ROUTER.md` (en `1- Projects/AI Folder System/`)
 para ver el mapa completo de proyectos conectados.
+
+## Historial de cambios
+- 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.

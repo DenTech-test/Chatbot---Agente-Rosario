@@ -1,5 +1,7 @@
 # Plan: registrar toda la documentación del sistema + archivar planificaciones
 
+> 2026-09-25: Partes 1 y 3 ejecutadas por documentacion-flujos.md (L0-L9). Stock pendiente en el L10. Parte 2 sigue abierta en plan-omega.md.
+
 > **2026-09-24**: las Partes 1 y 3 ya no se ejecutan desde acá, sino desde
 > `today's plan/documentacion-flujos.md` (lotes L0-L10). Hubo un cambio
 > respecto de 1.1: las carpetas se agrupan **por función**, no copiando las de

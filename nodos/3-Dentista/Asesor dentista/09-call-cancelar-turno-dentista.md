@@ -59,12 +59,23 @@
   - 2026-09-24 (L5b, corrección post-auditoría): completado el `$fromAI(...)`
     literal de `turno_id` (antes abreviado), verificado contra n8n modo
     `filtered`.
+  - 2026-09-25 (L9, corrección chica pendiente del L6): corregido el "Output
+    que devuelve" de `{ success: true }` a `{ cancelado: boolean, mensaje:
+    string }`, según lo documentado en el L6 para el sub-workflow real
+    (`Cancelar turno (dentista)`, notas 07 y 09). Sin MCP: solo con las notas
+    ya escritas.
 
 ## Sub-workflow invocado
 
 - **Workflow invocado**: `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`), clon de `Cancelar turno` (`PG4C3sSwatVgIMjx`).
 - **Tools que expone**: N/A — sub-workflow lineal, no un agente con tools propias.
 - **Input que espera**: `{ turno_id: number, dentista_id: number }`.
-- **Output que devuelve**: `{ success: true }` (vía `Borrar turno en Google
-  Calendar`, último nodo de la rama de éxito) o `{ mensaje: "Ese turno ya no
-  está disponible para cancelar." }` (rama `If` falsa).
+- **Output que devuelve**: `{ cancelado: boolean, mensaje: string }` en las
+  dos ramas — `{ cancelado: true, mensaje: " Listo, tu turno quedó
+  cancelado." }` (nodo `Responder cancelación confirmada`, corre para las dos
+  ramas de `¿Sync exitosa?`) o `{ cancelado: false, mensaje: "Ese turno ya no
+  está disponible para cancelar." }` (nodo `Edit Fields`, rama `If` falsa —
+  turno no encontrado/no autorizado). Corregido 2026-09-25 (L9): la nota
+  decía `{ success: true }`, que no existe en el sub-workflow real — ver
+  `nodos/3-Dentista/Cancelar turno (dentista)/07-responder-cancelacion-confirmada.md`
+  y `09-edit-fields.md`.
