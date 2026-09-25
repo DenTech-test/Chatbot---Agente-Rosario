@@ -198,6 +198,42 @@ orquestador"*.
 - **Reescribir el historial de git** (`filter-repo`): el modo automático lo
   bloquea; lo corre el dueño con `!`.
 
+**Ahorro de tokens en workflows grandes (decidido 2026-09-25, se usa en el L10)**:
+los lotes L5b a L7 gastaron entre 270 y 430 mil tokens cada uno y el L8 se
+cortó por el límite de uso de la cuenta. El gasto viene de que en cada paso el
+subagente recibe de nuevo todo lo que ya leyó, y el JSON completo del workflow
+queda cargado durante todo el lote. Para workflows de **más de ~20 nodos**, en
+este lote o en cualquiera que venga después, se aplican estas 3 cosas. En los
+workflows chicos no, porque ahí costaría más de lo que ahorra:
+
+1. **Estructura primero, detalle por nodo**: `n8n_get_workflow` en modo
+   `structure` para la lista de nodos y el chequeo de conexiones; el detalle de
+   cada nodo, en modo `filtered`, recién al escribir su nota. Cuando una nota
+   depende de otro nodo (una expresión `$('Otro nodo')`, un Postgres sin
+   `alwaysOutputData` seguido de un If), se piden los dos nodos juntos. Se
+   compara el `updatedAt` al empezar y al cerrar: si cambió, se vuelve a leer lo
+   que haga falta.
+   *Por qué*: el chequeo sale igual de completo y el contexto se llena menos, lo
+   que baja el riesgo de compactación y de datos inventados.
+2. **Un subagente por workflow grande**, uno por vez. Los workflows chicos del
+   mismo lote van juntos en un solo subagente. El `_grupo.md` lo escribe el
+   último subagente, leyendo las notas que ya están escritas.
+   *Por qué*: con un subagente por lote, lo que se lee se reenvía en cada paso.
+   Con un workflow chico, en cambio, la lectura inicial (AGENTS.md, guía,
+   marcadores) pesa más que el trabajo, y juntar dos workflows ayuda a ver los
+   problemas que se repiten entre ellos.
+3. **Guía por secciones, con una lista fija**: el encargo manda a leer solo
+   `## 1. Barandas`, `## 3. Cómo se trabaja cada workflow`, `## 5. Gotchas`,
+   `## 6. Plantilla nueva` y la sección del lote. No se lee el resto: L0, los
+   lotes ya hechos, la sección 8 ni esta sección del orquestador.
+   *Por qué*: las reglas que hacen falta están repartidas en esas secciones. Si
+   se recortara a mano en cada lote, se podría perder una regla sin que nadie lo
+   note.
+
+En el encargo de abajo, para un workflow grande: "hacé el lote `<lote>`, **solo
+el workflow `<nombre>` (`<ID>`)**", más un párrafo con los 3 puntos de arriba.
+La auditoría final de Opus sirve para ver si esto bajó la calidad.
+
 **Encargo para cada Sonnet** (completar `<lote>`; no poner nombres reales acá):
 
 ```
@@ -866,6 +902,9 @@ n8n (leer cada workflow una vez), aplicando la baranda 11:
   - Actualizar planilla de stock `Dr5qi021lbslILWt` (inactivo: preguntar si
     sigue vivo).
 - Si son más de ~50 nodos en total, se divide en L10a / L10b.
+- Los workflows de más de ~20 nodos (seguro `Stock`) se hacen con el ahorro de
+  tokens de la sección `## Para el orquestador`, cada uno con su propio
+  subagente. Los chicos van juntos.
 - **Prompt**: se compara con `prompt de agentes/stock/prompt-stock.md`.
 - Al terminar, actualizar `index/_sistema.md` con las llamadas de Stock
   (incluida `Asesor → Call 'Stock'`) y marcar la Fase 4 del Omega como
