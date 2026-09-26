@@ -387,10 +387,11 @@ del anexo del final de esta sección.
   darlas a primera hora quedó anotada en `llenar-datos-consultorio.md` el
   13/08 y nunca se preguntó si es obligatoria o solo preferible. Sin eso no se
   puede meter en el bot.
-- **Mensaje 3 nuevo (pase a producción)**: son los pedidos del "Kit de la
-  clínica" de `pase-a-produccion.md`, más el usuario de Chatwoot de cada
-  dentista (decisión 5 de ese plan). Se agregaron para que todo lo que hay que
-  pedirles a los dentistas esté en un solo lugar.
+- **Mensaje 3 nuevo (pase a producción)**: la línea nueva, el contrato de
+  datos y la app de Chatwoot de cada dentista (decisión 5 de
+  `pase-a-produccion.md`). Los trámites de Meta del "Kit de la clínica" se
+  sacaron (Dueño, 2026-09-26): WhatsApp va por un integrador que pagamos
+  nosotros y la clínica no se ocupa de eso.
 - **Anexo para el cuestionario**: una fila por pregunta, con el tipo de
   respuesta, para armar un formulario más fácil de contestar que el mensaje
   de texto.
@@ -575,34 +576,23 @@ del anexo del final de esta sección.
 > 8. ¿Hay algo que esperan que el bot haga y no hace? Y de lo que sí hace,
 >    ¿hay algo que no les sirve o que harían distinto?
 
-### Mensaje 3 — lo que necesitamos que hagan o nos den (pase a producción)
+### Mensaje 3 — lo que necesitamos que hagan (pase a producción)
 
-**Nota para Dueño**: es lo más urgente del pase a producción
-(`today's plan/pase-a-produccion.md`, semana 1). Los trámites de Meta tardan
-días y son lo que más frena el ~15/10. Conviene hablarlo antes, por teléfono o
-en persona, y mandar esto como resumen. No se pide tarjeta: la clínica no le
-paga a Meta, lo cubre el abono. Si se aprueba el integrador
-(`today's plan/integrador-whatsapp.md`, `## Qué cambia en otros documentos`),
-el alta del número se hace en una llamada con ellos, con el chip a mano. En
-ese caso conviene agregarlo al punto 1.
+**Nota para Dueño** (2026-09-26): los trámites de Meta **no se les piden**.
+WhatsApp va por un integrador que pagamos nosotros
+(`today's plan/integrador-whatsapp.md`), así que la clínica no tiene que
+preocuparse por eso. De WhatsApp solo tienen que sacar la línea nueva.
 
 > Para que el bot empiece a atender pacientes de verdad (la idea es a
-> mediados de octubre), necesitamos que la clínica haga o nos pase esto. Lo
-> que tarda es lo de Meta, así que conviene arrancar cuanto antes:
+> mediados de octubre), necesitamos esto de ustedes:
 >
-> **K. Trámites y accesos**
+> **K. Lo que tienen que hacer**
 >
-> 1. **Un chip nuevo** (una línea que no esté usando WhatsApp) que va a ser
->    el número del bot.
-> 2. **Una cuenta de Meta Business a nombre de la clínica**, con CUIT y razón
->    social, y a mí como administrador. Los guío paso a paso.
-> 3. **El nombre que van a ver los pacientes** en WhatsApp (Meta lo tiene que
->    aprobar).
-> 4. **La verificación del negocio en Meta** (se sube documentación de la
->    clínica). Puede tardar, pero no frena la salida.
-> 5. **Firmar el contrato de datos** (cómo cuidamos los datos de los
+> 1. **Sacar una línea nueva** (un chip que no esté usando WhatsApp). Va a
+>    ser el número del bot. Del resto de WhatsApp nos ocupamos nosotros.
+> 2. **Firmar el contrato de datos** (cómo cuidamos los datos de los
 >    pacientes). Se los paso cuando esté listo.
-> 6. **Cada uno, instalar la app de Chatwoot en el celular** con el usuario
+> 3. **Cada uno, instalar la app de Chatwoot en el celular** con el usuario
 >    que le creo (con el email de la pregunta 5 del mensaje 2). Es para
 >    contestarle al paciente cuando el bot les pase una conversación.
 
@@ -649,18 +639,15 @@ formulario, cada pregunta lleva el texto del mensaje y una casilla opcional de
 | C6 | 2 / I | Preguntas frecuentes | corregir | las 13 preguntas de la lista, cada una con lo que contesta el bot hoy; al final, "qué más les preguntan" (texto) |
 | C7 | 2 / I | Cirugías a primera hora | opción | siempre (si no hay lugar, otro día) / preferencia (se ofrece primero, si no cualquier horario) / no hace falta |
 | C8 | 2 / J | Para cerrar | texto | qué falta que haga el bot / qué no les sirve |
-| P1 | 3 / K | Chip nuevo | pedido | — |
-| P2 | 3 / K | Meta Business | pedido | CUIT, razón social, Dueño como administrador |
-| P3 | 3 / K | Nombre que ven los pacientes | texto + pedido | nombre propuesto |
-| P4 | 3 / K | Verificación del negocio | pedido | — |
-| P5 | 3 / K | Contrato de datos | pedido | — |
-| P6 | 3 / K | App de Chatwoot | pedido, uno por dentista | — |
+| P1 | 3 / K | Línea nueva | pedido | — |
+| P2 | 3 / K | Contrato de datos | pedido | — |
+| P3 | 3 / K | App de Chatwoot | pedido, uno por dentista | — |
 
 ## Próximos pasos
 
 0. **(2026-09-26) Dueño manda los tres mensajes de la sección 6** el 26 o el
    27/09, o un cuestionario armado a partir del anexo de esa sección. El
-   mensaje 3 (trámites) conviene hablarlo antes con la clínica. Lo que sigue
+   mensaje 3 (línea nueva, contrato, Chatwoot) no lleva trámites de Meta. Lo que sigue
    de esta lista (1 y 2) queda reemplazado por esto.
 1. Dueño confirma este documento 3 (o ajusta la lista de FAQ / las preguntas).
 2. Dueño manda **la tanda única** (sección 3 "Segunda vuelta" + sección 5) a
