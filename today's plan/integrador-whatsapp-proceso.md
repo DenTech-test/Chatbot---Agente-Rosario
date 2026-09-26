@@ -104,6 +104,21 @@ una respuesta y podría caer en las 1.000 gratis.
    Chatwoot.
 5. Si una cuenta común de 360dialog (sin el programa de socios) puede pagar
    las cuentas de varias clínicas.
+6. (2026-09-26) Que con la cuenta de Meta de la clínica conectada a nuestra
+   subcuenta de Twilio, los cargos de Meta van a Twilio y no a la clínica. La
+   página de precios de Twilio dice que "pasa" la tarifa de Meta, pero la guía
+   del Tech Provider program no habla de facturación.
+7. (2026-09-26) Qué ve la clínica en el panel de estadísticas de Meta. Solo
+   hay fuentes secundarias ([respond.io](https://respond.io/help/organization-settings/whatsapp-fees)),
+   que dicen que el dueño de la cuenta ve un costo aproximado.
+
+## De quién es la cuenta de Meta (2026-09-26)
+
+| Dato | Fuente | Confianza |
+|---|---|---|
+| Twilio, programa para empresas que dan WhatsApp a sus clientes: cada cliente crea su propia cuenta de WhatsApp con "Iniciar sesión con Facebook" y crea o elige su cuenta de empresa en Meta; no se permite una cuenta compartida del proveedor; el cliente verifica el número con un código | [Twilio Tech Provider program](https://www.twilio.com/docs/whatsapp/isv/tech-provider-program), [Register senders (ISVs)](https://www.twilio.com/docs/whatsapp/isv/register-senders) | Alta |
+| El nombre que ven los pacientes lo revisa Meta; si lo rechaza, el número queda en 250 avisos por día y puede desconectarse | [Twilio Self Sign-up](https://www.twilio.com/docs/whatsapp/self-sign-up) | Alta |
+| 360dialog: "cada cliente crea y es dueño de su propia cuenta de Meta y de WhatsApp"; que la cuenta sea del socio existe, pero no se recomienda para un solo cliente | [360dialog, docs de socios](https://docs.360dialog.com/partner/get-started/billing-models.md) (respuesta del buscador de sus docs) | Media-alta |
 
 ## Descartados, y por qué
 

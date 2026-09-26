@@ -31,16 +31,40 @@ octubre:
 Los mensajes que **manda el paciente** no le cuestan nada a nadie en Meta.
 Twilio sí cobra un recargo por ellos.
 
-**2. El integrador no nos saca de Meta, pero la clínica no hace nada.** Meta
-igual tiene que aprobar el número, el nombre y las plantillas, y cada número
-cuelga de una cuenta de Meta Business. **Todo eso lo hacemos nosotros con el
-integrador** (Dueño, 2026-09-26): la clínica solo saca la línea nueva. El
-integrador nos hace el alta, da soporte cuando Meta traba algo y **paga los
-mensajes por la clínica**. Nosotros le pagamos al integrador con el abono, y
-la clínica no carga ninguna tarjeta. **Falta confirmar con el integrador** si
-el número puede quedar en la cuenta de Meta Business del producto o si hace
-falta una por clínica (con su CUIT o CNPJ). En ese caso la armamos nosotros,
-en una llamada con ellos.
+**2. El integrador no nos saca de Meta: cada clínica tiene su cuenta de
+Meta, pero no hace trámites ni paga.** Meta igual tiene que aprobar el número,
+el nombre y las plantillas, y cada número cuelga de una cuenta de empresa en
+Meta. Con Twilio y con 360dialog, **esa cuenta es de la clínica y la crea la
+clínica**. Twilio no deja colgar los números de los clientes de una cuenta
+nuestra, y 360dialog dice que "cada cliente crea y es dueño de su propia
+cuenta" (revisado el 26/09, fuentes en el `-proceso.md`). Así queda:
+
+- **La clínica**: saca la línea nueva y hace **una llamada de ~15 minutos con
+  nosotros**. En la llamada, alguien de la clínica entra con su Facebook, crea
+  la cuenta de empresa de la clínica en Meta, pone el número, dicta el código
+  que le llega por SMS a ese chip y nos deja como administradores. No hay QR
+  ni "vincular dispositivo" (eso es WhatsApp Web, lo de Evolution). Un número
+  que se usa en la API no puede estar a la vez en la app de un celular. Por
+  eso se usa una línea nueva.
+- **Nosotros**: la cuenta de Twilio (una subcuenta por clínica), el nombre
+  que ven los pacientes, las plantillas y el soporte. Que la cuenta de Meta
+  sea de la clínica ayuda a que Meta apruebe el nombre sin problema. Si lo
+  rechaza, el número queda limitado a 250 avisos por día.
+- **La factura nos llega a nosotros.** Twilio le paga a Meta y nos cobra todo
+  junto (lo de Meta más su recargo), separado por subcuenta. La clínica no
+  carga tarjeta ni recibe factura. Nosotros le cobramos el abono fijo (Dueño,
+  2026-09-26).
+- **Lo que la clínica podría ver**: como es dueña de la cuenta de Meta, tiene
+  acceso a un panel de estadísticas con cuántos mensajes se mandaron y **un
+  costo aproximado de la parte de Meta** (no del recargo de Twilio ni del
+  resto del sistema). No se puede sacar. Tendrían que ir a buscarlo a
+  propósito, y para la clínica actual da ~US$22 por mes, muy por debajo del
+  abono. Por eso **el abono se presenta como "el servicio del bot, todo
+  incluido"** (turnos, recordatorios, stock, WhatsApp oficial y soporte), no
+  como WhatsApp más un extra, y el contrato dice que la mensajería está
+  incluida. Así, un número de Meta en un panel no se compara con el abono.
+- **Verificación del negocio**: no hace falta para arrancar. Si se hace, se
+  usan los papeles de la clínica (CUIT), porque la cuenta es suya.
 
 ## Cuántos mensajes hace una clínica
 
@@ -245,8 +269,8 @@ la clínica no hace trámites de Meta):
   costos y los próximos pasos.
 - **Mensaje 3 a la clínica** (sección 6 de
   `plan maestro de mejora/3-info-necesaria-del-dueno.md`): solo pide la línea
-  nueva, el contrato de datos y la app de Chatwoot. El alta del número se hace
-  en una llamada con el chip a mano.
+  nueva, la llamada de 15 minutos para crear su cuenta de Meta y conectar el
+  número, el contrato de datos y la app de Chatwoot.
 
 Sigue pendiente:
 - **Plantillas**: con el cobro desde el primer aviso, conviene revisar que
@@ -258,10 +282,15 @@ Sigue pendiente:
 2. Consultar a un contador: dónde está registrada la empresa y cuánto suman
    los impuestos de pagar en dólares desde cada país.
 3. Si es Twilio: abrir la cuenta y probar con el número de prueba de Twilio
-   conectado a Chatwoot en DEV. Preguntarle también si el número de cada
-   clínica puede quedar en la cuenta de Meta Business del producto o si hace
-   falta una por clínica (ver "Primero, dos cosas que cambian la cuenta",
-   punto 2).
+   conectado a Chatwoot en DEV. Pedirle a Twilio por escrito dos
+   confirmaciones (ver "Primero, dos cosas que cambian la cuenta", punto 2):
+   - que, cuando la clínica crea su cuenta de Meta y la conecta a nuestra
+     subcuenta, **los cargos de Meta van a Twilio y no se le piden a la
+     clínica** (ninguna tarjeta ni factura del lado de la clínica);
+   - **qué ve exactamente la clínica** en el panel de Meta cuando paga Twilio
+     (si aparece el costo, y cuánto detalle).
+3b. Consultar al abogado cómo decir en el contrato que la mensajería está
+   incluida en el abono (junto con el punto 5).
 4. Preguntarle a 360dialog si nos deja pagar por las clínicas sin el
    programa de socios (el caso a). Mueve el corte de 7 a 4-5 sillas.
 5. Preguntarle al abogado si en Argentina importa que Twilio sea de Estados

@@ -34,7 +34,7 @@
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
 > | Trámites de la clínica actual + trámites del producto (el primero es el dominio) + arreglos bloqueantes | `today's plan/pase-a-produccion.md`, secciones `## Etapas (clínica actual en producción al ~15/10)` y `## Próximos pasos` | Bitácora: `pase-a-produccion-proceso.md` |
-> | **Integrador de WhatsApp** (2026-09-26): está decidido usar un integrador que pagamos nosotros, y la decisión 2 del pase a producción ya está corregida. Falta elegir cuál: la recomendación es Twilio para arrancar y 360dialog desde 7 sillas. También falta confirmar con el integrador a nombre de quién queda la cuenta de Meta Business de cada número | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
+> | **Integrador de WhatsApp** (2026-09-26): está decidido usar un integrador que pagamos nosotros, y la decisión 2 del pase a producción ya está corregida. Falta elegir cuál: la recomendación es Twilio para arrancar y 360dialog desde 7 sillas. Resuelto el 26/09: la cuenta de Meta es de cada clínica, que la crea en una llamada de 15 minutos con nosotros, y la factura nos llega a nosotros. Falta que Twilio confirme por escrito que los cargos de Meta no van a la clínica y qué ve la clínica en el panel de Meta | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
 >
 > **Plan (fuente de verdad):** `today's plan/control-de-stock.md`
 >

@@ -387,11 +387,13 @@ del anexo del final de esta sección.
   darlas a primera hora quedó anotada en `llenar-datos-consultorio.md` el
   13/08 y nunca se preguntó si es obligatoria o solo preferible. Sin eso no se
   puede meter en el bot.
-- **Mensaje 3 nuevo (pase a producción)**: la línea nueva, el contrato de
-  datos y la app de Chatwoot de cada dentista (decisión 5 de
+- **Mensaje 3 nuevo (pase a producción)**: la línea nueva, la llamada de 15
+  minutos para crear su cuenta de WhatsApp oficial y conectar el número, el
+  contrato de datos y la app de Chatwoot de cada dentista (decisión 5 de
   `pase-a-produccion.md`). Los trámites de Meta del "Kit de la clínica" se
   sacaron (Dueño, 2026-09-26): WhatsApp va por un integrador que pagamos
-  nosotros y la clínica no se ocupa de eso.
+  nosotros. Solo queda la llamada, porque Twilio y 360dialog piden que la
+  cuenta de Meta sea de la clínica.
 - **Anexo para el cuestionario**: una fila por pregunta, con el tipo de
   respuesta, para armar un formulario más fácil de contestar que el mensaje
   de texto.
@@ -578,21 +580,29 @@ del anexo del final de esta sección.
 
 ### Mensaje 3 — lo que necesitamos que hagan (pase a producción)
 
-**Nota para Dueño** (2026-09-26): los trámites de Meta **no se les piden**.
-WhatsApp va por un integrador que pagamos nosotros
-(`today's plan/integrador-whatsapp.md`), así que la clínica no tiene que
-preocuparse por eso. De WhatsApp solo tienen que sacar la línea nueva.
+**Nota para Dueño** (2026-09-26): los trámites de Meta **no se les piden** y
+no pagan nada: WhatsApp va por un integrador que pagamos nosotros
+(`today's plan/integrador-whatsapp.md`, "Primero, dos cosas que cambian la
+cuenta", punto 2). Lo único de Meta es que la cuenta tiene que ser de la
+clínica (así lo piden Twilio y 360dialog), y se crea en la llamada del punto
+2, guiada por nosotros. En el mensaje no se habla de costos de mensajes: el
+abono es "todo incluido".
 
 > Para que el bot empiece a atender pacientes de verdad (la idea es a
 > mediados de octubre), necesitamos esto de ustedes:
 >
 > **K. Lo que tienen que hacer**
 >
-> 1. **Sacar una línea nueva** (un chip que no esté usando WhatsApp). Va a
->    ser el número del bot. Del resto de WhatsApp nos ocupamos nosotros.
-> 2. **Firmar el contrato de datos** (cómo cuidamos los datos de los
+> 1. **Sacar una línea nueva** (un chip que no esté usando WhatsApp, ni en
+>    un celular ni en WhatsApp Business). Va a ser el número del bot.
+> 2. **Una llamada de unos 15 minutos conmigo**, con el chip a mano y alguien
+>    de la clínica que tenga Facebook. En la llamada creamos la cuenta de la
+>    clínica en WhatsApp oficial y conectamos el número con un código que
+>    llega por SMS. No hay que pagar nada ni cargar tarjeta: del resto de
+>    WhatsApp nos ocupamos nosotros.
+> 3. **Firmar el contrato de datos** (cómo cuidamos los datos de los
 >    pacientes). Se los paso cuando esté listo.
-> 3. **Cada uno, instalar la app de Chatwoot en el celular** con el usuario
+> 4. **Cada uno, instalar la app de Chatwoot en el celular** con el usuario
 >    que le creo (con el email de la pregunta 5 del mensaje 2). Es para
 >    contestarle al paciente cuando el bot les pase una conversación.
 
@@ -640,14 +650,15 @@ formulario, cada pregunta lleva el texto del mensaje y una casilla opcional de
 | C7 | 2 / I | Cirugías a primera hora | opción | siempre (si no hay lugar, otro día) / preferencia (se ofrece primero, si no cualquier horario) / no hace falta |
 | C8 | 2 / J | Para cerrar | texto | qué falta que haga el bot / qué no les sirve |
 | P1 | 3 / K | Línea nueva | pedido | — |
-| P2 | 3 / K | Contrato de datos | pedido | — |
-| P3 | 3 / K | App de Chatwoot | pedido, uno por dentista | — |
+| P2 | 3 / K | Llamada de 15 minutos para conectar WhatsApp | pedido + opción | días y horarios en que pueden; quién de la clínica tiene Facebook (texto) |
+| P3 | 3 / K | Contrato de datos | pedido | — |
+| P4 | 3 / K | App de Chatwoot | pedido, uno por dentista | — |
 
 ## Próximos pasos
 
 0. **(2026-09-26) Dueño manda los tres mensajes de la sección 6** el 26 o el
    27/09, o un cuestionario armado a partir del anexo de esa sección. El
-   mensaje 3 (línea nueva, contrato, Chatwoot) no lleva trámites de Meta. Lo que sigue
+   mensaje 3 (línea nueva, llamada de 15 minutos, contrato, Chatwoot) no lleva trámites de Meta. Lo que sigue
    de esta lista (1 y 2) queda reemplazado por esto.
 1. Dueño confirma este documento 3 (o ajusta la lista de FAQ / las preguntas).
 2. Dueño manda **la tanda única** (sección 3 "Segunda vuelta" + sección 5) a

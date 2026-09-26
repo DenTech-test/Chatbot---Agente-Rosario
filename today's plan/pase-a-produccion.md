@@ -75,15 +75,17 @@ clínica es este mensaje" (decisión 9).
 > según el tamaño de la clínica: `today's plan/integrador-whatsapp.md`,
 > `## Recomendación` (Twilio para arrancar, 360dialog desde 7 sillas).
 
-- **La clínica no hace ningún trámite de Meta ni paga nada a Meta.** Solo saca
-  la línea nueva. El alta del número, la aprobación del nombre, las plantillas
-  y la verificación del negocio los hacemos nosotros con el integrador.
-- **Falta confirmar con el integrador** a nombre de quién queda la cuenta de
-  Meta Business de cada número: la del producto, o una por clínica que armamos
-  nosotros con sus datos (CUIT, razón social) en una llamada. Esto cambia
-  cuánto le cuesta a Meta aprobar un nombre de clínica distinto al del dueño
-  de la cuenta, pero en los dos casos la clínica no hace nada. Se pregunta
-  junto con el paso 3 de `integrador-whatsapp.md`, `## Próximos pasos`.
+- **La clínica no hace trámites de Meta ni le paga nada a Meta.** Saca la
+  línea nueva y hace **una llamada de ~15 minutos con nosotros**, donde alguien
+  de la clínica entra con su Facebook, crea la cuenta de la clínica en Meta
+  (es de la clínica: así lo piden Twilio y 360dialog), conecta el número con
+  el código que le llega por SMS y nos deja como administradores. El nombre,
+  las plantillas y el soporte los manejamos nosotros.
+- **La factura nos llega a nosotros** (Twilio le paga a Meta y nos cobra), y
+  a la clínica le cobramos el abono fijo, presentado como "servicio del bot,
+  todo incluido". Detalle, lo que la clínica podría ver y lo que falta
+  confirmar con Twilio: `integrador-whatsapp.md`, "Primero, dos cosas que
+  cambian la cuenta", punto 2.
 - El producto tiene su propio Meta Business. Sirve para las plantillas y para
   el número de prueba.
 - Los mensajes que el bot manda **por su cuenta** tienen que salir como
@@ -287,6 +289,8 @@ paralelo sin frenar la salida.
 - **Lo que tiene que hacer la clínica actual** (es poco; va en el mensaje 3 de
   `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 6):
   - sacar la línea nueva;
+  - la llamada de ~15 minutos para crear su cuenta de Meta y conectar el
+    número (decisión 2);
   - firmar el contrato de datos;
   - cada dentista, instalar la app de Chatwoot.
 - Trámites del producto. Arrancan el primer día porque tardan:
@@ -294,9 +298,10 @@ paralelo sin frenar la salida.
   - Google Workspace + cuenta de servicio;
   - política de privacidad y términos;
   - Meta Business del producto + cuenta en el integrador + número de prueba;
-  - alta del número de la clínica actual con el integrador (en una llamada
-    con ellos, con el chip a mano), aprobación del nombre que ven los
-    pacientes y verificación del negocio. Lo hacemos nosotros;
+  - alta del número de la clínica actual con el integrador (en la llamada de
+    15 minutos con ellos) y aprobación del nombre que ven los pacientes. Lo
+    llevamos nosotros. La verificación del negocio no hace falta para arrancar;
+    si se hace, es con los papeles de la clínica;
   - Supabase Pro en São Paulo;
   - VPS KVM 4;
   - consulta con el abogado.
@@ -336,6 +341,7 @@ paralelo sin frenar la salida.
 4. **Kit de la clínica**: todo lo que la clínica tiene que hacer o darnos,
    con cuánto tarda cada cosa. Sin trámites de Meta (decisión 2):
    - línea nueva;
+   - llamada de ~15 minutos para crear su cuenta de Meta y conectar el número;
    - emails de los dentistas;
    - horarios, tratamientos, insumos y obra social;
    - contrato de datos;
@@ -343,8 +349,9 @@ paralelo sin frenar la salida.
 5. Plantillas de Meta escritas y aprobadas.
 
 **Después (la ola de clientes, 2 semanas como máximo por clínica):**
-- Días 1-2: la clínica recibe el kit y saca la línea. Nosotros damos de alta
-  el número con el integrador, en una llamada con ellos.
+- Días 1-2: la clínica recibe el kit y saca la línea. En una llamada de ~15
+  minutos, la clínica crea su cuenta de Meta y conectamos el número a nuestra
+  subcuenta del integrador.
 - Días 2-5: Meta aprueba el nombre que ven los pacientes y las plantillas. La
   verificación del negocio sigue en paralelo y no frena la salida. Todo esto
   lo seguimos nosotros.
