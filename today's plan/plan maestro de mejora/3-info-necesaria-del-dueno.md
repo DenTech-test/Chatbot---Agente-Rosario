@@ -164,6 +164,8 @@ cierra la lista para el otro.
 
 ### Segunda vuelta (2026-09-20, reescrita con la lista real) — mensaje para mandarles
 
+> **Reemplazada (2026-09-26)** por la sección 6, "Versión final para mandar". Queda como historial.
+
 Reemplaza el borrador anterior. Se armó cruzando la lista real (48 insumos)
 contra lo que el sistema necesita; el cruce está en la sección "Lista real de
 los dentistas" de `today's plan/control-de-stock.md`. Incluye las decisiones 26
@@ -298,6 +300,8 @@ documento 2.
 
 ## 5. Tanda única — todo lo que hay que preguntarles, de una sola vez (2026-09-20)
 
+> **Reemplazada (2026-09-26)** por la sección 6, "Versión final para mandar". Queda como historial.
+
 Decisión de Dueño: no hacer tandas separadas. Un solo mensaje a los dentistas
 con todo lo pendiente, para no volver a molestarlos. Se manda **el mensaje de
 la sección 3 ("Segunda vuelta") más el bloque de abajo**, juntos.
@@ -342,8 +346,322 @@ que bloquea las FAQ y la obra social. Si se prefiere mandarlo en dos mensajes
 para que no se vea tan largo, el corte natural es entre G y H, pero el criterio
 acordado es que las preguntas se hagan todas juntas.
 
+## 6. Versión final para mandar (2026-09-26) — reemplaza a las secciones 3 y 5
+
+**Esto es lo que se manda.** Las secciones 3 ("Segunda vuelta") y 5 quedan
+como historial. Dueño la manda el 26 o el 27/09 para tener las respuestas la
+semana del 28/09 y, con ellas, pensar el pase a producción
+(`today's plan/pase-a-produccion.md`).
+
+**Acá está todo lo que hay que preguntarles o pedirles a los dentistas**
+(decisión de Dueño, 2026-09-26: un solo lugar, este). Son **tres mensajes el
+mismo día**: stock; la clínica y las preguntas frecuentes; y lo que tienen que
+hacer o darnos para el pase a producción. Siguen siendo "todo de una vez" (no
+se los vuelve a molestar), pero partido en tres para que no llegue un solo
+mensaje enorme. **Otra opción** es mandarles un cuestionario armado a partir
+del anexo del final de esta sección.
+
+**Qué cambió respecto de la versión del 22/09, y por qué:**
+
+- **Nueva pregunta 12 (lo que compran "para tener")**: sale de la decisión 36
+  de `control-de-stock.md` (mínimo a tener, pensado para implantes y cosas de
+  uso esporádico). Si lo contestan ahora, se carga en el corte y no hace falta
+  que lo agreguen uno por uno por WhatsApp.
+- **Se sacó "con cuánta anticipación quieren enterarse"** (vieja 9): desde la
+  decisión 33, esa ventana solo se usa cuando no hay fecha de próxima compra.
+  Con la pregunta 7 contestada, no se usa. Queda en 14 días.
+- **La hora de la noche (pregunta 10) ahora es un repaso**: por la decisión
+  32, el bot pregunta por cada turno 15 minutos después de que termina, y a la
+  noche solo repasa lo que quedó sin contestar.
+- **"Cómo va a funcionar" se actualizó** con lo construido del 23/09 en
+  adelante: la pregunta después de cada turno, los colores de la planilla, la
+  hoja por mes y agregar un insumo por WhatsApp.
+- **Las preguntas frecuentes van escritas en el mensaje** (antes decía "les
+  paso la tabla de la sección 2", que no se puede mandar así). Cada una trae
+  lo que el bot contestaría hoy, para que corrijan en vez de escribir desde
+  cero.
+- **Nueva pregunta de los emails** de cada dentista: la pide el kit de la
+  clínica del pase a producción (se usan para compartirles el calendario y
+  las cuentas).
+- **Nueva pregunta de las cirugías** (mensaje 2, pregunta 7): la regla de
+  darlas a primera hora quedó anotada en `llenar-datos-consultorio.md` el
+  13/08 y nunca se preguntó si es obligatoria o solo preferible. Sin eso no se
+  puede meter en el bot.
+- **Mensaje 3 nuevo (pase a producción)**: son los pedidos del "Kit de la
+  clínica" de `pase-a-produccion.md`, más el usuario de Chatwoot de cada
+  dentista (decisión 5 de ese plan). Se agregaron para que todo lo que hay que
+  pedirles a los dentistas esté en un solo lugar.
+- **Anexo para el cuestionario**: una fila por pregunta, con el tipo de
+  respuesta, para armar un formulario más fácil de contestar que el mensaje
+  de texto.
+- **Marcadores**: donde dice Dentista A/B/C/D, `{{HORARIO}}` y
+  `{{DIRECCION}}`, Dueño pone los valores reales al copiar (están en
+  `config/datos-clinica.local.md`).
+
+### Mensaje 1 — stock
+
+> Gracias por la lista de insumos, ya la estoy cargando. Para que el sistema
+> haga las cuentas solo me faltan estas cosas. Pueden contestar de a partes, y
+> si en alguna la respuesta es "depende" o "no sé", díganmelo así, no pasa
+> nada.
+>
+> **A. Lo que se cuenta por unidad**
+>
+> 1. **¿Cuántas unidades trae cada envase?** De: guantes (¿100 pares o 100
+>    unidades por caja?), agujas cortas, agujas largas, anestubos, barbijos,
+>    suctores, baberos, algodón (bolsa), algodón en rollo, gasa, microbrush,
+>    bisturí, papel de articular, y las cajas de ortodoncia (¿qué trae cada
+>    una?). Sin esto el sistema sabe cuánto les queda pero no puede decirles
+>    cuántas cajas comprar.
+>
+> **B. Lo que no se cuenta por unidad** (líquidos, pomadas, cementos,
+> siliconas, etc.)
+>
+> 2. **¿Para cuántos pacientes les rinde un envase, más o menos, y en qué
+>    tratamientos lo usan?** Díganlo como les salga: "un frasco me da para
+>    10 pacientes". No hace falta que sea exacto. De: adhesivo, silano, cemento
+>    dual, hidróxido de calcio, detector de caries, pasta para pulir,
+>    composite, flow, acrílico rosa, monómero, acrílico P corona, silicona
+>    pesada, silicona liviana, endoice, gel de blanqueamiento, IRM, ionómero,
+>    provicol, fosfato de zinc, yeso, alginato, alcohol, alcohol en gel,
+>    hipoclorito, jabón enzimático, tiras para pulir composite y tiras
+>    metálicas.
+>
+> **C. Lo que ya tienen abierto**
+>
+> 3. De lo que anotaron como "abierto/a" (bolsas, cajas, frascos), **¿cómo
+>    está cada uno: casi lleno, por la mitad o casi vacío?** Es para arrancar
+>    con un número razonable.
+>
+> **D. Cómo se gasta**
+>
+> 4. **Qué se gasta en cualquier turno**, sea el tratamiento que sea (guantes,
+>    barbijo, baberos, suctores...), y **qué suma cada tratamiento** por encima
+>    de eso (ej: anestesia y aguja en una extracción, gel en un
+>    blanqueamiento). Con esto el sistema descuenta solo.
+> 5. **¿Qué cosas, si faltan, no les dejan atender?** Esas avisan en el
+>    momento, sin esperar al día de compras.
+> 6. **¿Cuántos turnos de cada tratamiento hacen por semana entre los dos, más o
+>    menos?** Limpiezas, arreglos, blanqueamientos, extracciones, muelas de
+>    juicio, coronas e incrustaciones, prótesis, conductos y placas de
+>    bruxismo. Con eso y lo de la pregunta 4 el sistema calcula cuánto se gasta
+>    de cada cosa. Es para arrancar; después se ajusta con lo que atienden de
+>    verdad. Si algo lo usan **por fuera de los turnos**, díganme cuánto les
+>    dura a ojo ("una caja nos dura como tres semanas").
+>
+> **E. Compras**
+>
+> 7. **¿Dónde compran cada cosa**: todo en un lugar o en varios? **¿Cada
+>    cuánto salen a comprar** (cada semana, cada 15 días, una vez por mes) **y
+>    cuándo van la próxima vez?** Y Dentista A y Dentista B, **¿van a comprar
+>    juntos** o uno compra por los dos?
+> 8. Cuando compran, **¿prefieren llevar justo lo que dura hasta la próxima
+>    compra, o un poco de más** por las dudas? Si es de más, ¿cuántos días de
+>    margen? Si no me dicen nada, dejo una semana.
+>
+> **F. Ritmo del bot**
+>
+> 9. **¿Prefieren contar el stock a mano una vez por mes o una vez por
+>    semana?** Es para corregir la diferencia entre lo que calcula el sistema
+>    y lo que hay de verdad en el armario. En lo que no se cuenta por unidad no
+>    hace falta un número: alcanza con "lleno / mitad / casi vacío".
+> 10. **¿A qué hora de la noche les queda cómodo un repaso del día?** Durante el
+>     día el bot les pregunta por cada turno un ratito después de que termina.
+>     A la noche, siempre a la misma hora, les repasa solo lo que quedó sin
+>     contestar. Si contestaron todo, no les llega nada.
+>
+> **G. Aclaraciones sobre su lista**
+>
+> 11. **¿Qué es "rolisex"?** Y confirmen: ¿los **baberos** son lo que
+>     llamábamos "campos descartables", y los **suctores** son los "eyectores"?
+> 12. **Lo que compran "para tener"** (implantes u otras cosas que no se usan
+>     todas las semanas): ¿qué es, y **cuántos quieren tener siempre como
+>     mínimo** de cada uno? Si quedan por debajo, el sistema lo pone en la
+>     lista de compra.
+> 13. **Composite:** lo voy a llevar como un solo insumo, sin separar por
+>     color. El sistema descuenta por tratamiento y no puede saber qué color
+>     usó con cada paciente, así que separarlo se desajustaría desde el primer
+>     día. ¿Les sirve así?
+> 14. Los que anotaron en cero (agujas largas, flow, jeringas de
+>     blanqueamiento, IRM, ionómero, provicol, fosfato de zinc) **los cargo
+>     como "hay que comprar"**. Si alguno ya no lo usan, avísenme y lo saco.
+>
+> **Cómo va a funcionar** (no hace falta contestar, es para que sepan qué
+> esperar)
+>
+> - Un rato después de cada turno, el bot les pregunta si estuvo todo en
+>   orden. Con "sí" o "todo bien" alcanza. Si el paciente faltó o usaron algo
+>   de más, lo aclaran ahí. Si no contestan, en la próxima pregunta junta
+>   todos los pendientes.
+> - Si algo que usaron ya se estaba por acabar, les pregunta si lo agrega a
+>   la lista de compra. Solo en ese caso, no todos los días.
+> - Antes de cada compra les llega la lista de lo que hay que comprar,
+>   separada por lugar. Les escribe a los dos del consultorio, pero la compra
+>   se registra una sola vez: el primero que confirma cierra la lista.
+> - Tienen una planilla con el stock al día, en colores: rojo es "comprar
+>   ya" y naranja es "sumar a la próxima compra". Además tienen una hoja por
+>   mes con cada movimiento y quién lo hizo, por si alguna cuenta no da.
+> - Si compran algo que no está cargado, se lo dicen al bot ("compré 3
+>   implantes") y lo agrega.
+> - **El sistema arranca justo después de una compra**, así el stock
+>   empieza bien contado. El primer mes las cuentas salen de lo que me digan
+>   en la pregunta 6, así que puede sugerir de más o de menos. Después se
+>   ajusta solo. Si ven algo raro en la lista, díganmelo.
+
+### Mensaje 2 — la clínica y las preguntas de los pacientes
+
+> Y esto es para lo que el bot les contesta a los pacientes:
+>
+> **H. La clínica**
+>
+> 1. **Horario real de cada uno** (qué días y en qué horario). Hoy uso el de
+>    Dentista A (martes a jueves, {{HORARIO}}) para los cuatro, pero es una
+>    aproximación.
+> 2. **Teléfono:** ¿hay uno de la clínica o cada uno tiene el suyo? ¿Cuál
+>    puede dar el bot?
+> 3. **¿A qué se dedica cada uno?** ¿Hay especialistas? (Hoy el bot dice
+>    odontología general para todos y conductos solo Dentista C y Dentista D.)
+> 4. **Obra social:**
+>    - ¿Se la piden a todos los pacientes o solo para algunos tratamientos?
+>    - ¿Para qué la usan: facturación, autorización previa, derivar a una
+>      cartilla?
+>    - ¿Es obligatoria para dar el turno o el turno se da igual?
+>    - ¿Con qué obras sociales trabajan? (así el bot puede decir "sí,
+>      atendemos esa" o "esa no")
+>    - ¿Cambia según el dentista?
+> 5. **El email de cada uno**, para compartirles el calendario y el acceso al
+>    sistema.
+>
+> **I. Preguntas frecuentes de los pacientes**
+>
+> 6. Abajo está lo que el bot contestaría hoy. **Corrijan lo que esté mal,
+>    completen lo que dice "no sé"** y díganme **qué es lo que más les
+>    preguntan** los pacientes, por si falta algo.
+>
+>    - ¿Qué días y en qué horario atienden? → *Martes, miércoles y jueves, de
+>      {{HORARIO}}.*
+>    - ¿Atienden lunes, viernes o sábado? → *No.*
+>    - ¿Dónde quedan? ¿Cómo llego? → *{{DIRECCION}}.* ¿Conviene agregar
+>      entre qué calles, colectivos o alguna referencia?
+>    - ¿Hay estacionamiento? ¿Se puede entrar con silla de ruedas, hay
+>      ascensor? → *No sé.*
+>    - ¿Qué tratamientos hacen? → *Limpieza, arreglos, blanqueamiento,
+>      extracciones, muelas de juicio, coronas e incrustaciones, prótesis,
+>      conductos y placas de bruxismo.* ¿Falta alguno?
+>    - ¿Cuánto dura cada uno? → *Lo que está cargado (30, 60 o 120 minutos
+>      según el tratamiento).* ¿Está bien?
+>    - ¿Cuánto sale? → *No sé.* ¿Se pueden dar precios por WhatsApp? ¿Hay una
+>      lista? ¿Cambia según el dentista?
+>    - ¿Hacen presupuestos? → *No sé.*
+>    - ¿Qué formas de pago aceptan (efectivo, débito, crédito, transferencia,
+>      cuotas)? → *No sé.*
+>    - ¿Qué llevo a la primera consulta (DNI, credencial, estudios)? → *No
+>      sé.*
+>    - ¿Qué pasa si no puedo ir o llego tarde? → *No sé.* ¿Hay algún aviso
+>      mínimo para cancelar?
+>    - Tengo dolor, ¿me pueden ver hoy? → *No sé.* ¿Hay lugar para urgencias,
+>      o el bot le avisa a alguno de ustedes?
+>    - ¿Atienden chicos? → *No sé.* ¿Desde qué edad?
+>
+> 7. **Cirugías:** en agosto me dijeron que las extracciones (incluidas las
+>    muelas de juicio) conviene darlas a primera hora de la mañana o, si no, a
+>    primera hora de la tarde. Hoy el bot no lo tiene en cuenta. ¿Tiene que ser
+>    **siempre** así (si no hay lugar a esa hora, busca otro día), o es **una
+>    preferencia** (ofrece primero esos horarios y, si no le sirven al
+>    paciente, cualquier otro)?
+>
+> **J. Para cerrar**
+>
+> 8. ¿Hay algo que esperan que el bot haga y no hace? Y de lo que sí hace,
+>    ¿hay algo que no les sirve o que harían distinto?
+
+### Mensaje 3 — lo que necesitamos que hagan o nos den (pase a producción)
+
+**Nota para Dueño**: es lo más urgente del pase a producción
+(`today's plan/pase-a-produccion.md`, semana 1). Los trámites de Meta tardan
+días y son lo que más frena el ~15/10. Conviene hablarlo antes, por teléfono o
+en persona, y mandar esto como resumen. No se pide tarjeta: la clínica no le
+paga a Meta, lo cubre el abono. Si se aprueba el integrador
+(`today's plan/integrador-whatsapp.md`, `## Qué cambia en otros documentos`),
+el alta del número se hace en una llamada con ellos, con el chip a mano. En
+ese caso conviene agregarlo al punto 1.
+
+> Para que el bot empiece a atender pacientes de verdad (la idea es a
+> mediados de octubre), necesitamos que la clínica haga o nos pase esto. Lo
+> que tarda es lo de Meta, así que conviene arrancar cuanto antes:
+>
+> **K. Trámites y accesos**
+>
+> 1. **Un chip nuevo** (una línea que no esté usando WhatsApp) que va a ser
+>    el número del bot.
+> 2. **Una cuenta de Meta Business a nombre de la clínica**, con CUIT y razón
+>    social, y a mí como administrador. Los guío paso a paso.
+> 3. **El nombre que van a ver los pacientes** en WhatsApp (Meta lo tiene que
+>    aprobar).
+> 4. **La verificación del negocio en Meta** (se sube documentación de la
+>    clínica). Puede tardar, pero no frena la salida.
+> 5. **Firmar el contrato de datos** (cómo cuidamos los datos de los
+>    pacientes). Se los paso cuando esté listo.
+> 6. **Cada uno, instalar la app de Chatwoot en el celular** con el usuario
+>    que le creo (con el email de la pregunta 5 del mensaje 2). Es para
+>    contestarle al paciente cuando el bot les pase una conversación.
+
+### Lo que tiene Dueño (no se manda)
+
+Recordatorio: esto no se les pregunta a los dentistas. Está en la sección 1,
+con el detalle de qué bloquea cada cosa: los WhatsApp de Dentista B, Dentista C
+y Dentista D (`clientes.numero`), el `consultorio_id` de Dentista C y qué pasa
+con la 5ª dentista ("Camila").
+
+### Anexo — para armar el cuestionario
+
+Una fila por pregunta de los mensajes 1 a 3, para pasarla a un formulario (por
+ejemplo con Claude Design) sin tener que interpretar el texto. En el
+formulario, cada pregunta lleva el texto del mensaje y una casilla opcional de
+"no sé / depende". Tipos de respuesta:
+- **tabla por insumo**: una fila por insumo, con el campo que se indica;
+- **opción**: se elige una;
+- **texto**: respuesta libre;
+- **corregir**: se muestra lo que contesta el bot hoy y se edita;
+- **pedido**: casilla de "hecho" y un campo de notas.
+
+| Id | Mensaje / bloque | Tema | Tipo | Opciones o campos |
+|---|---|---|---|---|
+| S1 | 1 / A | Unidades por envase | tabla por insumo | insumo (los 14 de la pregunta) → número de unidades y qué unidad (pares, unidades, etc.) |
+| S2 | 1 / B | Rendimiento por envase | tabla por insumo | insumo (los 27 de la pregunta) → pacientes por envase + tratamientos en que se usa |
+| S3 | 1 / C | Lo que está abierto | tabla por insumo | insumos "abierto/a" → casi lleno / mitad / casi vacío |
+| S4 | 1 / D | Consumo por turno y por tratamiento | texto | una parte "en cualquier turno" y otra por cada uno de los 9 tratamientos |
+| S5 | 1 / D | Insumos críticos | texto | lista libre (o elegir de la lista de insumos) |
+| S6 | 1 / D | Turnos por semana | tabla por tratamiento | los 9 tratamientos → número por semana; aparte, texto libre para lo que se usa fuera de los turnos |
+| S7 | 1 / E | Dónde y cada cuánto compran | texto + opción + fecha | lugares (texto); frecuencia: cada semana / cada 15 días / una vez por mes / otra; fecha de la próxima compra; Dentista A y B: compran juntos / uno compra por los dos |
+| S8 | 1 / E | Margen al comprar | opción + número | justo hasta la próxima compra / un poco de más → días de margen (si no dicen nada, 7) |
+| S9 | 1 / F | Recuento a mano | opción | una vez por mes / una vez por semana |
+| S10 | 1 / F | Hora del repaso de la noche | hora | — |
+| S11 | 1 / G | Rolisex, baberos, suctores | texto + opción | qué es rolisex (texto); baberos = campos descartables: sí / no; suctores = eyectores: sí / no |
+| S12 | 1 / G | Lo que compran "para tener" | tabla libre | insumo → cantidad mínima |
+| S13 | 1 / G | Composite sin separar por color | opción | sí, sirve / no (texto de por qué) |
+| S14 | 1 / G | Insumos en cero | tabla por insumo | los 7 de la pregunta → cargar como "hay que comprar" / ya no lo usamos |
+| C1 | 2 / H | Horario de cada dentista | tabla por dentista | dentista → días + desde / hasta |
+| C2 | 2 / H | Teléfono | opción + texto | uno de la clínica / cada uno el suyo → cuál da el bot |
+| C3 | 2 / H | A qué se dedica cada uno | tabla por dentista | dentista → especialidad (texto) |
+| C4 | 2 / H | Obra social | varias | ¿a todos? (a todos / a algunos tratamientos); ¿para qué? (facturación / autorización previa / cartilla / otro); ¿obligatoria para el turno? (sí / no); ¿con cuáles trabajan? (lista); ¿cambia según el dentista? (sí / no) |
+| C5 | 2 / H | Email de cada dentista | tabla por dentista | dentista → email |
+| C6 | 2 / I | Preguntas frecuentes | corregir | las 13 preguntas de la lista, cada una con lo que contesta el bot hoy; al final, "qué más les preguntan" (texto) |
+| C7 | 2 / I | Cirugías a primera hora | opción | siempre (si no hay lugar, otro día) / preferencia (se ofrece primero, si no cualquier horario) / no hace falta |
+| C8 | 2 / J | Para cerrar | texto | qué falta que haga el bot / qué no les sirve |
+| P1 | 3 / K | Chip nuevo | pedido | — |
+| P2 | 3 / K | Meta Business | pedido | CUIT, razón social, Dueño como administrador |
+| P3 | 3 / K | Nombre que ven los pacientes | texto + pedido | nombre propuesto |
+| P4 | 3 / K | Verificación del negocio | pedido | — |
+| P5 | 3 / K | Contrato de datos | pedido | — |
+| P6 | 3 / K | App de Chatwoot | pedido, uno por dentista | — |
+
 ## Próximos pasos
 
+0. **(2026-09-26) Dueño manda los tres mensajes de la sección 6** el 26 o el
+   27/09, o un cuestionario armado a partir del anexo de esa sección. El
+   mensaje 3 (trámites) conviene hablarlo antes con la clínica. Lo que sigue
+   de esta lista (1 y 2) queda reemplazado por esto.
 1. Dueño confirma este documento 3 (o ajusta la lista de FAQ / las preguntas).
 2. Dueño manda **la tanda única** (sección 3 "Segunda vuelta" + sección 5) a
    los dentistas y trae las respuestas.

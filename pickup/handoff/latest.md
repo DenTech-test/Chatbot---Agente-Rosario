@@ -10,6 +10,31 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **📌 ORDEN DE TRABAJO (decidido por Dueño el 2026-09-26) — manda sobre
+> cualquier otro "próximo paso" de este archivo.** Se hace en este orden:
+>
+> | # | Qué | Dónde leerlo |
+> |---|---|---|
+> | 1 | **Stock, paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`): migración (Claude, con OK), nodos y prompts (Dueño) y pruebas | `today's plan/control-de-stock.md`, decisión **36** y `### Diseño — paso 47 (2026-09-23, sesión 25)`; prompts `prompt-stock.md` v8 y `prompt-asesor-dentista.md` v23 |
+> | 2 | **Zona horaria**: las 5 consultas en n8n, después las 2 variables de Easypanel + reinicio | `today's plan/zona-horaria.md`, `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` |
+> | 3 | **Reducir el gasto de OpenAI** (si da el tiempo): primero los números de OpenAI Usage, después la palanca 2 (Cerebro en `low`) | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
+> | 4 | **Juntar en un solo mensaje todo lo que hay que preguntarles a los dentistas**, para mandarlo **el 26 o el 27/09** y tener las respuestas la semana del 28/09. Con eso se piensa el pase a producción | **Hecho el 26/09, falta que Dueño lo mande**: en `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar`, que es el único lugar con todo lo que hay que preguntarles o pedirles (decisión de Dueño). Tiene tres mensajes: stock; clínica, preguntas frecuentes y cirugías; y trámites del pase a producción. Además, un anexo con una fila por pregunta para armar un cuestionario con Claude Design (próximo paso posible). Cuando lleguen las respuestas, se cargan (sección `## Próximos pasos` de ese archivo) y se usan para el pase a producción |
+>
+> El paso 42 de stock, los hallazgos, el portugués, el L10 y el ciclo
+> automático quedan **después** de estos 4.
+>
+> **🚀 PASE A PRODUCCIÓN — meta ~15/10 (planificado 2026-09-25, nada
+> aplicado).** Al ~15/10: sistema preparado para varias clínicas **y la
+> clínica actual en producción** con pacientes reales. Después, cada clínica
+> nueva en 2 semanas como máximo. **Lo más urgente**: que la clínica actual
+> arranque esta semana sus trámites de Meta (Dueño todavía no lo habló con
+> ellos).
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | Trámites de la clínica actual + trámites del producto (el primero es el dominio) + arreglos bloqueantes | `today's plan/pase-a-produccion.md`, secciones `## Etapas (clínica actual en producción al ~15/10)` y `## Próximos pasos` | Bitácora: `pase-a-produccion-proceso.md` |
+> | **Integrador de WhatsApp** (2026-09-26, nada aplicado): Dueño y el socio tienen que decidir. La recomendación es Twilio para arrancar y 360dialog desde 7 sillas. Si se aprueba, cambia la decisión 2 del pase a producción | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
+>
 > **Plan (fuente de verdad):** `today's plan/control-de-stock.md`
 >
 > | Qué falta | Dónde leerlo en el plan | Archivos extra |
@@ -44,8 +69,8 @@
 > |---|---|---|
 > | Dueño decide (E0) y contesta las 3 preguntas; si aprueba, E1 a E3 sin pausa | `futuras mejoras/ciclo-automatico-de-trabajo.md`, secciones `## Decisiones que quedan para Dueño` y `## Escalones de adopción` | Bitácora: `futuras mejoras/ciclo-automatico-de-trabajo-proceso.md` |
 >
-> **PRÓXIMA SESIÓN (2026-09-24): portugués.** Dueño arranca con el switch de
-> idioma. Plan actualizado el 23/09 con stock ya terminado (decisiones 6 a 10:
+> **Portugués (era la próxima sesión del 24/09; el orden del 26/09 lo deja
+> después).** Switch de idioma. Plan actualizado el 23/09 con stock ya terminado (decisiones 6 a 10:
 > Stock entra solo en la conversación, {{NOMBRE_CLINICA}} habla portugués, 2 perillas en
 > vez de 4, pruebas con el socio en los dos roles).
 >
@@ -620,7 +645,7 @@ pura**: solo se editaron `control-de-stock.md` y su `-proceso.md`.
   con un turno. El `google_calendar_id` vive en `clientes`, no en
   `consultorios`, y Dentista A y Dentista B comparten el mismo valor → hace falta
   `DISTINCT`. Las escrituras van por `HTTP Request` con la credencial
-  `Google Calendar - Clínica rosario` (`PlZ11gRe5Yc83HUJ`); el nodo nativo
+  `Google Calendar - Clínica {{CIUDAD}}` (`PlZ11gRe5Yc83HUJ`); el nodo nativo
   tira 400.
 
 **Siguiente sigue siendo el paso 34** (con el 34b plegado adentro).

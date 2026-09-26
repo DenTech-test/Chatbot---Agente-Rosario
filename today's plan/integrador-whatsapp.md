@@ -1,0 +1,256 @@
+# Qué integrador de WhatsApp usar (Argentina y Brasil)
+
+*2026-09-26. Precios consultados ese día. Fuentes y lo que falta confirmar:
+`integrador-whatsapp-proceso.md`.*
+
+## Para qué es esto
+
+Dueño y su socio eligieron usar un **integrador** (una empresa que revende
+WhatsApp oficial) en lugar de conectarse directo con Meta. Cada clínica paga
+**un abono fijo por mes** y nosotros pagamos con eso OpenAI, WhatsApp, el
+servidor, etc. Lo que cuesta de verdad el integrador lo sabemos solo
+nosotros.
+
+Este documento responde tres cosas:
+1. Cuánto sale WhatsApp por clínica, según el tamaño.
+2. Qué integrador conviene en Argentina y cuál en Brasil.
+3. Cuánto del abono tiene que cubrir WhatsApp.
+
+## Primero, dos cosas que cambian la cuenta
+
+**1. Desde el 1/10/2026, Meta cobra casi todo lo que manda el bot.** Hasta
+ahora, contestarle a un paciente que escribió primero era gratis. Desde
+octubre:
+- las primeras **1.000 respuestas por mes, por número**, son gratis;
+- las demás se cobran a la tarifa más barata de Meta ("utilidad"): alrededor
+  de **US$0,012 cada una en Argentina** y **US$0,008 en Brasil**;
+- los avisos que manda el bot por su cuenta (recordatorio de turno, cierre
+  del día, pregunta después del turno) se cobran a esa misma tarifa **desde el
+  primero**.
+
+Los mensajes que **manda el paciente** no le cuestan nada a nadie en Meta.
+Twilio sí cobra un recargo por ellos.
+
+**2. El integrador no nos saca de Meta.** Con cualquier integrador, la
+clínica igual necesita su cuenta de Meta Business (con su CUIT o CNPJ), y
+Meta tiene que aprobar el nombre y las plantillas. Lo que cambia es que el
+integrador te hace el alta, te da soporte cuando Meta traba algo y **paga los
+mensajes por la clínica**. Así la clínica no carga ninguna tarjeta.
+
+## Cuántos mensajes hace una clínica
+
+La cuenta se hace **por silla, no por dentista**. En la clínica actual son 4
+dentistas pero 2 sillas (dos y dos): atienden como si fueran 2 consultorios.
+
+**Supuestos** (cambiarlos cuando lleguen los datos reales de los dentistas):
+- **8 turnos por silla por día** (mezcla de turnos de 30 y 60 minutos).
+- **16 días de atención al mes por silla** (4 días por semana). Si cada silla
+  la usan dos dentistas en días distintos, puede ser más.
+- Todos los turnos pasan por el bot. Es el caso más caro.
+- **Por cada turno** el bot manda unos **11 mensajes**:
+  - 7 en la charla con el paciente (sacar, cambiar o cancelar el turno, y
+    preguntas sueltas);
+  - 2 recordatorios (24 h y 2 h antes). Hoy el flujo existe pero está
+    apagado; lo contamos igual;
+  - 2 con el dentista (la pregunta después del turno y su respuesta).
+- Además, **1 cierre del día por silla** y unos 30 mensajes de stock al mes por
+  silla.
+
+**Ejemplo en números, clínica actual (2 sillas):**
+- Turnos al mes: 2 sillas × 8 × 16 días = **256 turnos**.
+- Mensajes que manda el bot: 256 × 11 + 60 de stock = **2.876**.
+- Mensajes que recibe (pacientes y dentistas): unos **2.050**.
+- De los 2.876 que manda el bot:
+  - **800 son avisos** (256 × 3 + 32 cierres), que se pagan todos;
+  - **2.076 son respuestas**: 1.000 gratis y **1.076 se pagan**.
+- **Mensajes que cobra Meta: 1.876 por mes.**
+
+| Tamaño | Turnos/mes | Manda el bot | Recibe | Cobra Meta |
+|---|---|---|---|---|
+| Consultorio chico (1 silla) | 128 | 1.438 | 1.024 | 438 |
+| **Clínica actual (2 sillas)** | 256 | 2.876 | 2.048 | 1.876 |
+| Clínica grande (5 sillas) | 640 | 7.190 | 5.120 | 6.190 |
+| Clínica muy grande (8 sillas) | 1.024 | 11.504 | 8.192 | 10.504 |
+
+## Los integradores que miramos
+
+| | Fijo por mes | Recargo por mensaje | ¿Paga por la clínica? | ¿Se conecta a Chatwoot? |
+|---|---|---|---|---|
+| **Twilio** | No tiene | US$0,005 por mensaje, **enviado o recibido** | **Sí** (una subcuenta por clínica; Twilio nos factura todo a nosotros) | **Sí, directo** |
+| **360dialog** | €49 por número (unos US$57) | Ninguno | Sí, pero solo con el programa de socios, que tiene un fijo propio desde €250/mes | **No**: Chatwoot lo sacó. Habría que armar un puente en n8n |
+| **YCloud** | No tiene | Ninguno | A confirmar | No, directo no |
+| **Gupshup** | Planes desde ~US$80 | Recargo chico, +6 % en marketing | A confirmar | No, directo no |
+| **Zenvia / Blip** (Brasil) | R$600 a R$1.000+ | Según contrato | Sí, facturan en reales | No, directo no |
+
+## ¿Hay ventaja de uno sobre otro según el país?
+
+**En precio y facturación, no.** Los dos cobran desde afuera: Twilio en
+dólares y 360dialog en euros. Ninguno factura en pesos ni en reales. Los dos
+tienen gente en Brasil (Twilio, un equipo local; 360dialog, un responsable de
+clientes para Latinoamérica), pero eso no cambia cómo cobran. Lo único que
+cambia por país es la tarifa de Meta, y es la misma con cualquiera de los dos.
+
+**En lo legal, 360dialog tiene una ventaja en Argentina (a confirmar con el
+abogado).** 360dialog es europeo y guarda los datos en Europa; Twilio es de
+Estados Unidos. La ley argentina de datos personales considera que la Unión
+Europea protege los datos al mismo nivel que Argentina, y Estados Unidos no.
+Mandar datos de salud a Europa es más simple que mandarlos a Estados Unidos,
+donde hace falta un contrato con cláusulas especiales. En Brasil no hay una
+diferencia clara.
+
+**Esa ventaja pesa poco hoy**: OpenAI y Supabase ya están en Estados Unidos,
+así que el contrato con cláusulas especiales hace falta igual. Pasaría a
+importar si algún día se mueve todo a Europa.
+
+## Los dos integradores, tamaño por tamaño
+
+Meta + integrador, en dólares por mes. Con 360dialog hay dos precios, porque
+todavía no sabemos si nos deja pagar por las clínicas sin entrar a su
+programa de socios:
+- **360dialog (a)**: sin programa de socios, solo €49 por número (~US$57).
+  Es el mejor caso.
+- **360dialog (b)**: con el programa de socios (Growth, €500/mes + €25 por
+  número) repartido entre 10 clínicas: ~US$87 por clínica.
+
+| Tamaño | País | Twilio | 360dialog (a) | 360dialog (b) |
+|---|---|---|---|---|
+| Chico (1 silla) | Argentina | **~18** | ~62 | ~92 |
+| | Brasil | **~16** | ~61 | ~91 |
+| Clínica actual (2 sillas) | Argentina | **~47** | ~80 | ~110 |
+| | Brasil | **~40** | ~72 | ~102 |
+| Grande (5 sillas) | Argentina | ~136 | **~131** | ~161 |
+| | Brasil | ~111 | **~107** | ~137 |
+| Muy grande (8 sillas) | Argentina | ~225 | **~183** | ~213 |
+| | Brasil | ~183 | **~141** | ~171 |
+
+Por qué da así: Twilio no tiene fijo, pero cobra US$0,005 por **cada**
+mensaje, también los del paciente. 360dialog tiene un fijo, pero no cobra
+nada por mensaje. Cuantos más mensajes hace la clínica, más pesa el recargo
+de Twilio.
+- **Contra 360dialog (a)**, Twilio deja de convenir a partir de unos 11.000
+  mensajes por mes (enviados + recibidos): **4 o 5 sillas**.
+- **Contra 360dialog (b)**, deja de convenir a partir de unos 17.000: **7
+  sillas**.
+
+### Consultorio chico y clínica actual (1 a 2 sillas): Twilio
+
+- **Twilio**: es entre 3 y 5 veces más barato, porque sin fijo solo se paga lo
+  que se usa. Se conecta directo con Chatwoot y paga por la clínica sin
+  trámites extra: se abre una subcuenta por clínica y listo.
+- **360dialog**: el fijo de €49 es más que todo lo que la clínica gasta en
+  mensajes. Además hay que armar un puente en n8n porque Chatwoot ya no lo
+  soporta. No compensa.
+
+### Clínica grande (4 a 5 sillas): empate, gana Twilio por comodidad
+
+- La diferencia es de unos pocos dólares a favor de 360dialog (a), y a favor
+  de Twilio si hay que pagar el programa de socios (b).
+- Twilio no necesita el puente con Chatwoot. Con un empate de precio, eso
+  decide.
+- **360dialog suma algo que Twilio no tiene**: en el plan Premium (€99)
+  promete verificar el negocio ante Meta en 48 h. Sirve si una clínica grande
+  quiere salir rápido y mandar muchos avisos desde el primer día.
+
+### Clínica muy grande (7 sillas o más): 360dialog
+
+- Ahorra entre US$40 y US$45 por mes por clínica con el caso (a), y unos
+  US$12 con el (b).
+- Conviene recién cuando haya una clínica así y el puente con Chatwoot esté
+  armado. El puente es trabajo de una vez, pero después hay que mantenerlo.
+
+### ¿Se pueden usar los dos a la vez?
+
+Sí: Twilio para la mayoría y 360dialog para las clínicas muy grandes. Cada
+clínica tiene su propio número, así que no se mezclan. El costo es mantener
+dos conexiones distintas. Por eso conviene sumar 360dialog **recién cuando
+entre la primera clínica de 7 sillas o más**, no antes.
+
+### Los otros integradores
+
+- **YCloud**: el más barato (sin fijo y sin recargo), pero no se conecta a
+  Chatwoot y no está confirmado que pague por la clínica. Queda como opción
+  para más adelante, si el margen importa.
+- **Zenvia y Blip** (Brasil): solo el fijo ya cuesta más que todo lo de
+  Twilio. Tienen sentido solo si nuestra empresa factura en Brasil y
+  necesita nota fiscal en reales.
+
+## Argentina y Brasil: qué cambia
+
+- **Tarifas de Meta**: Brasil es un poco más barato en lo que usa el bot
+  (US$0,008 contra US$0,012), con cualquier integrador.
+- **Moneda e impuestos**: los dos integradores nos facturan desde afuera
+  (dólares o euros). Pagar desde Argentina (percepciones) o desde Brasil
+  (IOF) suma impuestos. Cuánto suma depende de **dónde esté registrada
+  nuestra empresa**. **Hay que consultarlo con un contador.**
+- **Legal**: los datos de salud son datos sensibles en los dos países (Ley
+  25.326 en Argentina, LGPD en Brasil). Con cualquiera de los dos hay que:
+  - firmar su contrato de tratamiento de datos;
+  - mencionarlo en la política de privacidad.
+
+  Lo revisa el abogado junto con el resto (ya está en
+  `pase-a-produccion.md`), incluida la ventaja de 360dialog en Argentina.
+
+## Recomendación
+
+| Tamaño | Argentina | Brasil |
+|---|---|---|
+| 1 a 3 sillas | Twilio | Twilio |
+| 4 a 6 sillas | Twilio (empate; decide que no hace falta el puente) | Twilio |
+| 7 sillas o más | 360dialog | 360dialog |
+
+**Para arrancar, Twilio.** La clínica actual (2 sillas) y las que buscamos
+primero son chicas. 360dialog se suma cuando entre la primera clínica de 7
+sillas o más.
+
+**Cuándo revisarlo:**
+- Si el abogado dice que en Argentina mandar datos a Estados Unidos es un
+  problema, 360dialog pasa a convenir para todas las clínicas argentinas,
+  aunque salga más caro.
+- Si 360dialog confirma el caso (a) (pagar por la clínica sin el programa de
+  socios), el corte baja a 4 o 5 sillas.
+- Si Twilio da descuento por volumen cuando tengamos varias clínicas, el
+  corte sube.
+
+## Cuánto tiene que cubrir el abono (solo WhatsApp)
+
+El abono tiene que aguantar un mes malo, no el promedio. Propuesta: **el doble
+de lo calculado con el integrador recomendado para ese tamaño**, redondeado.
+
+| Tamaño | Argentina | Brasil |
+|---|---|---|
+| Chico (1 silla) | US$35 | US$32 |
+| Clínica actual (2 sillas) | US$95 | US$80 |
+| Grande (5 sillas) | US$270 | US$220 |
+| Muy grande (8 sillas) | US$370 | US$285 |
+
+Para 8 sillas se usó 360dialog (a). Con el caso (b), la tabla da US$430 y
+US$345.
+
+A esto se suman OpenAI, el servidor, Supabase, el Workspace y nuestra
+ganancia. El abono completo se arma en otro plan.
+
+## Qué cambia en otros documentos (cuando Dueño lo apruebe)
+
+- `pase-a-produccion.md`, **decisión 2**: pasa de "Cloud API directa, sin
+  intermediario" a "Twilio, una subcuenta por clínica; 360dialog para clínicas de 7 sillas o
+  más, cuando entre la primera". Sigue igual que la
+  clínica cree su Meta Business, y se saca que "cada clínica paga a Meta".
+- **Mensaje 3 a la clínica** (sección 6 de
+  `plan maestro de mejora/3-info-necesaria-del-dueno.md`): no se pide tarjeta
+  y el alta se hace en una llamada con el chip a mano.
+- **Plantillas**: con el cobro desde el primer aviso, conviene revisar que
+  los recordatorios no se manden dos veces y que el de 2 h realmente sirva.
+
+## Próximos pasos
+
+1. Dueño y el socio leen esto y deciden el reparto por tamaño.
+2. Consultar a un contador: dónde está registrada la empresa y cuánto suman
+   los impuestos de pagar en dólares desde cada país.
+3. Si es Twilio: abrir la cuenta y probar con el número de prueba de Twilio
+   conectado a Chatwoot en DEV.
+4. Preguntarle a 360dialog si nos deja pagar por las clínicas sin el
+   programa de socios (el caso a). Mueve el corte de 7 a 4-5 sillas.
+5. Preguntarle al abogado si en Argentina importa que Twilio sea de Estados
+   Unidos y 360dialog de Europa.
+6. Con los datos reales de los dentistas (turnos por día, días por semana),
+   rehacer la tabla de mensajes.
