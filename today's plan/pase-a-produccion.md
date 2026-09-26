@@ -57,8 +57,9 @@ nueva" **no** es montar otro servidor. Es un **alta**:
 - crear su cuenta de Chatwoot;
 - conectar su número y sus calendarios.
 
-Calculamos ~1 día de trabajo nuestro por clínica, más la espera de los
-trámites de Meta, que dependen de la clínica.
+Calculamos ~1 día de trabajo nuestro por clínica, más la espera de lo que
+tiene que aprobar Meta (nombre y plantillas). Esos trámites los hacemos
+nosotros con el integrador, no la clínica (decisión 2).
 
 **Por qué**: los cambios en n8n los hace Dueño a mano en la UI. Con 5 copias,
 cada arreglo se haría 5 veces y alguna copia quedaría atrasada. El modelo de
@@ -66,30 +67,46 @@ datos ya va por este camino: existe `consultorios` y el stock usa
 `consultorio_id`. El costo: hay que hacer que todo el sistema sepa "de qué
 clínica es este mensaje" (decisión 9).
 
-### 2. WhatsApp: API oficial de Meta (Cloud API) conectada directo a Chatwoot; Evolution se retira
-- Cada clínica crea su **cuenta de Meta Business** con sus datos (CUIT, razón
-  social) y agrega a Dueño como administrador.
-- El producto también tiene su propio Meta Business. Sirve para la app de la
-  Cloud API, el número de prueba y armar las plantillas.
+### 2. WhatsApp oficial a través de un integrador que pagamos nosotros; Evolution se retira
+
+> **Corregida el 2026-09-26 (Dueño).** Antes decía "Cloud API directa, sin
+> intermediario, y cada clínica crea su Meta Business". Ahora WhatsApp va por
+> un **integrador** que pagamos nosotros con el abono fijo. Cuál integrador,
+> según el tamaño de la clínica: `today's plan/integrador-whatsapp.md`,
+> `## Recomendación` (Twilio para arrancar, 360dialog desde 7 sillas).
+
+- **La clínica no hace ningún trámite de Meta ni paga nada a Meta.** Solo saca
+  la línea nueva. El alta del número, la aprobación del nombre, las plantillas
+  y la verificación del negocio los hacemos nosotros con el integrador.
+- **Falta confirmar con el integrador** a nombre de quién queda la cuenta de
+  Meta Business de cada número: la del producto, o una por clínica que armamos
+  nosotros con sus datos (CUIT, razón social) en una llamada. Esto cambia
+  cuánto le cuesta a Meta aprobar un nombre de clínica distinto al del dueño
+  de la cuenta, pero en los dos casos la clínica no hace nada. Se pregunta
+  junto con el paso 3 de `integrador-whatsapp.md`, `## Próximos pasos`.
+- El producto tiene su propio Meta Business. Sirve para las plantillas y para
+  el número de prueba.
 - Los mensajes que el bot manda **por su cuenta** tienen que salir como
   **plantillas aprobadas por Meta**: renegociación, cierre de día, recuento,
   aviso a dentistas y cualquier otro mensaje fuera de las 24 h desde el
   último mensaje de la persona. Hoy salen como texto libre, así que esto
   obliga a cambiar n8n.
-- Con la Cloud API el número no necesita un celular prendido. El chip solo
-  recibe el SMS de verificación una vez. **Hay que mantener la línea
-  activa**: si la compañía la da de baja por falta de uso, se pierde el número.
+- Con la API oficial el número no necesita un celular prendido. El chip solo
+  recibe el SMS de verificación una vez: el alta se hace en una llamada con la
+  clínica, con el chip a mano. **Hay que mantener la línea activa**: si la
+  compañía la da de baja por falta de uso, se pierde el número.
 
 **Por qué**: Evolution imita a WhatsApp Web. Si Meta lo detecta, bloquea el
 número y la clínica se queda sin agenda. Con clientes reales, eso no se puede
-aceptar. Chatwoot tiene la bandeja "WhatsApp Cloud" nativa, así que no hace
-falta ningún intermediario pago (Twilio, 360dialog).
+aceptar. El integrador en vez de la Cloud API directa: nos hace el alta, da
+soporte cuando Meta traba algo y le paga a Meta por la clínica. Así la clínica
+no carga tarjeta ni hace trámites, y el costo real de WhatsApp lo sabemos solo
+nosotros (va dentro del abono fijo).
 
-Sobre el costo: contestarle a un paciente dentro de las 24 h desde su último
-mensaje es gratis. Solo se pagan las plantillas, y son centavos de USD cada
-una; las tarifas se confirman al dar de alta. Que la cuenta de Meta sea de
-la clínica hace que el nombre que ve el paciente sea el de la clínica, y
-que Meta lo apruebe sin problema.
+Sobre el costo: desde el 1/10/2026 Meta cobra casi todo lo que manda el bot
+(las primeras 1.000 respuestas por mes y por número son gratis). Números y
+cuánto tiene que cubrir el abono: `integrador-whatsapp.md`, `## Cuánto tiene
+que cubrir el abono (solo WhatsApp)`.
 
 ### 3. Base de datos: Supabase en la nube, plan Pro, en un proyecto nuevo en São Paulo
 No se monta la base en el servidor propio. Se crea un proyecto Supabase Pro
@@ -177,12 +194,13 @@ administrador en todas.
 
 ### 7. DEV y PROD separados de verdad
 DEV tiene su propio n8n, un proyecto Supabase de prueba (con el free alcanza)
-y **el número de prueba gratis que da Meta** en la Cloud API. Los cambios
+y **un número de prueba de WhatsApp** (el del integrador, ver
+`integrador-whatsapp.md`, `## Próximos pasos`, paso 3). Los cambios
 pasan a PROD por export/import selectivo, conservando los IDs.
 
 **Por qué**: con clínicas reales, el método de "swap" de
-`estrategia-entornos-dev-prod.md` corta el servicio. El número de prueba de
-Meta resuelve la restricción de "un solo número para todo" y permite probar
+`estrategia-entornos-dev-prod.md` corta el servicio. El número de prueba
+resuelve la restricción de "un solo número para todo" y permite probar
 WhatsApp oficial de punta a punta sin ninguna clínica.
 
 ### 8. Seguridad
@@ -253,7 +271,7 @@ clínica vería o tocaría datos de la primera.
 ## Etapas (clínica actual en producción al ~15/10)
 
 Antes de que entre la clínica actual, todo se prueba con **clínicas
-ficticias** y con el **número de prueba de Meta**. Lo de varias clínicas se
+ficticias** y con el **número de prueba del integrador**. Lo de varias clínicas se
 hace **antes** del 15/10 (Dueño, 2026-09-25): así la clínica actual sale con
 el sistema final y después solo se dan de alta clínicas nuevas, sin tocar lo
 que ya atiende pacientes.
@@ -266,19 +284,19 @@ que escribieron primero no cuentan para ese límite. Para una clínica de 3 a
 paralelo sin frenar la salida.
 
 **Semana 1 (25/09 – 03/10): trámites (producto y clínica actual), servidor nuevo y bloqueantes**
-- **Trámites de la clínica actual, lo antes posible.** Primero hay que
-  charlarlo con ellos (Dueño, 2026-09-25: todavía no está hablado):
-  - chip nuevo;
-  - cuenta de Meta Business a nombre de la clínica (CUIT, razón social), con
-    Dueño como administrador;
-  - pedir la aprobación del nombre que van a ver los pacientes;
-  - arrancar la verificación del negocio;
-  - firmar el contrato de datos.
+- **Lo que tiene que hacer la clínica actual** (es poco; va en el mensaje 3 de
+  `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 6):
+  - sacar la línea nueva;
+  - firmar el contrato de datos;
+  - cada dentista, instalar la app de Chatwoot.
 - Trámites del producto. Arrancan el primer día porque tardan:
   - dominio;
   - Google Workspace + cuenta de servicio;
   - política de privacidad y términos;
-  - Meta Business del producto + app de la Cloud API + número de prueba;
+  - Meta Business del producto + cuenta en el integrador + número de prueba;
+  - alta del número de la clínica actual con el integrador (en una llamada
+    con ellos, con el chip a mano), aprobación del nombre que ven los
+    pacientes y verificación del negocio. Lo hacemos nosotros;
   - Supabase Pro en São Paulo;
   - VPS KVM 4;
   - consulta con el abogado.
@@ -300,7 +318,7 @@ paralelo sin frenar la salida.
 
 **Semana 3 (11/10 – ~15/10): pruebas, DEV/PROD y salida de la clínica actual**
 - Cargar 2 clínicas ficticias y hacer la prueba completa con el número de
-  prueba de Meta, incluida la de aislamiento.
+  prueba del integrador, incluida la de aislamiento.
 - Separar DEV de PROD (decisión 7). Tiene que estar listo **antes** de que
   entre la clínica actual: a partir de ahí, nada se prueba en PROD.
 - **Dar de alta la clínica actual usando el procedimiento de alta.** Es el
@@ -315,28 +333,31 @@ paralelo sin frenar la salida.
 1. **La clínica actual atendiendo pacientes reales** con el sistema final.
 2. Sistema preparado para varias clínicas y probado con clínicas ficticias.
 3. Procedimiento de alta de clínica, ya usado una vez con la clínica actual.
-4. **Kit de la clínica**: todo lo que la clínica tiene que tramitar o darnos,
-   con cuánto tarda cada cosa:
-   - chip nuevo;
-   - Meta Business con CUIT y razón social;
-   - verificación del negocio en Meta;
+4. **Kit de la clínica**: todo lo que la clínica tiene que hacer o darnos,
+   con cuánto tarda cada cosa. Sin trámites de Meta (decisión 2):
+   - línea nueva;
    - emails de los dentistas;
-   - horarios, tratamientos e insumos;
-   - contrato de datos.
+   - horarios, tratamientos, insumos y obra social;
+   - contrato de datos;
+   - app de Chatwoot en el celular de cada dentista.
 5. Plantillas de Meta escritas y aprobadas.
 
 **Después (la ola de clientes, 2 semanas como máximo por clínica):**
-- Días 1-2: la clínica recibe el kit, saca el chip y crea su Meta Business.
+- Días 1-2: la clínica recibe el kit y saca la línea. Nosotros damos de alta
+  el número con el integrador, en una llamada con ellos.
 - Días 2-5: Meta aprueba el nombre que ven los pacientes y las plantillas. La
-  verificación del negocio sigue en paralelo y no frena la salida.
+  verificación del negocio sigue en paralelo y no frena la salida. Todo esto
+  lo seguimos nosotros.
 - En paralelo: juntamos sus datos (dentistas, horarios, tratamientos,
   insumos).
 - ~1 día nuestro: el alta, siguiendo el procedimiento.
 - Unos días de prueba con los dentistas antes de avisarles a los pacientes.
 
 **Riesgo del plazo**: las 3 semanas vienen muy cargadas y el camino más
-largo son los trámites de Meta de la clínica actual. Si la clínica no arranca
-sus trámites en los primeros días, el 15/10 se corre. Si falta tiempo, lo
+largo es la aprobación de Meta del número de la clínica actual (nombre y
+plantillas). Si la clínica no saca la línea en los primeros días, o si
+nosotros no abrimos la cuenta del integrador en la semana 1, el 15/10 se
+corre. Si falta tiempo, lo
 primero que pasa para después son los pasos 42 y 47 de stock y el grounding.
 Lo de varias clínicas, la seguridad y DEV/PROD no se corren.
 
@@ -348,18 +369,20 @@ Lo de varias clínicas, la seguridad y DEV/PROD no se corren.
 | Supabase Pro | 25 | — |
 | Google Workspace (1 usuario) + dominio | ~9 | — |
 | Chatwoot, n8n y monitor | 0 | — |
-| Plantillas de Meta | — | ~2-10 |
+| WhatsApp (integrador + Meta, lo pagamos nosotros) | — | según el tamaño: `integrador-whatsapp.md`, `## Cuánto tiene que cubrir el abono` (ej. clínica actual, US$95 en un mes malo) |
 | OpenAI | — | se mide en las pruebas; tope con alerta |
 
-Con 5 clínicas, el costo fijo es de ~45-60 USD en total, más Meta y OpenAI.
+Con 5 clínicas, el costo fijo es de ~45-60 USD en total, más WhatsApp y
+OpenAI.
 Queda muy por debajo del presupuesto. Si sobra, lo primero que conviene pagar
 es separar Chatwoot en su propio VPS y el backup "a cualquier minuto" (PITR)
 de Supabase.
 
 ## Próximos pasos
-0. **Ya mismo (Dueño y el socio)**: hablar con la clínica actual para que
-   arranque sus trámites de Meta esta semana (sección "Semana 1"). Es lo que
-   más puede hacer correr la fecha.
+0. **Ya mismo (Dueño y el socio)**: pedirle a la clínica actual que saque la
+   línea nueva (va en el mensaje 3 de las preguntas a los dentistas), y abrir
+   la cuenta del integrador (`integrador-whatsapp.md`, `## Próximos pasos`).
+   Es lo que más puede hacer correr la fecha.
 1. **Semana 1, primera sesión**: la lista de trámites del producto, en modo
    profesor, empezando por el dominio. De él dependen Workspace, la política
    de privacidad y Meta.

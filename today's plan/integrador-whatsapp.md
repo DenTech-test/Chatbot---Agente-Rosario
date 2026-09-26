@@ -31,11 +31,16 @@ octubre:
 Los mensajes que **manda el paciente** no le cuestan nada a nadie en Meta.
 Twilio sí cobra un recargo por ellos.
 
-**2. El integrador no nos saca de Meta.** Con cualquier integrador, la
-clínica igual necesita su cuenta de Meta Business (con su CUIT o CNPJ), y
-Meta tiene que aprobar el nombre y las plantillas. Lo que cambia es que el
-integrador te hace el alta, te da soporte cuando Meta traba algo y **paga los
-mensajes por la clínica**. Así la clínica no carga ninguna tarjeta.
+**2. El integrador no nos saca de Meta, pero la clínica no hace nada.** Meta
+igual tiene que aprobar el número, el nombre y las plantillas, y cada número
+cuelga de una cuenta de Meta Business. **Todo eso lo hacemos nosotros con el
+integrador** (Dueño, 2026-09-26): la clínica solo saca la línea nueva. El
+integrador nos hace el alta, da soporte cuando Meta traba algo y **paga los
+mensajes por la clínica**. Nosotros le pagamos al integrador con el abono, y
+la clínica no carga ninguna tarjeta. **Falta confirmar con el integrador** si
+el número puede quedar en la cuenta de Meta Business del producto o si hace
+falta una por clínica (con su CUIT o CNPJ). En ese caso la armamos nosotros,
+en una llamada con ellos.
 
 ## Cuántos mensajes hace una clínica
 
@@ -229,15 +234,21 @@ US$345.
 A esto se suman OpenAI, el servidor, Supabase, el Workspace y nuestra
 ganancia. El abono completo se arma en otro plan.
 
-## Qué cambia en otros documentos (cuando Dueño lo apruebe)
+## Qué cambia en otros documentos
 
-- `pase-a-produccion.md`, **decisión 2**: pasa de "Cloud API directa, sin
-  intermediario" a "Twilio, una subcuenta por clínica; 360dialog para clínicas de 7 sillas o
-  más, cuando entre la primera". Sigue igual que la
-  clínica cree su Meta Business, y se saca que "cada clínica paga a Meta".
+**Aplicado el 2026-09-26** (Dueño confirmó: integrador, lo pagamos nosotros y
+la clínica no hace trámites de Meta):
+
+- `pase-a-produccion.md`, **decisión 2**: dice "WhatsApp oficial a través de
+  un integrador que pagamos nosotros" y apunta a la recomendación de este
+  documento. También se corrigieron el kit de la clínica, la semana 1, los
+  costos y los próximos pasos.
 - **Mensaje 3 a la clínica** (sección 6 de
-  `plan maestro de mejora/3-info-necesaria-del-dueno.md`): no se pide tarjeta
-  y el alta se hace en una llamada con el chip a mano.
+  `plan maestro de mejora/3-info-necesaria-del-dueno.md`): solo pide la línea
+  nueva, el contrato de datos y la app de Chatwoot. El alta del número se hace
+  en una llamada con el chip a mano.
+
+Sigue pendiente:
 - **Plantillas**: con el cobro desde el primer aviso, conviene revisar que
   los recordatorios no se manden dos veces y que el de 2 h realmente sirva.
 
@@ -247,7 +258,10 @@ ganancia. El abono completo se arma en otro plan.
 2. Consultar a un contador: dónde está registrada la empresa y cuánto suman
    los impuestos de pagar en dólares desde cada país.
 3. Si es Twilio: abrir la cuenta y probar con el número de prueba de Twilio
-   conectado a Chatwoot en DEV.
+   conectado a Chatwoot en DEV. Preguntarle también si el número de cada
+   clínica puede quedar en la cuenta de Meta Business del producto o si hace
+   falta una por clínica (ver "Primero, dos cosas que cambian la cuenta",
+   punto 2).
 4. Preguntarle a 360dialog si nos deja pagar por las clínicas sin el
    programa de socios (el caso a). Mueve el corte de 7 a 4-5 sillas.
 5. Preguntarle al abogado si en Argentina importa que Twilio sea de Estados

@@ -27,13 +27,14 @@
 > aplicado).** Al ~15/10: sistema preparado para varias clínicas **y la
 > clínica actual en producción** con pacientes reales. Después, cada clínica
 > nueva en 2 semanas como máximo. **Lo más urgente**: que la clínica actual
-> arranque esta semana sus trámites de Meta (Dueño todavía no lo habló con
-> ellos).
+> saque la línea nueva y que nosotros abramos la cuenta del integrador. Desde
+> el 26/09 la clínica **no hace trámites de Meta**: los hacemos nosotros con
+> el integrador, que pagamos nosotros.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
 > | Trámites de la clínica actual + trámites del producto (el primero es el dominio) + arreglos bloqueantes | `today's plan/pase-a-produccion.md`, secciones `## Etapas (clínica actual en producción al ~15/10)` y `## Próximos pasos` | Bitácora: `pase-a-produccion-proceso.md` |
-> | **Integrador de WhatsApp** (2026-09-26, nada aplicado): Dueño y el socio tienen que decidir. La recomendación es Twilio para arrancar y 360dialog desde 7 sillas. Si se aprueba, cambia la decisión 2 del pase a producción | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
+> | **Integrador de WhatsApp** (2026-09-26): está decidido usar un integrador que pagamos nosotros, y la decisión 2 del pase a producción ya está corregida. Falta elegir cuál: la recomendación es Twilio para arrancar y 360dialog desde 7 sillas. También falta confirmar con el integrador a nombre de quién queda la cuenta de Meta Business de cada número | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
 >
 > **Plan (fuente de verdad):** `today's plan/control-de-stock.md`
 >
