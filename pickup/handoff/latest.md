@@ -10,13 +10,31 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **▶️ PRÓXIMA CONVERSACIÓN (actualizado al cierre del 2026-09-28):**
+> "Skills del proyecto" quedó al día: pasos 5 y 6 hechos, y en el 7 ya hay
+> 6 skills auditadas e instaladas en `.claude/skills/` (4 de n8n + 2 de
+> Supabase). Solo falta que Dueño pase **su lista de skills**.
+> - Si Dueño trae la lista → seguir con el paso 7 del plan (bloque
+>   "Skills del proyecto (abierto 2026-09-28)" más abajo).
+> - Si no → volver al **orden de trabajo** de acá abajo: el siguiente es el
+>   **paso 2, zona horaria** (solo falta la prueba de bloqueos después de las
+>   21:00 y archivar el plan).
+>
+> Desde esta sesión hay skills nuevas que se usan solas según el tema
+> (`n8n-error-handling`, `n8n-subworkflows`, `n8n-agents`,
+> `n8n-binary-and-data`, `supabase`, `supabase-postgres-best-practices`).
+> **Antes de seguir una de estas skills, leer en `skills.md` la sección
+> `### Lo que no se aplica de estas skills (manda el proyecto)`**: están
+> escritas para editar n8n con el MCP, y acá el MCP es de solo lectura y se
+> trabaja en modo profesor.
+>
 > **📌 ORDEN DE TRABAJO (decidido por Dueño el 2026-09-26) — manda sobre
 > cualquier otro "próximo paso" de este archivo.** Se hace en este orden:
 >
 > | # | Qué | Dónde leerlo |
 > |---|---|---|
-> | 1 | **Stock, paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`): migración (Claude, con OK), nodos y prompts (Dueño) y pruebas | `today's plan/control-de-stock.md`, decisión **36** y `### Diseño — paso 47 (2026-09-23, sesión 25)`; prompts `prompt-stock.md` v8 y `prompt-asesor-dentista.md` v23 |
-> | 2 | **Zona horaria**: las 5 consultas en n8n, después las 2 variables de Easypanel + reinicio | `today's plan/zona-horaria.md`, `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` |
+> | 1 | **Stock, paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`) — **✅ COMPLETO (28/09)**: los 7 cambios aplicados y publicados, prompt Stock llegó a **v10** (v9 de Opus tras la prueba 1; v10 tras un hallazgo real de Dueño en la prueba 2: el mínimo usaba "por debajo" en vez de "menor o igual", corregido en el prompt y en las 2 queries de n8n), las 5 pruebas pasaron y la base quedó restaurada. Sigue el **paso 2 de este orden** (zona horaria) | `today's plan/control-de-stock.md`, decisión **36**, `### Diseño — paso 47` y `##### ✅ Pruebas 2 a 5 CERRADAS (2026-09-28)` (al final de `#### Pruebas del paso 47`, tiene el detalle completo de las 5 pruebas y el hallazgo del mínimo) |
+> | 2 | **Zona horaria**: las 5 consultas **✅ publicadas y probadas por WhatsApp (26/09)**; variables de Easypanel **no tomaron** → Dueño puso la zona a mano en los 3 crons (✅ verificado, sin publicar a propósito). **Solo falta** la prueba de bloqueos después de las 21:00 y archivar el plan | `today's plan/zona-horaria.md`, `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` |
 > | 3 | **Reducir el gasto de OpenAI** (si da el tiempo): primero los números de OpenAI Usage, después la palanca 2 (Cerebro en `low`) | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
 > | 4 | **Juntar en un solo mensaje todo lo que hay que preguntarles a los dentistas**, para mandarlo **el 26 o el 27/09** y tener las respuestas la semana del 28/09. Con eso se piensa el pase a producción | **Hecho el 26/09, falta que Dueño lo mande**: en `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar`, que es el único lugar con todo lo que hay que preguntarles o pedirles (decisión de Dueño). Tiene tres mensajes: stock; clínica, preguntas frecuentes y cirugías; y lo que tienen que hacer para el pase a producción (línea nueva, contrato de datos, Chatwoot; los trámites de Meta no, van por el integrador). Además, un anexo con una fila por pregunta para armar un cuestionario con Claude Design (próximo paso posible). Cuando lleguen las respuestas, se cargan (sección `## Próximos pasos` de ese archivo) y se usan para el pase a producción |
 >
@@ -41,8 +59,9 @@
 > | Qué falta | Dónde leerlo en el plan | Archivos extra |
 > |---|---|---|
 > | **Paso 42** (enviar la lista de compra y confirmar la compra), todavía sin diseñar | Sección `### Escalón 3 — listas de compra` de la **Etapa 2** (la segunda vez que aparece; la primera es del plan viejo). Ya anotado para el 42: correr `proxima_compra` al confirmar y decidir qué pasa si nadie confirma (al final de la sección del paso 41) | — |
+> | **Retest de "Generar lista de compras" con datos reales** (2026-09-28): Dueño la corrió con `consultorio_id = 1` sin nada cargado y no trajo lista — no es bug, `proxima_compra`/`dias_entre_compras` del Consultorio 1 siguen en `NULL`, así que no hay nada que comprar. Ya está cerrada la prueba con datos sintéticos (23/09); falta correrla con un día de compra real y el inventario real, o sea que depende del corte a datos reales (Fase B) | Bloque `🟡 Pendiente (2026-09-28)` justo debajo del cierre `✅ CERRADO (2026-09-23, sesión 24)` de la sección `### Diseño de nodos — paso 41` | — |
 >
-> | **Paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`), diseñado y con la SQL probada con ROLLBACK, **nada aplicado**: falta la migración (Claude, con OK) y que Dueño arme los nodos y suba los prompts | Decisión **36** y sección `### Diseño — paso 47 (2026-09-23, sesión 25)` | `prompt-stock.md` v8 y `prompt-asesor-dentista.md` v23 ya escritos |
+> **Paso 47 ✅ completo (28/09)**, ver la fila 1 del orden de trabajo arriba.
 >
 > No queda ninguna otra tanda independiente de stock pendiente de esta
 > cascada — ver los cierres de sesión 24 más abajo.
@@ -61,14 +80,26 @@
 > `### Diseño — paso 40b`, bloque "✅ CERRADO (2026-09-23, sesión 23)". Nada
 > pendiente de esto.
 >
-> **Forma de trabajo — decisión pendiente de Dueño (2026-09-25).** Pasar del
-> modo manual a un ciclo automático (Claude planifica, Codex construye en n8n,
-> Dueño solo prueba por WhatsApp). Nada aplicado: el MCP de n8n sigue en solo
-> lectura. Dueño lo evalúa antes de decidir.
+> **Skills del proyecto (abierto 2026-09-28) — Dueño pidió seguir con esto
+> en la próxima conversación.** Sumar skills al proyecto y ordenar cuándo se
+> usa cada una. Hecho el 28/09: Council of High Intelligence elegido,
+> auditado, instalado en `.claude/skills/council/` + `.claude/agents/`
+> (se llama con `/council` o "pasalo por el consejo"), Codex arreglado
+> (`gpt-5.5`) y primera prueba real OK.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | Dueño decide (E0) y contesta las 3 preguntas; si aprueba, E1 a E3 sin pausa | `futuras mejoras/ciclo-automatico-de-trabajo.md`, secciones `## Decisiones que quedan para Dueño` y `## Escalones de adopción` | Bitácora: `futuras mejoras/ciclo-automatico-de-trabajo-proceso.md` |
+> | **Por dónde seguir:** pasos 5 y 6 ✅ (28/09: modos del consejo en la decisión 6; `skills.md` creado). Paso 7 en curso: 6 skills auditadas e instaladas el 28/09 (4 de n8n + 2 de Supabase, sin sus hooks ni MCP). Falta que Dueño pase su lista | `today's plan/skills-del-proyecto.md`, `## Próximos pasos` (buscar "👉 Próximo"); qué no aplica de las skills nuevas en `skills.md`, `### Lo que no se aplica de estas skills (manda el proyecto)` | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
+> | Pregunta abierta para Dueño: ¿arma la planilla de tiempo y cuota por nodo que sugirió el consejo? | `today's plan/skills-del-proyecto.md`, `### Prueba real del consejo (2026-09-28)` | — | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
+>
+> **Forma de trabajo — DECIDIDO (2026-09-28): manual hasta tener DEV.**
+> Dueño adoptó el veredicto del consejo: se sigue en modo manual (MCP de n8n
+> en solo lectura) y el ciclo automático arranca recién cuando exista el
+> entorno DEV, con el piloto sobre DEV. Nada que hacer hasta entonces.
+>
+> | Qué falta | Dónde leerlo | Archivos extra |
+> |---|---|---|
+> | Cuando exista DEV: contestar las 3 preguntas y hacer E1 a E3 sobre DEV | `futuras mejoras/ciclo-automatico-de-trabajo.md`, secciones `## Decisión de Dueño (2026-09-28)`, `## Decisiones que quedan para Dueño` y `## Escalones de adopción` | Veredicto del consejo: `today's plan/skills-del-proyecto.md`, `### Prueba real del consejo (2026-09-28)` |
 >
 > **Portugués (era la próxima sesión del 24/09; el orden del 26/09 lo deja
 > después).** Switch de idioma. Plan actualizado el 23/09 con stock ya terminado (decisiones 6 a 10:
