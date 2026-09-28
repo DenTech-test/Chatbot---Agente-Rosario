@@ -108,10 +108,14 @@ paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
    `### Hallazgos al instalar (2026-09-28)`, abajo.
    - ✅ Modelo de Codex cambiado a `gpt-5.5` (hallazgo 4).
    - ✅ Prueba en modo rápido hecha (ver `### Prueba real del consejo (2026-09-28)`).
-4. Prueba real: pasar por el council una decisión abierta del proyecto (por
-   ejemplo, la del ciclo automático de trabajo) en modo rápido y en modo
-   completo con Codex. Medir tiempo y consumo.
-5. Ajustar la decisión 6 con lo que dio la prueba.
+4. ✅ Prueba real en modo rápido (2026-09-28) con la decisión del ciclo
+   automático: funcionó con Codex; Dueño adoptó el veredicto (manual hasta
+   tener DEV). El modo completo no se probó todavía: se prueba la próxima
+   vez que haya una decisión grande, no hace falta forzarla.
+5. **👉 Próximo (retomar acá):** ajustar la decisión 6 con lo aprendido
+   (modo rápido para decisiones medianas; modo completo o `--duo` cuando ya
+   sospechamos la respuesta, porque el rápido no obliga a nadie a defender
+   la otra opción) y seguir con el paso 6.
 6. Crear `skills.md` con las skills ya instaladas + el Council; mover ahí el
    catálogo de n8n-skills de `REFERENCES.md`; fila en el "Mapa de carpetas"
    y en el historial de AGENTS.md; una línea en el paso 3 del flujo de
@@ -189,6 +193,11 @@ Sonnet). Presidente: Claude Opus.
 - **Costo**: 6 llamadas de miembros (2 de Codex, 4 de Sonnet de ~15 mil
   tokens cada una) + 1 del presidente. Sin contar los reintentos por el
   cuelgue de Codex, tarda 1-2 minutos.
+- **Adoptado por Dueño** (2026-09-28): manual hasta tener DEV. Quedó en
+  `futuras mejoras/ciclo-automatico-de-trabajo.md`, `## Decisión de Dueño (2026-09-28)`.
+- **Abierto**: el consejo sugirió armar antes del 30/09 una planilla de
+  tiempo y cuota por nodo armado a mano, para medir el beneficio del ciclo
+  con números. Dueño todavía no dijo si la quiere.
 - **Aprendizaje**: con los 3 de acuerdo desde la ronda 1, el modo rápido no
   tiene un paso que fuerce a alguien a defender la otra opción (el modo
   completo sí). Para decisiones donde ya sospechamos la respuesta, conviene
