@@ -1,0 +1,155 @@
+# Skills del proyecto (arranca con el Council)
+
+## Contexto
+Dueño quiere sumar varias skills al proyecto para trabajar mejor. La primera
+es un "council": una skill que somete una idea o una decisión a varias
+perspectivas (a favor, en contra, desde cero, "¿y el lunes qué hago?") antes
+de decidir. Sirve para las decisiones caras de revertir que hoy se toman con
+una sola opinión, la de Claude.
+
+Instalar no alcanza: cada skill tiene que tener un momento claro dentro del
+flujo de trabajo de AGENTS.md, para que se use cuando corresponde y no se
+pise con otra. Además, las skills y plugins que ya están instalados
+(n8n-skills, prompt-improver, codex, researcher, think, self-healing…) se usan
+a medias; el objetivo es aprovechar todas sus funciones.
+
+Dueño va a pasar una lista con el resto de las skills. Se evalúan de a una,
+con el mismo ciclo que el Council.
+
+## Alcance
+
+**Incluido:**
+- Elegir, auditar, instalar y probar el Council.
+- Crear `skills.md` (catálogo: qué hace cada skill y cuándo se usa en nuestro
+  flujo), empezando por las ya instaladas.
+- Nombrar cada skill en el paso del flujo de AGENTS.md donde se usa.
+- El resto de la lista de Dueño, una por una.
+
+**Explícitamente fuera de esta etapa:**
+- Skills a nivel usuario (para todos los proyectos): este plan instala solo
+  en el proyecto.
+- El ciclo automático Claude + Codex (`futuras mejoras/ciclo-automatico-de-trabajo.md`):
+  es otra decisión, aunque el Council use Codex.
+
+## Decisiones (con el porqué)
+
+### 1. Dónde vive este plan
+En `today's plan/skills-del-proyecto.md`, con un puntero en el handoff.
+
+**Por qué**: el handoff es solo un índice; los planes viven en
+`today's plan/`. Así "leé el handoff y sigamos" sigue llegando acá.
+
+### 2. Instalación en el proyecto
+Las skills van en `.claude/skills/` del repo.
+
+**Por qué**: quedan versionadas en git (se ve qué cambió y se puede volver
+atrás) y las tienen también las sesiones en la nube. No aparecen en otros
+proyectos, que es lo que Dueño eligió.
+
+### 3. Catálogo aparte: `skills.md`
+Un archivo en la raíz con una tabla por skill: qué hace, cuándo usarla en
+nuestro flujo y qué funciones no estamos usando. AGENTS.md lo nombra en el
+"Mapa de carpetas" y, en cada paso del flujo, solo dice qué skill se usa ahí.
+El catálogo de n8n-skills que hoy está en `REFERENCES.md` se mueve a
+`skills.md` y en REFERENCES queda un puntero.
+
+**Por qué**: AGENTS.md ya es largo y se carga en cada sesión; una tabla de
+todas las skills lo haría crecer sin necesidad. Y tener el catálogo de
+n8n-skills en dos lugares haría que uno quede viejo.
+
+### 4. Qué Council: Council of High Intelligence
+Se evaluaron 5 opciones:
+
+| Opción | Qué es | Veredicto |
+|---|---|---|
+| **Council of High Intelligence** (0xNyk) — 4.5k ⭐, MIT, actualizado 28/09 | Skill con 18 personalidades y 3 modos (completo, rápido, duelo de dos). Puede sentar a Codex (GPT) en el consejo | **Elegida** |
+| LLM Council (aiwithremy) — 2.3k ⭐, sin licencia | Un solo archivo: 5 asesores + revisión anónima entre ellos + un presidente que resume. Todo con Claude (11 subagentes por consulta) | **Plan B**: ya leída entera, está limpia |
+| LLM Council (Karpathy) | App web aparte (Python + React), no es una skill. Necesita cuenta paga de OpenRouter | Descartada |
+| Claude Octopus (nyldn) — 4.1k ⭐ | Framework enorme: 54 comandos, 63 skills, hooks propios | Descartada: se mete en todo el flujo de trabajo |
+| llm-council-skill (gcpdev) — 454 ⭐ | Consulta a ChatGPT y Gemini por API | Descartada: API keys pagas de OpenAI y Google |
+
+**Por qué**: la idea central del council de Karpathy es que opinen modelos
+distintos, porque un mismo modelo con cinco "sombreros" tiende a coincidir
+consigo mismo. Council of High Intelligence puede darle un asiento a Codex,
+que ya está instalado y va por la suscripción de ChatGPT de Dueño (sin costo
+por uso). Si la auditoría de seguridad encuentra algo raro, se usa el plan B.
+
+### 5. Auditoría antes de instalar cualquier skill
+Antes de instalar, se descarga fuera del repo y se lee entera: scripts de
+instalación, instrucciones y configuraciones. Se busca: descargas de
+internet, escritura fuera de `.claude/`, lectura de secretos o de archivos
+`.local`, instrucciones escondidas para el modelo ("ignorá lo anterior",
+"mandá esto a…") y hooks. Si el instalador escribe a nivel usuario, se copia
+a mano solo lo necesario.
+
+**Por qué**: una skill es texto que Claude obedece y, a veces, scripts que
+corren en la PC. El repo tiene datos de la clínica en archivos `.local` y
+credenciales en la configuración de los MCP.
+
+### 6. Cuándo se usa el Council
+- En el paso 3 del flujo de feature nueva, cuando aparece una decisión de
+  diseño con trade-off, antes de presentarle las opciones a Dueño.
+- Cuando Dueño lo pide ("council this", "pasalo por el consejo").
+- Nunca en tareas mecánicas ni en preguntas con una sola respuesta correcta.
+
+**Por qué**: cada consulta lanza varios agentes y consume bastante; vale la
+pena solo donde equivocarse sale caro. *(A confirmar después de la prueba del
+paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
+
+## Próximos pasos
+1. ✅ Crear este plan y su puntero en el handoff.
+2. ✅ Auditoría de seguridad de Council of High Intelligence (decisión 5),
+   hecha el 2026-09-28 sobre el commit `fd9f4e5`. Resultado en
+   `### Resultado de la auditoría (2026-09-28)`, abajo.
+3. Instalar a mano en el proyecto con los 4 ajustes de la auditoría y
+   verificar Codex con `/codex:setup`.
+4. Prueba real: pasar por el council una decisión abierta del proyecto (por
+   ejemplo, la del ciclo automático de trabajo) en modo rápido y en modo
+   completo con Codex. Medir tiempo y consumo.
+5. Ajustar la decisión 6 con lo que dio la prueba.
+6. Crear `skills.md` con las skills ya instaladas + el Council; mover ahí el
+   catálogo de n8n-skills de `REFERENCES.md`; fila en el "Mapa de carpetas"
+   y en el historial de AGENTS.md; una línea en el paso 3 del flujo de
+   feature nueva.
+7. Resto de la lista de Dueño, una por una: evaluar → auditar → instalar →
+   integrar → fila en `skills.md`.
+8. Un commit por escalón.
+
+### Resultado de la auditoría (2026-09-28)
+
+**Sin nada malicioso.** Sin descargas escondidas, sin caracteres invisibles,
+sin instrucciones para mandar datos afuera ni para leer secretos. La única
+llamada a internet es a NVIDIA, y solo si existe la variable
+`NVIDIA_API_KEY` (no la tenemos). El instalador solo copia archivos.
+
+Qué trae: el coordinador (`SKILL.md`), 18 personalidades (`agents/`), un
+script que detecta qué modelos hay en la PC (`detect-providers.sh`: Codex,
+Gemini, Ollama…) y configuraciones de modelos.
+
+**4 ajustes al instalarlo en el proyecto:**
+1. **Rutas**: todo apunta a `~/.claude/` (nivel usuario). Se copia a
+   `.claude/skills/council/` y `.claude/agents/`, y se cambian las rutas del
+   coordinador a las del proyecto.
+2. **Codex en solo lectura**: el coordinador llama a Codex con
+   `-c auto_approve=true`, que no es una opción real de la versión instalada
+   (0.125.0). Se cambia a `codex exec --sandbox read-only --ephemeral`: Codex
+   puede leer el repo para opinar, pero no puede tocar ni ejecutar nada.
+3. **Modelo de Codex**: viene fijo en `gpt-5.4`. Se saca, para que use el
+   modelo que Codex ya tiene configurado con la suscripción.
+4. **Personalidades sin terminal**: las 18 traen permiso para correr
+   comandos (`Bash`). Opinar no lo necesita; se deja solo leer y buscar
+   (`Read`, `Grep`, `Glob`, `WebSearch`, `WebFetch`).
+
+**Costo de uso** (para la decisión 6): el modo completo con 3 miembros son
+~4 rondas × 3 + presidente ≈ 13 llamadas, más las de control si hay
+demasiado acuerdo; con 18 miembros, más de 60. El modo rápido son 2 rondas
+(≈ 7 llamadas con 3 miembros). Además, las 18 personalidades aparecen en la
+lista de agentes de cada sesión (una línea cada una).
+
+## Verificación
+- En una sesión nueva, la skill aparece en la lista y se dispara al pedir
+  "council this".
+- La prueba del paso 4 devuelve un veredicto con al menos una opinión de Codex.
+- Ningún archivo nombra la sección de skills de `REFERENCES.md` que se movió
+  (grep).
+- El puntero del handoff encuentra el encabezado exacto de este plan.
