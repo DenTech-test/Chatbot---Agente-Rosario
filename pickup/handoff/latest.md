@@ -20,10 +20,19 @@
 > E) cómo se integra "jev" (⚠️ confirmar qué es).
 > - Detalle: `today's plan/skills-del-proyecto.md`,
 >   `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)`. Arrancar por
->   la etapa A.
-> - Si no → volver al **orden de trabajo** de acá abajo: el siguiente es el
->   **paso 2, zona horaria** (solo falta la prueba de bloqueos después de las
->   21:00 y archivar el plan).
+>   la etapa A: **Dueño trae la lista** de la tanda. Si llega sin lista,
+>   pedírsela. Cada skill sigue la regla de `skills.md` (evaluar → auditar
+>   leyéndola entera fuera del repo → instalar solo la carpeta) y el
+>   criterio de Dueño: **se instala solo lo que tenga un beneficio real para
+>   este sistema**. Lo ya averiguado de Headroom está en `skills.md`,
+>   `## Candidatas para evaluar (paso 7 del plan)`.
+> - Pregunta pendiente: qué es "jev" (etapa E).
+> - Si Dueño no quiere seguir con skills → volver al **orden de trabajo** de
+>   acá abajo: el siguiente es el **paso 2, zona horaria** (solo falta la
+>   prueba de bloqueos después de las 21:00 y archivar el plan).
+> - Hay 4 archivos modificados sin commitear desde antes de la sesión del
+>   28/09 a la noche (prompts de Asesor y Stock, `control-de-stock.md`,
+>   `zona-horaria.md`): no se revisaron. Preguntarle a Dueño si se commitean.
 >
 > Desde esta sesión hay skills nuevas que se usan solas según el tema
 > (`n8n-error-handling`, `n8n-subworkflows`, `n8n-agents`,
