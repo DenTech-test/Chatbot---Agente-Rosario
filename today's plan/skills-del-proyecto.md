@@ -101,8 +101,12 @@ paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
 2. ✅ Auditoría de seguridad de Council of High Intelligence (decisión 5),
    hecha el 2026-09-28 sobre el commit `fd9f4e5`. Resultado en
    `### Resultado de la auditoría (2026-09-28)`, abajo.
-3. Instalar a mano en el proyecto con los 4 ajustes de la auditoría y
-   verificar Codex con `/codex:setup`.
+3. ✅ Instalado el 2026-09-28 con los 4 ajustes: `.claude/skills/council/`
+   (coordinador, `LICENSE`, script de detección, config de modelos) y las 18
+   personalidades en `.claude/agents/`. El script de detección encuentra 2
+   proveedores: Claude y Codex. Lo que apareció al probar Codex está en
+   `### Hallazgos al instalar (2026-09-28)`, abajo.
+   - 🟡 **Falta**: que Dueño cambie el modelo de Codex (ver hallazgo 1).
 4. Prueba real: pasar por el council una decisión abierta del proyecto (por
    ejemplo, la del ciclo automático de trabajo) en modo rápido y en modo
    completo con Codex. Medir tiempo y consumo.
@@ -145,6 +149,23 @@ Gemini, Ollama…) y configuraciones de modelos.
 demasiado acuerdo; con 18 miembros, más de 60. El modo rápido son 2 rondas
 (≈ 7 llamadas con 3 miembros). Además, las 18 personalidades aparecen en la
 lista de agentes de cada sesión (una línea cada una).
+
+### Hallazgos al instalar (2026-09-28)
+
+1. **El modelo configurado en Codex ya no anda.** `~/.codex/config.toml`
+   dice `model = "gpt-5.4"`, y con la suscripción de ChatGPT hoy responde
+   "The 'gpt-5.4' model is not supported when using Codex with a ChatGPT
+   account". Probados: `gpt-5.5` ✅; `gpt-5.6`, `gpt-5.6-codex` y
+   `gpt-5.5-codex` ❌. Esto rompe cualquier uso de Codex, no solo el
+   Council (también `/codex:rescue`). Arreglo: cambiar esa línea a
+   `model = "gpt-5.5"`. Es configuración de la PC, fuera del repo: la cambia
+   Dueño o la cambio yo con su OK. El Council no fija modelo (ajuste 3), así
+   que toma el cambio solo.
+2. **La "í" de "clínica" en la ruta del repo.** Codex no puede mandar la
+   ruta por su conexión rápida (websocket) y reintenta 5 veces antes de pasar
+   a la normal. Funciona igual, pero cada llamada tarda unos segundos más.
+   No se arregla desde acá (es un bug de Codex 0.125.0); se revisa si una
+   versión nueva lo corrige.
 
 ## Verificación
 - En una sesión nueva, la skill aparece en la lista y se dispara al pedir
