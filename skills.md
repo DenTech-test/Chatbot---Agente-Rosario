@@ -19,6 +19,7 @@ fila en este archivo → nombrarla en el paso de AGENTS.md donde se usa.
 | `n8n-binary-and-data` | Archivos, audio e imágenes: `$binary` vs `$json`, cómo no perder el archivo en el camino | Cuando se toque la entrada de audios o imágenes de WhatsApp | — |
 | `supabase` | Reglas de seguridad de Supabase (RLS, vistas, funciones `SECURITY DEFINER`, Storage) y cómo depurar errores | Antes de cualquier cambio de esquema, RLS, vista o función en la base, y al depurar un error de Supabase. Ver lo que no aplica, abajo | — |
 | `supabase-postgres-best-practices` | Buenas prácticas de Postgres: índices, tipos de columna, bloqueos, RLS, migraciones seguras | Antes de escribir SQL nuevo o cambiar tablas (migraciones de stock, historial de turnos, multi-clínica) | — |
+| `claude-automation-recommender` (plugin oficial "Claude Code Setup" de Anthropic) | Mira el proyecto y recomienda qué sumarle a Claude Code: skills, hooks, MCP, subagentes, plugins. Solo lectura: no crea ni cambia archivos | Al buscar skills nuevas (paso 7 del plan de skills), antes de evaluar una tanda: sus recomendaciones son **candidatas**, no instalaciones. Cada una pasa por la regla de arriba (auditar, solo carpetas, sin hooks ni MCP propios) | No se corrió todavía sobre el proyecto |
 | `council` (Council of High Intelligence) | Somete una decisión a varias "personalidades" (18 disponibles, en `.claude/agents/council-*.md`), una de ellas puede ser Codex (GPT-5.5), y un presidente resume el veredicto | Paso 3 del flujo de feature nueva, cuando hay una decisión con trade-off, **antes** de presentarle las opciones a Dueño. También cuando Dueño dice "council this" o "pasalo por el consejo". Nunca en tareas mecánicas ni en preguntas con una sola respuesta. **Qué modo**: `--quick` para decisiones medianas; `--duo` si ya sospechamos la respuesta y queremos que alguien la ataque; 3 miembros sin `--quick` (`--triad <tema>` o `--members`) para decisiones caras de revertir; `--full` nunca. El porqué, en la decisión 6 del plan | Deliberación completa con 3 miembros y `--duo` (solo se probó `--quick`) |
 
 **Origen** (instaladas el 2026-09-28, después de leerlas enteras): las 4 de
@@ -27,6 +28,9 @@ las 2 de Supabase, del plugin oficial `supabase` 0.1.15 (MIT). Se copiaron
 **solo las carpetas de las skills**: el plugin de n8n trae hooks y un segundo
 MCP de n8n alojado en internet, y el de Supabase trae su propio MCP llamado
 `supabase` (el mismo nombre que el nuestro). Nada de eso se instaló.
+`claude-automation-recommender` sale del plugin oficial `claude-code-setup`
+1.0.0 (repo `anthropics/claude-plugins-official`, commit `fbe07fb`, Apache
+2.0), instalada el 2026-09-28: el plugin trae solo esa skill, sin hooks ni MCP.
 
 ### Lo que no se aplica de estas skills (manda el proyecto)
 
@@ -86,9 +90,23 @@ en el paso 3 del flujo de debugging.
 
 | Skill | Por qué interesa | Estado |
 |---|---|---|
-| Resto de la lista de Dueño | — | Pendiente de que Dueño la pase |
+| Tanda de seguridad y consumo de tokens | Dueño la va a traer en otra conversación | Pendiente. Entra acá **Headroom** (de la primera lista de Dueño, 2026-09-28): no es una skill sino un programa que se pone en el medio entre Claude Code y Anthropic y comprime lo que se manda. Ya se sabe: ve todo el tráfico, manda datos de uso anónimos si no se apaga (`HEADROOM_BEACON=off`) y son ~2500 archivos de Python y Rust |
 | Actualizar el plugin `n8n-mcp-skills` (1.7.0 → 1.35.0) | Las 7 skills de n8n a nivel usuario están viejas; la versión nueva trae más contenido (por ejemplo, `NODE_FAMILY_GOTCHAS.md`, que las skills nuevas citan) | No actualizar el plugin entero: sumaría hooks y el MCP alojado. Si se hace, copiar solo las carpetas, como con las 4 de arriba |
 
 Descartadas: `n8n-code-tool` (no usamos el nodo Custom Code Tool),
 `n8n-multi-instance` (hoy hay una sola instancia; revisar cuando exista DEV),
 `n8n-self-hosting` (es sobre operar el servidor, no sobre armar flujos).
+
+Descartadas de la lista de Dueño (2026-09-28; criterio de Dueño: se instala
+solo lo que tenga un beneficio real para este sistema, no por sumar skills):
+- `claude-mem` (thedotmack): memoria automática entre sesiones. Guarda todo lo
+  que Claude lee y hace (incluidos resultados de Supabase con datos de
+  pacientes y `config/datos-clinica.local.md`) en una base fuera del repo,
+  donde el hook de pre-commit no llega; manda datos de uso a PostHog si no se
+  apaga; son 6 hooks en cada acción, un programa en segundo plano y ~3 MB de
+  código comprimido que no se puede leer entero; gasta llamadas extra a
+  Claude para resumir. Lo que hace ya lo cubren la memoria y el handoff.
+- `task-observer` (rebelytics): anota qué mejorar de las skills mientras se
+  trabaja, con revisión semanal. Está limpia, pero se carga en cada sesión
+  (~730 líneas, unos 10 mil tokens, más comandos al arrancar) y se superpone
+  con `self-healing` y las notas de feedback de la memoria.

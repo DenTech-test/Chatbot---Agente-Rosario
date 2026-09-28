@@ -146,7 +146,17 @@ en decisiones medianas y no solo en las grandes.
      que el nuestro). Qué partes no aplican (escritura por MCP, CLI de
      Supabase, renombrar workflows): `skills.md`,
      `### Lo que no se aplica de estas skills (manda el proyecto)`.
-   - **👉 Próximo (retomar acá):** Dueño pasa su lista de skills.
+   - ✅ 2026-09-28, primera lista de Dueño (4): **Claude Code Setup**
+     instalada (`.claude/skills/claude-automation-recommender/`, oficial de
+     Anthropic, solo lectura, leída entera); **claude-mem** y **Task
+     Observer** descartadas; **Headroom** pasa a la tanda de consumo. Motivos
+     en `skills.md`, al final de `## Candidatas para evaluar (paso 7 del plan)`.
+     Criterio de Dueño desde acá: se instala solo lo que tenga un beneficio
+     real para este sistema.
+   - **👉 Próximo (retomar acá):** la tanda de skills de seguridad y consumo
+     de tokens, que Dueño trae en otra conversación (incluye Headroom). Antes
+     de evaluarla, se puede correr `claude-automation-recommender` sobre el
+     proyecto para sumar candidatas.
 8. Un commit por escalón.
 
 ### Resultado de la auditoría (2026-09-28)

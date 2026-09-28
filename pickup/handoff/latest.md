@@ -11,18 +11,20 @@
 > agente desde acá.
 >
 > **▶️ PRÓXIMA CONVERSACIÓN (actualizado al cierre del 2026-09-28):**
-> "Skills del proyecto" quedó al día: pasos 5 y 6 hechos, y en el 7 ya hay
-> 6 skills auditadas e instaladas en `.claude/skills/` (4 de n8n + 2 de
-> Supabase). Solo falta que Dueño pase **su lista de skills**.
-> - Si Dueño trae la lista → seguir con el paso 7 del plan (bloque
->   "Skills del proyecto (abierto 2026-09-28)" más abajo).
+> "Skills del proyecto" quedó al día: la primera lista de Dueño (4) ya se
+> evaluó el 28/09 (1 instalada, 2 descartadas, Headroom a la tanda de
+> consumo). Lo que sigue de skills es **la tanda de seguridad y consumo de
+> tokens**, que Dueño trae en otra conversación.
+> - Si Dueño trae esa tanda → paso 7 del plan (bloque "Skills del proyecto
+>   (abierto 2026-09-28)" más abajo).
 > - Si no → volver al **orden de trabajo** de acá abajo: el siguiente es el
 >   **paso 2, zona horaria** (solo falta la prueba de bloqueos después de las
 >   21:00 y archivar el plan).
 >
 > Desde esta sesión hay skills nuevas que se usan solas según el tema
 > (`n8n-error-handling`, `n8n-subworkflows`, `n8n-agents`,
-> `n8n-binary-and-data`, `supabase`, `supabase-postgres-best-practices`).
+> `n8n-binary-and-data`, `supabase`, `supabase-postgres-best-practices`,
+> `claude-automation-recommender`).
 > **Antes de seguir una de estas skills, leer en `skills.md` la sección
 > `### Lo que no se aplica de estas skills (manda el proyecto)`**: están
 > escritas para editar n8n con el MCP, y acá el MCP es de solo lectura y se
@@ -89,7 +91,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **Por dónde seguir:** pasos 5 y 6 ✅ (28/09: modos del consejo en la decisión 6; `skills.md` creado). Paso 7 en curso: 6 skills auditadas e instaladas el 28/09 (4 de n8n + 2 de Supabase, sin sus hooks ni MCP). Falta que Dueño pase su lista | `today's plan/skills-del-proyecto.md`, `## Próximos pasos` (buscar "👉 Próximo"); qué no aplica de las skills nuevas en `skills.md`, `### Lo que no se aplica de estas skills (manda el proyecto)` | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
+> | **Por dónde seguir:** pasos 5 y 6 ✅ (28/09: modos del consejo en la decisión 6; `skills.md` creado). Paso 7 en curso: 7 skills auditadas e instaladas el 28/09 (4 de n8n + 2 de Supabase, sin sus hooks ni MCP, + Claude Code Setup de la lista de Dueño); claude-mem y Task Observer descartadas. Falta la tanda de seguridad y consumo (con Headroom), en otra conversación | `today's plan/skills-del-proyecto.md`, `## Próximos pasos` (buscar "👉 Próximo"); qué no aplica de las skills nuevas en `skills.md`, `### Lo que no se aplica de estas skills (manda el proyecto)` | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
 > | Pregunta abierta para Dueño: ¿arma la planilla de tiempo y cuota por nodo que sugirió el consejo? | `today's plan/skills-del-proyecto.md`, `### Prueba real del consejo (2026-09-28)` | — | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
 >
 > **Forma de trabajo — DECIDIDO (2026-09-28): manual hasta tener DEV.**
