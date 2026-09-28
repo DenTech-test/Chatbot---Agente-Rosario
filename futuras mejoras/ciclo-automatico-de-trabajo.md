@@ -11,6 +11,26 @@
 > `ciclo-automatico-de-trabajo-proceso.md`, al lado de este archivo. No hace
 > falta leerlo para decidir.
 
+## Decisión de Dueño (2026-09-28)
+
+**Se sigue en modo manual hasta que exista el entorno DEV**
+(`estrategia-entornos-dev-prod.md`). Recién ahí se hace E1 a E3, con el
+piloto sobre DEV y nunca escribiendo en PROD.
+
+**Por qué**: a 17 días del pase a producción (~15/10), armar el ciclo cae en
+la semana más cargada, el beneficio todavía es una estimación, y Codex
+escribiría sobre la única instancia, que va a atender pacientes reales. Lo
+evaluó el consejo (3 de 3 a favor de esperar); el veredicto completo está en
+`today's plan/skills-del-proyecto.md`, `### Prueba real del consejo (2026-09-28)`.
+
+**Ideas del consejo para cuando se retome:**
+- Medir desde ahora tiempo y cuota por nodo armado a mano, para comparar
+  contra el piloto con números y no con estimaciones.
+- Evaluar un camino intermedio: Codex arma el cambio y Dueño lo revisa y lo
+  aplica a mano (sin permiso de escritura).
+- Si DEV se sigue postergando después del 15/10, replantear dónde se hace el
+  piloto.
+
 ## La idea en una frase
 
 Hoy Claude planifica y explica, y Dueño arma cada nodo a mano en n8n, prueba
