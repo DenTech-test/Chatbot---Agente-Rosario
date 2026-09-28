@@ -315,14 +315,16 @@ Run all members **IN PARALLEL**. Each member sees ONLY the problem statement (bl
 2. Extract the **Identity**, **Grounding Protocol**, and relevant **Output Format** sections (trimmed — skip Analytical Method, What You See/Miss, When Deliberating)
 3. Build the full prompt with identity inlined. **Never inline the prompt directly into the command string** — problem text containing `"`, `` ` ``, or `$(…)` would break the shell or inject commands. Write it through a quoted heredoc first:
 ```bash
+cd "$(mktemp -d)"   # this repo's path has a non-ASCII char ("í") that slows Codex (websocket header error)
 PROMPT_FILE="$(mktemp)"
 cat > "$PROMPT_FILE" <<'COUNCIL_PROMPT_EOF'
 {full prompt}
 COUNCIL_PROMPT_EOF
-codex exec --sandbox read-only --ephemeral --skip-git-repo-check "$(cat "$PROMPT_FILE")" 2>/dev/null
+codex exec --sandbox read-only --ephemeral --skip-git-repo-check "$(cat "$PROMPT_FILE")" < /dev/null 2>/dev/null
 rm -f "$PROMPT_FILE"
 ```
-4. Capture stdout as the member's output. Timeout: 60 seconds.
+   `< /dev/null` is required: without it Codex waits for more input on stdin and hangs until timeout. Members only reason over the inlined prompt, so running outside the repo loses nothing.
+4. Capture stdout as the member's output. Timeout: 120 seconds (Round 1 took ~12 s in testing).
 
 **For `gemini_cli` (Google)** — run via Bash tool:
 1. Read and extract identity sections (same as codex_exec above)

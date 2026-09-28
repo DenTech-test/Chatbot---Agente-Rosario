@@ -106,7 +106,8 @@ paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
    personalidades en `.claude/agents/`. El script de detección encuentra 2
    proveedores: Claude y Codex. Lo que apareció al probar Codex está en
    `### Hallazgos al instalar (2026-09-28)`, abajo.
-   - 🟡 **Falta**: que Dueño cambie el modelo de Codex (ver hallazgo 1).
+   - ✅ Modelo de Codex cambiado a `gpt-5.5` (hallazgo 4).
+   - ✅ Prueba en modo rápido hecha (ver `### Prueba real del consejo (2026-09-28)`).
 4. Prueba real: pasar por el council una decisión abierta del proyecto (por
    ejemplo, la del ciclo automático de trabajo) en modo rápido y en modo
    completo con Codex. Medir tiempo y consumo.
@@ -165,7 +166,33 @@ lista de agentes de cada sesión (una línea cada una).
    ruta por su conexión rápida (websocket) y reintenta 5 veces antes de pasar
    a la normal. Funciona igual, pero cada llamada tarda unos segundos más.
    No se arregla desde acá (es un bug de Codex 0.125.0); se revisa si una
-   versión nueva lo corrige.
+   versión nueva lo corrige. En el consejo se evita corriendo Codex desde una
+   carpeta temporal (los miembros no necesitan el repo: reciben todo en el
+   texto).
+3. **Codex se colgaba esperando entrada.** Llamado desde Claude Code,
+   `codex exec` se queda esperando más texto por la entrada estándar y no
+   termina nunca (2 intentos de 4 y 3 minutos). Con `< /dev/null` responde
+   en ~12 segundos. Corregido en el coordinador del consejo.
+4. **Modelo de Codex**: cambiado a `gpt-5.5` en `~/.codex/config.toml` el
+   2026-09-28, con el OK de Dueño.
+
+### Prueba real del consejo (2026-09-28)
+
+Decisión probada: adoptar ya el ciclo automático o esperar al pase a
+producción. Modo rápido, terna `shipping`: Torvalds (vía Codex, GPT-5.5),
+Musashi (peso 1.5×, porque la pregunta es de momento) y Feynman (Claude
+Sonnet). Presidente: Claude Opus.
+
+- **Resultado**: los 3 votaron "manual hasta producción" con confianza alta
+  (3.5 de 3.5). Veredicto completo en la respuesta de esa sesión; si Dueño lo
+  adopta, se pasa a `futuras mejoras/ciclo-automatico-de-trabajo.md`.
+- **Costo**: 6 llamadas de miembros (2 de Codex, 4 de Sonnet de ~15 mil
+  tokens cada una) + 1 del presidente. Sin contar los reintentos por el
+  cuelgue de Codex, tarda 1-2 minutos.
+- **Aprendizaje**: con los 3 de acuerdo desde la ronda 1, el modo rápido no
+  tiene un paso que fuerce a alguien a defender la otra opción (el modo
+  completo sí). Para decisiones donde ya sospechamos la respuesta, conviene
+  el modo completo o el duelo (`--duo`).
 
 ## Verificación
 - En una sesión nueva, la skill aparece en la lista y se dispara al pedir
