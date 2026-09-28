@@ -75,45 +75,10 @@ llamada (batch) en vez de una llamada por cambio. La operación
 Ver detalle en el README del repo si esto se retoma más adelante — hoy no
 aplica porque la escritura está bloqueada por `DISABLED_TOOLS`.
 
-### Skills de `n8n-skills` relevantes al proyecto
+### Skills de n8n
 
-Repo hermano del mismo autor: https://github.com/czlonkowski/n8n-skills —
-skills de Claude Code que enseñan a usar bien las herramientas de
-`n8n-mcp`. El detalle completo de cada una vive en
-`~/.claude/skills/<nombre>/SKILL.md`, acá solo el catálogo de cuáles
-aplican y para qué:
-
-- `n8n-mcp-tools-expert` — qué herramienta de `n8n-mcp` usar para cada
-  tarea, formato correcto de `nodeType`, perfiles de validación.
-- `n8n-workflow-patterns` — los 5 patrones arquitectónicos probados
-  (webhook, API HTTP, base de datos, AI, tareas programadas).
-- `n8n-node-configuration` — qué campos son obligatorios según la operación
-  elegida de cada nodo.
-- `n8n-validation-expert` — cómo interpretar errores/warnings de
-  `validate_node`/`validate_workflow`, y cuáles son falsos positivos.
-- `n8n-expression-syntax` — sintaxis correcta de `{{ }}`, incluyendo el
-  gotcha de que los datos del webhook viven bajo `$json.body`.
-- `n8n-code-javascript` / `n8n-code-python` — patrones correctos para los
-  nodos Code (JS es la opción por defecto en el 95% de los casos).
-- `n8n-error-handling` — cómo hacer que los fallos sean ruidosos y
-  recuperables (salidas de error por nodo, `retryOnFail`, mapeo de
-  respuestas 4xx/5xx). Relevante para este proyecto: reduce el riesgo de
-  fallos silenciosos como los que causaron el burst de ejecuciones de hoy.
-- `n8n-binary-data` — manejo de archivos/audio/imágenes (`$binary` vs
-  `$json`). Relevante directo: la causa raíz del bug de `Descarga Audio`
-  (URL hardcodeada en vez de usar el dato del item) es justo este tipo de
-  error.
-- `n8n-sub-workflows` — diseño de sub-workflows reutilizables. El proyecto
-  ya usa el patrón de sub-agentes separados (ver "Examples of good work"
-  arriba), esta skill lo refuerza.
-- `n8n-ai-agents` — diseño correcto de nodos `@n8n/n8n-nodes-langchain.*`
-  (el "Cerebro del agente" del proyecto es uno de estos).
-
-Descartadas por ahora (no aplican al setup actual): `n8n-code-tool`
-(solo si se usa el nodo Custom Code Tool, no es el caso hoy),
-`n8n-multi-instance` (Dueño tiene una sola instancia de n8n),
-`n8n-self-hosting` (es sobre desplegar/operar n8n en un servidor propio, no
-sobre construir workflows).
+El catálogo de skills (las de `n8n-skills` y todas las demás) vive en
+`skills.md`, en la raíz del proyecto.
 
 ## Esquemas de servicios externos
 

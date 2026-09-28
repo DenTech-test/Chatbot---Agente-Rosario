@@ -118,7 +118,8 @@ del flujo real) donde no hace falta.
    armar la lista de nodos/parámetros — eso lo resuelve Claude. Pero dentro de
    ese trabajo van a aparecer decisiones de diseño que no tienen una respuesta
    técnicamente superior, sino un trade-off que depende de qué priorice Dueño
-   para ese caso puntual.
+   para ese caso puntual. Antes de presentarle ese trade-off, pasarlo por el
+   consejo (skill `council`; qué modo usar, en `skills.md`).
    - **Decidir sin preguntar** cuando hay una opción objetivamente mejor (más
      correcta, más segura, evita un bug conocido, es la práctica estándar sin
      contrapartida real).
@@ -274,7 +275,8 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `estrategia-entornos-dev-prod.md` | Modelo de entornos DEV/PROD (dos instancias de n8n, promoción por "swap"), con el setup inicial, el ciclo de trabajo diario y el procedimiento de promoción | Antes de tocar n8n si hay una instancia DEV activa, y al promover cambios a PROD |
 | `resultados esperados/Acciones esperadas del agente.md` | Registro vivo (tabla con estado ✅/⬜) de qué acciones/herramientas debe tener el "cerebro del agente" (agendar/cambiar/cancelar turno, consultar disponibilidad, derivar a humano, etc.). Transversal — no se archiva junto con un flujo puntual | Antes de diseñar o construir una herramienta nueva del AI Agent, y para actualizar el estado cuando una queda probada en n8n |
 | `resultados esperados/Comportamiento esperado del bot.md` | Recorrido paso a paso del "debería ser" completo del bot: lado cliente, lado dentista, renegociación de turnos (tercer cerebro) y una sección transversal. **Sin estados** (no ✅/⬜) — es la foto de lo que el bot tiene que ser, no un registro de progreso. Complementa a `Acciones esperadas del agente.md` (ese es inventario de tools con estado; este es comportamiento end-to-end por rol) | Antes de probar una acción/feature (para saber qué comportamientos NO deberían romperse), después de probarla (verificar que sigan cumpliéndose), y al diseñar una feature nueva (que no contradiga lo listado) |
-| `REFERENCES.md` | Patrones útiles, sub-agentes, esquemas de servicios externos (WhatsApp/Supabase/Google Calendar), uso de Context7 para docs de n8n, uso del MCP `n8n-mcp` en modo lectura (incluye `n8n_executions`) y catálogo de skills de `n8n-skills` relevantes | Tarea sobre convenciones, patrones o formatos de servicios externos a reutilizar; también antes de usar herramientas de gestión del MCP de n8n (ejecuciones, workflows) |
+| `REFERENCES.md` | Patrones útiles, sub-agentes, esquemas de servicios externos (WhatsApp/Supabase/Google Calendar), uso de Context7 para docs de n8n, uso del MCP `n8n-mcp` en modo lectura (incluye `n8n_executions`) | Tarea sobre convenciones, patrones o formatos de servicios externos a reutilizar; también antes de usar herramientas de gestión del MCP de n8n (ejecuciones, workflows) |
+| `skills.md` | Catálogo de skills: qué hace cada una, en qué paso de nuestro flujo se usa, qué funciones no aprovechamos y cuáles están por evaluar. Las skills del proyecto viven en `.claude/skills/` (y las personalidades del consejo en `.claude/agents/`) | Antes de usar una skill por primera vez en una tarea, y al sumar una nueva (tiene la regla para hacerlo) |
 | `inspiración flujos/` | Imágenes de referencia visual (capturas de flujos vistos en internet/YouTube) que podrían servir para este proyecto — disposición de nodos, conexiones entre flujos, etc. Complementa a `REFERENCES.md` (esa es texto/patrones, esta es referencia visual) | Antes de diseñar o modificar el flujo n8n activo, como fuente de ideas de estructura |
 | `flows/<nombre-del-flujo>/` | El workflow n8n exportado de cada flujo **activo** (puede haber más de uno en paralelo, ver "Documentación de workflows" abajo) | Tarea sobre el flujo n8n en el que se está trabajando |
 | `prompt de agentes/<nombre-del-agente>/prompt-<nombre-del-agente>.md` | Copia de referencia del `systemMessage`/prompt real cargado en el nodo `AI Agent` de ese agente (ej. `cerebro/prompt-cerebro.md` para "Cerebro del agente", `asesor de dentista/prompt-asesor-dentista.md` para "Asesor Dentista"), con un encabezado de metadata (qué es, cuándo se actualiza, variables) antes del texto del prompt en sí | Antes de modificar el `systemMessage` de un agente en n8n (para no perder de vista qué decía antes) y después de modificarlo (para que la copia no quede desactualizada) |
@@ -468,4 +470,5 @@ para ver el mapa completo de proyectos conectados.
 
 ## Historial de cambios
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
+- 2026-09-28: `skills.md` (catálogo de skills) en la raíz; el catálogo de n8n-skills salió de `REFERENCES.md`. El paso 3 del flujo de feature nueva nombra el consejo (`council`).
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.

@@ -77,7 +77,7 @@ Fuente:
 - `estrategia-entornos-dev-prod.md` §6 → "Tablas de estado: una prueba puede
   dejar una fila `pendiente` que secuestre un mensaje… es el bug de
   `fix-enrutamiento-renegociacion.md`".
-- Skill `n8n-error-handling` (catálogo en `REFERENCES.md`) → salidas de error por
+- Skill `n8n-error-handling` (catálogo en `skills.md`; hoy no instalada) → salidas de error por
   nodo / `continueRegularOutput` para fallos ruidosos pero recuperables.
 
 ### 5. El retest depende de `fix-enrutamiento-renegociacion.md` y de liberar el 1/09

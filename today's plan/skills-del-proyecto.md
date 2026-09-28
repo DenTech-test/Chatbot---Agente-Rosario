@@ -93,8 +93,23 @@ credenciales en la configuración de los MCP.
 - Nunca en tareas mecánicas ni en preguntas con una sola respuesta correcta.
 
 **Por qué**: cada consulta lanza varios agentes y consume bastante; vale la
-pena solo donde equivocarse sale caro. *(A confirmar después de la prueba del
-paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
+pena solo donde equivocarse sale caro.
+
+**Qué modo usar (ajustado el 2026-09-28, después de la prueba real):**
+
+| Situación | Modo | Costo aproximado |
+|---|---|---|
+| Decisión mediana, sin una respuesta que ya sospechemos | Rápido (`--quick`), 3 miembros | ~7 llamadas, 1-2 minutos |
+| Ya sospechamos la respuesta y queremos que alguien la ataque | Duelo (`--duo`), 2 miembros opuestos | Pocas llamadas, varias rondas de ida y vuelta |
+| Decisión cara de revertir (arquitectura, pase a producción, algo que toca a todas las clínicas) | Deliberación con 3 miembros (sin `--quick`; con `--triad <tema>` o `--members`) | ~13 llamadas |
+| — | `--full` (los 18) | No se usa: más de 60 llamadas |
+
+**Por qué**: en la prueba, los 3 miembros del modo rápido coincidieron
+desde la primera ronda y no hubo nadie obligado a defender la otra opción;
+el rápido no tiene ese paso y la deliberación completa y el duelo sí. Por
+eso, si ya sospechamos la respuesta, el rápido solo confirma lo que
+pensábamos. El rápido resultó liviano (1-2 minutos), así que puede usarse
+en decisiones medianas y no solo en las grandes.
 
 ## Próximos pasos
 1. ✅ Crear este plan y su puntero en el handoff.
@@ -112,16 +127,17 @@ paso 4: si el modo rápido es liviano, se puede usar más seguido.)*
    automático: funcionó con Codex; Dueño adoptó el veredicto (manual hasta
    tener DEV). El modo completo no se probó todavía: se prueba la próxima
    vez que haya una decisión grande, no hace falta forzarla.
-5. **👉 Próximo (retomar acá):** ajustar la decisión 6 con lo aprendido
-   (modo rápido para decisiones medianas; modo completo o `--duo` cuando ya
-   sospechamos la respuesta, porque el rápido no obliga a nadie a defender
-   la otra opción) y seguir con el paso 6.
-6. Crear `skills.md` con las skills ya instaladas + el Council; mover ahí el
-   catálogo de n8n-skills de `REFERENCES.md`; fila en el "Mapa de carpetas"
-   y en el historial de AGENTS.md; una línea en el paso 3 del flujo de
-   feature nueva.
-7. Resto de la lista de Dueño, una por una: evaluar → auditar → instalar →
-   integrar → fila en `skills.md`.
+5. ✅ Decisión 6 ajustada (2026-09-28): tabla de qué modo usar en cada caso.
+6. ✅ `skills.md` creado (2026-09-28); el catálogo de n8n-skills salió de
+   `REFERENCES.md` (queda un puntero); fila en el "Mapa de carpetas", en el
+   historial y una línea en el paso 3 del flujo de feature nueva de
+   AGENTS.md. **Hallazgo**: el catálogo viejo daba por instaladas 4 skills
+   de n8n que no están (`n8n-error-handling`, `n8n-sub-workflows`,
+   `n8n-ai-agents`, `n8n-binary-data`): el plugin 1.7.0 trae solo 7. Quedaron
+   como candidatas en `skills.md`, `## Candidatas para evaluar (paso 7 del plan)`.
+7. **👉 Próximo (retomar acá):** Dueño pasa su lista de skills. Se evalúan
+   de a una, junto con las candidatas de `skills.md`: evaluar → auditar →
+   instalar → integrar → fila en `skills.md`.
 8. Un commit por escalón.
 
 ### Resultado de la auditoría (2026-09-28)
