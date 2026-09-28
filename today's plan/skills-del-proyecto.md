@@ -135,9 +135,18 @@ en decisiones medianas y no solo en las grandes.
    de n8n que no están (`n8n-error-handling`, `n8n-sub-workflows`,
    `n8n-ai-agents`, `n8n-binary-data`): el plugin 1.7.0 trae solo 7. Quedaron
    como candidatas en `skills.md`, `## Candidatas para evaluar (paso 7 del plan)`.
-7. **👉 Próximo (retomar acá):** Dueño pasa su lista de skills. Se evalúan
-   de a una, junto con las candidatas de `skills.md`: evaluar → auditar →
-   instalar → integrar → fila en `skills.md`.
+7. Resto de las skills, de a una: evaluar → auditar → instalar → integrar →
+   fila en `skills.md`.
+   - ✅ 2026-09-28: `n8n-error-handling`, `n8n-subworkflows`, `n8n-agents`,
+     `n8n-binary-and-data` (repo del autor, commit `19cd793`) y `supabase` +
+     `supabase-postgres-best-practices` (plugin oficial 0.1.15), leídas
+     enteras y copiadas a `.claude/skills/`. Sin nada malicioso. **No** se
+     instalaron los hooks ni los MCP que traen los dos plugins (el de n8n
+     suma un MCP alojado en internet; el de Supabase, uno con el mismo nombre
+     que el nuestro). Qué partes no aplican (escritura por MCP, CLI de
+     Supabase, renombrar workflows): `skills.md`,
+     `### Lo que no se aplica de estas skills (manda el proyecto)`.
+   - **👉 Próximo (retomar acá):** Dueño pasa su lista de skills.
 8. Un commit por escalón.
 
 ### Resultado de la auditoría (2026-09-28)

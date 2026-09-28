@@ -13,7 +13,45 @@ fila en este archivo → nombrarla en el paso de AGENTS.md donde se usa.
 
 | Skill | Qué hace | Cuándo se usa en nuestro flujo | Qué no usamos todavía |
 |---|---|---|---|
+| `n8n-error-handling` | Cómo hacer que un fallo en n8n avise en vez de quedar en silencio: salida de error por nodo (son 2 pasos: `onError` + cablear la salida), `retryOnFail`, workflow de errores con Error Trigger | Paso 3 del flujo de feature nueva y del de debugging, siempre que un nodo pueda fallar. Es el tema del patrón "error no capturado tira la respuesta" y de que los cron no avisan si fallan (hallazgo 12 de la auditoría final) | — |
+| `n8n-subworkflows` | Diseño de sub-workflows como funciones: entradas tipadas ("Define Below"), qué devuelven, `mode` each/all, buscar antes de construir | Paso 3, cada vez que se crea o cambia un sub-workflow o una tool `toolWorkflow` (el sistema entero son sub-workflows) | — |
+| `n8n-agents` | Diseño de nodos de IA: qué nodo usar, herramientas, `$fromAI`, prompt de sistema vs descripción de la tool, memoria, salida estructurada | Paso 3, y antes de tocar el prompt o las tools de Cerebro, Asesor, Stock o Renegociación | — |
+| `n8n-binary-and-data` | Archivos, audio e imágenes: `$binary` vs `$json`, cómo no perder el archivo en el camino | Cuando se toque la entrada de audios o imágenes de WhatsApp | — |
+| `supabase` | Reglas de seguridad de Supabase (RLS, vistas, funciones `SECURITY DEFINER`, Storage) y cómo depurar errores | Antes de cualquier cambio de esquema, RLS, vista o función en la base, y al depurar un error de Supabase. Ver lo que no aplica, abajo | — |
+| `supabase-postgres-best-practices` | Buenas prácticas de Postgres: índices, tipos de columna, bloqueos, RLS, migraciones seguras | Antes de escribir SQL nuevo o cambiar tablas (migraciones de stock, historial de turnos, multi-clínica) | — |
 | `council` (Council of High Intelligence) | Somete una decisión a varias "personalidades" (18 disponibles, en `.claude/agents/council-*.md`), una de ellas puede ser Codex (GPT-5.5), y un presidente resume el veredicto | Paso 3 del flujo de feature nueva, cuando hay una decisión con trade-off, **antes** de presentarle las opciones a Dueño. También cuando Dueño dice "council this" o "pasalo por el consejo". Nunca en tareas mecánicas ni en preguntas con una sola respuesta. **Qué modo**: `--quick` para decisiones medianas; `--duo` si ya sospechamos la respuesta y queremos que alguien la ataque; 3 miembros sin `--quick` (`--triad <tema>` o `--members`) para decisiones caras de revertir; `--full` nunca. El porqué, en la decisión 6 del plan | Deliberación completa con 3 miembros y `--duo` (solo se probó `--quick`) |
+
+**Origen** (instaladas el 2026-09-28, después de leerlas enteras): las 4 de
+n8n salen del repo `czlonkowski/n8n-skills` (commit `19cd793`, licencia MIT);
+las 2 de Supabase, del plugin oficial `supabase` 0.1.15 (MIT). Se copiaron
+**solo las carpetas de las skills**: el plugin de n8n trae hooks y un segundo
+MCP de n8n alojado en internet, y el de Supabase trae su propio MCP llamado
+`supabase` (el mismo nombre que el nuestro). Nada de eso se instaló.
+
+### Lo que no se aplica de estas skills (manda el proyecto)
+
+Estas skills están escritas para alguien que arma los flujos con el MCP. En
+este proyecto el MCP de n8n es de **solo lectura** y Dueño arma todo a mano en
+la UI (modo profesor), algo que el consejo confirmó el 2026-09-28 ("manual
+hasta tener DEV"). Por eso:
+
+- Cuando una skill de n8n dice "hacelo con `n8n_update_partial_workflow`",
+  `addConnection`, `n8n_create_workflow`, `n8n_test_workflow` o
+  `n8n_autofix_workflow`, se toma **el qué** (qué campo, qué conexión) y se
+  le explica a Dueño cómo hacerlo en la UI. Esas herramientas están
+  bloqueadas igual.
+- No se renombran workflows con los prefijos que sugiere `n8n-subworkflows`
+  (`Subworkflow:`, `Tool:`): los nombres actuales son los de la documentación
+  de `nodos/`.
+- `n8n-agents` recomienda poner las instrucciones de cada tool en su
+  descripción y no en el prompt. Nuestros prompts tienen su propia estructura
+  (contenido fijo + pipelines numerados): si una recomendación choca con
+  esa estructura, se le pregunta a Dueño antes de mover nada.
+- `supabase`: no se crea ni se cambia `.mcp.json` (su paso de "si falta,
+  crealo apuntando al servidor alojado" no aplica); no usamos la CLI de
+  Supabase ni base local; los cambios de esquema en la base real siguen
+  necesitando el OK de Dueño. Su paso de "mandar feedback" abre un issue
+  público en GitHub: nunca con datos de la clínica.
 
 ## Instaladas a nivel usuario (sirven en todos los proyectos)
 
@@ -48,12 +86,8 @@ en el paso 3 del flujo de debugging.
 
 | Skill | Por qué interesa | Estado |
 |---|---|---|
-| `n8n-error-handling` | Hacer que los fallos sean ruidosos y recuperables (salidas de error, `retryOnFail`). Justo el patrón de "error no capturado tira la respuesta" | **No instalada**: el catálogo viejo de `REFERENCES.md` la daba por instalada, pero el plugin 1.7.0 no la trae. Confirmar si existe en el repo del autor |
-| `n8n-sub-workflows` | Diseño de sub-workflows reutilizables (el sistema entero es sub-workflows) | Igual que la anterior |
-| `n8n-ai-agents` | Diseño de nodos `@n8n/n8n-nodes-langchain.*` (Cerebro, Asesor, Stock, Renegociación) | Igual que la anterior |
-| `n8n-binary-data` | Archivos, audio e imágenes (`$binary` vs `$json`) | Igual que la anterior |
-| `supabase` / `supabase-postgres-best-practices` (plugin oficial de Supabase) | Buenas prácticas de Postgres y RLS (aviso pendiente de `n8n_chat_histories`) | Descargado en la PC pero no aparece en las sesiones del proyecto |
 | Resto de la lista de Dueño | — | Pendiente de que Dueño la pase |
+| Actualizar el plugin `n8n-mcp-skills` (1.7.0 → 1.35.0) | Las 7 skills de n8n a nivel usuario están viejas; la versión nueva trae más contenido (por ejemplo, `NODE_FAMILY_GOTCHAS.md`, que las skills nuevas citan) | No actualizar el plugin entero: sumaría hooks y el MCP alojado. Si se hace, copiar solo las carpetas, como con las 4 de arriba |
 
 Descartadas: `n8n-code-tool` (no usamos el nodo Custom Code Tool),
 `n8n-multi-instance` (hoy hay una sola instancia; revisar cuando exista DEV),
