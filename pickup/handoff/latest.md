@@ -13,10 +13,14 @@
 > **▶️ PRÓXIMA CONVERSACIÓN (actualizado al cierre del 2026-09-28):**
 > "Skills del proyecto" quedó al día: la primera lista de Dueño (4) ya se
 > evaluó el 28/09 (1 instalada, 2 descartadas, Headroom a la tanda de
-> consumo). Lo que sigue de skills es **la tanda de seguridad y consumo de
-> tokens**, que Dueño trae en otra conversación.
-> - Si Dueño trae esa tanda → paso 7 del plan (bloque "Skills del proyecto
->   (abierto 2026-09-28)" más abajo).
+> consumo). **Dueño decidió seguir por acá**, en 5 etapas: A) tanda de
+> seguridad y reducción de tokens (con Headroom como servicio, no como
+> skill); B) Dueño cuenta su flujo de trabajo; C) quién hace cada paso,
+> Claude o Codex, con qué modelo y por qué; D) qué skill va en cada paso;
+> E) cómo se integra "jev" (⚠️ confirmar qué es).
+> - Detalle: `today's plan/skills-del-proyecto.md`,
+>   `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)`. Arrancar por
+>   la etapa A.
 > - Si no → volver al **orden de trabajo** de acá abajo: el siguiente es el
 >   **paso 2, zona horaria** (solo falta la prueba de bloqueos después de las
 >   21:00 y archivar el plan).
@@ -91,7 +95,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **Por dónde seguir:** pasos 5 y 6 ✅ (28/09: modos del consejo en la decisión 6; `skills.md` creado). Paso 7 en curso: 7 skills auditadas e instaladas el 28/09 (4 de n8n + 2 de Supabase, sin sus hooks ni MCP, + Claude Code Setup de la lista de Dueño); claude-mem y Task Observer descartadas. Falta la tanda de seguridad y consumo (con Headroom), en otra conversación | `today's plan/skills-del-proyecto.md`, `## Próximos pasos` (buscar "👉 Próximo"); qué no aplica de las skills nuevas en `skills.md`, `### Lo que no se aplica de estas skills (manda el proyecto)` | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
+> | **Por dónde seguir:** pasos 5 y 6 ✅ (28/09: modos del consejo en la decisión 6; `skills.md` creado). Paso 7 en curso: 7 skills auditadas e instaladas el 28/09 (4 de n8n + 2 de Supabase, sin sus hooks ni MCP, + Claude Code Setup de la lista de Dueño); claude-mem y Task Observer descartadas. Sigue la hoja de ruta A a E (A: tanda de seguridad y consumo, con Headroom) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)`; qué no aplica de las skills nuevas en `skills.md`, `### Lo que no se aplica de estas skills (manda el proyecto)` | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
 > | Pregunta abierta para Dueño: ¿arma la planilla de tiempo y cuota por nodo que sugirió el consejo? | `today's plan/skills-del-proyecto.md`, `### Prueba real del consejo (2026-09-28)` | — | Bitácora: `today's plan/skills-del-proyecto-proceso.md` |
 >
 > **Forma de trabajo — DECIDIDO (2026-09-28): manual hasta tener DEV.**

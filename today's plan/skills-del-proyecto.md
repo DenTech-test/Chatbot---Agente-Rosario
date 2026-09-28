@@ -153,11 +153,29 @@ en decisiones medianas y no solo en las grandes.
      en `skills.md`, al final de `## Candidatas para evaluar (paso 7 del plan)`.
      Criterio de Dueño desde acá: se instala solo lo que tenga un beneficio
      real para este sistema.
-   - **👉 Próximo (retomar acá):** la tanda de skills de seguridad y consumo
-     de tokens, que Dueño trae en otra conversación (incluye Headroom). Antes
-     de evaluarla, se puede correr `claude-automation-recommender` sobre el
-     proyecto para sumar candidatas.
+   - **👉 Próximo (retomar acá):** etapa A de `### Hoja de ruta del resto
+     del plan (Dueño, 2026-09-28)`, abajo.
 8. Un commit por escalón.
+
+### Hoja de ruta del resto del plan (Dueño, 2026-09-28)
+
+Dueño definió el orden. Se hace de a una etapa:
+
+- **A. Tanda de seguridad y reducción de tokens.** Dueño la propone. Entra
+  **Headroom**, que se evalúa como **servicio** de reducción de tokens (un
+  programa que se pone entre Claude Code y Anthropic), no como skill. Lo que
+  ya se sabe de Headroom está en `skills.md`, `## Candidatas para evaluar
+  (paso 7 del plan)`. Antes de evaluar la tanda se puede correr
+  `claude-automation-recommender` sobre el proyecto para sumar candidatas.
+- **B. Flujo de trabajo de Dueño.** Dueño cuenta cómo trabaja; los pasos ya
+  los tiene definidos. Se escriben tal cual él los cuenta.
+- **C. Quién hace cada paso y por qué.** Para cada paso de B: Claude o Codex,
+  con qué modelo y el porqué. Cruzar con lo ya decidido en
+  `futuras mejoras/ciclo-automatico-de-trabajo.md` (manual hasta tener DEV).
+- **D. Qué skill va en cada paso.** Con la lista de `skills.md`, ubicar cada
+  skill en el paso de B donde se usa (y actualizar AGENTS.md donde haga falta).
+- **E. Cómo se integra "jev" al flujo.** ⚠️ A confirmar con Dueño qué es
+  (el nombre llegó por dictado de voz).
 
 ### Resultado de la auditoría (2026-09-28)
 
