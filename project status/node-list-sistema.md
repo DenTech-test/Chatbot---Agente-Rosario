@@ -19,7 +19,7 @@
 | L8 | `8-Programados` (los 3) | ✅ | 2026-09-25 | `dca63e7` |
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
 | L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | `155ccff` |
-| L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ✅ | 2026-09-28 | ver git log (`Docs L10a: 7-Stock — agente Stock y tools`) |
+| L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ✅ | 2026-09-28 | `d56b6af` |
 | L10b | `7-Stock` (parte B): planilla y lista de compra | ⬜ | | |
 | L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ⬜ | | |
 | L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ⬜ | | |
