@@ -1,0 +1,141 @@
+# Nodo 02: AI Agent
+
+- **ID en n8n**: `230adbee-aeb3-4be3-a138-b9ebdf0c328c`
+- **Workflow / archivo**: "Stock" (`p3z8kXAtFMURi26C`).
+- **Tipo**: AI Agent (`@n8n/n8n-nodes-langchain.agent`, v3.1)
+- **Nombre visible**: AI Agent
+- **Grupo funcional**: Generación de la respuesta del asistente de Stock
+- **Estado**: Productivo
+
+- **Descripción**:
+  Es el asistente de control de stock: recibe el mensaje del dentista y,
+  según los 8 pipelines de su `systemMessage`, consulta o ajusta stock,
+  cierra el día (marca atendidos/ausentes y descuenta insumos por receta),
+  registra un recuento, agrega un insumo nuevo o responde que el pedido no
+  está cubierto. Devuelve texto.
+
+- **Rol en el sistema**:
+  Existe como agente separado de "Asesor dentista" para no inflar el prompt
+  de ese agente con pipelines de stock ni arriesgar que confunda agenda con
+  stock (decisión 14 de `today's plan/control-de-stock.md`). El Asesor solo
+  detecta la intención y deriva.
+
+- **Credenciales**: N/A directamente (usa la del `OpenAI Chat Model`).
+
+- **Entradas**:
+  - Main (de `When Executed by Another Workflow`):
+    `{ dentista_id, nombre, chatInput, conversationId }`.
+  - `OpenAI Chat Model` (`ai_languageModel`), `Postgres Chat Memory`
+    (`ai_memory`) y 6 tools (`ai_tool`).
+
+- **Parámetros técnicos**:
+  - `promptType`: `define`.
+  - `text`: `={{ $json.chatInput }}`.
+  - `options.systemMessage`: ver bloque "Configuración de IA".
+
+- **Expresiones clave**:
+  - `{{ $json.chatInput }}` → mensaje actual del dentista.
+  - Dentro del `systemMessage` (bloque final "Contexto de esta
+    conversación", puesto al final a propósito para no romper el prompt
+    caching): `{{ $json.nombre }}` y `{{ $json.chatInput }}`.
+  - `dentista_id` no entra al prompt: cada tool lo completa sola con
+    `={{ $json.dentista_id }}` (ver notas 05-10).
+
+- **Comportamiento**:
+  Sin lógica condicional en n8n: toda la lógica vive en el prompt (8
+  pipelines: 1 Consultar stock, 2 Ajustar stock, 3 Cierre de día, 4
+  Recuento periódico, 5 Pedido no cubierto, 6 Mensaje no entendido, 7
+  Cierre de conversación, 8 Agregar insumo) y en las tools. Puede devolver
+  el sentinel `NO_RESPONDER` (pipeline 7) cuando el dentista solo agradece
+  después de un cierre.
+
+- **Salidas**:
+  - `output`: texto de respuesta (o `NO_RESPONDER`). Es lo que devuelve el
+    workflow "Stock" a `Call 'Stock'` en "Asesor dentista".
+  - No tiene nodo siguiente: es el último nodo.
+
+- **Conexiones**:
+  - Nodo(s) anterior(es): `When Executed by Another Workflow` (main),
+    `OpenAI Chat Model` (ai_languageModel), `Postgres Chat Memory`
+    (ai_memory), `Call 'Consultar stock'`, `Call 'Ajustar stock'`,
+    `Call 'Consultar turnos pendientes de cierre'`,
+    `Call 'Registrar cierre de día'`, `Call 'Registrar recuento'`,
+    `Call 'Agregar insumo'` (ai_tool, todas al índice 0).
+  - Nodo(s) siguiente(s): `None`.
+
+- **Manejo de errores (configuración)**: N/A (sin `onError`, sin reintentos).
+
+- **Notas / gotchas**:
+  - **`NO_RESPONDER` no se filtra acá**: "Stock" devuelve el sentinel tal
+    cual a "Asesor dentista" (`Call 'Stock'`), que a su vez lo devuelve a
+    "Cerebro del agente". Ver `Filtrar cierre1` en la nota 10 de
+    `nodos/2-Paciente/Cerebro del agente/` y "A confirmar con Dueño".
+  - **Tipos de las tools**: 3 tools reciben listas (`ausentes`, `ajustes`,
+    `turno_ids`, `conteos`) como texto JSON y hacen `JSON.parse(... || '[]')`
+    porque `$fromAI` con tipo `json` no acepta listas vacías (gotcha de la
+    sección 5 del plan de documentación). Ver notas 08 y 09.
+  - **Regla dura del prompt**: "Respuesta vacía de herramienta ≠ error";
+    solo `error: true` o `resultado: "error"` son fallo técnico.
+  - **Memoria compartida por `conversationId`**: el `sessionKey` es el mismo
+    `conversationId` que le pasa "Asesor dentista" (ver nota 04).
+
+- **Historial de cambios**:
+  - 2026-09-15/16 (`today's plan/control-de-stock.md`, paso 16): agente
+    creado (v1 del prompt, 2026-09-15) con Consultar/Ajustar stock.
+  - 2026-09-20: v2, pipeline nuevo "Cierre de día" (paso 34).
+  - 2026-09-21: v3, el dentista puede confirmar un turno suelto durante el
+    día.
+  - 2026-09-22: v4 (recuento periódico, paso 36) y v5 (fix del choque entre
+    pipeline 2 y 4).
+  - 2026-09-23: v6 (contestar la pregunta del turno terminado, paso 34c), v7
+    (elegir insumo por lista, paso 34d) y v8 (agregar insumo + mínimo, paso
+    47).
+  - 2026-09-28: v9 (insumo no cargado sin lista) y v10 (avisar en el mínimo,
+    no solo por debajo), según el encabezado de `prompt-stock.md`.
+  - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
+    2026-09-28T21:57:36.800Z).
+
+---
+
+## Configuración de IA
+
+- **Modelo**: `gpt-5.6-terra` (vía `OpenAI Chat Model`, ver
+  `03-openai-chat-model.md`).
+- **Temperature / parámetros de generación**: `options.reasoningEffort: "low"`
+  (en el `OpenAI Chat Model`); sin temperature.
+- **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
+  (no se copia acá, ~35.000 caracteres).
+  - **Comparación con el archivo de referencia** (versión v10 según su
+    encabezado; armado con
+    `python scripts/armar-prompt.py "prompt de agentes/stock/prompt-stock.md"`
+    para sustituir los marcadores por los valores reales antes de comparar;
+    los espacios y saltos de línea se normalizaron):
+    - las primeras ~13 líneas (el bloque `## Índice`, con los 8 pipelines) y
+      las últimas ~10 (el bloque `## Contexto de esta conversación` con
+      `{{ $json.nombre }}` y `{{ $json.chatInput }}`) coinciden
+      **exactamente**, carácter a carácter;
+    - el bloque `## Identidad y rol` coincide, incluido el corte de líneas;
+    - la novedad de la v10 (pipeline 1, pasos 3 y 4: "menor o igual" en vez
+      de "por debajo" del `stock_minimo`) está en el `systemMessage` real;
+    - las novedades de la v9 y v8 (regla dura 11 con los tres ejemplos,
+      pipeline 8 con `ok` / `ya_existe` / `sin_consultorio` o `error`, y el
+      ofrecimiento de agregar en el pipeline 4, paso 4) también;
+    - se contrastaron además 8 frases largas del cuerpo elegidas al azar
+      (pipelines 3, 4, 7 y 8): las 8 coinciden. **No se comparó el prompt
+      completo línea por línea**: no hay diferencias conocidas.
+    - Conclusión: n8n tiene la **v10**, igual que el repo.
+- **Tools adjuntas** (puerto `ai_tool`; ver la nota de cada una):
+  - `Call 'Consultar stock'` → "Consultar stock" (`BcSkTYcF7NFZAuyK`):
+    listado o búsqueda de insumos del consultorio.
+  - `Call 'Ajustar stock'` → "Ajustar stock" (`EDgQdsBlFBtw5kWW`): movimiento
+    de ajuste con signo sobre un insumo.
+  - `Call 'Consultar turnos pendientes de cierre'` → "Consultar turnos
+    pendientes de cierre" (`JJPA73cGR1wTesUs`): turnos terminados sin marcar.
+  - `Call 'Registrar cierre de día'` → "Registrar cierre de día"
+    (`fsXcGxrDrZO6IbQS`): marca atendidos/ausentes y descuenta por receta.
+  - `Call 'Registrar recuento'` → "Registrar recuento" (`dMjF0o2XoLA8Ykgn`):
+    fija `stock_actual` según un conteo físico.
+  - `Call 'Agregar insumo'` → "Agregar insumo" (`8vA87uY3ucUcZoJ7`): alta de
+    un insumo nuevo.
+- **Memoria / contexto**: `Postgres Chat Memory`, ventana de 15 mensajes,
+  `sessionKey = {{ $json.conversationId }}` (ver `04-postgres-chat-memory.md`).

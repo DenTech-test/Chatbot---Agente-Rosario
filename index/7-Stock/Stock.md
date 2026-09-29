@@ -1,0 +1,128 @@
+# Índice del flujo: Stock
+
+## Visión global
+
+Es el asistente de control de stock de insumos por WhatsApp para el
+dentista. Lo invoca "Asesor dentista" (`Call 'Stock'`, pipeline 7) cuando el
+dentista pregunta por insumos, corrige el stock, cuenta lo que tiene, agrega
+un insumo nuevo o contesta el cierre de día / la pregunta por un turno
+terminado. Es un `AI Agent` con memoria y 6 tools; devuelve texto (o el
+sentinel `NO_RESPONDER`) a "Asesor dentista", que lo devuelve a "Cerebro del
+agente". Es un agente aparte para no inflar el prompt del Asesor (decisión 14
+de `today's plan/control-de-stock.md`).
+
+## Nodos principales
+
+**Entrada**
+- `01-when-executed-by-another-workflow.md` → recibe `dentista_id`, `nombre`,
+  `chatInput`, `conversationId`.
+
+**Agente**
+- `02-ai-agent.md` → genera la respuesta con 8 pipelines (prompt v10).
+- `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`.
+- `04-postgres-chat-memory.md` → memoria de 15 mensajes por `conversationId`.
+
+**Tools (6, todas `ai_tool` del `AI Agent`)**
+- `05-call-consultar-stock.md` → listado o búsqueda de insumos.
+- `06-call-ajustar-stock.md` → ajuste con signo de un insumo.
+- `07-call-consultar-turnos-pendientes-de-cierre.md` → turnos terminados sin
+  marcar.
+- `08-call-registrar-cierre-de-dia.md` → atendidos/ausentes y descuento por
+  receta.
+- `09-call-registrar-recuento.md` → recuento físico.
+- `10-call-agregar-insumo.md` → alta de un insumo nuevo.
+
+## Conexiones y lógica
+
+### Entrada
+
+- **`When Executed by Another Workflow` → `AI Agent`** (Output 0)
+  - **Razón**: pasa el mensaje y el contexto mínimo al agente.
+  - **Lógica**: sin transformación; `dentista_id` queda en el ítem y cada
+    tool lo toma de ahí (`={{ $json.dentista_id }}`), por eso el modelo
+    nunca lo pide ni lo inventa.
+
+### Recursos del agente
+
+- **`OpenAI Chat Model` → `AI Agent`** (ai_languageModel, índice 0)
+  - **Razón**: el modelo que decide el pipeline y las tools.
+  - **Lógica**: `gpt-5.6-terra` con `reasoningEffort: low`.
+
+- **`Postgres Chat Memory` → `AI Agent`** (ai_memory, índice 0)
+  - **Razón**: los pipelines de varios turnos (confirmar antes de ajustar o
+    agregar) y el pipeline 7 (cierre de conversación) necesitan ver el
+    mensaje anterior.
+  - **Lógica**: `sessionKey = {{ $json.conversationId }}`, ventana 15.
+
+### Tools
+
+Cada una es una conexión `ai_tool` (índice 0) al `AI Agent`; ninguna tiene
+nodo siguiente. El prompt decide cuándo llamarlas.
+
+- **`Call 'Consultar stock'` → `AI Agent`**
+  - **Razón**: única fuente de `insumo_id` y cantidades (regla dura).
+  - **Lógica**: `insumo_nombre` opcional; sin coincidencia devuelve el
+    listado completo con `coincide_nombre: false`.
+  - Sub-workflow: `nodos/7-Stock/Consultar stock/workflow.md`.
+
+- **`Call 'Ajustar stock'` → `AI Agent`**
+  - **Razón**: pipeline 2 (cambio con motivo).
+  - **Lógica**: `insumo_id` + `delta` con signo, tras confirmar con el
+    dentista. Sub-workflow: `index/7-Stock/Ajustar stock.md`.
+
+- **`Call 'Consultar turnos pendientes de cierre'` → `AI Agent`**
+  - **Razón**: primer paso del pipeline 3 (cierre de día).
+  - **Lógica**: trae pendientes y las banderas `esperando_cierre` y
+    `turnos_preguntados`. Sub-workflow:
+    `nodos/7-Stock/Consultar turnos pendientes de cierre/workflow.md`.
+
+- **`Call 'Registrar cierre de día'` → `AI Agent`**
+  - **Razón**: paso 6 del pipeline 3.
+  - **Lógica**: `ausentes`, `ajustes` y `turno_ids` como texto JSON;
+    `confirmado` fijo en `true`. Sub-workflow:
+    `nodos/7-Stock/Registrar cierre de día/workflow.md`.
+
+- **`Call 'Registrar recuento'` → `AI Agent`**
+  - **Razón**: pipeline 4 (recuento sin motivo, sin confirmación previa).
+  - **Lógica**: `conteos` como texto JSON. Sub-workflow:
+    `nodos/7-Stock/Registrar recuento/workflow.md`.
+
+- **`Call 'Agregar insumo'` → `AI Agent`**
+  - **Razón**: pipeline 8 (alta de insumo nuevo).
+  - **Lógica**: `nombre`, `unidad`, `stock_inicial`, `stock_minimo`.
+    Sub-workflow: `nodos/7-Stock/Agregar insumo/workflow.md`.
+
+## Estado actual del flujo
+
+- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v10
+  igual al del repo.
+- **En desarrollo**: ninguno en este workflow. El paso 42 de
+  `today's plan/control-de-stock.md` (mandar la lista de compra) aún no está
+  diseñado; lo que agregue se documentará como mantenimiento.
+- **Pendientes**: los "A confirmar con Dueño" de "Stock" del node-list
+  (`NO_RESPONDER` sin filtro, rama `no_encontrado` de "Ajustar stock",
+  filtro por consultorio en "Registrar recuento", `consultorio_id` fijo en
+  1, tipos de "Consultar stock").
+
+## Llamadas a otros workflows
+
+| Nodo | Workflow llamado (ID) | Para qué |
+|---|---|---|
+| `Call 'Consultar stock'` | Consultar stock (`BcSkTYcF7NFZAuyK`) | Leer insumos del consultorio |
+| `Call 'Ajustar stock'` | Ajustar stock (`EDgQdsBlFBtw5kWW`) | Ajuste manual con signo |
+| `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Turnos terminados sin marcar |
+| `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | Cerrar turnos y descontar por receta |
+| `Call 'Registrar recuento'` | Registrar recuento (`dMjF0o2XoLA8Ykgn`) | Fijar stock por conteo físico |
+| `Call 'Agregar insumo'` | Agregar insumo (`8vA87uY3ucUcZoJ7`) | Alta de insumo nuevo |
+
+## Historial de cambios
+
+- 2026-09-15/16 (`today's plan/control-de-stock.md`, paso 16): workflow
+  creado con Consultar/Ajustar stock.
+- 2026-09-20/23: se suman cierre de día, recuento y pregunta por turno
+  terminado (prompts v2 a v6).
+- 2026-09-23 (paso 34d, paso 47): elegir insumo por lista (v7), agregar
+  insumo con mínimo (v8).
+- 2026-09-28: prompt v9 y v10.
+- 2026-09-28 (L10a): índice nuevo, escrito contra n8n (updatedAt
+  2026-09-28T21:57:36.800Z).

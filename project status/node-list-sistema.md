@@ -19,7 +19,7 @@
 | L8 | `8-Programados` (los 3) | ✅ | 2026-09-25 | `dca63e7` |
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
 | L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | `155ccff` |
-| L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ⬜ | | |
+| L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ✅ | 2026-09-28 | ver git log (`Docs L10a: 7-Stock — agente Stock y tools`) |
 | L10b | `7-Stock` (parte B): planilla y lista de compra | ⬜ | | |
 | L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ⬜ | | |
 | L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ⬜ | | |
@@ -53,13 +53,13 @@
 | `8-Programados` | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | 8 | Por nodo | ✅ | 2026-08-07T15:53:11.167Z | 2026-09-25 | 8/8 nodos · 8/8 conexiones | L8 |
 | `8-Programados` | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | 6 | Por nodo | ✅ | 2026-08-29T15:13:21.797Z | 2026-09-25 | 6/6 nodos · 6/6 conexiones | L8 |
 | `8-Programados` | Notificación de error | `GauPCQRT2vpzfG9C` | 2 | Por nodo | ✅ | 2026-07-25T03:34:49.029Z | 2026-09-25 | 2/2 nodos · 1/1 conexión | L8 |
-| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ⬜ | | | | L10a |
-| `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10a |
-| `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 8 | Por nodo | ⬜ | | | | L10a |
-| `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
-| `7-Stock` | Registrar cierre de día | `fsXcGxrDrZO6IbQS` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
-| `7-Stock` | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
-| `7-Stock` | Consultar turnos pendientes de cierre | `JJPA73cGR1wTesUs` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-09-28T21:57:36.800Z | 2026-09-28 | 10/10 nodos · 9/9 conexiones | L10a |
+| `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:36:21.306Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
+| `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 8 | Por nodo | ✅ | 2026-09-23T19:10:36.396Z | 2026-09-28 | 8/8 nodos · 7/7 conexiones | L10a |
+| `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:31:31.750Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
+| `7-Stock` | Registrar cierre de día | `fsXcGxrDrZO6IbQS` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-22T16:45:26.095Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
+| `7-Stock` | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-22T16:45:11.374Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
+| `7-Stock` | Consultar turnos pendientes de cierre | `JJPA73cGR1wTesUs` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-23T14:53:30.777Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
 | `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 11 | Por nodo | ⬜ | | | | L10b |
 | `7-Stock` | Generar lista de compras | `01UuCF3kex78L22W` | 2 | *(a confirmar al leer)* | ⬜ | | | | L10b |
 | `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10b |
@@ -123,6 +123,8 @@
 | 2026-09-24 | Renegociación de turno (workflow completo) | `index/index-Renegociación de turno.md` (borrador viejo, previo a este lote) | Listaba 14 nodos principales (09-22 en la numeración vieja), 2 tools adjuntas | El workflow real tiene 16 nodos: además de `Filtrar cierre` (ver fila de arriba), le falta la tool `Call 'Cancelar turno (renegociación)'`, agregada el 2026-09-09 por el doc 4 del plan maestro de mejora |
 | 2026-09-24 | node-list-Renegociación de turno.md (viejo) | `project status/node-list-Renegociación de turno.md` (historial, entrada 2026-09-10) | "Bug 2 corregido por Dueño el 2026-09-10 (rama del aviso al paciente confirmada funcionando)" | Confirmado en n8n que el fix del tipo (`Number(...)` + `number`/`notEmpty`) está aplicado, pero el caso `conversation_id` NULL que motivaba el riesgo original (`retest-renegociacion-pendientes.md`, bug 2) no tiene un caso de prueba registrado como corrido — "corregido" describe el fix del tipo, no la cobertura completa del riesgo |
 | 2026-09-25 | Limpieza - Resumir y purgar mensajes_historial / Schedule Trigger | `Archivo/Limpieza de historial/planes/2026-08-10.md` (tabla de parámetros) | "Hora del disparo: 03:00 (hora Argentina — confirmar timezone del proyecto n8n)" | Confirmado contra n8n: el workflow tiene `settings.timezone = "America/Argentina/Buenos_Aires"` seteado a nivel workflow (no es el default de la instancia, que usan el resto de los workflows documentados hasta el L7). Cierra la pregunta abierta desde 2026-08-10: las 03:00 son hora de {{CIUDAD}}, no de Nueva York |
+| 2026-09-28 | Stock / AI Agent (prompt) | `prompt de agentes/stock/prompt-stock.md` (v10) | Versión v10 (incluye "menor o igual" en el pipeline 1, pasos 3 y 4) | Sin discrepancias: el `systemMessage` real coincide con la v10 (índice, identidad, final y 8 frases del cuerpo verificadas; no se comparó línea por línea) |
+| 2026-09-28 | Ajustar stock / trigger (`pinData`) | nota de diseño del paso 34d en `today's plan/control-de-stock.md` | El input `insumo_nombre` se reemplazó por `insumo_id` | El `pinData` del trigger todavía trae `insumo_nombre: "a"` y no trae `insumo_id` (solo afecta pruebas manuales) |
 
 ## A confirmar con Dueño
 | Fecha | Workflow / nodo | Qué falta saber |
@@ -150,6 +152,15 @@
 | 2026-09-25 | Limpieza - Resumir y purgar mensajes_historial (workflow completo) | Ninguno de los 3 workflows de `8-Programados` tiene `settings.errorWorkflow` seteado — ni siquiera los 2 de Limpieza, que corren solos de madrugada sin que nadie mire la ejecución. Si falla el INSERT del resumen o el DELETE de purga, no hay ningún aviso a Telegram. ¿Se agrega "Notificación de error" como Error Workflow de los 2 flujos de Limpieza? |
 | 2026-09-25 | Limpieza - Resumir y purgar mensajes_historial / Schedule Trigger | Confirmado que este workflow tiene `settings.timezone = "America/Argentina/Buenos_Aires"` propio (ver "Discrepancias"), a diferencia de todos los demás workflows documentados hasta el L7, que corren con el default de la instancia (Nueva York). ¿Fue una corrección puntual de este workflow en particular, o convendría que los demás workflows con lógica de fecha/hora (los que ya están en `Archivo/Reagendar turno/planes/2026-09-28.md`) tuvieran el mismo override a nivel workflow en vez de depender de `AT TIME ZONE` en cada query? |
 | 2026-09-25 | Notificación de error / Error Trigger | La nota 01 dice que solo se confirmó `settings.errorWorkflow` en 3 workflows (Recepción anterior, Cerebro del agente, Agendar turno) de los ~25 ya documentados — el resto no se releyó solo para chequear este campo, tal como permite la sección 3 del plan. ¿Vale la pena, al cerrar el L9, hacer un barrido rápido de `settings.errorWorkflow` sobre todos los workflows ya leídos (sin volver a leer los que no lo tienen a mano) para completar esta tabla? |
+| 2026-09-28 | Stock / AI Agent | "Stock" devuelve `NO_RESPONDER` tal cual a "Asesor dentista" (`Call 'Stock'`), que lo devuelve a "Cerebro del agente". ¿Lo filtra `Filtrar cierre1` de la rama dentista (ver la fila de `Filtrar cierre1`) o el dentista puede recibir el texto literal? |
+| 2026-09-28 | Stock / Postgres Chat Memory | El nodo no tiene `tableName` seteado; se asume la tabla por defecto del nodo. ¿Se verifica en la base a qué tabla escribe? |
+| 2026-09-28 | Ajustar stock / If: ¿insumo resuelto? | La rama false (`no_encontrado`) no tiene nodo conectado: el `mensaje` no pasa por ningún nodo de respuesta. Mismo patrón que dio "The workflow did not return a response" en `If: ¿deriva a stock?` de "Asesor dentista" (sección 5). ¿Se probó el caso `no_encontrado` de punta a punta y qué recibe el agente? |
+| 2026-09-28 | Ajustar stock / Insertar movimiento de ajuste | No manda `confirmado` (usa el default de la columna) y el movimiento y el `UPDATE` de `stock_actual` son dos nodos sin transacción: si el segundo falla queda un movimiento sin cambio de saldo. ¿Aceptable? |
+| 2026-09-28 | Registrar recuento / Query | El `JOIN insumos i ON i.id = e.insumo_id` no filtra por el consultorio del dentista (`dentista_id` solo se guarda en el movimiento): un `insumo_id` de otro consultorio se actualizaría. "Ajustar stock" y "Registrar cierre de día" sí filtran. Relevante para la prueba de aislamiento multi-clínica. ¿Se agrega el filtro? |
+| 2026-09-28 | Registrar cierre de día / Registrar cierre | El `UPDATE turnos` no completa `modificado_por` (pendiente de `historial-de-turnos.md`, sección 5). ¿Se prioriza junto con los flujos de `2-Paciente` y `3-Dentista`? |
+| 2026-09-28 | Ajustar stock, Registrar cierre de día, Registrar recuento / Call 'Sincronizar pantalla de stock' y Agregar insumo | `consultorio_id` fijo en `1` (en Agregar insumo: `$json.resultado.consultorio_id ?? 1`). Es la decisión 24 (etapa solo para el consultorio 1), pero con otro consultorio se refrescaría la planilla del 1. ¿Se parametriza antes del paso a multi-clínica? |
+| 2026-09-28 | Consultar stock / Consultar stock del consultorio (y Ajustar stock / Buscar insumo) | El `SELECT` no usa `::int` / `::float8` (regla de tipos del paso 32). Si `id`/`stock_actual` son `bigint`/`numeric`, el agente los recibe como texto. ¿Es un problema para `insumo_id` (number en `$fromAI`)? No se leyó el tipo de columna. |
+| 2026-09-28 | Stock / crons (aviso para L10c) | Los crons de Stock, cuando se activen, deberían llevar "Notificación de error" (`GauPCQRT2vpzfG9C`) como `errorWorkflow` (decisión 2 de `hallazgos-auditoria-final.md`): se verifica en el L10c. Los 7 workflows del L10a son sub-workflows, sin trigger propio. |
 
 ## Historial de cambios
 - 2026-09-24: L0 — estructura por grupos creada, notas existentes movidas sin cambios (77 notas: 41 de Asesor dentista + 1 de Cerebro del agente + 27 de Renegociación de turno + 8 de Limpieza de historial).
@@ -196,3 +207,4 @@
   coincidencias. 0 discrepancias y 0 "a confirmar" nuevos (lote de
   corrección, no agrega hallazgos). Queda pendiente que Dueño re-audite si
   corresponde; no se arranca el L10 en esta sesión.
+- 2026-09-28: L10a — `7-Stock` (parte A) documentada completa: Stock (10 notas por nodo + índice), Ajustar stock (8 notas + índice) y 5 workflows simples con `workflow.md` (Consultar stock, Agregar insumo, Registrar cierre de día, Registrar recuento, Consultar turnos pendientes de cierre). 36/36 nodos, 29/29 conexiones, cada ID en una sola nota. Prompt de Stock: coincide con la v10. 2 discrepancias y 9 "a confirmar" nuevos. `updatedAt` sin cambios al cerrar. Falta: L10b y L10c.
