@@ -139,7 +139,7 @@ Los temas 9 a 13 (lo que salió de los lotes L6 a L9 y de la auditoría final)
 se pasaron a su propio plan: `today's plan/hallazgos-auditoria-final.md`. El 9
 se hace junto con el tema 1 de este archivo.
 
-## Agregado 2026-09-28: Stock (lotes L10a y L10b)
+## Agregado 2026-09-28: Stock (lotes L10a, L10b y L10c)
 
 Salieron de documentar `7-Stock` (`nodos/7-Stock/`). Nada se tocó en n8n. La
 evidencia de cada uno está en la nota del nodo y en "A confirmar con Dueño"
@@ -209,6 +209,29 @@ encuentren.
 - `Generar lista de compras`: nadie manda la lista todavía y `proxima_compra`
   no avanza si nadie confirma la compra. Ya es el paso 42 de stock.
 
+### 19. 🟡 Crons de Stock: blindarlos antes de activarlos (lote L10c)
+
+Los 4 crons (`Enviar cierre de día`, `Preguntar por turno terminado`, `Enviar
+recuento`, `Barrido de turnos sin confirmar`) están apagados a propósito hasta
+el paso 46 de stock. Antes de prenderlos:
+- **Ninguno de los 6 crons de Stock tiene "Notificación de error" como
+  `errorWorkflow`** (estos 4 más los 2 del tema 18). Si fallan de noche, nadie
+  se entera.
+- En `Enviar cierre de día` y `Preguntar por turno terminado`, el `Call
+  'Consultar turnos pendientes de cierre'` y los 2 nodos de Telegram no tienen
+  `onError`: un fallo con un dentista corta la corrida para todos los demás.
+- En `Enviar recuento`: con 0 insumos activos manda igual un recuento con las
+  listas vacías; y como el If corre por ítem, un dentista sin conversación
+  dispara **un aviso de Telegram por cada insumo** en vez de uno solo.
+- La hora del cierre (20:00) está fija en el trigger; `hora_cierre_dia` solo
+  se usa como interruptor (`IS NOT NULL`). Si cada consultorio va a tener su
+  hora, hay que cambiar el diseño (tema 15, multi-clínica).
+- Menores, solo en las notas: variable `y` sin usar en el Code del cierre y de
+  la pregunta; los dos Telegram de cada cron comparten `webhookId`; el trigger
+  de `Preguntar por turno terminado` se llama `Schedule Trigger1`.
+- **Se aplica en** el paso 46 de `control-de-stock.md` (el que activa los
+  crons): sumar ahí estos puntos como condición antes de prenderlos.
+
 ## Próximos pasos
 
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
@@ -219,8 +242,9 @@ encuentren.
    `plan-verificar-grounding.md`.
 4. Temas 4 a 6: se aplican en sus planes (tokens, historial, zona horaria).
 5. Tema 7 y preguntas 8: una charla corta con el dueño.
-5b. Temas 14 a 18 (Stock): el 14 y el 15 antes de sumar un segundo
+5b. Temas 14 a 19 (Stock): el 14 y el 15 antes de sumar un segundo
    consultorio; el 16 y el 17 en una pasada corta de modo profesor; el 18 se
-   reparte en sus planes (historial de turnos, paso 42 y paso 46 de stock).
+   reparte en sus planes (historial de turnos, paso 42 y paso 46 de stock); el
+   19 es condición para activar los crons en el paso 46.
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).
