@@ -71,3 +71,4 @@
   - 2026-09-24 (L5b, corrección post-auditoría): corregido — la rama false
     no se dispara con un ítem "vacío": el nodo anterior directamente no
     emite ítem sin match. Agregado el gotcha de sub-workflow sin respuesta.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.

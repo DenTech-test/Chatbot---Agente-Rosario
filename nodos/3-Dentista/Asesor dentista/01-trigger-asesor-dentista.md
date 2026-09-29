@@ -61,3 +61,4 @@
     `Traer agenda del dentista` (nodo nuevo agregado por
     `today's plan/agenda-dentista-y-preview-afectados.md`, paso 4). Resto del
     nodo (6 campos de entrada) sin cambios.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

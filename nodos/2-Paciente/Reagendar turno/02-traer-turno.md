@@ -103,3 +103,4 @@
     con 0 filas (el nodo no emite ítem, no "emite uno con `dentista_id`
     vacío") y agregado el gotcha de sub-workflow sin respuesta — ver
     `today's plan/hallazgos-documentacion.md`, tema 1.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios; la query ya traía el `AT TIME ZONE` (cambio del 2026-09-26, ya descrito arriba).

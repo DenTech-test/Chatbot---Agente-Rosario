@@ -71,3 +71,4 @@
   - 2026-09-25 (L9b): agregado el mismo gotcha que el L5b aplicó a
     "Reagendar turno" (paciente) — con 0 filas `Traer turno` no emite ítem,
     este `If` no corre, y en la práctica la rama false no se usa.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.

@@ -54,3 +54,4 @@
     "Salidas"/"Conexiones" (la nota vieja decía que iba a "Actualizar
     evento", que ya no existe — reemplazado por `Call 'Sincronizar turno con
     Calendar'`); agregado el gotcha de `modificado_por`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.

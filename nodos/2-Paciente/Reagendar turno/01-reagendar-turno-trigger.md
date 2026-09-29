@@ -59,3 +59,4 @@
     movida a `nodos/2-Paciente/Reagendar turno/`, renombrada de
     `01-trigger.md` a `01-reagendar-turno-trigger.md`. Sin cambios de
     comportamiento.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.

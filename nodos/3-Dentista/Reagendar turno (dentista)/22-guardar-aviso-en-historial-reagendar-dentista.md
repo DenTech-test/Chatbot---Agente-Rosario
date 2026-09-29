@@ -49,3 +49,4 @@
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.

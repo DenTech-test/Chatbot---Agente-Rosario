@@ -43,3 +43,4 @@
     2026-09-16T22:54:36.622Z); renumerada de 24 a 17 (ahora es una rama
     lateral, va después de la rama principal); agregado el assignment
     `disponible: false`, que la nota vieja no documentaba.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.

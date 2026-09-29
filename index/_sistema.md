@@ -117,3 +117,4 @@ tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
   (verificación)` como desconectada (cadena de grounding apagada, ver
   `today's plan/hallazgos-documentacion.md`, tema 3).
 - 2026-09-28 (L10c): agregadas las 15 llamadas de `7-Stock` (tools de "Stock", sincronización de la planilla, lista de compra y llamadas de los crons), leídas de los index y `workflow.md` de L10a/L10b y de los 4 crons de L10c; la fila del grupo `7-Stock` deja de estar pendiente. `Asesor dentista → Call 'Stock'` ya estaba (L5).
+- 2026-09-28 (L11): puesta al día de 6 workflows (Asesor dentista, Consultar agenda propia, Consultar bloqueos propios, Consultar mis turnos, Reagendar turno, Reagendar turno (dentista)); las llamadas entre workflows no cambiaron.

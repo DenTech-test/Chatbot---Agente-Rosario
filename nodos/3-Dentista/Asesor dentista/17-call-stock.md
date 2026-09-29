@@ -82,12 +82,13 @@
 
 ## Sub-workflow invocado
 
-- **Workflow invocado**: `Stock` (`p3z8kXAtFMURi26C`) — documentación
-  completa diferida al L10 (espera los pasos 42 y 47 de
-  `today's plan/control-de-stock.md`).
+- **Workflow invocado**: `Stock` (`p3z8kXAtFMURi26C`) — documentado en
+  `nodos/7-Stock/Stock/` (10 notas) e `index/7-Stock/Stock.md`.
 - **Tools que expone**: N/A a los efectos de este nodo — "Stock" es en sí
   mismo otro agente con `AI Agent` propio (modelo `gpt-5.6-terra`,
-  `reasoningEffort: low`, mismo patrón que "Asesor dentista"), documentado
-  recién en el L10.
+  `reasoningEffort: low`, mismo patrón que "Asesor dentista"); sus tools están
+  en `nodos/7-Stock/Stock/05-call-consultar-stock.md` a
+  `10-call-agregar-insumo.md`.
 - **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string }` — sin `contextoTemporal` ni `rol`, a diferencia de "Asesor dentista" (confirmado en `control-de-stock.md`, paso 16).
 - **Output que devuelve**: `{ output: string }`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); mapeo de los 4 inputs sin cambios; "Sub-workflow invocado" ahora apunta a la documentación de Stock (`nodos/7-Stock/Stock/`, `index/7-Stock/Stock.md`) en vez de "diferida al L10".

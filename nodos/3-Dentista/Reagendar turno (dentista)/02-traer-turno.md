@@ -83,3 +83,4 @@
     real y el gotcha de zona horaria/sub-workflow sin respuesta.
   - 2026-09-26: `es_futuro` pasa a comparar contra la hora de {{CIUDAD}}
     (`AT TIME ZONE`). Publicado y verificado.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido; la query ya traía el `AT TIME ZONE` (cambio del 2026-09-26, ya descrito arriba).

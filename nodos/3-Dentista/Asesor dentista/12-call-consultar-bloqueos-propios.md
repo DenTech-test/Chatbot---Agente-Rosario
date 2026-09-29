@@ -77,3 +77,4 @@
 - **Input que espera**: `{ dentista_id: number }`.
 - **Output que devuelve**: lista de bloqueos (`id`, `fecha`, `hora_inicio`,
   `hora_fin`, `motivo`), o `{ sin_bloqueos: true, mensaje }`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

@@ -72,7 +72,7 @@ tenía antes.
 
 - **`¿Turno es futuro?` → `Revalidar slot libre`** (rama true)
   - **Razón**: el horario nuevo pudo haberse ocupado entre que el cliente lo consultó y confirmó el cambio.
-  - **Lógica**: consulta si existe otro turno `confirmado` del mismo dentista (o de otro que comparta `consultorio_id`), excluyendo el propio turno.
+  - **Lógica**: consulta si existe otro turno `confirmado` del mismo dentista en esa fecha y hora, excluyendo el propio turno. (No hay cruce por `consultorio_id`: ver `05-revalidar-slot-libre.md`.)
 
 - **`Revalidar slot libre` → `If: ¿Slot libre?`**
   - **Razón**: separar la consulta de la decisión.
@@ -161,3 +161,4 @@ tenía antes.
   nodos, `updatedAt` 2026-08-16T21:06:56.442Z) — la documentación archivada
   describía una estructura (11 nodos, HTTP Request directo) que ya no
   existe.
+- 2026-09-28: revisado contra n8n (`updatedAt` 2026-09-26T18:36:02.827Z): 18/18 nodos y 17/17 conexiones sin cambios; `Revalidar slot libre` ya no cruza por `consultorio_id` (ver nota 05).

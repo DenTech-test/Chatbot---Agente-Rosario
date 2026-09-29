@@ -143,6 +143,7 @@
   - 2026-09-24 (L5, operación `documentacion-flujos.md`): nota reescrita
     completa (workflow pasó de 12 a 18 nodos desde el L0). Verificado contra
     n8n (updatedAt 2026-09-23T15:05:14.818Z).
+  - 2026-09-28 (L11): revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); `systemMessage` ahora en v23 (pipeline 7 con "agregar un insumo nuevo", pegada en n8n después del 2026-09-24); nodo sin otros cambios (mismos 10 campos de entrada, mismos 9 tools).
 
 ---
 
@@ -155,26 +156,22 @@
   `high` como aplicado) en `05-openai-chat-model-asesor-dentista.md`.
 - **System prompt**: puntero a
   `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (no se
-  copia acá completo, ~35.000 caracteres).
-  - **Comparación con el archivo de referencia** (paso 5 de la sección 3 del
-    plan de documentación, generada con
+  copia acá completo, ~45.000 caracteres).
+  - **Comparación con el archivo de referencia** (2026-09-28, contra el
+    `systemMessage` real leído de n8n; el archivo se armó con
     `python scripts/armar-prompt.py "prompt de agentes/asesor de dentista/prompt-asesor-dentista.md"`
-    para sustituir los marcadores por los valores reales antes de comparar):
-    el bloque `## Índice` (primeras ~15 líneas del cuerpo del prompt, después
-    del changelog) y el bloque final `## Contexto de esta conversación`
-    (últimas ~10 líneas) coinciden **exactamente**, carácter a carácter,
-    entre el `systemMessage` real del nodo y el archivo armado.
-  - **Repo v23 / n8n v22** (única diferencia encontrada, buscada puntualmente
-    en el pipeline 7 por indicación del plan de documentación — no se releyó
-    el resto del prompt línea por línea): el archivo del repo (encabezado
-    "v23 + v22 + ... + v15") incluye en el pipeline 7, paso 1, la frase "o
-    quiere agregar un insumo nuevo al stock" (agregada 2026-09-23, decisión
-    36 de `control-de-stock.md`, paso 47). El `systemMessage` real de este
-    nodo **no la tiene** — coincide con la v22 (el resto del párrafo del
-    pipeline 7, incluida la lista larga de ejemplos de asistencia suelta de
-    v21/v22, es idéntico entre repo y n8n). El propio archivo del repo ya
-    avisa este pendiente ("Pendiente en n8n (lo hace Dueño)"), así que no es
-    un bug: es la v23 esperando a que Dueño la pegue.
+    para sustituir los marcadores antes de comparar): el encabezado del
+    archivo declara "v23" (+ v22 … v15). El cuerpo del prompt (desde
+    `## Índice`, ~768 líneas) coincide con el `systemMessage` real en las
+    primeras ~10 líneas (`## Índice` y la lista de pipelines 1-10) y en las
+    últimas ~10 (bloque `## Contexto de esta conversación`, hasta
+    `Mensaje actual: {{ $json.chatInput }}`). Además se verificaron 10
+    frases largas del medio (Regla dura 1 y 3, regla de "HOY" de fechas
+    ambiguas, pipeline 3 paso 2, pipeline 7 paso 1 —incluye "o quiere agregar
+    un insumo nuevo al stock" (v23) y la Excepción del "sí"—, ejemplo del
+    pipeline 10, línea de `cierre_pendiente`, Identidad y Tono): todas
+    idénticas. **Repo v23 = n8n**: la v23 ya está pegada en n8n (el 2026-09-24
+    el nodo tenía la v22). No se comparó el prompt línea por línea completo.
 - **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de cada una):
   - `Call 'Consultar agenda propia'` → sub-workflow `Consultar agenda propia`
     (`OiYh8KSPIoyxcnIX`).

@@ -10,7 +10,8 @@
 - **Descripción**:
   Comprueba si el nuevo horario solicitado (`nueva_fecha`,
   `nueva_hora_inicio`) ya está ocupado por otro turno confirmado del mismo
-  dentista, o de otro dentista que comparta su consultorio físico.
+  dentista. (No mira turnos de otros dentistas del mismo consultorio: ver
+  "Notas / gotchas".)
 
 - **Rol en el sistema**:
   Evita pisar otro turno al reagendar — el horario nuevo pudo haberse
@@ -29,17 +30,12 @@
     ```sql
     SELECT EXISTS (
       SELECT 1
-      FROM turnos t
-      WHERE t.fecha = $2
-        AND t.estado = 'confirmado'
-        AND t.hora_inicio = $3
-        AND t.id <> $4
-        AND t.dentista_id IN (
-          SELECT id FROM clientes c2
-          WHERE c2.id = $1
-             OR (c2.consultorio_id IS NOT NULL
-                 AND c2.consultorio_id = (SELECT consultorio_id FROM clientes WHERE id = $1))
-        )
+      FROM turnos
+      WHERE dentista_id = $1
+        AND fecha = $2
+        AND estado = 'confirmado'
+        AND hora_inicio = $3
+        AND id <> $4
     ) AS ocupado
     ```
   - Query Replacement: `={{ [$('Traer turno').item.json.dentista_id, $('Reagendar turno').item.json.nueva_fecha, $('Reagendar turno').item.json.nueva_hora_inicio, $('Reagendar turno').item.json.turno_id] }}`
@@ -72,6 +68,11 @@
   El nombre de la variable de salida es `ocupado`, pero el nodo se llama
   "Revalidar slot libre" — la lectura correcta es "revalida si el slot
   sigue libre" y el resultado boolean indica lo contrario (ocupado).
+  - **Cruce por consultorio ausente**: el 2026-08-23 se había agregado a esta
+    query el cruce por `consultorio_id` compartido (ver Historial); la query
+    real de hoy (`updatedAt` 2026-09-26) no lo tiene, y "Agendar turno" y
+    "Reagendar turno (dentista)" se documentaron con él. ⚠️ a confirmar con
+    Dueño si se perdió sin querer (ver "A confirmar" del node-list).
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial.
@@ -81,3 +82,7 @@
     movida a `nodos/2-Paciente/Reagendar turno/`; actualizada la conexión
     de entrada (ahora viene de `¿Turno es futuro?`, antes de `If: ¿turno
     existe?` directo).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); la
+    query real es la simple (`WHERE dentista_id = $1 AND fecha = $2 ...`),
+    sin el cruce por `consultorio_id`: nota reescrita a lo que hay en n8n y
+    discrepancia anotada en el node-list.

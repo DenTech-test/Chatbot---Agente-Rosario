@@ -72,3 +72,4 @@
     reformateada al bloque base completo de la plantilla; conexión de
     entrada actualizada (antes "Actualizar evento", nodo eliminado desde;
     hoy `¿Sync exitosa?` rama true).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.

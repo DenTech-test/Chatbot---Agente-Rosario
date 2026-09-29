@@ -66,3 +66,4 @@
     encontrado y corregido en la misma sesión, antes del retest end-to-end.
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

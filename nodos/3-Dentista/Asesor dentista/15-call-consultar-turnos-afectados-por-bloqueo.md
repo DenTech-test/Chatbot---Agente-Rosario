@@ -83,3 +83,4 @@
 - **Tools que expone**: N/A — sub-workflow simple (Postgres + Code).
 - **Input que espera**: `{ dentista_id: number, fecha_inicio: string, fecha_fin: string, hora_inicio?: string, hora_fin?: string }`.
 - **Output que devuelve**: `{ cantidad: number, afectados: [...] }`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

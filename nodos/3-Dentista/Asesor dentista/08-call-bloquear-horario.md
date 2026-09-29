@@ -121,3 +121,4 @@
 - **Output que devuelve**: resultado de `Guardar google_event_id en bloqueo`
   (`{ success: true }` por fila) — no es la respuesta final al dentista, el
   `AI Agent` arma esa respuesta en base a la confirmación previa.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

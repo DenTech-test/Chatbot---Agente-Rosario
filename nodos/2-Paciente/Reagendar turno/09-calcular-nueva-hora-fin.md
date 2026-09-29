@@ -72,3 +72,4 @@
   - 2026-08-07: Documentación inicial.
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`; sin cambios de contenido.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.

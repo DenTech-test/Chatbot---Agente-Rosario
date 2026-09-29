@@ -138,3 +138,4 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
 - 2026-09-25 (L9b): corregido "0 filas = vacío" por "con 0 filas el `If` no
   corre (sin `alwaysOutputData`)", mismo ajuste que el L5b aplicó a
   "Reagendar turno" (paciente).
+- 2026-09-28 (L11): revisado contra n8n (`updatedAt` 2026-09-26T18:36:14.418Z): 22/22 nodos y 21/21 conexiones sin cambios; la corrección de zona horaria de `Traer turno` (`es_futuro`) ya estaba documentada.

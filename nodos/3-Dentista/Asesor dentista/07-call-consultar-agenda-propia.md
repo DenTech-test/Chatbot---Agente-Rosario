@@ -79,3 +79,4 @@
 - **Output que devuelve**: lista de turnos vigentes del dentista (id, fecha,
   hora, nombre del tratamiento, nombre del paciente) — no un `{ output: <texto> }`,
   es una tool intermedia, no la respuesta final.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

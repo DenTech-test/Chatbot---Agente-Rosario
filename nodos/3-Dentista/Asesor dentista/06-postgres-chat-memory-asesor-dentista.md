@@ -72,3 +72,4 @@
   - 2026-09-24 (L5): nota revisada y renumerada de 03 a 06 contra n8n
     (updatedAt 2026-09-23T15:05:14.818Z); `contextWindowLength` corregido de
     25 a 15 (valor real).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

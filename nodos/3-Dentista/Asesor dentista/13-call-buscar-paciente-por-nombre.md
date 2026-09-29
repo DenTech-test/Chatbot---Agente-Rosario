@@ -75,3 +75,4 @@
 - **Tools que expone**: N/A — sub-workflow simple (Postgres + Code).
 - **Input que espera**: `{ nombre_buscado: string }`.
 - **Output que devuelve**: `{ cantidad: number, encontrados: [...] }`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

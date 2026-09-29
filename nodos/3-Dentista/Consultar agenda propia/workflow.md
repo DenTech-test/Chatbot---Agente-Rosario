@@ -3,7 +3,7 @@
 - **ID del workflow**: `OiYh8KSPIoyxcnIX`
 - **Grupo**: `3-Dentista`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-09-06T20:12:26.034Z
+- **`updatedAt` documentado**: 2026-09-26T18:37:21.947Z
 
 ## Propósito
 
@@ -126,3 +126,4 @@ llaman directo (pipeline 1) y como paso previo obligatorio de cancelar
   previas en `Archivo/` ni movidas por el L0.
 - 2026-09-26: el filtro de "turno futuro" compara contra la hora de
   {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.
+- 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:37:21.947Z); 3/3 nodos y 2/2 conexiones sin cambios; query y código del Code coinciden con lo escrito (el `AT TIME ZONE` ya estaba descrito arriba); solo se actualizó el `updatedAt` documentado.

@@ -3,7 +3,7 @@
 - **ID del workflow**: `939oGHOgnuYil45K`
 - **Grupo**: `3-Dentista`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-09-07T02:10:30.124Z
+- **`updatedAt` documentado**: 2026-09-26T18:37:59.181Z
 
 ## Propósito
 
@@ -111,3 +111,4 @@ de decir "no hay disponibilidad", si la causa es un bloqueo propio.
   previas en `Archivo/` ni movidas por el L0.
 - 2026-09-26: "hoy" pasa de `CURRENT_DATE` a la fecha de {{CIUDAD}} (`AT
   TIME ZONE`). Publicado; probado el 2026-09-28 después de las 21:00.
+- 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:37:59.181Z); 3/3 nodos y 2/2 conexiones sin cambios; query y código del Code coinciden con lo escrito (el `AT TIME ZONE` ya estaba descrito arriba); solo se actualizó el `updatedAt` documentado.

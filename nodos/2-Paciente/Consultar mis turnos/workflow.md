@@ -3,7 +3,7 @@
 - **ID del workflow**: `SuvpnwCy2yUryDpF`
 - **Grupo**: `2-Paciente`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-08-07T15:52:41.519Z
+- **`updatedAt` documentado**: 2026-09-26T18:37:12.413Z
 
 ## Propósito
 
@@ -81,7 +81,7 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
   paso 3: está diseñado (nodo Code nuevo `Calcular día de la semana`, con
   guarda `if (!$json.fecha)` para el caso de lista vacía) pero confirmado
   **sin aplicar** al 2026-09-06, y el workflow real (`updatedAt`
-  2026-08-07) sigue con solo estos 2 nodos.
+  2026-09-26) sigue con solo estos 2 nodos (verificado el 2026-09-28).
 - Si el `SELECT` no devuelve filas, `alwaysOutputData` igual entrega 1
   item — pero como no hay ningún nodo después que dependa de un campo
   específico (a diferencia del bug de `new Date(undefined)` que sí afectó
@@ -102,3 +102,4 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
   fueron movidas por el L0).
 - 2026-09-26: el filtro de "turno futuro" compara contra la hora de
   {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.
+- 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:37:12.413Z); 2/2 nodos y 1/1 conexión sin cambios; la query ya traía el `AT TIME ZONE 'America/Argentina/Buenos_Aires'` (cambio del 2026-09-26, ya descrito arriba); `alwaysOutputData` sigue en `true`; el nodo Code de día de la semana sigue sin existir.

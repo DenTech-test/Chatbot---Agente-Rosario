@@ -60,3 +60,4 @@
     sincronización a sub-workflow (mecanismo que no existía en la versión
     archivada del flujo).
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.

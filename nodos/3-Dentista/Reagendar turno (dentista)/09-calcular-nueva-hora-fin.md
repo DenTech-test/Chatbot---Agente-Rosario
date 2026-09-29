@@ -22,10 +22,25 @@
 
 - **Parámetros técnicos**:
   - Lenguaje: JavaScript.
-  - Resumen del script: toma `nueva_hora_inicio` del trigger
-    (`$('Reagendar turno').item.json.nueva_hora_inicio`) y
-    `duracion_minutos` del ítem actual, convierte la hora a minutos, suma la
-    duración, y devuelve la hora de fin en formato `HH:MM`.
+  - Código completo (15 líneas):
+    ```javascript
+    function aMinutos(horaStr) {
+      const [h, m] = horaStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+    function aHoraStr(minutos) {
+      const h = Math.floor(minutos / 60).toString().padStart(2, '0');
+      const m = (minutos % 60).toString().padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    const horaInicio = $('Reagendar turno').item.json.nueva_hora_inicio;
+    const duracion = $json.duracion_minutos;
+
+    const finMin = aMinutos(horaInicio) + duracion;
+
+    return [{ json: { nueva_hora_inicio: horaInicio, nueva_hora_fin: aHoraStr(finMin) } }];
+    ```
 
 - **Expresiones clave**: N/A (código JS, no expresiones `{{ }}`).
 
@@ -47,3 +62,4 @@
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original "Reagendar turno" (sin cambios de lógica).
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt 2026-09-16T22:54:36.622Z); renumerada de 29 a 09; sin cambios de contenido.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido; el código se copió completo (antes solo un resumen).

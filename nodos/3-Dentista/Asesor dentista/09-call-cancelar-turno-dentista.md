@@ -79,3 +79,4 @@
   decía `{ success: true }`, que no existe en el sub-workflow real — ver
   `nodos/3-Dentista/Cancelar turno (dentista)/07-responder-cancelacion-confirmada.md`
   y `09-edit-fields.md`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

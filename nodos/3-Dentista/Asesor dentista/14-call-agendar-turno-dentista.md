@@ -71,7 +71,9 @@
 ## Sub-workflow invocado
 
 - **Workflow invocado**: `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`),
-  23 nodos — documentación completa diferida al L6.
+  23 nodos — documentado en `nodos/3-Dentista/Agendar turno (dentista)/` e
+  `index/3-Dentista/Agendar turno (dentista).md`.
 - **Tools que expone**: N/A — sub-workflow lineal, no un agente con tools propias.
 - **Input que espera**: `{ dentista_id: number, cliente_id: number, tratamiento_id: number, fecha: string, hora_inicio: string }`.
-- **Output que devuelve**: N/A — sin documentar hasta el L6.
+- **Output que devuelve**: ver `nodos/3-Dentista/Agendar turno (dentista)/11-responder-exito.md` (rama de éxito, `{ disponible: true, mensaje: string }`) y las notas de las otras ramas de respuesta de ese workflow.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); `$fromAI(...)` y mapeo sin cambios; "Sub-workflow invocado" apunta a la documentación de "Agendar turno (dentista)" en vez de "diferida al L6".

@@ -28,11 +28,16 @@
     dentista_id. Parámetros: turno_id (de Consultar agenda propia, nunca
     inventado), nueva_fecha (YYYY-MM-DD), nueva_hora_inicio (HH:MM)."
   - `workflowId`: `lY33QUWMDnhzyZMX` ("Reagendar turno (dentista)").
-  - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo);
-    `turno_id`, `nueva_fecha`, `nueva_hora_inicio`: modo IA.
+  - `workflowInputs` (mapeo literal):
+    - `dentista_id`: `={{ $json.dentista_id }}` (fijo)
+    - `turno_id`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('turno_id', \`\`, 'number') }}`
+    - `nueva_fecha`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_fecha', \`\`, 'string') }}`
+    - `nueva_hora_inicio`: `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_hora_inicio', \`\`, 'string') }}`
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → fijo.
+  - Los 3 `$fromAI(...)` de arriba → el modelo completa `turno_id`,
+    `nueva_fecha` y `nueva_hora_inicio`.
 
 - **Comportamiento**: Se dispara en el pipeline 5, después de identificar el
   turno sin ambigüedad, validar disponibilidad (vía `Call 'Consultar
@@ -68,3 +73,4 @@
 - **Input que espera**: `{ dentista_id: number, turno_id: number, nueva_fecha: string, nueva_hora_inicio: string }`.
 - **Output que devuelve**: resultado de `Actualizar evento` (turno movido) o
   un `mensaje` de error si el turno no existe o el horario nuevo ya no está libre.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

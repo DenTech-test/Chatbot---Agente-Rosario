@@ -57,3 +57,4 @@
   - 2026-09-24 (L6): nota creada por primera vez — el nodo no tenía nota
     individual (la vieja documentación previa al L0 lo omitía). Verificado
     contra n8n.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.

@@ -65,3 +65,4 @@
     contra n8n (los dos `OpenAI Chat Model`, de este workflow y de "Cerebro
     del agente"): ambos usan la **misma** credencial `OpenAi account` (id
     `zo6bVOy7danTBQuk`). El dato anterior era incorrecto.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

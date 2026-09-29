@@ -60,3 +60,4 @@ de paciente.
 - 2026-09-24 (L6): agregadas las 3 filas de "Agendar/Cancelar/Reagendar turno
   (dentista)" (documentación completa, `Por nodo`) y sus 3 llamadas a
   `Sincronizar turno con Calendar` (`6-Calendar`).
+- 2026-09-28 (L11): revisados contra n8n Asesor dentista, Consultar agenda propia, Consultar bloqueos propios y Reagendar turno (dentista); las llamadas entre workflows no cambiaron.

@@ -101,8 +101,6 @@ cuando deriva a "Stock" (pipeline 7), que devuelve su propia respuesta.
   `ATCmt3cnHKezcwZw`).
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - Pegar en n8n la v23 del prompt (pipeline 7, "agregar un insumo nuevo al
-    stock") — ver "Discrepancias" del node-list.
   - `reasoningEffort` real (`low`) vs. lo que registra
     `today's plan/modelo-por-agente.md` (`high`) — ver "A confirmar con
     Dueño".
@@ -140,3 +138,4 @@ cuando deriva a "Stock" (pipeline 7), que devuelve su propia respuesta.
 - 2026-09-24 (L5, operación `documentacion-flujos.md`): índice reescrito
   completo en `index/3-Dentista/`, a partir de las 18 notas verificadas
   contra n8n (updatedAt 2026-09-23T15:05:14.818Z).
+- 2026-09-28 (L11): revisado contra n8n (`updatedAt` 2026-09-28T20:27:48.537Z): 18/18 nodos y las mismas conexiones (6 main + 11 IA); las 10 llamadas a otros workflows no cambiaron. El `systemMessage` del `AI Agent` ya está en la v23 (pipeline 7 con "agregar un insumo nuevo"): se quitó el pendiente de pegarla. Documentación de Stock: `nodos/7-Stock/Stock/` e `index/7-Stock/Stock.md`.
