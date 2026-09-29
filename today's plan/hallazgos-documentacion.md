@@ -139,6 +139,76 @@ Los temas 9 a 13 (lo que salió de los lotes L6 a L9 y de la auditoría final)
 se pasaron a su propio plan: `today's plan/hallazgos-auditoria-final.md`. El 9
 se hace junto con el tema 1 de este archivo.
 
+## Agregado 2026-09-28: Stock (lotes L10a y L10b)
+
+Salieron de documentar `7-Stock` (`nodos/7-Stock/`). Nada se tocó en n8n. La
+evidencia de cada uno está en la nota del nodo y en "A confirmar con Dueño"
+del node-list. Los números siguen después de los temas 9 a 13 de
+`hallazgos-auditoria-final.md`. Los lotes L10c y L11 suman acá lo que
+encuentren.
+
+### 14. 🟠 `Registrar recuento` no filtra por consultorio
+
+- La query actualiza el `insumo_id` que le llega sin mirar si es del
+  consultorio del dentista. `Ajustar stock` y `Registrar cierre de día` sí
+  filtran.
+- Hoy no pasa nada (solo el consultorio 1 tiene insumos), pero con varias
+  clínicas un dentista podría tocar el stock de otra.
+- **Se arregla** antes de cargar insumos de un segundo consultorio: sumar
+  `AND consultorio_id = <el del dentista>` en el `UPDATE`/`INSERT`, igual que
+  en `Ajustar stock`.
+
+### 15. 🟠 Datos fijos que hay que parametrizar antes de sumar otra clínica
+
+- `consultorio_id` fijo en 1 en las llamadas a `Sincronizar pantalla de stock`
+  (`Ajustar stock`, `Registrar cierre de día`, `Registrar recuento`; `Agregar
+  insumo` usa `?? 1`). Es la decisión 24 de `control-de-stock.md`, válida
+  mientras haya un solo consultorio.
+- El ID de la planilla de Google (`<SHEET_ID_STOCK>`) escrito a mano en 6
+  nodos de `Sincronizar pantalla de stock`. Con otra clínica tendría que salir
+  de la base (ej. una columna en `consultorios`).
+- La zona horaria `America/Argentina/Buenos_Aires` fija en las queries.
+- **Se aplica en** el trabajo de multi-clínica (pase a producción del ~15/10):
+  conviene revisarlo junto con el resto de los IDs "únicos" del sistema.
+
+### 16. 🟡 `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta
+
+- `Clear sheet` borra la pestaña Stock **antes** de consultar la base: si la
+  consulta falla, la planilla queda vacía hasta la próxima sincronización.
+  Arreglo posible: consultar primero y borrar después.
+- `Consultar stock de planilla` no tiene `alwaysOutputData`: con 0 insumos
+  activos el flujo se corta y no devuelve nada (patrón "sub-workflow sin
+  respuesta"). Hoy no pasa porque siempre hay insumos.
+- Los que lo llaman tienen `On Error → Continue`, así que ninguno de los dos
+  casos rompe la respuesta al dentista: solo la planilla queda mal.
+
+### 17. 🟡 `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos
+
+- `If: ¿insumo resuelto?` → la salida false no tiene nada conectado: puede dar
+  "The workflow did not return a response" y el agente contestaría "error del
+  sistema". Desde el paso 34d casi siempre llega un `insumo_id` válido, así que
+  es poco probable, pero es el mismo patrón que ya pasó 4 veces.
+- El movimiento (`Insertar movimiento de ajuste`) y el `UPDATE` del saldo son
+  dos nodos separados, sin transacción: si falla el segundo, queda el
+  movimiento sin el saldo actualizado. Además no manda `confirmado`.
+
+### 18. 🟢 Detalles menores
+
+- `Registrar cierre de día`: el `UPDATE turnos` no completa `modificado_por`
+  (mismo tema 5; sumarlo en `historial-de-turnos.md`).
+- `Consultar stock` y `Buscar insumo` (Ajustar stock): el `SELECT` no usa
+  `::int` / `::float8` (regla de tipos del paso 32 de stock); el agente puede
+  recibir números como texto. Funciona hoy, pero es la regla del proyecto.
+- `Postgres Chat Memory` del agente Stock sin `tableName` explícito (usa la
+  tabla por defecto): confirmar que es la misma que el resto.
+- Stock devuelve `NO_RESPONDER` al Asesor: confirmar que el filtro de cierre
+  lo ataja antes de mandarlo por WhatsApp.
+- Los crons `Actualizar planilla de stock` y `Generar lista de compra` no
+  tienen "Notificación de error" como `errorWorkflow`: ponerlo al activarlos en
+  el paso 46 de stock.
+- `Generar lista de compras`: nadie manda la lista todavía y `proxima_compra`
+  no avanza si nadie confirma la compra. Ya es el paso 42 de stock.
+
 ## Próximos pasos
 
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
@@ -149,5 +219,8 @@ se hace junto con el tema 1 de este archivo.
    `plan-verificar-grounding.md`.
 4. Temas 4 a 6: se aplican en sus planes (tokens, historial, zona horaria).
 5. Tema 7 y preguntas 8: una charla corta con el dueño.
+5b. Temas 14 a 18 (Stock): el 14 y el 15 antes de sumar un segundo
+   consultorio; el 16 y el 17 en una pasada corta de modo profesor; el 18 se
+   reparte en sus planes (historial de turnos, paso 42 y paso 46 de stock).
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).
