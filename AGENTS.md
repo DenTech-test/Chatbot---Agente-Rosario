@@ -284,9 +284,10 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `index/_sistema.md` e `index/<grupo>/` | `_sistema.md`: mapa de grupos y todas las llamadas entre workflows. `<grupo>/_grupo.md`: qué workflows tiene el grupo y cómo se llaman. `<grupo>/<workflow>.md`: conexiones y porqué de un workflow grande (plantilla `guías de escritura/2. index/readme-index.md`) | Visión global del sistema o de un grupo; saber quién llama a quién antes de cambiar un workflow |
 | `project status/node-list-sistema.md` | Registro único de documentación: cada workflow con su estado (✅/🟡/⬜), el `updatedAt` de n8n que está documentado, discrepancias encontradas y datos a confirmar | Saber qué está documentado y si quedó viejo (comparando `updatedAt` con `n8n_list_workflows`), sin abrir n8n |
 | `today's plan/documentacion-flujos.md` | Guía de la operación que armó la estructura de documentación (lotes L0-L10) | Solo mientras quede algún lote abierto (hoy: L10, Stock) |
-| `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y "Archivar un flujo" abajo) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
+| `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y `guías de escritura/4. archivo/archivar-un-flujo.md`) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
 | `scripts/` | Vacía por ahora — destino futuro para scripts compartidos entre flujos | Si se agregan scripts propios del proyecto |
-| `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
+| `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo, y `1. nodes/como-documentar-workflows.md` (reglas de las auditorías) | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
+| `guías de escritura/4. archivo/archivar-un-flujo.md` | Procedimiento para archivar un flujo terminado y plantilla de `Archivo/<flujo>/` | Solo cuando Dueño pide archivar un flujo |
 | `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (paso 4 del flujo de trabajo de arriba) |
 | `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
 | `pickup/handoff/latest.md` | Bitácora de continuidad entre sesiones (Dueño + cualquier agente): qué está hecho, qué falta y por dónde seguir. **No contiene planes**: cada pendiente apunta al archivo y la sección del plan donde está el detalle (ver "Pickup/Handoff" abajo). Arranca con un bloque "RETOMAR AQUÍ"; debajo, las entradas de las últimas sesiones | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (escribir) sesión |
@@ -315,34 +316,12 @@ quién llama a quién, y el `updatedAt` en `node-list-sistema.md`. Si
 documentación de ese workflow está vieja: revisarla contra n8n antes de
 confiar en ella.
 
-**Cómo documentar bien un workflow** (sale de las 3 auditorías de la
-documentación inicial, 2026-09-24/25; aplica a cualquier nota nueva o
-actualización):
-- **Leer n8n, no los planes**: todo dato sale de `n8n_get_workflow`. Si no
-  está en n8n, se escribe `⚠️ a confirmar con Dueño` y se agrega la fila en el
-  node-list. Nunca se completa un campo de memoria.
-- **Copiar completo**: queries, código y expresiones se copian literales, sin
-  `...` ni `/* … */`. Cada `$fromAI` va con sus 3 argumentos, en bloque de
-  código. El `description` de cada tool también se copia.
-- **Conexiones una por una** (origen → destino, con índice de salida), nunca
-  por total: en una auditoría, el total dio 35/35 con una conexión equivocada.
-- **0 filas**: en cada Postgres o `Execute Workflow` seguido de un If, mirar
-  `alwaysOutputData`. Si no está, la nota dice que con 0 filas el flujo se corta
-  ahí (el If no corre) y, si es un sub-workflow, que no responde.
-- **Datos de la clínica**: solo marcadores (sección "Datos de la clínica"),
-  **nunca el valor real al lado del marcador**. Antes del commit, un grep con
-  los valores de `config/datos-clinica.local.md` sobre lo escrito, porque el
-  hook no detecta un valor partido entre dos líneas.
-- **Comparar con otro workflow**: si una nota dice "el X usa otra
-  credencial/otro modelo", verificarlo en n8n, nunca en `Archivo/`.
-- **Numeración corrida** (`01`…`NN`, sin huecos) y solo citas a archivos del
-  repo.
-- **Problemas del sistema** que aparezcan al documentar (no de la
-  documentación) no se arreglan en la nota: se anotan en "A confirmar" y se
-  avisan a Dueño.
-- **Si se borra o renombra una sección o un archivo** (de AGENTS.md o de la
-  documentación), buscar con grep quién lo nombra y actualizarlo en el mismo
-  commit.
+**Cómo documentar bien un workflow**: reglas de las auditorías (leer n8n y no
+los planes, copiar completo, conexiones una por una, 0 filas, marcadores…) en
+`guías de escritura/1. nodes/como-documentar-workflows.md`. Leerlo antes de
+escribir o actualizar cualquier nota de nodo. Una de sus reglas vale para todo
+el proyecto: **si se borra o renombra una sección o un archivo, buscar con
+grep quién lo nombra y actualizarlo en el mismo commit.**
 
 Lo que **no** va por workflow (queda a nivel proyecto, compartido):
 `REFERENCES.md`, `CONTEXT.md`, `guías de escritura/`, `inspiración flujos/`,
@@ -350,53 +329,32 @@ Lo que **no** va por workflow (queda a nivel proyecto, compartido):
 
 ## Archivar un flujo
 
-Cuando Dueño dice explícitamente que quiere archivar el flujo activo (porque
-ya está terminado y va a empezar otro), seguir este procedimiento:
+Solo cuando Dueño dice explícitamente que quiere archivar el flujo activo:
+seguir el procedimiento y la plantilla de carpeta de
+`guías de escritura/4. archivo/archivar-un-flujo.md`.
 
-1. Crear `Archivo/<nombre-del-flujo>/` (nombre en español, tal como se lo
-   conoce en conversación, ej. `Archivo/recepción de mensajes/`). Si esta
-   carpeta ya existe porque tiene planes archivados de tareas previas (ver
-   paso 7 del "Flujo de trabajo" arriba, carpeta `planes/`), no se crea de
-   nuevo — se reutiliza la misma y se le agrega el resto al lado de
-   `planes/`, sin tocarla.
-2. Copiar adentro, aplanado (sin las carpetas contenedoras top-level), el
-   contenido de ese flujo puntual (los demás flujos activos en paralelo no
-   se tocan):
-   - `flows/<nombre-del-flujo>/` → `Archivo/<nombre-del-flujo>/flow.json`
-   - `nodos/<grupo>/<workflow>/` → `Archivo/<workflow>/nodes/` (con `git mv`)
-   - `index/<grupo>/<workflow>.md` (si existe) → `Archivo/<workflow>/index.md`
-   - La fila del workflow en `project status/node-list-sistema.md` se marca
-     "archivado → `Archivo/<workflow>/`" (no se borra)
-   - **Si `flows/<nombre-del-flujo>/` tiene más de un export JSON** (exports
-     acumulados con número entre paréntesis, ej. `Cerebro del agente(4).json`,
-     `(6).json`, `(7).json`): copiar **todos**, tal cual, sin renombrar a un
-     único `flow.json` ni borrar ninguno — quedan conservados como historial
-     de versiones dentro de `Archivo/<nombre-del-flujo>/`. El de número más
-     alto es siempre el más reciente/vigente, salvo que el propio `index.md`
-     ya documente explícitamente otra fuente de verdad (ej. "Recepción
-     anterior" vs "Recepción de mensajes", que son diseños distintos, no
-     versiones numeradas del mismo). Dejar esa aclaración en la línea "Fuente
-     de verdad" del `index.md` copiado.
-3. Una vez confirmada la copia, borrar `flows/<nombre-del-flujo>/` si existe,
-   y sacar el workflow de `index/<grupo>/_grupo.md` y de `index/_sistema.md`.
-4. Confirmarle a Dueño qué se archivó y dónde quedó, antes de dar la tarea
-   por cerrada.
+## Ahorro de contexto
 
-Plantilla fija de `Archivo/<nombre-del-flujo>/` (igual para todos los flujos
-archivados):
+Todo lo que entra a la conversación (archivos leídos, respuestas de los MCP)
+se vuelve a leer en cada respuesta siguiente: es el ~96 % del consumo de este
+proyecto (medición del 2026-09-28 en `today's plan/skills-del-proyecto.md`,
+`### Etapa A — tanda de consumo evaluada (2026-09-28)`). Por eso:
 
-```
-Archivo/<nombre-del-flujo>/
-  flow.json
-  index.md
-  node-list.md
-  nodes/
-    (una nota por nodo, plantilla de guías de escritura/1. nodes/readme-nodes-2.md)
-  planes/
-    (un plan archivado por tarea completada, AAAA-MM-DD.md — puede existir
-    desde antes de archivar el flujo completo, ver paso 7 del "Flujo de
-    trabajo" arriba)
-```
+1. **Planes y handoff por sección, no enteros.** Buscar el encabezado con
+   Grep (`output_mode: content`, `-n`) y leer solo ese tramo con
+   `offset`/`limit`. Un archivo entero solo si es chico (menos de ~300
+   líneas) o si la tarea es revisarlo todo.
+2. **n8n liviano**: estructura primero y después solo los nodos que hacen
+   falta; `full` solo para documentar o auditar. Detalle en `REFERENCES.md`,
+   "Buenas prácticas de uso".
+3. **Una conversación por tarea.** Al cerrar una tarea y antes de arrancar
+   otra distinta, sugerirle a Dueño `/clear` (el handoff guarda la
+   continuidad). Las lecturas pesadas que solo sirven para sacar una
+   conclusión (recorrer muchos archivos, un workflow entero, muchas
+   ejecuciones) van a un subagente que devuelva el resumen.
+4. **Medir**: `npx ccusage@latest daily` (o `blocks`, por ventana de 5 horas)
+   lee los registros locales de Claude Code, sin mandar nada afuera. Correrlo
+   antes y después de un cambio de forma de trabajo para ver si ahorró.
 
 ## Chequeo de MCPs al empezar sesión
 
@@ -442,7 +400,8 @@ handoff y sigamos"*. Dueño no va a nombrar el plan.
 - Al empezar sesión: leer `pickup/handoff/latest.md` si existe, e informar
   brevemente el estado antes de actuar. **Para cada pendiente, abrir el
   archivo y la sección que indica el handoff y trabajar desde ahí**, no desde
-  el resumen del handoff.
+  el resumen del handoff. Del handoff, leer el bloque "RETOMAR AQUÍ"; de cada
+  plan, solo la sección indicada (ver "Ahorro de contexto").
 - Al terminar sesión (si Dueño lo pide o la sesión cierra un tramo de
   trabajo): actualizar el bloque "RETOMAR AQUÍ" de `pickup/handoff/latest.md`
   con:
@@ -472,3 +431,4 @@ para ver el mapa completo de proyectos conectados.
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
 - 2026-09-28: `skills.md` (catálogo de skills) en la raíz; el catálogo de n8n-skills salió de `REFERENCES.md`. El paso 3 del flujo de feature nueva nombra el consejo (`council`).
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.
+- 2026-09-28: sección "Ahorro de contexto". "Cómo documentar bien un workflow" y el procedimiento de "Archivar un flujo" salieron a `guías de escritura/` (se leen solo cuando tocan); acá queda un puntero.

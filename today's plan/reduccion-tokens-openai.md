@@ -86,6 +86,7 @@ palanca con mejor relación ahorro/riesgo (palanca 1).
 | 4 | **Dieta de prompts**: cada vez que el agente usa una herramienta, se le reenvía el prompt entero (agendar un turno = 3-4 vueltas). El recorte "moderado" **ya se hizo el 07/09 y dio 2-6 %**; lo único que queda es el recorte "agresivo" (ver `optimizacion-tokens-palanca-4.md`) | 12-18 % como techo | Medio-alto: cada recorte puede reabrir un bug viejo |
 | 5 | **Atajo sin IA para cierres puros**: si el mensaje es solo "gracias"/"chau"/emoji **y** el último mensaje del bot no terminó en pregunta, no llamar al Cerebro (no contestar o contestar fijo) | Chico | Bajo con esa doble condición |
 | 6 | Bajar la memoria de 15 a ~10 mensajes (Cerebro/Asesor/Stock comparten la misma charla, y las listas largas de stock engordan la del Asesor) | Chico | Bajo-medio |
+| 7 | **TOON en vez de JSON** (candidata del 2026-09-28, `toon-format/toon`, MIT): cuando una tool le devuelve al agente una lista de filas iguales (turnos, insumos, huecos libres), mandarla como tabla compacta (encabezado una vez + una fila por dato) en vez de JSON repetido. Se haría en el Code node que arma la respuesta de la tool | 30-60 % **de esa respuesta** según su benchmark; en el total, depende de cuánto pesan las listas (se ve en la palanca 0) | Medio: el modelo tiene que leer bien el formato nuevo; probar con la batería de stock antes de extenderlo |
 
 A más largo plazo, el link de autogestión para elegir horario
 (`evaluacion-arquitectura-2026-09-06.md`, capa 1) también ahorra: saca las

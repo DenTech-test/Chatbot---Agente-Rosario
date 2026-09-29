@@ -90,7 +90,7 @@ en el paso 3 del flujo de debugging.
 
 | Skill | Por qué interesa | Estado |
 |---|---|---|
-| Tanda de seguridad y consumo de tokens | Dueño la va a traer en otra conversación | Pendiente. Entra acá **Headroom** (de la primera lista de Dueño, 2026-09-28): no es una skill sino un programa que se pone en el medio entre Claude Code y Anthropic y comprime lo que se manda. Ya se sabe: ve todo el tráfico, manda datos de uso anónimos si no se apaga (`HEADROOM_BEACON=off`) y son ~2500 archivos de Python y Rust |
+| Tanda de consumo de tokens (lista de 20 de Dueño) | Evaluada el 2026-09-28: **ninguna se instala**. Una se usa sin instalar (`ccusage`) y una pasa al plan de OpenAI (TOON). Motivos abajo, en "Descartadas de la tanda de consumo"; la medición y las mejoras sin instalar nada, en `today's plan/skills-del-proyecto.md`, `### Etapa A — tanda de consumo evaluada (2026-09-28)` | Falta la parte de **seguridad** de la etapa A, si Dueño la trae |
 | Actualizar el plugin `n8n-mcp-skills` (1.7.0 → 1.35.0) | Las 7 skills de n8n a nivel usuario están viejas; la versión nueva trae más contenido (por ejemplo, `NODE_FAMILY_GOTCHAS.md`, que las skills nuevas citan) | No actualizar el plugin entero: sumaría hooks y el MCP alojado. Si se hace, copiar solo las carpetas, como con las 4 de arriba |
 
 Descartadas: `n8n-code-tool` (no usamos el nodo Custom Code Tool),
@@ -110,3 +110,41 @@ solo lo que tenga un beneficio real para este sistema, no por sumar skills):
   trabaja, con revisión semanal. Está limpia, pero se carga en cada sesión
   (~730 líneas, unos 10 mil tokens, más comandos al arrancar) y se superpone
   con `self-healing` y las notas de feedback de la memoria.
+
+Descartadas de la tanda de consumo (2026-09-28). Criterio: en este proyecto
+el 96 % del consumo es **releer el contexto de la conversación en cada
+turno**; la salida de Claude es menos del 1 % y los comandos de terminal
+(Bash), el 8 % de lo que entra (medición en `skills-del-proyecto.md`). Casi
+todo el repo es Markdown, no código.
+- **Recortan la salida de Claude** (poco peso acá, y chocan con que Dueño
+  pide explicaciones en lenguaje claro y con ejemplos): `caveman` (su proxy
+  además tiene licencia BSL y manda datos de uso si no se apaga),
+  `claude-token-efficient` (un CLAUDE.md de reglas "sé breve"; su propio
+  autor mide 4-12 %), `ponytail` (menos código escrito; JetBrains midió 10 %
+  en tareas de código, y acá casi no escribimos código).
+- **Comprimen lo que Claude lee, en el medio**: `rtk` (solo comandos de
+  terminal, el 8 % acá; no toca Read ni los MCP), `headroom` (proxy que ve
+  todo el tráfico; en el benchmark de caveman ahorró 6,7 %), `context-mode`
+  (el único que tocaría Read y las respuestas del MCP de n8n, pero pone hooks
+  en cada herramienta y guarda cada evento de la sesión en una base fuera del
+  repo, incluidos resultados de Supabase: el mismo problema que `claude-mem`;
+  licencia ELv2), `semantic-cache-mcp` (reemplaza Read/Edit por 14
+  herramientas propias; versión 0.6 de un solo autor), `LLMLingua` (necesita
+  correr un modelo propio para comprimir; no hay dónde en n8n).
+- **Pensadas para código**: `graphify` (en Markdown necesita llamar al modelo
+  para armar el mapa, y ya tenemos el mapa hecho a mano: AGENTS.md +
+  `index/`), `code-review-graph`, `serena`, `claude-context` (además pide
+  una clave de embeddings), `token-reducer`, `repomix` (junta todo el repo en
+  un archivo: lo contrario de lo que queremos).
+- **Otros**: `claude-code-router` (manda Claude Code a otros modelos con
+  claves pagas de otros proveedores; para delegar ya está Codex),
+  `claude-hud` (barra de estado; ya tenemos `ccstatusline`), `claude-mem`
+  (ya descartada arriba), `token-optimizer` (hay varios repos con ese nombre;
+  la idea útil, achicar el archivo de instrucciones que se carga siempre,
+  está en las mejoras sin instalar del plan).
+- **Se usa sin instalar**: `ccusage` (`npx ccusage blocks`): lee los
+  registros locales de Claude Code y muestra el consumo por día, sesión y
+  ventana de 5 horas. Solo lectura, nada queda en el repo.
+- **Pasa al plan de OpenAI**: TOON (formato compacto para listas), como
+  palanca 7 de `today's plan/reduccion-tokens-openai.md`: sirve para el
+  consumo del bot, no para el de Claude Code.

@@ -153,8 +153,12 @@ en decisiones medianas y no solo en las grandes.
      en `skills.md`, al final de `## Candidatas para evaluar (paso 7 del plan)`.
      Criterio de Dueño desde acá: se instala solo lo que tenga un beneficio
      real para este sistema.
-   - **👉 Próximo (retomar acá):** etapa A de `### Hoja de ruta del resto
-     del plan (Dueño, 2026-09-28)`, abajo.
+   - ✅ 2026-09-28, lista de consumo de Dueño (20): ninguna instalada; ver
+     `### Etapa A — tanda de consumo evaluada (2026-09-28)`, abajo.
+   - ✅ 2026-09-28: mejoras 1, 3, 4, 5 y 6 aplicadas; la 2 queda pendiente
+     (ver la etapa A, abajo).
+   - **👉 Próximo (retomar acá):** la parte de seguridad de la etapa A (si
+     Dueño la trae) o la etapa B. Pendiente suelto: mejora 2.
 8. Un commit por escalón.
 
 ### Hoja de ruta del resto del plan (Dueño, 2026-09-28)
@@ -176,6 +180,83 @@ Dueño definió el orden. Se hace de a una etapa:
   skill en el paso de B donde se usa (y actualizar AGENTS.md donde haga falta).
 - **E. Cómo se integra "jev" al flujo.** ⚠️ A confirmar con Dueño qué es
   (el nombre llegó por dictado de voz).
+
+### Etapa A — tanda de consumo evaluada (2026-09-28)
+
+Dueño trajo una lista de 20 repos ("20 Claude repos to never hit your
+limit"). Veredicto: **no se instala ninguno**. `ccusage` se usa sin
+instalar y TOON pasa al plan de OpenAI. El motivo de cada uno está en
+`skills.md`, "Descartadas de la tanda de consumo". No pasó por el consejo:
+con la medición de abajo, ninguna tiene un trade-off real.
+
+**Medición** (registros locales de Claude Code de este proyecto, 181
+sesiones y subagentes, hasta el 28/09):
+
+| Qué | Tokens | Peso |
+|---|---|---|
+| Releer el contexto en cada turno (lectura de caché) | 2.221 M | ~96 % |
+| Escribir contexto nuevo en caché | 86 M | ~4 % |
+| Salida de Claude | 14,5 M | <1 % |
+
+De lo que entra por herramientas (~8,7 M, que después se relee en cada
+turno): Read 54 %, `n8n_get_workflow` 18 %, Bash 8 %, `n8n_executions` 8 %,
+`n8n_list_workflows` 3,5 %, Supabase 2 %.
+
+**Conclusión**: el consumo no se va en lo que Claude escribe ni en la
+terminal, sino en **conversaciones largas con archivos grandes adentro**.
+Todo lo que entra se vuelve a leer en cada respuesta siguiente. Por eso las
+herramientas que recortan la salida o la terminal mueven poco acá.
+
+**Mejoras sin instalar nada** (propuestas, esperan el OK de Dueño):
+1. **Leer los planes por sección, no enteros.** `control-de-stock.md` pesa
+   230 KB (~57 mil tokens): leerlo entero una vez lo arrastra toda la
+   sesión. Buscar el encabezado y leer solo ese tramo. Mismo criterio con el
+   handoff (64 KB) y `documentacion-flujos.md` (58 KB).
+2. **Archivar lo cerrado de `control-de-stock.md`** (pasos ya probados) en
+   `Archivo/`, como se hizo con el handoff viejo.
+3. **`n8n_get_workflow` en modo liviano** (`structure` o `minimal`) salvo
+   cuando hace falta el detalle de un nodo, y `n8n_executions` con filtros.
+4. **Una conversación por tarea** (`/clear` al cambiar de tema) y lecturas
+   pesadas en subagentes, que devuelven solo el resumen.
+5. **AGENTS.md** (37 KB, ~9 mil tokens) se carga en cada sesión: ver si
+   secciones que se usan poco (archivar un flujo, cambios de estructura)
+   pueden pasar a un archivo aparte que se lea solo cuando toca.
+6. **Medir antes y después** con `npx ccusage blocks` (consumo por ventana
+   de 5 horas).
+
+**Aplicado (2026-09-28, OK de Dueño): 1, 3, 4, 5 y 6.**
+- 1, 3, 4 y 6 son reglas nuevas en AGENTS.md, sección `## Ahorro de
+  contexto`. El detalle de la 3 (qué modo usar en cada herramienta del MCP
+  de n8n) está en `REFERENCES.md`, bullet "Leer liviano" de "Buenas
+  prácticas de uso".
+- 5: "Cómo documentar bien un workflow" pasó a
+  `guías de escritura/1. nodes/como-documentar-workflows.md` y el
+  procedimiento de "Archivar un flujo", a
+  `guías de escritura/4. archivo/archivar-un-flujo.md`. AGENTS.md quedó en
+  35,4 KB (antes 37,2 KB). Bajó poco porque la sección nueva de ahorro suma
+  ~1,7 KB. Lo que más pesa ahora es la tabla del "Mapa de carpetas"; si hace
+  falta seguir achicando, empezar por sus filas más largas (la de
+  `plan maestro de mejora/` y la de `today's plan/latest.md`).
+- **⏸️ Pendiente, para después (decisión de Dueño): mejora 2**, archivar lo
+  cerrado de `control-de-stock.md`. Se posterga porque rehacer el archivo
+  entero gastaría muchos tokens. Mientras tanto, la mejora 1 (leerlo por
+  sección) evita lo peor.
+
+**Medición de base** (`npx ccusage daily`, todos los proyectos de la PC,
+precio de API como referencia aunque se use suscripción):
+
+| Día | Tokens | Lectura de caché | Costo de referencia |
+|---|---|---|---|
+| 22/09 | 124,5 M | 98 % | US$ 39 |
+| 23/09 | 125,6 M | 96 % | US$ 59 |
+| 24/09 | 239,7 M | 98 % | US$ 78 |
+| 25/09 | 56,9 M | 97 % | US$ 21 |
+| 26/09 | 31,7 M | 97 % | US$ 17 |
+| 28/09 | 71,3 M | 97 % | US$ 29 |
+
+Para comparar: correr lo mismo en una o dos semanas y mirar tokens por día
+de trabajo parecido (el 24/09 fue la operación de documentación, con muchos
+subagentes; no es un día típico).
 
 ### Resultado de la auditoría (2026-09-28)
 

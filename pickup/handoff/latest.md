@@ -19,9 +19,12 @@
 > Claude o Codex, con qué modelo y por qué; D) qué skill va en cada paso;
 > E) cómo se integra "jev" (⚠️ confirmar qué es).
 > - Detalle: `today's plan/skills-del-proyecto.md`,
->   `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)`. Arrancar por
->   la etapa A: **Dueño trae la lista** de la tanda. Si llega sin lista,
->   pedírsela. Cada skill sigue la regla de `skills.md` (evaluar → auditar
+>   `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)`. **Etapa A,
+>   parte de consumo, ✅ (28/09)**: lista de 20 evaluada, ninguna instalada,
+>   5 de 6 mejoras sin instalar aplicadas (AGENTS.md, `## Ahorro de
+>   contexto`); la mejora 2 queda pendiente. Detalle en
+>   `### Etapa A — tanda de consumo evaluada (2026-09-28)`. Sigue la parte de
+>   seguridad de la etapa A (si Dueño la trae) o la etapa B. Cada skill sigue la regla de `skills.md` (evaluar → auditar
 >   leyéndola entera fuera del repo → instalar solo la carpeta) y el
 >   criterio de Dueño: **se instala solo lo que tenga un beneficio real para
 >   este sistema**. Lo ya averiguado de Headroom está en `skills.md`,
@@ -135,7 +138,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **L10** (Stock), después de cerrar los pasos 42 y 47 | `today's plan/documentacion-flujos.md`, `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md`; reglas en AGENTS.md, "Cómo documentar bien un workflow" |
+> | **L10** (Stock), después de cerrar los pasos 42 y 47 | `today's plan/documentacion-flujos.md`, `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md`; reglas en `guías de escritura/1. nodes/como-documentar-workflows.md` |
 >
 > **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
 > aparecieron problemas de producción. **Urgente: cancelar o reagendar del

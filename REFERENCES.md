@@ -56,6 +56,21 @@ directamente, ni siquiera con esta API conectada.
   profesor), esto importa el doble: si al explicar un nodo no se menciona
   un valor explícito para cada campo relevante, Dueño puede terminar
   dejando el default de n8n sin saberlo, y el nodo falla.
+- **Leer liviano (ahorro de contexto, 2026-09-28)**: todo lo que devuelve el
+  MCP queda en la conversación y se relee en cada respuesta siguiente.
+  - `n8n_get_workflow`: primero `mode:'structure'` (nodos y conexiones, sin
+    contenido) para ubicar lo que hace falta; después `mode:'filtered'` con
+    `nodeNames` para traer completos solo esos nodos. `mode:'minimal'` si
+    alcanza con nombre, estado y fecha. `full` solo al documentar un
+    workflow o en una auditoría, donde hay que ver todo.
+  - `n8n_executions`: `list` siempre con `workflowId`, `status` y un `limit`
+    chico; `get` con `mode:'error'` si falló, `mode:'filtered'` con
+    `nodeNames` para seguir un dato por nodos puntuales, y `full` solo si lo
+    anterior no alcanza.
+  - `n8n_list_workflows` con `limit` bajo, salvo cuando se comparan todos
+    los `updatedAt` (cierre de auditoría).
+  - Riesgo: no ver algo por no traer todo. Por eso siempre `structure`
+    antes del detalle: ahí se ven todas las conexiones.
 
 Descartado a propósito del README del autor (no aplica a este proyecto):
 "silent execution" (ejecutar sin comentar nada hasta el final — contradice
