@@ -2570,6 +2570,21 @@ restaurada (`proxima_compra`/`dias_entre_compras` en NULL, stock de guantes
 y silano a su valor original, las 4 listas de prueba borradas). Pendiente
 para el paso 42, sin cambios: ver el bloque de arriba.
 
+**🟡 Pendiente (2026-09-28): retest con datos reales, no sintéticos.** Dueño
+corrió `Generar lista de compras` a mano con `consultorio_id = 1` (estado
+real de la base, sin cargar nada de prueba) y no trajo ninguna lista. No es
+un bug: `proxima_compra` y `dias_entre_compras` del Consultorio 1 siguen en
+`NULL` (nunca se cargó un día de compra real), así que el CTE `co` de la
+query da 0 filas y todo lo que sigue también — el `SELECT` final igual
+responde `{"listas_vencidas": 0, "listas": []}`, sin error. Verificado
+cruzando la ejecución (`01UuCF3kex78L22W`) contra `consultorios` e `insumos`
+en Supabase. Esta prueba con datos sintéticos ya está cerrada (bloque de
+arriba); lo que falta es correrla con un día de compra **real** cargado en
+`consultorios.proxima_compra`/`dias_entre_compras` y con el inventario real
+(no la semilla ficticia) — o sea, depende del corte a datos reales, Fase B
+(ver `## El camino a producción son dos fases, NO dos sistemas`, más abajo
+en este archivo).
+
 ### Diseño — paso 40b (2026-09-23, sesión 16): estado de compra en la planilla
 
 Tres cambios, todos de Dueño: uno en n8n (query), otro en n8n (mapeo) y el
@@ -3210,6 +3225,9 @@ rojo de la planilla.
   "Agregar insumo", regla 11 (ofrecer agregarlo cuando no existe), pipeline 1
   paso 3 (avisar por debajo del mínimo), pipeline 5 e índice. El texto
   completo está en el archivo.
+- **Stock v9** (2026-09-28, después de la prueba 1): el insumo no cargado ya
+  no muestra la lista; si el dentista ya dijo que no está, va directo a la
+  confirmación. Detalle en `##### ✅ Prueba 1 corrida` más abajo.
 - **Asesor v23** (`prompt de agentes/asesor de dentista/prompt-asesor-dentista.md`):
   el pipeline 7 (Derivar a Stock) suma "o quiere agregar un insumo nuevo".
 
@@ -3221,10 +3239,15 @@ Asesor). El patrón "guardado pero sin publicar" ya pasó dos veces.
 
 Por WhatsApp con Dentista A o Dentista B. Después de cada una, Claude verifica
 contra la base y restaura.
-1. **Alta con mínimo**: "compré 3 implantes, no están cargados" → ofrece
-   agregarlo, pide unidad y mínimo, confirma y lo crea. En la planilla aparece
+1. **Alta con mínimo**: "compré 3 implantes, no están cargados" → sin la
+   lista de insumos, una sola pregunta: "¿Agrego Implantes, contados por
+   unidad, con 3 en stock? Si querés, también te aviso…". Contestar "sí,
+   mínimo 2" → lo crea sin volver a preguntar (v9). En la planilla aparece
    en gris y en el historial figura "alta de insumo nuevo" a nombre del
    dentista.
+   1b. **No cargado, sin decirlo** (v9): "se me rompieron 3 fresas" → "No
+   tengo fresas cargadas. ¿Querés que las agregue?", sin la lista y sin
+   crear nada. Contestar "no".
 2. **Baja del mínimo**: "usé 2 implantes" (ajuste de siempre) → queda 1, en
    rojo. "¿Cuántos implantes me quedan?" → avisa que está por debajo del
    mínimo.
@@ -3237,6 +3260,124 @@ contra la base y restaura.
    mínimo.
 6. **Restaurar**: borrar los insumos de prueba y sus movimientos, y volver
    `proxima_compra` a `NULL`.
+
+##### ✅ Prueba 1 CERRADA (2026-09-28) — prompt Stock v9 pegado, publicado y probado
+
+"compré 3 implantes, no están cargados" (ejec. Asesor `9647` → deriva a Stock
+→ ejec. Stock `9648`). El bot contestó como estaba diseñada la regla 11 en
+v8: listó los 10 insumos cargados y después preguntó "¿Querés que agregue
+Implantes, contados por unidad, con 3 en stock? También puedo avisarte
+cuando queden menos de una cantidad que definas como mínimo."
+
+Funcionaba, pero Bruno pidió cambiarlo. Ahora que existe "Agregar insumo",
+no tiene sentido listar insumos que no tienen nada que ver con lo que pidió.
+Lo que quiere:
+- **Caso A**, nombra un insumo que no está y no dice nada más ("se me
+  rompieron 3 fresas"): "No tengo fresas cargadas. ¿Querés que las agregue
+  como insumo nuevo?", sin la lista.
+- **Caso B**, ya dice que no está cargado o que lo quiere sumar: una sola
+  pregunta de confirmación ("¿Agrego Implantes, contados por unidad, con 3
+  en stock?") y con el "sí" lo crea. Bruno confirmó que prefiere una
+  pregunta de confirmación y no crearlo sin preguntar, porque la unidad y la
+  cantidad las deduce el bot.
+
+**Aplicado en `prompt-stock.md` v9** (revisión de Opus sobre la propuesta de
+Sonnet, que solo cubría el caso A y tenía un error de redacción, "si querés
+que lo agregues"):
+- Regla dura 11, "ninguno corresponde": los dos casos, sin lista, con un
+  ejemplo de cada uno.
+- Pipeline 4, pasos 2 y 4: los nombres del recuento que no están cargados,
+  además de avisarlos, ofrece agregarlos (misma regla).
+- Pipeline 8: se activa también con el caso B; la pregunta del mínimo va
+  dentro de la confirmación; "sí, mínimo 2" ya es la confirmación, no se
+  vuelve a preguntar; ejemplos nuevos. El ejemplo viejo del pipeline 8
+  también mostraba la lista, y Sonnet no lo había visto.
+- Pipeline 1, paso 2 ("el consultorio no tiene insumos cargados"): queda
+  igual, es otro caso. La regla dura 5 también queda igual: el bot sigue
+  mirando la lista, solo que no se la muestra al dentista.
+
+**Hecho y probado (2026-09-28)**: Bruno pegó el prompt v9 (Stock, ya
+publicado) y repitió la prueba 1 por WhatsApp (ejec. Asesor `9657` → Stock
+`9658`, y el turno siguiente Stock `9664`):
+1. "compré 3 implantes, no están cargados" → *"No tengo implantes cargados.
+   ¿Querés que te avise cuando queden menos de cierta cantidad? Por ejemplo,
+   tener siempre 2."* — sin la lista, caso B funcionando.
+2. "mejor 1. pero sí agregalo" → llamó a `Agregar insumo` → *"Insumo
+   agregado: Implantes, 3 unidades, mínimo 1. Ya aparece en la planilla."*
+
+Verificado contra la base: `insumos` id 13 "Implantes", `stock_actual = 3`,
+`stock_minimo = 1`, consultorio 1; `movimientos_stock` con tipo `ajuste`,
+cantidad 3, `dentista_id` 9, nota "alta de insumo nuevo". Todo como debía
+quedar. **Prueba 1 cerrada.**
+
+**Observación menor, no bloquea nada**: en el paso 1 el bot no repitió la
+confirmación del alta ("¿Agrego Implantes...?"), fue directo a preguntar por
+el mínimo. Funcionó porque la respuesta trajo datos explícitos ("agregalo"),
+pero si el dentista solo dice "sí" ahí puede ser ambiguo (¿sí a agregar, o sí
+a que le avise?). Sin acción por ahora — si se repite en otra prueba, ajustar
+el ejemplo del pipeline 8 para reforzar la pregunta combinada.
+
+##### ✅ Pruebas 2 a 5 CERRADAS (2026-09-28) — hallazgo real: "por debajo" no alcanzaba, corregido a "menor o igual"
+
+**Prueba 2** (baja del mínimo): "usé 2 implantes" → confirmó antes de aplicar
+("¿Te resto 2 de Implantes? Quedarían 1 unidad en stock.") → "si" → *"Ajuste
+registrado: Implantes pasa a 1 unidad."* Verificado: `stock_actual = 1`,
+movimiento `-2`.
+
+**Hallazgo real** (Dueño, al revisar el resultado): con mínimo 1 y stock 1
+(igual, no por debajo), la regla `stock_actual < stock_minimo` no disparaba
+nada — ni la planilla en rojo, ni el aviso por WhatsApp, ni la lista de
+compra. El mínimo es "siempre quiero tener al menos X", así que llegar
+justo a X ya tiene que avisar, no recién al pasar por debajo. **Corregido a
+`<=`** en los 3 lugares, con `+ 1` en la cantidad de la lista de compra para
+que al comprar quede por encima del mínimo, no otra vez justo en el límite:
+- `prompt-stock.md` **v10**: pipeline 1, pasos 3 y 4, "menor o igual" en vez
+  de "por debajo".
+- `Sincronizar pantalla de stock` → `Consultar stock de planilla`:
+  `b.stock_actual <= b.stock_minimo`.
+- `Generar lista de compras` → `Execute a SQL query`: `i.stock_minimo -
+  i.stock_actual + 1`.
+
+Los 3 workflows quedaron publicados (`versionId` = `activeVersionId` en los
+tres, verificado). Reprobado: "¿cuántos implantes me quedan?" → *"Te queda 1
+implante, justo tu mínimo."* — **prueba 2 completa, cerrada.**
+
+**Prueba 3** (duplicado): "agregá guantes" → *"Ya está cargado como
+**Guantes de nitrilo**. ¿Te referís a ese insumo? Si llegó una compra,
+indicame cuántos pares ingresaron."* Verificado: no se creó nada, Guantes de
+nitrilo sin tocar (324). **Cerrada.**
+
+**Prueba 4** (sin mínimo): "agregá hilo de sutura, tengo 10" → *"¿Hilo de
+sutura lo contás por unidad, caja u otra medida?"* → "por unidada" → *"¿Agrego
+Hilo de sutura, contado por unidad, con 10 en stock? Si querés, también te
+aviso cuando te queden menos de cierta cantidad."* → "agrega si" → *"Insumo
+agregado: Hilo de sutura, 10 unidad. Ya aparece en la planilla."* Verificado:
+id 14, `stock_actual = 10`, `stock_minimo = NULL`. **Cerrada.**
+
+**Prueba 5** (lista de compra): sin tool de n8n para disparar el sub-workflow
+desde acá, Claude corrió la misma query del nodo `Execute a SQL query`
+directo contra la base (con `proxima_compra` y `dias_entre_compras` puestos
+a mano). Resultado: Implantes entró con cantidad `1` (`mínimo 1 − stock 1 +
+1`), unidad "unidad" — correcto. También entró "[PRUEBA] Adhesivo (usos)",
+insumo de otra semilla de prueba vieja (decisión 16), sin relación con este
+cambio. **Cerrada.**
+
+**Observación que sigue en pie** (de la prueba 1, sin resolver todavía): el
+bot a veces no repite la confirmación del alta antes de preguntar por el
+mínimo — funcionó en las 4 pruebas porque las respuestas traían datos
+explícitos, pero un "sí" a secas ahí podría ser ambiguo. No bloquea nada,
+queda anotado para revisar si se repite.
+
+**Restaurado (verificado)**: insumos 13 y 14 borrados junto a sus
+movimientos, la lista de compra de la prueba 5 borrada, `proxima_compra` y
+`dias_entre_compras` del consultorio 1 vueltos a `NULL`, id máximo de
+`insumos` de vuelta en 10. La planilla de Sheets va a mostrar "Implantes" y
+"Hilo de sutura" hasta la próxima sincronización real (no crítico, se
+corrige solo o disparando `Sincronizar pantalla de stock` a mano).
+
+**PASO 47 COMPLETO: los 7 cambios aplicados, publicados y las 5 pruebas
+pasaron.** No queda nada pendiente de este paso salvo la observación menor
+de arriba.
 
 ### Preparación y corte (decisión 28)
 

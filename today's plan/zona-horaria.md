@@ -41,6 +41,25 @@ Se configura `America/Argentina/Buenos_Aires` en las variables de entorno del
 servicio `n8n` de Easypanel (`GENERIC_TIMEZONE` y `TZ`) y se reinicia el
 servicio una vez. Elegido por Dueño.
 
+> **Cambiada el 2026-09-26 (Dueño).** Se cargaron las variables en Easypanel
+> y n8n siguió en Nueva York después del reinicio (ejecuciones 9539 y 9542,
+> `created_at` con `-04:00`; Settings seguía en "Default - America/New
+> York"). En vez de seguir buscando por qué, Dueño eligió poner la zona **a
+> mano en los 3 crons afectados** (Settings → Timezone): `Barrido de turnos
+> sin confirmar` (`E4G8z2LvH7jl2XnI`), `Enviar recuento`
+> (`edqoK2zhxq12Gl84`) y `Actualizar planilla de stock`
+> (`Dr5qi021lbslILWt`). Es el mismo arreglo que ya tenían otros 4 crons.
+> **Regla desde ahora: todo workflow con Schedule Trigger nuevo o duplicado
+> lleva Timezone `America/Argentina/Buenos_Aires` en Settings.** La variable
+> de la instancia se retoma en el pase a producción (servidor nuevo).
+> **✅ Hecho el mismo día:** Claude verificó que los 3 tienen
+> `settings.timezone = America/Argentina/Buenos_Aires`. Siguen apagados y
+> **sin publicar a propósito** (Dueño, para que no disparen envíos); la
+> zona queda en los Settings y sale con ellos cuando se prendan (paso 46 de
+> `control-de-stock.md`).
+>
+> Texto original de la decisión, que ya no aplica:
+
 **Por qué**: un solo cambio arregla los 3 crons de una vez, y todo workflow
 nuevo o duplicado nace bien. En la sesión 20 ya pasó que un workflow
 duplicado perdió la zona configurada a mano. Se revisó que nada de lo que hoy
@@ -187,6 +206,17 @@ da "ya pasó" con la versión vieja y "vigente" con la nueva.
 1. **Dueño**: cambiar las 5 consultas en n8n y **publicar** cada workflow
    (un cambio guardado sin publicar sigue sirviendo la versión vieja; ya pasó
    dos veces). Es lo urgente: es lo único que está fallando hoy.
+   **✅ Hecho (2026-09-26):** Dueño cambió y publicó los 5; Claude verificó
+   las versiones publicadas (`mode: active`) y las 5 tienen la consulta
+   nueva. Prueba con el turno 113 (hoy 17:00, creado 15:42 de {{CIUDAD}}):
+   "mis turnos" lo muestra (ejec. 9496/9500) ✅; "Reagendar turno" da
+   `es_futuro = true` (ejec. 9514) ✅ — el reagendado en sí falló después
+   por la credencial de Google Calendar vencida, ajeno a este plan (Dueño
+   la reconectó y el reagendado anduvo); agenda del dentista lo muestra
+   (ejec. 9526) ✅; cancelado por WhatsApp, evento de Calendar borrado, y
+   Claude borró el turno 113 y su historial. **Falta solo** la prueba de
+   bloqueos después de las 21:00 de {{CIUDAD}} ("mis bloqueos" tiene que
+   mostrar los de hoy).
 2. **Dueño**: agregar las 2 variables en Easypanel y reiniciar `n8n`, en un
    momento sin mensajes. Puede ir en otro momento, pero **antes de prender los
    crons en el paso a datos reales** (paso 46 de `control-de-stock.md`).
