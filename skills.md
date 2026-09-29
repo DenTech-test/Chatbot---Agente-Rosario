@@ -90,7 +90,8 @@ en el paso 3 del flujo de debugging.
 
 | Skill | Por qué interesa | Estado |
 |---|---|---|
-| Tanda de consumo de tokens (lista de 20 de Dueño) | Evaluada el 2026-09-28: **ninguna se instala**. Una se usa sin instalar (`ccusage`) y una pasa al plan de OpenAI (TOON). Motivos abajo, en "Descartadas de la tanda de consumo"; la medición y las mejoras sin instalar nada, en `today's plan/skills-del-proyecto.md`, `### Etapa A — tanda de consumo evaluada (2026-09-28)` | Falta la parte de **seguridad** de la etapa A, si Dueño la trae |
+| Tanda de consumo de tokens (lista de 20 de Dueño) | Evaluada el 2026-09-28: **ninguna se instala**. Una se usa sin instalar (`ccusage`) y una pasa al plan de OpenAI (TOON). Motivos abajo, en "Descartadas de la tanda de consumo"; la medición y las mejoras sin instalar nada, en `today's plan/skills-del-proyecto.md`, `### Etapa A — tanda de consumo evaluada (2026-09-28)` | ✅ Consumo evaluado; seguridad, ver la fila de Strix |
+| Strix (`usestrix/strix`, Apache 2.0) — tanda de seguridad | Evaluada el 2026-09-29: **no se instala ahora; queda en espera**. Hace pentesting automático: agentes de IA atacan una web, una API o un repo de código dentro de un contenedor Docker y reportan vulnerabilidades validadas del OWASP Top 10 (inyección SQL, XSS, acceso roto, SSRF…). Trae 9 skills (`npx skills add usestrix/strix`) que manejan su programa de terminal. Motivos, abajo en "Strix: por qué en espera" | Se reevalúa cuando existan **DEV** y el **panel web** (ver abajo) |
 | Actualizar el plugin `n8n-mcp-skills` (1.7.0 → 1.35.0) | Las 7 skills de n8n a nivel usuario están viejas; la versión nueva trae más contenido (por ejemplo, `NODE_FAMILY_GOTCHAS.md`, que las skills nuevas citan) | No actualizar el plugin entero: sumaría hooks y el MCP alojado. Si se hace, copiar solo las carpetas, como con las 4 de arriba |
 
 Descartadas: `n8n-code-tool` (no usamos el nodo Custom Code Tool),
@@ -148,3 +149,32 @@ todo el repo es Markdown, no código.
 - **Pasa al plan de OpenAI**: TOON (formato compacto para listas), como
   palanca 7 de `today's plan/reduccion-tokens-openai.md`: sirve para el
   consumo del bot, no para el de Claude Code.
+
+Strix: por qué en espera (2026-09-29). Fuente: README y AGENTS.md del repo;
+no se auditó el código porque no se instala.
+- **Está hecha para aplicaciones web propias, y hoy no tenemos una.** El
+  repo es Markdown y unos pocos scripts de Python: un escaneo del código no
+  encuentra nada útil. Lo que corre en el servidor es n8n, Supabase y
+  Easypanel, que son productos de terceros y no código nuestro.
+- **No cubre el riesgo más probable del sistema:** que alguien manipule al
+  bot por WhatsApp (prompt injection). Su lista de pruebas es de web (OWASP
+  Top 10), no de conversaciones con un modelo. Eso se prueba a mano, con los
+  casos de `today's plan/defensa-de-seguridad.md`.
+- **Correrla hoy sería atacar producción.** Hace ataques reales (manda
+  datos, prueba formularios, crea registros). Con una sola instancia de n8n
+  y la base de Supabase compartida, podría llenar la agenda de basura o
+  disparar mensajes. Tiene sentido solo contra DEV.
+- **Costo y peso:** necesita Docker corriendo en la PC, una clave de API de
+  un modelo (se paga aparte por cada escaneo) y se instala con
+  `curl | bash`. La versión en la nube (app.strix.ai) sube el código a
+  terceros.
+- **Cuándo sí sirve:** (1) cuando exista DEV, un escaneo desde afuera de los
+  webhooks de n8n, del panel de Easypanel y de la API de Supabase de DEV;
+  (2) cuando se arme el **panel web** (agenda, chat, stock, estadísticas),
+  que va a ser código nuestro con login y datos de pacientes: ahí encaja de
+  lleno (revisión del código + ataque a DEV). Si se instala, seguir la
+  regla de siempre: auditar la skill leyéndola entera y copiar solo las
+  carpetas que se usen (probablemente `find-security-vulnerabilities-in-code`
+  y `web-app-penetration-testing`), nunca las 9.
+- Solo se puede correr contra sistemas propios o con permiso escrito. Antes
+  del primer escaneo, revisar si Hostinger y Supabase piden aviso previo.

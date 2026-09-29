@@ -157,8 +157,13 @@ en decisiones medianas y no solo en las grandes.
      `### Etapa A — tanda de consumo evaluada (2026-09-28)`, abajo.
    - ✅ 2026-09-28: mejoras 1, 3, 4, 5 y 6 aplicadas; la 2 queda pendiente
      (ver la etapa A, abajo).
-   - **👉 Próximo (retomar acá):** la parte de seguridad de la etapa A (si
-     Dueño la trae) o la etapa B. Pendiente suelto: mejora 2.
+   - ✅ 2026-09-29, seguridad de la etapa A: Dueño trajo **Strix**. No se
+     instala: queda en espera hasta DEV y el panel web. Motivos en
+     `skills.md`, "Strix: por qué en espera". De ahí salió el pedido de un
+     **plan de seguridad del sistema entero**, anotado en
+     `today's plan/defensa-de-seguridad.md`,
+     `## Ampliación pedida (2026-09-29): plan de seguridad del sistema entero`.
+   - **👉 Próximo (retomar acá):** etapa B. Pendiente suelto: mejora 2.
 8. Un commit por escalón.
 
 ### Hoja de ruta del resto del plan (Dueño, 2026-09-28)

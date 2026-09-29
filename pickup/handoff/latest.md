@@ -23,8 +23,13 @@
 >   parte de consumo, ✅ (28/09)**: lista de 20 evaluada, ninguna instalada,
 >   5 de 6 mejoras sin instalar aplicadas (AGENTS.md, `## Ahorro de
 >   contexto`); la mejora 2 queda pendiente. Detalle en
->   `### Etapa A — tanda de consumo evaluada (2026-09-28)`. Sigue la parte de
->   seguridad de la etapa A (si Dueño la trae) o la etapa B. Cada skill sigue la regla de `skills.md` (evaluar → auditar
+>   `### Etapa A — tanda de consumo evaluada (2026-09-28)`. **Seguridad de
+>   la etapa A ✅ (29/09)**: Strix no se instala, queda en espera hasta DEV y
+>   el panel web (`skills.md`, "Strix: por qué en espera"). Dueño pidió un
+>   **plan de seguridad del sistema entero**, anotado sin diseñar en
+>   `today's plan/defensa-de-seguridad.md`,
+>   `## Ampliación pedida (2026-09-29): plan de seguridad del sistema entero`.
+>   Sigue la etapa B. Cada skill sigue la regla de `skills.md` (evaluar → auditar
 >   leyéndola entera fuera del repo → instalar solo la carpeta) y el
 >   criterio de Dueño: **se instala solo lo que tenga un beneficio real para
 >   este sistema**. Lo ya averiguado de Headroom está en `skills.md`,
