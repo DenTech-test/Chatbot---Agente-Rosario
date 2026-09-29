@@ -19,7 +19,10 @@
 | L8 | `8-Programados` (los 3) | ✅ | 2026-09-25 | `dca63e7` |
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
 | L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | `155ccff` |
-| L10 | `7-Stock` (espera pasos 42 y 47 de control-de-stock.md) | ⬜ | | |
+| L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ⬜ | | |
+| L10b | `7-Stock` (parte B): planilla y lista de compra | ⬜ | | |
+| L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ⬜ | | |
+| L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ⬜ | | |
 
 ## Workflows
 | Grupo | Workflow | ID | Nodos | Tipo de doc | Estado | `updatedAt` documentado | Fecha | Chequeo | Lote |
@@ -27,19 +30,19 @@
 | `1-Entrada` | Recepción anterior | `v0AU0ExcDt4flZK9` | 32 | Por nodo | ✅ | 2026-08-17T16:28:05.740Z | 2026-09-24 | 29/29 nodos · 29/29 conexiones | L1 |
 | `2-Paciente` | Cerebro del agente | `5ap95dap1xBGUVTw` | 40 | Por nodo | ✅ | 2026-09-10T02:21:58.090Z | 2026-09-24 | 39/39 nodos · 35/35 conexiones main (+17 IA) | L2 |
 | `2-Paciente` | Agendar turno | `mzjO31ZGj9opz0d4` | 17 | Por nodo | ✅ | 2026-08-23T17:03:30.179Z | 2026-09-24 | 17/17 nodos · 17/17 conexiones | L3 |
-| `2-Paciente` | Reagendar turno | `ffX2QZ5G98mx0J4U` | 18 | Por nodo | ✅ | 2026-08-16T21:06:56.442Z | 2026-09-24 | 18/18 nodos · 17/17 conexiones | L3 |
+| `2-Paciente` | Reagendar turno | `ffX2QZ5G98mx0J4U` | 18 | Por nodo | 🟡 desactualizado → L11 | 2026-08-16T21:06:56.442Z | 2026-09-24 | 18/18 nodos · 17/17 conexiones | L3 |
 | `2-Paciente` | Cancelar turno | `PG4C3sSwatVgIMjx` | 9 | Por nodo | ✅ | 2026-08-15T23:20:09.302Z | 2026-09-24 | 9/9 nodos · 9/9 conexiones | L3 |
-| `2-Paciente` | Consultar mis turnos | `SuvpnwCy2yUryDpF` | 2 | Simple | ✅ | 2026-08-07T15:52:41.519Z | 2026-09-24 | 2/2 nodos · 1/1 conexión | L3 |
+| `2-Paciente` | Consultar mis turnos | `SuvpnwCy2yUryDpF` | 2 | Simple | 🟡 desactualizado → L11 | 2026-08-07T15:52:41.519Z | 2026-09-24 | 2/2 nodos · 1/1 conexión | L3 |
 | `2-Paciente` | Guardar nombre completo | `2aHYnB21hGXWIoKQ` | 2 | Simple | ✅ | 2026-09-06T20:00:54.283Z | 2026-09-24 | 2/2 nodos · 1/1 conexión | L3 |
-| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 18 | Por nodo | ✅ | 2026-09-23T15:05:14.818Z | 2026-09-24 | 18/18 nodos · 6/6 conexiones main (+11 IA) | L5 |
+| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 18 | Por nodo | 🟡 desactualizado → L11 | 2026-09-23T15:05:14.818Z | 2026-09-24 | 18/18 nodos · 6/6 conexiones main (+11 IA) | L5 |
 | `3-Dentista` | Bloquear horario | `pysarHA4RAN2DVit` | 11 | Por nodo | ✅ | 2026-09-11T23:19:35.699Z | 2026-09-24 | 11/11 nodos · 10/10 conexiones | L5 |
-| `3-Dentista` | Consultar agenda propia | `OiYh8KSPIoyxcnIX` | 3 | Simple | ✅ | 2026-09-06T20:12:26.034Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
-| `3-Dentista` | Consultar bloqueos propios | `939oGHOgnuYil45K` | 3 | Simple | ✅ | 2026-09-07T02:10:30.124Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
+| `3-Dentista` | Consultar agenda propia | `OiYh8KSPIoyxcnIX` | 3 | Simple | 🟡 desactualizado → L11 | 2026-09-06T20:12:26.034Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
+| `3-Dentista` | Consultar bloqueos propios | `939oGHOgnuYil45K` | 3 | Simple | 🟡 desactualizado → L11 | 2026-09-07T02:10:30.124Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
 | `3-Dentista` | Buscar paciente por nombre | `Tg36zktXWXiLjkjT` | 3 | Simple | ✅ | 2026-09-07T02:29:16.467Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
 | `3-Dentista` | Consultar turnos afectados por bloqueo | `PNAjDFEmBDfemoZP` | 3 | Simple | ✅ | 2026-09-16T15:35:45.971Z | 2026-09-24 | 3/3 nodos · 2/2 conexiones | L5 |
 | `3-Dentista` | Agendar turno (dentista) | `2LPXRyLlHfLdU4lH` | 23 | Por nodo | ✅ | 2026-09-16T22:56:46.090Z | 2026-09-24 | 23/23 nodos · 23/23 conexiones | L6 |
 | `3-Dentista` | Cancelar turno (dentista) | `dOYqA4iAM1OVenKT` | 14 | Por nodo | ✅ | 2026-09-16T22:57:50.479Z | 2026-09-24 | 14/14 nodos · 14/14 conexiones | L6 |
-| `3-Dentista` | Reagendar turno (dentista) | `lY33QUWMDnhzyZMX` | 22 | Por nodo | ✅ | 2026-09-16T22:54:36.622Z | 2026-09-24 | 22/22 nodos · 21/21 conexiones | L6 |
+| `3-Dentista` | Reagendar turno (dentista) | `lY33QUWMDnhzyZMX` | 22 | Por nodo | 🟡 desactualizado → L11 | 2026-09-16T22:54:36.622Z | 2026-09-24 | 22/22 nodos · 21/21 conexiones | L6 |
 | `4-Compartidas` | Consultar disponibilidad | `O0HPAy2gzbT3uveh` | 5 | Por nodo | ✅ | 2026-08-23T17:02:46.951Z | 2026-09-24 | 5/5 nodos · 5/5 conexiones | L4 |
 | `4-Compartidas` | Derivar a dentista | `z976901fyjbuhaBy` | 4 | Por nodo | ✅ | 2026-09-06T20:01:03.695Z | 2026-09-24 | 4/4 nodos · 3/3 conexiones | L4 |
 | `6-Calendar` | Sincronizar turno con Calendar | `EiYAShjmkhLNSSpj` | 17 | Por nodo | ✅ | 2026-09-06T20:49:08.954Z | 2026-09-24 | 17/17 nodos · 17/17 conexiones | L4 |
@@ -50,7 +53,21 @@
 | `8-Programados` | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | 8 | Por nodo | ✅ | 2026-08-07T15:53:11.167Z | 2026-09-25 | 8/8 nodos · 8/8 conexiones | L8 |
 | `8-Programados` | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | 6 | Por nodo | ✅ | 2026-08-29T15:13:21.797Z | 2026-09-25 | 6/6 nodos · 6/6 conexiones | L8 |
 | `8-Programados` | Notificación de error | `GauPCQRT2vpzfG9C` | 2 | Por nodo | ✅ | 2026-07-25T03:34:49.029Z | 2026-09-25 | 2/2 nodos · 1/1 conexión | L8 |
-| `7-Stock` | *(la lista se arma en el L10, ver ahí)* | | | | ⬜ | | | | L10 |
+| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ⬜ | | | | L10a |
+| `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 8 | Por nodo | ⬜ | | | | L10a |
+| `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Registrar cierre de día | `fsXcGxrDrZO6IbQS` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Consultar turnos pendientes de cierre | `JJPA73cGR1wTesUs` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10a |
+| `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 11 | Por nodo | ⬜ | | | | L10b |
+| `7-Stock` | Generar lista de compras | `01UuCF3kex78L22W` | 2 | *(a confirmar al leer)* | ⬜ | | | | L10b |
+| `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10b |
+| `7-Stock` | Actualizar planilla de stock | `Dr5qi021lbslILWt` | 2 | *(a confirmar al leer)* | ⬜ | | | | L10b |
+| `7-Stock` | Enviar cierre de día | `1nqFcnLYryrgBMPw` | 11 | Por nodo | ⬜ | | | | L10c |
+| `7-Stock` | Barrido de turnos sin confirmar | `E4G8z2LvH7jl2XnI` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10c |
+| `7-Stock` | Preguntar por turno terminado | `anwvewnEPNwMX41E` | 11 | Por nodo | ⬜ | | | | L10c |
+| `7-Stock` | Enviar recuento | `edqoK2zhxq12Gl84` | 10 | Por nodo | ⬜ | | | | L10c |
 
 ## Fuera de alcance
 - Todo lo inactivo y viejo: `Chatbot v0`, `Chatbot v0.1`, los `[DEV] …`, los

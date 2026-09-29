@@ -928,36 +928,94 @@ Commit: `Docs L9b: correcciones de la auditoría final`. Fila L9b en la tabla de
 lotes. Son workflows chicos o correcciones puntuales: no hace falta el ahorro de
 tokens de workflows grandes.
 
-### L10 — `7-Stock` (recién cuando `control-de-stock.md` cierre los pasos 42 y 47)
+### L10 — `7-Stock` (dividido en L10a / L10b / L10c)
 
-- Antes de arrancar, confirmar con Dueño que los pasos 42 y 47 están cerrados.
-- Armar la lista de workflows del grupo con `n8n_list_workflows` más el paso
-  27 de `control-de-stock.md`, que se busca con grep por "paso 27". Candidatos
-  al 24/09:
-  - Stock `p3z8kXAtFMURi26C`, Consultar stock `BcSkTYcF7NFZAuyK`, Ajustar stock
-    `EDgQdsBlFBtw5kWW`;
-  - Registrar cierre de día `fsXcGxrDrZO6IbQS`, Registrar recuento
-    `dMjF0o2XoLA8Ykgn`;
-  - Consultar turnos pendientes de cierre `JJPA73cGR1wTesUs`;
-  - Sincronizar pantalla de stock `Cycu3ROINJr965W0`;
-  - Generar lista de compras `01UuCF3kex78L22W` / Generar lista de compra
-    `Ih33GYNAknuIGfEu`: **hay dos, preguntarle a Dueño cuál vale**;
-  - Enviar cierre de día `1nqFcnLYryrgBMPw`, Barrido de turnos sin confirmar
-    `E4G8z2LvH7jl2XnI`, Preguntar por turno terminado `anwvewnEPNwMX41E`, Enviar
-    recuento `edqoK2zhxq12Gl84` (crons, inactivos hasta el paso a datos reales);
-  - Actualizar planilla de stock `Dr5qi021lbslILWt` (inactivo: preguntar si
-    sigue vivo).
-- Si son más de ~50 nodos en total, se divide en L10a / L10b.
-- Los workflows de más de ~20 nodos (seguro `Stock`) se hacen con el ahorro de
-  tokens de la sección `## Para el orquestador`, cada uno con su propio
-  subagente. Los chicos van juntos.
-- Anotar en "A confirmar" que los cron de Stock, cuando se activen, llevan
+**Decisión de Dueño (2026-09-28)**: Stock se documenta ya, aunque el paso 42
+(mandar la lista de compra) no esté diseñado. El paso 47 está probado. Lo que
+agregue el 42 se documenta después como mantenimiento normal. No hace falta
+confirmar nada con Dueño antes de arrancar.
+
+Lista cerrada por el orquestador con `n8n_list_workflows` del 2026-09-28: 15
+workflows, ~90 nodos, **ninguno de más de 20** (no se usa el ahorro de tokens
+de workflows grandes; cada lote va en un solo subagente). Carpeta
+`nodos/7-Stock/<workflow>/`, índices en `index/7-Stock/`.
+
+Comunes a los tres:
+- Los dos "Generar lista" valen los dos: `Generar lista de compras`
+  (`01UuCF3kex78L22W`) es el sub-workflow que arma la lista; `Generar lista de
+  compra` (`Ih33GYNAknuIGfEu`) es el cron que lo llama.
+- Los crons inactivos (`active: false`) están apagados **a propósito** hasta
+  el paso a datos reales (paso 46 de `control-de-stock.md`): se documentan tal
+  como están y el Estado de la nota lo dice.
+- Fuentes de contexto (solo para el "por qué"): `today's plan/control-de-stock.md`
+  — buscar con grep el paso del workflow ("paso 32", "paso 34", "34b", "34c",
+  "34d", "paso 35", "paso 36", "38", "39c", "40b", "paso 41", "paso 47") y leer
+  solo ese tramo. Nunca el archivo entero (más de 3000 líneas).
+- En cada nodo Postgres, mirar zona horaria (sección 5) y el `::int` /
+  `::float8` en los `SELECT` (regla de tipos del paso 32).
+
+#### L10a — agente Stock y sus tools de conversación (~36 nodos)
+
+- Stock `p3z8kXAtFMURi26C` (10, por nodo, con index). **Prompt**: se compara
+  con `prompt de agentes/stock/prompt-stock.md` (v10).
+- Consultar stock `BcSkTYcF7NFZAuyK`, Ajustar stock `EDgQdsBlFBtw5kWW`, Agregar
+  insumo `8vA87uY3ucUcZoJ7`, Registrar cierre de día `fsXcGxrDrZO6IbQS`,
+  Registrar recuento `dMjF0o2XoLA8Ykgn`, Consultar turnos pendientes de cierre
+  `JJPA73cGR1wTesUs`.
+- Commit: `Docs L10a: 7-Stock — agente Stock y tools`.
+
+#### L10b — planilla y lista de compra (~18 nodos)
+
+- Sincronizar pantalla de stock `Cycu3ROINJr965W0` (11, por nodo, con index;
+  lo llaman `Ajustar stock`, `Registrar cierre de día`, `Registrar recuento` y
+  `Agregar insumo` si corresponde: verificar en n8n quién lo llama).
+- Generar lista de compras `01UuCF3kex78L22W`, Generar lista de compra
+  `Ih33GYNAknuIGfEu`, Actualizar planilla de stock `Dr5qi021lbslILWt`.
+- Commit: `Docs L10b: 7-Stock — planilla y lista de compra`.
+
+#### L10c — crons y cierre del grupo (~36 nodos)
+
+- Enviar cierre de día `1nqFcnLYryrgBMPw`, Barrido de turnos sin confirmar
+  `E4G8z2LvH7jl2XnI`, Preguntar por turno terminado `anwvewnEPNwMX41E`, Enviar
+  recuento `edqoK2zhxq12Gl84`.
+- Anotar en "A confirmar" que los crons de Stock, cuando se activen, llevan
   "Notificación de error" como `errorWorkflow` (`hallazgos-auditoria-final.md`,
-  decisión 2).
-- **Prompt**: se compara con `prompt de agentes/stock/prompt-stock.md`.
-- Al terminar, actualizar `index/_sistema.md` con las llamadas de Stock
-  (incluida `Asesor → Call 'Stock'`) y marcar la Fase 4 del Omega como
-  completa.
+  decisión 2), si hoy no lo tienen.
+- Después de los 4: escribir `index/7-Stock/_grupo.md` (sección 4) leyendo las
+  notas y los index ya escritos de L10a y L10b (no se vuelven a leer esos
+  workflows en n8n), y actualizar `index/_sistema.md` con todas las llamadas
+  de Stock, incluida `Asesor dentista → Call 'Stock'`.
+- Marcar la Fase 4 del Omega como completa (buscar "Fase 4" en `plan-omega.md`;
+  es una extra permitida de este lote).
+- Commit: `Docs L10c: 7-Stock — crons, _grupo y _sistema`.
+
+### L11 — Puesta al día de workflows que cambiaron después de documentarse
+
+Al 2026-09-28, 6 workflows ya documentados tienen un `updatedAt` más nuevo que
+el del node-list (marcados `🟡 desactualizado → L11`):
+- Asesor dentista `ATCmt3cnHKezcwZw` (pasos 34c y 47 de stock: prompt y quizás
+  nodos). **Prompt**: se compara con `prompt de agentes/asesor de dentista/`.
+- Consultar agenda propia `OiYh8KSPIoyxcnIX`, Consultar bloqueos propios
+  `939oGHOgnuYil45K`, Consultar mis turnos `SuvpnwCy2yUryDpF`, Reagendar turno
+  `ffX2QZ5G98mx0J4U`, Reagendar turno (dentista) `lY33QUWMDnhzyZMX`
+  (probablemente la corrección de zona horaria del 09-26; contexto en
+  `Archivo/Reagendar turno/planes/2026-09-28.md`).
+
+Cómo se trabaja (en vez de reescribir todo):
+1. Leer cada workflow en modo `structure` y comparar la lista de nodos y
+   conexiones con las notas y el index que ya existen.
+2. Leer en modo `filtered` los nodos que haya que revisar (en los que tienen
+   Postgres o Code, todos los Postgres/Code: el cambio suele estar en una query
+   y `structure` no lo muestra) y comparar campo por campo con su nota.
+3. Reescribir solo lo que cambió. Nodo nuevo → nota nueva (y renumerar con
+   `git mv`); nodo borrado → `_eliminados/`. En cada nota revisada, una línea en
+   "Historial de cambios": `- 2026-09-28: revisada contra n8n (updatedAt <x>);
+   <qué cambió o "sin cambios">`.
+4. Si cambiaron conexiones o llamadas: index del workflow, `_grupo.md` y
+   `_sistema.md`.
+5. Node-list: estado ✅, `updatedAt` nuevo, fecha, chequeo, lote `L11`.
+
+Commit: `Docs L11: puesta al día de 6 workflows`.
 
 ---
 
