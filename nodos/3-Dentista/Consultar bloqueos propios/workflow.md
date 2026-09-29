@@ -42,7 +42,7 @@ de decir "no hay disponibilidad", si la causa es un bloqueo propio.
   SELECT id, to_char(fecha, 'YYYY-MM-DD') AS fecha, hora_inicio, hora_fin, motivo
   FROM bloqueos_agenda
   WHERE dentista_id = $1
-    AND fecha >= CURRENT_DATE
+    AND fecha >= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date
   ORDER BY fecha, hora_inicio
   ```
   Query Replacement: `={{ $json.dentista_id }}`.
@@ -84,6 +84,12 @@ de decir "no hay disponibilidad", si la causa es un bloqueo propio.
 
 ## Notas / gotchas
 
+- **Zona horaria**: "hoy" es la fecha de {{CIUDAD}} (`AT TIME ZONE`), no
+  `CURRENT_DATE`, porque Supabase corre en UTC: desde las 21:00 de
+  {{CIUDAD}} la base ya cree que es mañana y los bloqueos de hoy
+  desaparecían. Corregido el 2026-09-26; probado el 2026-09-28 a las 22:44
+  (ejecución 9729: con la base ya en el 29/09, el bloqueo del 28/09
+  apareció). Plan archivado en `Archivo/Reagendar turno/planes/2026-09-28.md`.
 - **No calcula `dia_semana`**: a diferencia de "Consultar agenda propia" y
   "Consultar turnos afectados por bloqueo", este sub-workflow no agrega el
   día de la semana a cada fila — el `systemMessage` (pipeline 2, paso 3) no
@@ -103,3 +109,5 @@ de decir "no hay disponibilidad", si la causa es un bloqueo propio.
 - 2026-09-24 (L5): nota nueva (`workflow.md`, simple — 3 nodos, sin ramas),
   escrita contra n8n (updatedAt 2026-09-07T02:10:30.124Z). No tenía notas
   previas en `Archivo/` ni movidas por el L0.
+- 2026-09-26: "hoy" pasa de `CURRENT_DATE` a la fecha de {{CIUDAD}} (`AT
+  TIME ZONE`). Publicado; probado el 2026-09-28 después de las 21:00.

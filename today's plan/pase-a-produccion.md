@@ -311,7 +311,10 @@ paralelo sin frenar la salida.
   - temas 1+9 y 2 (`hallazgos-documentacion.md` / `hallazgos-auditoria-final.md`);
   - tema 6 (reagendar un turno de hoy);
   - tema 12 (crons sin aviso de error);
-  - zona horaria (`zona-horaria.md`).
+  - ~~zona horaria~~ ✅ cerrada el 2026-09-28
+    (`Archivo/Reagendar turno/planes/2026-09-28.md`). Queda solo cargar
+    `GENERIC_TIMEZONE` y `TZ` = `America/Argentina/Buenos_Aires` en el n8n
+    del servidor nuevo (en Easypanel no tomaron).
   - El tema 3 (grounding apagado) se decide en su propio plan.
 
 **Semana 2 (04/10 – 10/10): multi-clínica, seguridad y lo que falta del producto**
@@ -393,8 +396,8 @@ de Supabase.
 1. **Semana 1, primera sesión**: la lista de trámites del producto, en modo
    profesor, empezando por el dominio. De él dependen Workspace, la política
    de privacidad y Meta.
-2. En paralelo, los arreglos bloqueantes de los planes de hallazgos y el de
-   zona horaria.
+2. En paralelo, los arreglos bloqueantes de los planes de hallazgos (el de
+   zona horaria ya está cerrado, 28/09).
 3. Montar el servidor nuevo, con su propio plan de pasos, antes de migrar nada.
 4. Semana 2: un plan por frente (multi-clínica, plantillas, derivación,
    seguridad), cada uno con su propio `.md` en `today's plan/`.

@@ -56,7 +56,7 @@ original en la sección indicada**, no trabajar desde este resumen. Cuando un
 | `plan maestro de mejora/retest-renegociacion-pendientes.md` | Guía paso a paso del retest de renegociación | 🧪 es la tanda T1 | 3 (T1) |
 | `control-de-stock.md` | Control de stock de insumos | 🚧 pasos 42 y 47 + el paso a datos reales | aparte |
 | `idioma-portugues-switch.md` | Que el bot pueda hablar portugués | 🚧 próxima sesión, desde el escalón 2b | aparte |
-| `zona-horaria.md` (nuevo, 23/09) | Que los crons y las consultas usen hora {{CIUDAD}}, no Nueva York ni UTC | 🔧 5 consultas en n8n + 2 variables en Easypanel | 2 (2.5) |
+| `Archivo/Reagendar turno/planes/2026-09-28.md` (nuevo, 23/09) | Que los crons y las consultas usen hora {{CIUDAD}}, no Nueva York ni UTC | ✅ Cerrado y archivado el 28/09 (5 consultas corregidas; crons con zona a mano; variables de la instancia van al servidor nuevo) | 2 (2.5) |
 
 **Archivos vacíos (0 bytes)**, para borrar en la Fase 1: `agendar-turno-nuevo-dentista`,
 `asesor-dentista`, `bloqueos-dentista`, `fin-de-conversacion`,
@@ -152,7 +152,7 @@ según el paso 7 de `AGENTS.md` (con su `-proceso.md` si existe).
   de la tanda T1 muestra que va a la rama equivocada. Detalle:
   `plan maestro de mejora/retest-renegociacion-pendientes.md`,
   `### Bug 2 — \`¿Tiene conversación?\``.
-- **2.5 `zona-horaria.md`**: las 5 consultas que comparan turnos contra
+- **2.5 `Archivo/Reagendar turno/planes/2026-09-28.md`** (✅ cerrado el 28/09): las 5 consultas que comparan turnos contra
   "ahora" sin pasar a hora {{CIUDAD}} (hoy fallan), y después las 2 variables de
   Easypanel. `Consultar mis turnos` es el mismo workflow que el 2.2: hacerlos
   juntos. Detalle: `## Nodos, parámetros, credenciales y servicios definidos`.

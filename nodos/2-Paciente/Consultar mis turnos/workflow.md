@@ -46,7 +46,7 @@ vez que un paciente pregunta "¿qué turnos tengo?".
   JOIN clientes d ON d.id = t.dentista_id
   WHERE t.cliente_id = $1
     AND t.estado = 'confirmado'
-    AND (t.fecha + t.hora_inicio) > now()
+    AND (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')
   ORDER BY t.fecha, t.hora_inicio
   ```
   Query Replacement: `={{ $json.cliente_id }}`
@@ -69,13 +69,11 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
 
 ## Notas / gotchas
 
-- **Zona horaria**: el filtro `(t.fecha + t.hora_inicio) > now()` compara
-  contra `now()` sin pasar a hora de {{CIUDAD}}, y Supabase corre en UTC.
-  Un turno de hoy que todavía no pasó puede dejar de aparecer en esta
-  lista hasta 3 horas antes de su horario real. Ver
-  `today's plan/zona-horaria.md` — el paso 1 (cambiar esta consulta a
-  `(now() AT TIME ZONE 'America/Argentina/Buenos_Aires')`) sigue ⬜
-  pendiente al 24/09; la query real todavía usa `now()` sin corregir.
+- **Zona horaria**: Supabase corre en UTC (3 horas adelante de
+  {{CIUDAD}}), por eso "ahora" va con `AT TIME ZONE
+  'America/Argentina/Buenos_Aires'`. Con `now()` solo, un turno de hoy
+  dejaba de aparecer hasta 3 horas antes de su horario real (corregido el
+  2026-09-26, plan archivado en `Archivo/Reagendar turno/planes/2026-09-28.md`).
 - **`dia_semana` no viene calculado**: a diferencia de "Consultar agenda
   propia" (dentista), este workflow no tiene ningún nodo Code después de
   la query — el modelo tiene que calcular mentalmente el día de la semana
@@ -102,3 +100,5 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
   notas por nodo a `workflow.md` es válido cuando el workflow archivado
   **no** tenía ya notas en `nodos/` (estas vivían solo en `Archivo/`, no
   fueron movidas por el L0).
+- 2026-09-26: el filtro de "turno futuro" compara contra la hora de
+  {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.

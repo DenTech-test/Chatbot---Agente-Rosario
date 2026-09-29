@@ -41,10 +41,9 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Sujeto al mismo gotcha de zona horaria que `¿Turno es futuro?`/`Traer
-    turno` (nodo 02): un turno de hoy puede caer acá (marcado "ya pasado")
-    hasta 3 h antes de la hora real, porque `es_futuro` compara contra
-    `now()` sin corregir a hora de {{CIUDAD}}.
+  - Hasta el 2026-09-26, un turno de hoy podía caer acá hasta 3 h antes
+    de la hora real (zona horaria). Ya no: `es_futuro` se calcula en hora
+    de {{CIUDAD}} (ver `Traer turno`, nodo 02).
 
 - **Historial de cambios**:
   - 2026-08-09 (aprox., fecha exacta no registrada): nodo clonado del

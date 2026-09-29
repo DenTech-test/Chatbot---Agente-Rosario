@@ -103,7 +103,7 @@
 
 - La comparación con "ahora" no pasa a hora de la clínica: un turno de hoy puede
   darse por pasado hasta 3 h antes.
-- **Ya está en** `today's plan/zona-horaria.md`, sección del nodo `Traer turno`
+- **Ya está en** `Archivo/Reagendar turno/planes/2026-09-28.md`, sección del nodo `Traer turno`
   de "Reagendar turno" (`ffX2QZ5G98mx0J4U`). Nada nuevo que planificar; el L3
   confirmó que sigue sin aplicar, igual que "Consultar mis turnos" sin el día de
   la semana (`today's plan/fix-fechas-dia-semana.md`, paso 3).

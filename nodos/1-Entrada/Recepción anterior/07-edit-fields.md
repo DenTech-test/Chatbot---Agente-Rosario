@@ -55,7 +55,7 @@
 - **Notas / gotchas**:
   - Si en algún momento se necesita más de un adjunto por mensaje, este nodo solo toma `attachments?.[0]` — habría que rediseñar para soportar arrays de adjuntos.
   - Este es el objeto que después se serializa completo con `JSON.stringify($json)` y se guarda en el buffer de Redis (`Guardar en buffer`) — cualquier campo agregado acá se propaga automáticamente al mensaje reconstruido más adelante en `Parsear mensaje`.
-  - **Zona horaria**: `created_at` se convierte con `.toDateTime().toLocal()`, es decir a la hora local del servidor de n8n (Nueva York), no a la de {{CIUDAD}}/Montevideo — ver `today's plan/zona-horaria.md`. No se usa para comparar contra `now()`/`CURRENT_DATE` en este flujo, solo se propaga como metadato del mensaje, así que no aplica el gotcha de zona horaria de ese plan en este nodo puntual.
+  - **Zona horaria**: `created_at` se convierte con `.toDateTime().toLocal()`, es decir a la hora local del servidor de n8n (Nueva York), no a la de {{CIUDAD}}/Montevideo — ver `Archivo/Reagendar turno/planes/2026-09-28.md`. No se usa para comparar contra `now()`/`CURRENT_DATE` en este flujo, solo se propaga como metadato del mensaje, así que no aplica el gotcha de zona horaria de ese plan en este nodo puntual.
 
 - **Historial de cambios**:
   - 2026-07-15: Nota creada a partir del flow.json exportado (con el ID de un workflow anterior, "Agente rosario").

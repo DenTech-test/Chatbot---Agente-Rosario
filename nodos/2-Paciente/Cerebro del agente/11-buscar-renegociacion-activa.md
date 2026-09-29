@@ -74,7 +74,7 @@
   - La condición `r.estado = 'pendiente' OR (r.estado = 'vencida' AND
     r.updated_at > now() - interval '7 days')` no está pasada por hora de
     {{CIUDAD}} (usa `now()` de Postgres, UTC) — ver
-    `today's plan/zona-horaria.md`. Con una ventana de 7 días el corrimiento
+    `Archivo/Reagendar turno/planes/2026-09-28.md`. Con una ventana de 7 días el corrimiento
     de huso horario (unas horas) no cambia el resultado en la práctica, pero
     queda anotado por el patrón general del proyecto.
   - `en_espera_primera_respuesta` ya no se selecciona en esta query (se

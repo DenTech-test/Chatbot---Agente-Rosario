@@ -49,9 +49,9 @@
   N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
-  Ver el gotcha de zona horaria del campo `es_futuro` en la nota de
-  `Traer turno` (nodo 02) — hoy puede dar `false` para un turno que
-  todavía no pasó, hasta 3 horas antes de su horario real.
+  `es_futuro` ya viene calculado en hora de {{CIUDAD}} (ver la nota de
+  zona horaria de `Traer turno`, nodo 02). Hasta el 2026-09-26 podía dar
+  `false` para un turno que todavía no pasaba.
 
 - **Historial de cambios**:
   - Fecha no registrada: nodo agregado junto con el campo `es_futuro` de

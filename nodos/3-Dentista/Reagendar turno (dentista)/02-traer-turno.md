@@ -31,7 +31,7 @@
     SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id, t.cliente_id, t.tratamiento_id,
            t.google_event_id, c.google_calendar_id, c.nombre AS nombre_dentista,
            cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,
-           (t.fecha + t.hora_inicio) > now() AS es_futuro
+           (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires') AS es_futuro
     FROM turnos t
     JOIN clientes c ON c.id = t.dentista_id
     JOIN clientes cli ON cli.id = t.cliente_id
@@ -62,13 +62,11 @@
     `turno_id` inválido/no autorizado corta el sub-workflow sin devolver
     nada, en vez de llegar al `If` y responder "turno no encontrado". Ver
     tema 1 de `today's plan/hallazgos-documentacion.md`.
-  - **Zona horaria**: `es_futuro` compara contra `now()` sin pasar a hora de
-    {{CIUDAD}} (`AT TIME ZONE`) — mismo problema ya señalado para "Reagendar
-    turno" (paciente) en `today's plan/zona-horaria.md`, que **explícitamente
-    lista este nodo** ("Traer turno" de "Reagendar turno (dentista)") entre
-    las 5 consultas a corregir. Confirmado sin aplicar el 24/09 (tema 6 de
-    `hallazgos-documentacion.md`): un turno de hoy puede darse por "pasado"
-    hasta 3 h antes de lo real.
+  - **Zona horaria**: `es_futuro` compara contra la hora de {{CIUDAD}}
+    (`AT TIME ZONE`), porque Supabase corre en UTC. Con `now()` solo, un
+    turno de hoy se daba por "pasado" hasta 3 h antes de lo real (corregido
+    el 2026-09-26, plan archivado en
+    `Archivo/Reagendar turno/planes/2026-09-28.md`).
   - Query ampliada respecto a la nota vieja (que solo traía `dentista_id`,
     `tratamiento_id`, `google_event_id`, `google_calendar_id`): ahora también
     trae `id`, `fecha`, `hora_inicio`, `hora_fin`, `cliente_id`,
@@ -83,3 +81,5 @@
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt
     2026-09-16T22:54:36.622Z); renumerada de 22 a 02; reescrita con la query
     real y el gotcha de zona horaria/sub-workflow sin respuesta.
+  - 2026-09-26: `es_futuro` pasa a comparar contra la hora de {{CIUDAD}}
+    (`AT TIME ZONE`). Publicado y verificado.

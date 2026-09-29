@@ -29,7 +29,7 @@
     — este workflow tiene su propia zona horaria seteada a nivel workflow, a
     diferencia del resto de los workflows documentados hasta el L7 (que no
     tienen `timezone` en `settings` y corren con el default de la instancia
-    de n8n, Nueva York — ver `today's plan/zona-horaria.md`). Las 03:00 de
+    de n8n, Nueva York — ver `Archivo/Reagendar turno/planes/2026-09-28.md`). Las 03:00 de
     este disparo son 03:00 hora de {{CIUDAD}}, no 03:00 Nueva York.
 
 - **Expresiones clave**:

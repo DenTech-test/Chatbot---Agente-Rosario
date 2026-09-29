@@ -513,7 +513,7 @@ Cuando un nodo coincide con alguno de estos casos, se menciona en su
 - **Zona horaria**: n8n corre en hora de Nueva York y Supabase en UTC. Si una
   consulta compara contra `now()`/`CURRENT_DATE`, o una expresión usa `$now`,
   sin pasar a hora de {{CIUDAD}}, se anota con un puntero a
-  `today's plan/zona-horaria.md`.
+  `Archivo/Reagendar turno/planes/2026-09-28.md`.
 - **Cerebro**: `AI Agent(reintento)` y `Verificar grounding` pueden estar
   desconectados a propósito. Se documentan igual, con Estado "Deprecado" o
   "Pendiente de implementar" según lo que diga
@@ -715,7 +715,7 @@ se hace **el primer lote que no esté ✅**.
   - `today's plan/corrección de duplicados en db.md`;
   - `today's plan/historial-de-turnos.md` (`modificado_por`);
   - `today's plan/fix-fechas-dia-semana.md`;
-  - `today's plan/zona-horaria.md`.
+  - `Archivo/Reagendar turno/planes/2026-09-28.md`.
 - **Entregables**:
   - notas o `workflow.md` de cada uno;
   - un index por cada uno de los 3 que van por nodo;

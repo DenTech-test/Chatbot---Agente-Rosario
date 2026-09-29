@@ -43,7 +43,7 @@
 
 - **Expresiones clave**:
   - `now() - r.created_at > interval '72 hours'` → condición 1 de vencimiento: plazo fijo de 72 h desde que se creó la renegociación (no se reinicia si el paciente contesta).
-  - `(t.fecha + t.hora_inicio) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')` → condición 2: el turno afectado ya pasó, aunque no hayan pasado las 72 h. `t.fecha + t.hora_inicio` es un `timestamp` sin zona (hora de pared en {{CIUDAD}}); `now() AT TIME ZONE '...'` convierte la hora UTC del servidor a esa misma hora de pared, para comparar pared contra pared (ver `today's plan/zona-horaria.md`).
+  - `(t.fecha + t.hora_inicio) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')` → condición 2: el turno afectado ya pasó, aunque no hayan pasado las 72 h. `t.fecha + t.hora_inicio` es un `timestamp` sin zona (hora de pared en {{CIUDAD}}); `now() AT TIME ZONE '...'` convierte la hora UTC del servidor a esa misma hora de pared, para comparar pared contra pared (ver `Archivo/Reagendar turno/planes/2026-09-28.md`).
 
 - **Comportamiento**: Devuelve una fila por cada renegociación vencida, con todos los datos que necesitan los nodos siguientes (turno, paciente, dentista) para no tener que volver a consultarlos.
 
@@ -57,7 +57,7 @@
 
 - **Notas / gotchas**:
   - `cli.numero` es la columna de teléfono — mismo alias que usa `Turnos afectados` en "Detectar turnos afectados" (nota 02).
-  - Zona horaria: la comparación usa `AT TIME ZONE 'America/Argentina/Buenos_Aires'` a propósito (ver `today's plan/zona-horaria.md`) — n8n corre en hora de Nueva York, Supabase en UTC, y esta query ya corrige explícitamente contra la hora de {{CIUDAD}}.
+  - Zona horaria: la comparación usa `AT TIME ZONE 'America/Argentina/Buenos_Aires'` a propósito (ver `Archivo/Reagendar turno/planes/2026-09-28.md`) — n8n corre en hora de Nueva York, Supabase en UTC, y esta query ya corrige explícitamente contra la hora de {{CIUDAD}}.
 
 - **Historial de cambios**:
   - 2026-09-08 (`renegociacion-vencida.md`, Parte A): nodo creado con la query completa (las dos condiciones de vencimiento).

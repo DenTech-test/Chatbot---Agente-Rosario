@@ -143,9 +143,9 @@ tenía antes.
 - **Implementados**: los 18 nodos, activo y en producción en n8n (id `ffX2QZ5G98mx0J4U`).
 - **En desarrollo**: ninguno.
 - **Pendientes**: completar `modificado_por` en `Actualizar turno` y
-  `Revertir turno a horario anterior`. Corregir el gotcha de zona horaria
-  de `Traer turno`/`¿Turno es futuro?` (`today's plan/zona-horaria.md`,
-  paso 1, pendiente al 24/09).
+  `Revertir turno a horario anterior`. (La zona horaria de `Traer turno`
+  quedó corregida el 2026-09-26; plan en
+  `Archivo/Reagendar turno/planes/2026-09-28.md`.)
 
 ## Historial de cambios
 

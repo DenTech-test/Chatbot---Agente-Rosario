@@ -108,9 +108,6 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   2026-09-12/16 aprox. (cadena de aviso al paciente).
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - `today's plan/zona-horaria.md`: `es_futuro` (nodo `Traer turno`) compara
-    contra `now()` sin corregir a hora de {{CIUDAD}} — este workflow está
-    listado explícitamente entre las 5 consultas a corregir, sin aplicar.
   - `today's plan/hallazgos-documentacion.md` (tema 1): `Traer turno` sin
     `alwaysOutputData` — mismo gotcha de sub-workflow sin respuesta que
     "Cancelar turno (dentista)".

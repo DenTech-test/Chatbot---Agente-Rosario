@@ -76,9 +76,9 @@
   (ver "A confirmar con Dueño").
 
 - **Notas / gotchas**:
-  - **Zona horaria manejada correctamente**: a diferencia de varias queries
-    de otros grupos (`today's plan/zona-horaria.md`) que siguen comparando
-    contra `now()` sin convertir, esta sí usa
+  - **Zona horaria manejada correctamente**: como el resto de las queries
+    del proyecto (corregidas el 2026-09-26, plan en
+    `Archivo/Reagendar turno/planes/2026-09-28.md`), usa
     `now() AT TIME ZONE 'America/Argentina/Buenos_Aires'` en las dos
     comparaciones de fecha/hora.
   - Sin `alwaysOutputData`: si el `dentista_id` no existe en `clientes` (no

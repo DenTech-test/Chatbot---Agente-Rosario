@@ -94,7 +94,7 @@
 - **Notas / gotchas**:
   - Usa `America/Argentina/Buenos_Aires` como timezone explícita en
     `Date.toLocaleString(...)` — correcto, {{CIUDAD}} está en esa zona. No
-    confundir con el gotcha de `today's plan/zona-horaria.md` (ese es sobre
+    confundir con el gotcha de `Archivo/Reagendar turno/planes/2026-09-28.md` (ese es sobre
     n8n corriendo en hora de Nueva York para timestamps de servidor/cron;
     acá se fuerza la zona explícitamente en cada llamada, así que no
     depende de en qué huso corre el servidor de n8n).

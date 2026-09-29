@@ -28,7 +28,7 @@
   - Query:
     ```sql
     SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id, t.tratamiento_id, t.google_event_id, c.google_calendar_id,
-      (t.fecha + t.hora_inicio) > now() AS es_futuro
+      (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires') AS es_futuro
     FROM turnos t JOIN clientes c ON c.id = t.dentista_id
     WHERE t.id = $1 AND t.cliente_id = $2 AND t.estado = 'confirmado'
     ```
@@ -42,7 +42,8 @@
   Filtra por `id`, `cliente_id` (titularidad) y `estado = 'confirmado'`. El
   join contra `clientes c ON c.id = t.dentista_id` trae el
   `google_calendar_id` del dentista dueño del turno. También calcula
-  `es_futuro` comparando `fecha + hora_inicio` contra `now()`. Este nodo
+  `es_futuro` comparando `fecha + hora_inicio` contra la hora actual de
+  {{CIUDAD}}. Este nodo
   **no tiene `alwaysOutputData`** (confirmado contra n8n, modo `filtered`):
   si el turno no existe, es de otro cliente o no está confirmado, la query
   no devuelve ninguna fila y **el nodo no emite ningún ítem** — no es que
@@ -77,13 +78,12 @@
     (ver `Cancelar turno/02-traer-turno.md`, mismo bug). Fix pendiente
     (patrón estándar: `alwaysOutputData` + rama explícita de "turno no
     encontrado") — ver `today's plan/hallazgos-documentacion.md`, tema 1.
-  - **Zona horaria**: `es_futuro` compara `(t.fecha + t.hora_inicio) >
-    now()` sin pasar `now()` a hora de {{CIUDAD}}, y Supabase corre en UTC
-    (3 horas adelante). Esto hace que un turno de hoy que todavía no pasó
-    pueda aparecer como "ya pasó" hasta 3 horas antes de su horario real —
-    ver `today's plan/zona-horaria.md` (paso 1 de sus "Próximos pasos",
-    confirmado ⬜ pendiente el 24/09: la consulta real sigue con `now()`
-    sin `AT TIME ZONE`).
+  - **Zona horaria**: Supabase corre en UTC (3 horas adelante de
+    {{CIUDAD}}), por eso "ahora" va con `AT TIME ZONE
+    'America/Argentina/Buenos_Aires'`. Con `now()` solo, un turno de hoy
+    que todavía no pasó aparecía como "ya pasó" hasta 3 horas antes de su
+    horario real (corregido el 2026-09-26, plan archivado en
+    `Archivo/Reagendar turno/planes/2026-09-28.md`).
   - La query trae más campos que los que usaba la versión archivada
     (`Archivo/Reagendar turno/nodes/02-traer-turno.md`): antes no traía
     `id`, `fecha`, `hora_inicio` ni `hora_fin` del propio turno — estos se
@@ -97,6 +97,8 @@
     fallo de sync.
   - 2026-09-24: Nota reescrita contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`.
+  - 2026-09-26: `es_futuro` compara contra la hora de {{CIUDAD}} (`AT TIME
+    ZONE`), no contra `now()` en UTC. Publicado y probado por WhatsApp.
   - 2026-09-24 (L5b, corrección post-auditoría): corregido el comportamiento
     con 0 filas (el nodo no emite ítem, no "emite uno con `dentista_id`
     vacío") y agregado el gotcha de sub-workflow sin respuesta — ver

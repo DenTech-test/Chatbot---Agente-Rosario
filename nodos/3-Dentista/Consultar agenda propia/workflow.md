@@ -48,7 +48,7 @@ llaman directo (pipeline 1) y como paso previo obligatorio de cancelar
   JOIN clientes p ON p.id = t.cliente_id
   WHERE t.dentista_id = $1
     AND t.estado = 'confirmado'
-    AND (t.fecha + t.hora_inicio) > now()
+    AND (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')
   ORDER BY t.fecha, t.hora_inicio
   ```
   Query Replacement: `={{ $json.dentista_id }}`.
@@ -107,11 +107,10 @@ llaman directo (pipeline 1) y como paso previo obligatorio de cancelar
   sub-workflow sí calcula el día de la semana en el nodo, y el
   `systemMessage` de "Asesor dentista" (regla dura 3) instruye
   explícitamente usar siempre este campo, nunca calcularlo el modelo.
-- **Zona horaria**: el filtro `(t.fecha + t.hora_inicio) > now()` sigue
-  comparando contra `now()` sin convertir a hora de {{CIUDAD}} — mismo
-  patrón (y mismo pendiente) que la query equivalente de "Consultar mis
-  turnos" documentada en el L3. Ver `today's plan/zona-horaria.md`, paso 1,
-  sin aplicar.
+- **Zona horaria**: el filtro compara contra la hora de {{CIUDAD}} (`AT
+  TIME ZONE`), porque Supabase corre en UTC. Con `now()` solo, un turno de
+  hoy dejaba de aparecer hasta 3 horas antes (corregido el 2026-09-26, plan
+  archivado en `Archivo/Reagendar turno/planes/2026-09-28.md`).
 - Bug histórico del proyecto (`alwaysOutputData` + 0 filas → `new
   Date(undefined)`, crash de Dentista B 26/08): este sub-workflow **sí**
   tiene la guarda (`if (!$json.fecha)`), a diferencia de otros que la
@@ -125,3 +124,5 @@ llaman directo (pipeline 1) y como paso previo obligatorio de cancelar
 - 2026-09-24 (L5): nota nueva (`workflow.md`, simple — 3 nodos, sin ramas),
   escrita contra n8n (updatedAt 2026-09-06T20:12:26.034Z). No tenía notas
   previas en `Archivo/` ni movidas por el L0.
+- 2026-09-26: el filtro de "turno futuro" compara contra la hora de
+  {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.

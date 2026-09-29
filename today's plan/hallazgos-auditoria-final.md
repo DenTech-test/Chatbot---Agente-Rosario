@@ -28,7 +28,7 @@ La evidencia completa de cada tema está en la nota del nodo citada
 - El **tema 9** se hace junto con el tema 1 de `hallazgos-documentacion.md`
   (decisión 1).
 - La **zona horaria configurada en cada workflow** (tema 13d) es solo una idea
-  para `zona-horaria.md`. Se decide allá.
+  para `Archivo/Reagendar turno/planes/2026-09-28.md`. Se decide allá.
 - Los **cron de Stock**: reciben el aviso de error cuando se activen (anotado
   en el L10 de `documentacion-flujos.md`).
 
@@ -110,7 +110,7 @@ mismas de Reagendar.
     el chequeo sí la detecta, y el archivo de valores reales ya existía a esa
     hora.
 - **d) Zona horaria por workflow**: "Limpieza - Resumir…" tiene su propia zona
-  horaria (Buenos Aires). Se anota en `zona-horaria.md` como alternativa a usar
+  horaria (Buenos Aires). Se anota en `Archivo/Reagendar turno/planes/2026-09-28.md` como alternativa a usar
   `AT TIME ZONE` en cada consulta. No se decide acá.
 
 ## Decisiones (con el porqué)
@@ -163,7 +163,7 @@ caminos que la documentación encontró frágiles.
    `hallazgos-documentacion.md`.
 5. **13a y 13b**: cuando se toque cada workflow (13b junto con la pregunta b
    del tema 8 de `hallazgos-documentacion.md`).
-6. **13d**: una línea en `zona-horaria.md`.
+6. **13d**: una línea en `Archivo/Reagendar turno/planes/2026-09-28.md`.
 7. Después de cada cambio en n8n, actualizar la documentación del workflow en
    `nodos/` y el `updatedAt` en `project status/node-list-sistema.md` (regla de
    AGENTS.md, "Documentación de workflows").

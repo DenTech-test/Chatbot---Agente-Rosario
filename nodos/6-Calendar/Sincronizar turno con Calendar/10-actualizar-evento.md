@@ -75,7 +75,7 @@
   - **`-03:00` hardcodeado**: es el offset fijo de {{CIUDAD}} respecto a
     UTC, sin usar la zona horaria dinámica de la instancia de n8n. Es
     intencional y está catalogado como "anda bien porque Argentina no
-    cambia la hora en verano" en `today's plan/zona-horaria.md` (sección
+    cambia la hora en verano" en `Archivo/Reagendar turno/planes/2026-09-28.md` (sección
     "Lo que no se toca") — no entra en el alcance de ese plan.
   - **Fallback a creación si el `PATCH` falla**: si actualizar el evento
     existente falla (por ejemplo, el evento fue borrado manualmente del

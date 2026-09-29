@@ -28,8 +28,8 @@
 
 - **Expresiones clave**:
   - `{{ $json.es_futuro }}` → calculado por `Traer turno` (`(t.fecha +
-    t.hora_inicio) > now()`, sin corregir por zona horaria — ver el gotcha
-    en la nota de `Traer turno`, nodo 02).
+    t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')`,
+    en hora de {{CIUDAD}} — ver la nota de `Traer turno`, nodo 02).
 
 - **Comportamiento**:
   - `true` (todavía no pasó) → `Revalidar slot libre`.

@@ -31,11 +31,8 @@
 >   `## Candidatas para evaluar (paso 7 del plan)`.
 > - Pregunta pendiente: qué es "jev" (etapa E).
 > - Si Dueño no quiere seguir con skills → volver al **orden de trabajo** de
->   acá abajo: el siguiente es el **paso 2, zona horaria** (solo falta la
->   prueba de bloqueos después de las 21:00 y archivar el plan).
-> - Hay 4 archivos modificados sin commitear desde antes de la sesión del
->   28/09 a la noche (prompts de Asesor y Stock, `control-de-stock.md`,
->   `zona-horaria.md`): no se revisaron. Preguntarle a Dueño si se commitean.
+>   acá abajo: el paso 2 (zona horaria) quedó **✅ cerrado el 28/09 a la
+>   noche**; el siguiente es el **paso 3, reducir el gasto de OpenAI**.
 >
 > Desde esta sesión hay skills nuevas que se usan solas según el tema
 > (`n8n-error-handling`, `n8n-subworkflows`, `n8n-agents`,
@@ -52,7 +49,7 @@
 > | # | Qué | Dónde leerlo |
 > |---|---|---|
 > | 1 | **Stock, paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`) — **✅ COMPLETO (28/09)**: los 7 cambios aplicados y publicados, prompt Stock llegó a **v10** (v9 de Opus tras la prueba 1; v10 tras un hallazgo real de Dueño en la prueba 2: el mínimo usaba "por debajo" en vez de "menor o igual", corregido en el prompt y en las 2 queries de n8n), las 5 pruebas pasaron y la base quedó restaurada. Sigue el **paso 2 de este orden** (zona horaria) | `today's plan/control-de-stock.md`, decisión **36**, `### Diseño — paso 47` y `##### ✅ Pruebas 2 a 5 CERRADAS (2026-09-28)` (al final de `#### Pruebas del paso 47`, tiene el detalle completo de las 5 pruebas y el hallazgo del mínimo) |
-> | 2 | **Zona horaria**: las 5 consultas **✅ publicadas y probadas por WhatsApp (26/09)**; variables de Easypanel **no tomaron** → Dueño puso la zona a mano en los 3 crons (✅ verificado, sin publicar a propósito). **Solo falta** la prueba de bloqueos después de las 21:00 y archivar el plan | `today's plan/zona-horaria.md`, `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` |
+> | 2 | **Zona horaria — ✅ CERRADA Y ARCHIVADA (28/09)**: la prueba de bloqueos pasó a las 22:44 (ejec. 9729, con la base ya en el 29/09 apareció el bloqueo del 28/09); notas de los 5 nodos actualizadas; plan archivado. Lo único que queda (las variables `GENERIC_TIMEZONE`/`TZ` de la instancia) pasó al servidor nuevo del pase a producción. Sigue el **paso 3** | `Archivo/Reagendar turno/planes/2026-09-28.md`, `## Próximos pasos` |
 > | 3 | **Reducir el gasto de OpenAI** (si da el tiempo): primero los números de OpenAI Usage, después la palanca 2 (Cerebro en `low`) | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
 > | 4 | **Juntar en un solo mensaje todo lo que hay que preguntarles a los dentistas**, para mandarlo **el 26 o el 27/09** y tener las respuestas la semana del 28/09. Con eso se piensa el pase a producción | **Hecho el 26/09, falta que Dueño lo mande**: en `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar`, que es el único lugar con todo lo que hay que preguntarles o pedirles (decisión de Dueño). Tiene tres mensajes: stock; clínica, preguntas frecuentes y cirugías; y lo que tienen que hacer para el pase a producción (línea nueva, contrato de datos, Chatwoot; los trámites de Meta no, van por el integrador). Además, un anexo con una fila por pregunta para armar un cuestionario con Claude Design (próximo paso posible). Cuando lleguen las respuestas, se cargan (sección `## Próximos pasos` de ese archivo) y se usan para el pase a producción |
 >
@@ -149,7 +146,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | Tema 1 (incluye los 2 clones del dentista) y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y `zona-horaria.md` |
+> | Tema 1 (incluye los 2 clones del dentista) y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y la zona horaria (tema 6, ✅ cerrado el 28/09) |
 >
 > **Hallazgos de la auditoría final (2026-09-25, nada aplicado):** plan propio,
 > continuación del anterior. "Vencer renegociaciones" puede dejar renegociaciones
@@ -181,14 +178,9 @@
 > La verificación 0.1 del Omega es la misma que el escalón 2b de portugués:
 > se hace una sola vez.
 >
-> **Zona horaria (2026-09-23, plan nuevo, nada aplicado):** n8n está en hora
-> de Nueva York y la base en UTC. Lo urgente son 5 consultas que hoy muestran
-> turnos como "ya pasados" hasta 3 horas antes (y esconden los bloqueos de
-> hoy desde las 21:00). Dueño eligió corregir la zona en toda la instancia.
->
-> | Qué falta | Dónde leerlo | Archivos extra |
-> |---|---|---|
-> | **Dueño**: cambiar las 5 consultas en n8n y publicar; después, las 2 variables de Easypanel + reinicio (antes del paso 46 de stock). **Claude**: verificar y archivar | `today's plan/zona-horaria.md`, secciones `## Nodos, parámetros, credenciales y servicios definidos` y `## Próximos pasos` | Pruebas en `## Verificación`; bitácora en `zona-horaria-proceso.md` |
+> **Zona horaria ✅ cerrada y archivada (2026-09-28).** Ver la fila 2 del
+> orden de trabajo arriba. Plan en
+> `Archivo/Reagendar turno/planes/2026-09-28.md`.
 >
 > Aparte, sin decidir: Supabase avisa que `n8n_chat_histories` tiene RLS
 > desactivado. Dueño está avisado y no se tocó.
@@ -228,8 +220,8 @@
 
 ## Nuevo (2026-09-23): zona horaria de los flujos — plan `zona-horaria.md`
 
-**Plan:** `today's plan/zona-horaria.md` (qué cambia Dueño y cómo se prueba) y
-`today's plan/zona-horaria-proceso.md` (de dónde sale cada dato).
+**Plan (archivado el 28/09):** `Archivo/Reagendar turno/planes/2026-09-28.md`
+y su `-proceso.md`.
 
 Qué pasó: Dueño preguntó si había que pasar los flujos de Nueva York a Buenos
 Aires. Se revisaron los 39 workflows del sistema activo. Dos problemas: (1) la
