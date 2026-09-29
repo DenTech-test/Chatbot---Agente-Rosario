@@ -23,6 +23,7 @@
 | L10b | `7-Stock` (parte B): planilla y lista de compra | ✅ | 2026-09-28 | `8a6f04a` |
 | L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ✅ | 2026-09-28 | `47ec334` |
 | L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ✅ | 2026-09-28 | `fbca7cf` |
+| L11b | Correcciones post-auditoría de L10-L11 | ✅ | 2026-09-28 | ver git log |
 
 ## Workflows
 | Grupo | Workflow | ID | Nodos | Tipo de doc | Estado | `updatedAt` documentado | Fecha | Chequeo | Lote |
@@ -179,6 +180,7 @@
 | 2026-09-28 | Enviar cierre de día / Schedule Trigger + Dentistas a revisar | La hora del cierre (20:00) está fija en el trigger; `consultorios.hora_cierre_dia` solo se usa como interruptor (`IS NOT NULL`). Para más de una clínica con horarios distintos, ¿el cron debería leer la hora de esa columna? |
 | 2026-09-28 | Enviar cierre de día, Preguntar por turno terminado y Enviar recuento / Enviar ... al dentista (URL de Chatwoot) | La URL de Chatwoot lleva el id de la cuenta escrito a mano (`/accounts/<redactado>/`): no hay marcador para ese dato en `config/datos-clinica.local.md` y en las notas se escribió `<redactado>`. Para otra clínica hay que cambiarlo en los 3 nodos; ¿se agrega un marcador (`<CHATWOOT_ACCOUNT_ID>`) a la ficha y a AGENTS.md? (Las notas de L1 a L8 escriben ese id de otra forma: se revisa al agregar el marcador.) |
 | 2026-09-28 | Reagendar turno / Revalidar slot libre | La query ya no cruza por `consultorio_id` (la nota decía que sí desde el 2026-08-23; "Reagendar turno (dentista)" lo conserva). Con Dentista A y B en el mismo consultorio, un paciente podría reagendar sobre el horario de un compañero. ¿Se perdió sin querer al guardar el workflow el 2026-09-26 (misma fecha que el fix de zona horaria) o es intencional? Revisar también "Agendar turno" (paciente), que no se revisó en este lote |
+| 2026-09-28 | Enviar recuento / Armar mensaje de recuento | El paso 36 lo dio por validado end-to-end el 2026-09-22, pero el código real (ver `today's plan/hallazgos-documentacion.md`, tema 21) lee `$('Loop Over Items')` (sin el "1") y el único Loop se llama `Loop Over Items1`: el Code falla y nadie recibiría el recuento. El `updatedAt` (2026-09-26) es posterior a la prueba. ¿Se arregla cambiando el código o renombrando el Loop? (corregido en la doc en L11b, el bug sigue en n8n) |
 
 ## Historial de cambios
 - 2026-09-24: L0 — estructura por grupos creada, notas existentes movidas sin cambios (77 notas: 41 de Asesor dentista + 1 de Cerebro del agente + 27 de Renegociación de turno + 8 de Limpieza de historial).

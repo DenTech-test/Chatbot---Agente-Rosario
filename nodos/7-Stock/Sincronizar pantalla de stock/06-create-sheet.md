@@ -35,7 +35,7 @@
 
 - **Salidas**: si crea la pestaña, un ítem con los datos de la pestaña nueva;
   si ya existía, `alwaysOutputData` fuerza un ítem vacío. Va a `Esperar
-  pestaña` (entrada 1, la "Input 1").
+  pestaña` (entrada 0, la "Input 1").
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Meses a sincronizar`.
@@ -62,3 +62,4 @@
     corrección de `alwaysOutputData`.
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+  - 2026-09-28: corrección post-auditoría (L11b): "Salidas" decía entrada 1; lo real es la entrada 0 ("Input 1"), como dice "Conexiones".

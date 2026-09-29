@@ -69,6 +69,8 @@
     pasó de 6 reglas a 10 pipelines numerados; sin cambios de contenido en
     este nodo). Verificado contra n8n (updatedAt
     2026-09-23T15:05:14.818Z): `description` y mapeo sin cambios.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -79,4 +81,3 @@
 - **Output que devuelve**: lista de turnos vigentes del dentista (id, fecha,
   hora, nombre del tratamiento, nombre del paciente) — no un `{ output: <texto> }`,
   es una tool intermedia, no la respuesta final.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

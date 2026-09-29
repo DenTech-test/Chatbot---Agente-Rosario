@@ -65,12 +65,12 @@
     n8n (updatedAt 2026-09-23T15:05:14.818Z): sin cambios de contenido; el
     gap de `Call 'Consultar disponibilidad'` del que depende este pipeline
     ya está cerrado, ver `11-call-consultar-disponibilidad-asesor-dentista.md`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): "Sub-workflow invocado" decía 11 nodos y salida de `Actualizar evento` (ya no existe); ahora 22 nodos y salida real (`Responder éxito` / `Responder error de sincronización` / `Responder turno ya pasado`). La línea de revisión contra n8n pasó de esa sección a este historial.
 
 ## Sub-workflow invocado
 
 - **Workflow invocado**: `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`), clon de `Reagendar turno` (`ffX2QZ5G98mx0J4U`).
-- **Tools que expone**: N/A — sub-workflow lineal (11 nodos), no un agente con tools propias.
+- **Tools que expone**: N/A — sub-workflow por nodo de 22 nodos (ver `nodos/3-Dentista/Reagendar turno (dentista)/` e `index/3-Dentista/Reagendar turno (dentista).md`), no un agente con tools propias.
 - **Input que espera**: `{ dentista_id: number, turno_id: number, nueva_fecha: string, nueva_hora_inicio: string }`.
-- **Output que devuelve**: resultado de `Actualizar evento` (turno movido) o
-  un `mensaje` de error si el turno no existe o el horario nuevo ya no está libre.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+- **Output que devuelve**: según la rama, `{ disponible: true, mensaje }` de `Responder éxito` (turno reagendado), `{ disponible: false, mensaje }` de `Responder error de sincronización` (se revirtió el turno) o `{ mensaje }` de `Responder turno ya pasado`. Si el turno no existe, `Traer turno` no emite ítem y el sub-workflow no devuelve nada (ver `today's plan/hallazgos-documentacion.md`, tema 1).

@@ -68,6 +68,8 @@
     node-list, creada el 2026-08-11).
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -77,4 +79,3 @@
 - **Input que espera**: `{ dentista_id: number }`.
 - **Output que devuelve**: lista de bloqueos (`id`, `fecha`, `hora_inicio`,
   `hora_fin`, `motivo`), o `{ sin_bloqueos: true, mensaje }`.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

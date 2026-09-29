@@ -91,7 +91,7 @@ Sin sticky notes.
 
 - **Implementados**: los 10 nodos; validado y probado end-to-end el 2026-09-22 (paso 36).
 - **En desarrollo**: ninguno.
-- **Pendientes**: activarlo en el paso 46; `errorWorkflow` al activarlo; con 0 insumos activos el mensaje sale con las listas vacías; con conversación faltante llegan tantos avisos de Telegram como insumos (ver "A confirmar" del node-list). Este workflow es el único de los crons sin `Call` a otro workflow.
+- **Pendientes**: activarlo en el paso 46; `errorWorkflow` al activarlo; con 0 insumos activos el mensaje sale con las listas vacías; con conversación faltante llegan tantos avisos de Telegram como insumos (ver "A confirmar" del node-list). **Bug real (2026-09-28)**: `Armar mensaje de recuento` lee `$('Loop Over Items')` pero el Loop se llama `Loop Over Items1`, así que el Code falla y ningún dentista recibiría el recuento; corregirlo antes de activar el workflow (ver `nodos/7-Stock/Enviar recuento/06-armar-mensaje-de-recuento.md` y `today's plan/hallazgos-documentacion.md`, tema 21). Este workflow es el único de los crons sin `Call` a otro workflow.
 
 ## Llamadas a otros workflows
 
@@ -101,3 +101,4 @@ Este workflow no llama a ningún otro (el procesamiento de las respuestas lo hac
 
 - 2026-09-22 (paso 36): workflow creado copiando `Enviar cierre de día`; 4 bugs de la copia corregidos.
 - 2026-09-28 (L10c): índice nuevo, escrito contra n8n (updatedAt 2026-09-26T19:18:33.152Z).
+- 2026-09-28 (L11b): corrección post-auditoría: anotado el bug del nombre del Loop en `Armar mensaje de recuento` (tema 21) en "Pendientes".

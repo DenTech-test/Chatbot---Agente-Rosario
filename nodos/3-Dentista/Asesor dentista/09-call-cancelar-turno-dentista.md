@@ -64,6 +64,8 @@
     string }`, según lo documentado en el L6 para el sub-workflow real
     (`Cancelar turno (dentista)`, notas 07 y 09). Sin MCP: solo con las notas
     ya escritas.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -79,4 +81,3 @@
   decía `{ success: true }`, que no existe en el sub-workflow real — ver
   `nodos/3-Dentista/Cancelar turno (dentista)/07-responder-cancelacion-confirmada.md`
   y `09-edit-fields.md`.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

@@ -111,6 +111,8 @@
   - 2026-09-24 (L5b, corrección post-auditoría): completados los 5
     `$fromAI(...)` literales (antes abreviados), verificado contra n8n modo
     `filtered`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -121,4 +123,3 @@
 - **Output que devuelve**: resultado de `Guardar google_event_id en bloqueo`
   (`{ success: true }` por fila) — no es la respuesta final al dentista, el
   `AI Agent` arma esa respuesta en base a la confirmación previa.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.

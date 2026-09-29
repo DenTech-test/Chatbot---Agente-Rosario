@@ -49,9 +49,7 @@
 - **Comportamiento**:
   Excluye el propio turno de la comparación (`id <> $4`) — si no lo
   excluyera, el turno que se está reagendando siempre "chocaría consigo
-  mismo". El cruce por `consultorio_id` hace que también choque contra un
-  turno confirmado de un compañero de consultorio (hoy: Dentista A/
-  Dentista B).
+  mismo".
 
 - **Salidas**:
   - `{ ocupado: boolean }`.
@@ -73,6 +71,10 @@
     real de hoy (`updatedAt` 2026-09-26) no lo tiene, y "Agendar turno" y
     "Reagendar turno (dentista)" se documentaron con él. ⚠️ a confirmar con
     Dueño si se perdió sin querer (ver "A confirmar" del node-list).
+  - **Solo `hora_inicio` exacta, no superposición**: la query compara
+    `hora_inicio = $3`, no rangos. Un turno confirmado a las 10:30 no bloquea
+    mover otro turno a las 10:00 con un tratamiento de 60 min (se pisarían).
+    Ver `today's plan/hallazgos-documentacion.md`, temas 20 y 22.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial.
@@ -86,3 +88,4 @@
     query real es la simple (`WHERE dentista_id = $1 AND fecha = $2 ...`),
     sin el cruce por `consultorio_id`: nota reescrita a lo que hay en n8n y
     discrepancia anotada en el node-list.
+  - 2026-09-28: corrección post-auditoría (L11b): sacada de "Comportamiento" la frase sobre el cruce por `consultorio_id` (la query real ya no lo tiene); sumado el gotcha de la comparación por `hora_inicio` exacta.

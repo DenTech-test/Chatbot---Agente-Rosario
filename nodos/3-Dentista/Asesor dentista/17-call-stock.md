@@ -79,6 +79,8 @@
     4/4 el mismo día.
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); mapeo de los 4 inputs sin cambios; "Sub-workflow invocado" ahora apunta a la documentación de Stock (`nodos/7-Stock/Stock/`, `index/7-Stock/Stock.md`) en vez de "diferida al L10".
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -91,4 +93,3 @@
   `10-call-agregar-insumo.md`.
 - **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string }` — sin `contextoTemporal` ni `rol`, a diferencia de "Asesor dentista" (confirmado en `control-de-stock.md`, paso 16).
 - **Output que devuelve**: `{ output: string }`.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); mapeo de los 4 inputs sin cambios; "Sub-workflow invocado" ahora apunta a la documentación de Stock (`nodos/7-Stock/Stock/`, `index/7-Stock/Stock.md`) en vez de "diferida al L10".

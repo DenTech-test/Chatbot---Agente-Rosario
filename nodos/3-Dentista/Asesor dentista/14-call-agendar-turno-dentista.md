@@ -67,6 +67,8 @@
   - 2026-09-24 (L5b, corrección post-auditoría): completados los 4
     `$fromAI(...)` literales (antes abreviados), verificado contra n8n modo
     `filtered`.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); `$fromAI(...)` y mapeo sin cambios; "Sub-workflow invocado" apunta a la documentación de "Agendar turno (dentista)" en vez de "diferida al L6".
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -76,4 +78,3 @@
 - **Tools que expone**: N/A — sub-workflow lineal, no un agente con tools propias.
 - **Input que espera**: `{ dentista_id: number, cliente_id: number, tratamiento_id: number, fecha: string, hora_inicio: string }`.
 - **Output que devuelve**: ver `nodos/3-Dentista/Agendar turno (dentista)/11-responder-exito.md` (rama de éxito, `{ disponible: true, mensaje: string }`) y las notas de las otras ramas de respuesta de ese workflow.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); `$fromAI(...)` y mapeo sin cambios; "Sub-workflow invocado" apunta a la documentación de "Agendar turno (dentista)" en vez de "diferida al L6".

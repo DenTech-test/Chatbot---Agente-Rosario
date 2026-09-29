@@ -94,6 +94,8 @@
     (antes abreviados), verificado contra n8n modo `filtered`; sacada la
     referencia a una fila de "A confirmar con Dueño" que no existía en el
     node-list.
+  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
 
 ## Sub-workflow invocado
 
@@ -101,4 +103,3 @@
 - **Tools que expone**: N/A — sub-workflow de cálculo (Postgres + Code), no un agente con tools propias.
 - **Input que espera**: `{ dentista_id: number, tratamiento_id: number, fecha: string, hora_deseada?: string }`.
 - **Output que devuelve**: `{ fecha, hora_deseada, hora_deseada_disponible, slots: [{hora_inicio, hora_fin}, ...] }`.
-  - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
