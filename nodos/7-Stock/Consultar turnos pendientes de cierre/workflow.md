@@ -15,6 +15,8 @@ de Stock no podría traducir "faltó Juan" a un `turno_id` (regla dura 6).
 | Workflow que lo llama (ID) | Nodo que lo llama | Tipo (Execute Workflow / toolWorkflow) |
 |---|---|---|
 | Stock (`p3z8kXAtFMURi26C`) | `Call 'Consultar turnos pendientes de cierre'` (nota 07) | toolWorkflow |
+| Enviar cierre de día (`1nqFcnLYryrgBMPw`) | `Call 'Consultar turnos pendientes de cierre'` (nota 04) | Execute Workflow |
+| Preguntar por turno terminado (`anwvewnEPNwMX41E`) | `Call 'Consultar turnos pendientes de cierre'` (nota 04) | Execute Workflow |
 
 ## Entrada (trigger)
 - Trigger `When Executed by Another Workflow` (ID
@@ -131,3 +133,4 @@ Con 0 filas: `{ cantidad: 0, esperando_cierre: false, turnos_preguntados: [], pe
   `turnos_preguntados` (updatedAt 2026-09-23T14:53:30.777Z).
 - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
   2026-09-23T14:53:30.777Z).
+- 2026-09-28 (L10c): agregados los llamadores de los crons (Enviar cierre de día y Preguntar por turno terminado) a "Quién lo llama".

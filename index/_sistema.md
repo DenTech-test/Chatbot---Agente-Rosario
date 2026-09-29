@@ -12,7 +12,11 @@ cascada de `5-Renegociación` (`Detectar turnos afectados` → `Renegociación d
 turno`, que el Cerebro deriva mientras la negociación siga `pendiente`).
 `6-Calendar` (`Sincronizar turno con Calendar`) es el único punto que habla
 con Google Calendar; `8-Programados` corre solo, sin que ningún mensaje lo
-dispare.
+dispare. `7-Stock` mezcla las dos formas: el dentista le escribe al Asesor,
+que deriva a `Stock`; y 6 crons (apagados hasta el paso 46): 3 le escriben ellos
+al dentista por Chatwoot (cierre de día, pregunta por turno terminado y
+recuento), uno cierra turnos sin avisar (barrido) y dos refrescan la planilla y
+arman la lista de compra.
 
 ## Grupos
 
@@ -24,7 +28,7 @@ dispare.
 | `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad` y `Derivar a dentista` | `index/4-Compartidas/_grupo.md` |
 | `5-Renegociación` | Fase 3 del plan maestro: negocia con el paciente afectado cuando un dentista bloquea una franja que pisa turnos confirmados | `index/5-Renegociación/_grupo.md` |
 | `6-Calendar` | Único punto que centraliza la integración con Google Calendar (`Sincronizar turno con Calendar`) | `index/6-Calendar/_grupo.md` |
-| `7-Stock` | Control de stock de insumos (aún sin documentar, ver `today's plan/documentacion-flujos.md`, `### L10`) | *(pendiente, L10)* |
+| `7-Stock` | Control de stock de insumos: agente Stock (lo deriva el Asesor dentista) con sus 6 tools, la planilla espejo de Google Sheets, la lista de compra y 6 crons (planilla, lista de compra, cierre de día, barrido, pregunta por turno terminado, recuento; hoy apagados a propósito hasta el paso 46) | `index/7-Stock/_grupo.md` |
 | `8-Programados` | Mantenimiento que corre solo: 2 barridos de limpieza + el mini-flujo que avisa por Telegram cuando otro workflow falla | `index/8-Programados/_grupo.md` |
 
 ## Todas las llamadas entre workflows
@@ -66,6 +70,21 @@ dispare.
 | Renegociación de turno → `Call 'Cancelar turno (renegociación)'` | Cancelar turno (renegociación) (`D13joDImr3hO0bnL`) | toolWorkflow |
 | Cancelar turno (renegociación) → `Call 'Cancelar turno'` | Cancelar turno (`PG4C3sSwatVgIMjx`) | Execute Workflow |
 | Vencer renegociaciones → `Call 'Cancelar turno'` | Cancelar turno (`PG4C3sSwatVgIMjx`) | Execute Workflow |
+| Stock → `Call 'Consultar stock'` | Consultar stock (`BcSkTYcF7NFZAuyK`) | toolWorkflow |
+| Stock → `Call 'Ajustar stock'` | Ajustar stock (`EDgQdsBlFBtw5kWW`) | toolWorkflow |
+| Stock → `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | toolWorkflow |
+| Stock → `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | toolWorkflow |
+| Stock → `Call 'Registrar recuento'` | Registrar recuento (`dMjF0o2XoLA8Ykgn`) | toolWorkflow |
+| Stock → `Call 'Agregar insumo'` | Agregar insumo (`8vA87uY3ucUcZoJ7`) | toolWorkflow |
+| Ajustar stock → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Registrar cierre de día → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Registrar recuento → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Agregar insumo → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Actualizar planilla de stock → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Generar lista de compra → `Call 'Generar lista de compras'` | Generar lista de compras (`01UuCF3kex78L22W`) | Execute Workflow |
+| Enviar cierre de día → `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Execute Workflow |
+| Preguntar por turno terminado → `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Execute Workflow |
+| Barrido de turnos sin confirmar → `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | Execute Workflow |
 | Recepción anterior (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Cerebro del agente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 
@@ -77,11 +96,17 @@ solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 ninguna fila más de `errorWorkflow` a la tabla de arriba porque no está
 confirmado en el resto.
 
-**Conteo**: 34 llamadas por nodo (16 Execute Workflow + 18 toolWorkflow) + 2
-relaciones `errorWorkflow` confirmadas = 36 filas. `7-Stock` queda fuera de
-este mapa hasta el L10 (incluye al menos `Asesor dentista → Call 'Stock'`, ya
-listada arriba porque el nodo vive en "Asesor dentista", documentado en el
-L5; las llamadas *dentro* de Stock se agregan recién en el L10).
+**Conteo**: 49 llamadas por nodo (25 Execute Workflow + 24 toolWorkflow) + 2
+relaciones `errorWorkflow` confirmadas = 51 filas. Las 15 filas de `7-Stock`
+(L10) salen de las tablas de `index/7-Stock/_grupo.md`: 6 tools de "Stock"
+(toolWorkflow), 5 llamadas a "Sincronizar pantalla de stock", 1 de
+"Generar lista de compra", 2 de los crons a "Consultar turnos pendientes de
+cierre" y 1 del barrido a "Registrar cierre de día" (Execute Workflow); la
+llamada `Asesor dentista → Call 'Stock'` ya estaba listada arriba (el nodo
+vive en "Asesor dentista", L5). Ninguno de los 6 crons de `7-Stock` con
+trigger propio (Actualizar planilla de stock, Generar lista de compra,
+Enviar cierre de día, Barrido, Preguntar por turno terminado, Enviar recuento)
+tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
 
 ## Historial de cambios
 - 2026-09-25: `index/_sistema.md` creado en el L9, juntando las tablas "Cómo
@@ -91,3 +116,4 @@ L5; las llamadas *dentro* de Stock se agregan recién en el L10).
 - 2026-09-25 (L9b): marcada la fila `Cerebro del agente → Avisar dentista
   (verificación)` como desconectada (cadena de grounding apagada, ver
   `today's plan/hallazgos-documentacion.md`, tema 3).
+- 2026-09-28 (L10c): agregadas las 15 llamadas de `7-Stock` (tools de "Stock", sincronización de la planilla, lista de compra y llamadas de los crons), leídas de los index y `workflow.md` de L10a/L10b y de los 4 crons de L10c; la fila del grupo `7-Stock` deja de estar pendiente. `Asesor dentista → Call 'Stock'` ya estaba (L5).

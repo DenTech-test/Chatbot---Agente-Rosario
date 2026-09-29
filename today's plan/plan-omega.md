@@ -202,7 +202,7 @@ abierto. Nunca se archiva con una prueba en rojo.
 
 ## Fase 4: documentación, una sola tanda (Claude por MCP en modo lectura)
 
-> ✅ 2026-09-25 (salvo Stock): hecha con documentacion-flujos.md.
+> ✅ 2026-09-28: hecha con documentacion-flujos.md (Stock, L10a-L10c, cerrado el 2026-09-28; falta solo la puesta al día L11).
 
 > **2026-09-24**: esta fase se ejecuta con `today's plan/documentacion-flujos.md`
 > (Sonnet, un lote por sesión). Los workflows y las fuentes de abajo ya están

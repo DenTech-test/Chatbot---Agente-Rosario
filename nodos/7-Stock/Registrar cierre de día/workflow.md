@@ -16,9 +16,10 @@ automáticamente con los turnos ni el dentista podría corregir por WhatsApp.
 | Workflow que lo llama (ID) | Nodo que lo llama | Tipo (Execute Workflow / toolWorkflow) |
 |---|---|---|
 | Stock (`p3z8kXAtFMURi26C`) | `Call 'Registrar cierre de día'` (nota 08) | toolWorkflow |
+| Barrido de turnos sin confirmar (`E4G8z2LvH7jl2XnI`) | `Call 'Registrar cierre de día'` (nota 4 de su `workflow.md`) | Execute Workflow |
 
-Los crons de L10c (barrido, que usa `confirmado = false`) podrían llamarlo
-también: se verifica al documentarlos (⚠️ no leído en este lote).
+El barrido (cron de las 06:00) lo llama con `confirmado = false` y sin
+ausentes, ajustes ni `turno_ids` (verificado en el L10c).
 
 ## Entrada (trigger)
 - Trigger `When Executed by Another Workflow` (ID
@@ -207,3 +208,4 @@ Total: 3 conexiones. Sin ramas. (`Armar respuesta` tiene su salida sin destino: 
   `turno_ids_no_encontrados`.
 - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
   2026-09-22T16:45:26.095Z).
+- 2026-09-28 (L10c): agregado el llamador "Barrido de turnos sin confirmar" a "Quién lo llama".
