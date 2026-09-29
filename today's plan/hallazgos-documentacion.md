@@ -232,8 +232,32 @@ el paso 46 de stock. Antes de prenderlos:
 - **Se aplica en** el paso 46 de `control-de-stock.md` (el que activa los
   crons): sumar ahí estos puntos como condición antes de prenderlos.
 
+## Agregado 2026-09-28: puesta al día (lote L11)
+
+### 20. 🟠 `Reagendar turno` (paciente) perdió el cruce por consultorio compartido
+
+- En `Reagendar turno` (`ffX2QZ5G98mx0J4U`), el nodo `Revalidar slot libre`
+  hoy mira solo los turnos del mismo dentista (`WHERE dentista_id = $1`). La
+  nota del L3 (24/09) lo documentaba con el cruce por `consultorio_id`
+  (turnos de cualquier dentista del mismo consultorio), que es lo que decidió
+  `Archivo/Consultorios y calendarios/planes/consultorio-compartido-bloqueo-cruzado.md`
+  (punto c).
+- `Agendar turno` (paciente) y `Reagendar turno (dentista)` **sí** tienen el
+  cruce (verificado en n8n el 28/09). Lo más probable es que se haya perdido al
+  editar la query por la zona horaria el 26/09. No se puede confirmar: n8n no
+  guarda la versión anterior.
+- **Consecuencia**: con Dentista A y Dentista B en el mismo consultorio, un
+  paciente puede reagendar su turno a un horario en el que ya hay un turno del
+  otro dentista (mismo sillón, dos pacientes).
+- **Arreglo**: volver a poner en esa query el `AND t.dentista_id IN (…)` que
+  tiene `Revalidar slot libre` de `Agendar turno`, **conservando** el `AT TIME
+  ZONE` del 26/09. Probar reagendando a un horario ocupado por el otro dentista
+  del consultorio. Es corto y conviene hacerlo antes del primer turno real.
+
 ## Próximos pasos
 
+0. Tema 20 (corto, antes del primer turno real): devolverle el cruce por
+   consultorio a `Reagendar turno`.
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
    probar por WhatsApp con un turno inexistente y uno ajeno.
 2. Tema 2 en la misma pasada (mismo patrón). El tema 1 incluye los clones del
