@@ -254,10 +254,43 @@ el paso 46 de stock. Antes de prenderlos:
   ZONE` del 26/09. Probar reagendando a un horario ocupado por el otro dentista
   del consultorio. Es corto y conviene hacerlo antes del primer turno real.
 
+## Agregado 2026-09-28: auditoría de Opus de L10-L11
+
+### 21. 🔴 (cuando se prenda el cron) `Enviar recuento` falla siempre: nombre de nodo equivocado
+
+- En `Enviar recuento` (`edqoK2zhxq12Gl84`), el Code `Armar mensaje de
+  recuento` empieza con `$('Loop Over Items').item.json.dentista_nombre`, pero
+  en ese workflow el nodo se llama **`Loop Over Items1`** (verificado en n8n el
+  28/09). Al correr, el Code tira "referenced node doesn't exist" y **ningún
+  dentista recibe el recuento**.
+- Probablemente quedó de copiar `Enviar cierre de día`, o de un renombre
+  posterior a la prueba del 22/09 (el `updatedAt` es del 26/09). El nodo
+  `¿Tiene conversación?` del mismo workflow ya usa `Loop Over Items1`.
+- Hoy no pasa nada porque el cron está apagado. Saltaría al prenderlo en el
+  paso 46.
+- **Arreglo** (1 minuto, modo profesor): cambiar a `$('Loop Over Items1')` en
+  ese Code, o renombrar el Loop a `Loop Over Items`. Después, disparar el
+  cron a mano una vez con los turnos/insumos de prueba. Conviene hacerlo junto
+  con el tema 19.
+
+### 22. 🟡 `Revalidar slot libre` compara solo la hora de inicio exacta
+
+- En `Reagendar turno` (paciente) la query busca `hora_inicio = $3`: un turno
+  que **se superpone** sin empezar a la misma hora (ej. uno a las 10:30 y el
+  paciente quiere mover el suyo a las 10:00 con un tratamiento de 60 min) no
+  lo bloquea.
+- Falta verificar si `Agendar turno` y `Reagendar turno (dentista)` tienen el
+  mismo límite (el `Agendar turno` leído el 28/09 también compara
+  `hora_inicio = $3`). Puede que `Consultar disponibilidad` ya ofrezca solo
+  horarios sin superposición y esto sea solo una segunda barrera: confirmarlo
+  antes de cambiar nada.
+- **Se hace** junto con el tema 20 (mismo nodo).
+
 ## Próximos pasos
 
 0. Tema 20 (corto, antes del primer turno real): devolverle el cruce por
-   consultorio a `Reagendar turno`.
+   consultorio a `Reagendar turno`; en la misma pasada, revisar el tema 22.
+   El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
    probar por WhatsApp con un turno inexistente y uno ajeno.
 2. Tema 2 en la misma pasada (mismo patrón). El tema 1 incluye los clones del

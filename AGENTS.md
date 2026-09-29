@@ -253,7 +253,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 - **Clínica** (sobre todo en `prompt de agentes/`): `{{NOMBRE_CLINICA}}`,
   `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}`.
 - **Instalación**: `<N8N_HOST>`, `<CHATWOOT_HOST>`, `<SUPABASE_PROJECT_REF>`,
-  `<WEBHOOK_PATH>`, `<GCAL_ID_n>`. Los IDs de workflow, nodo y credencial de
+  `<WEBHOOK_PATH>`, `<GCAL_ID_n>`, `<SHEET_ID_STOCK>`. Los IDs de workflow, nodo y credencial de
   n8n **sí** se escriben tal cual, igual que los nombres literales de recursos
   de n8n.
 - **Prompts para pegar en n8n**: `python scripts/armar-prompt.py "<prompt>.md"`
@@ -283,7 +283,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `nodos/<grupo>/<workflow>/` | Documentación de cada workflow vivo de n8n, agrupada por función (`1-Entrada`, `2-Paciente`, `3-Dentista`, `4-Compartidas`, `5-Renegociación`, `6-Calendar`, `7-Stock`, `8-Programados`). Workflow grande: una nota por nodo (`NN-<slug>.md`, plantilla `guías de escritura/1. nodes/readme-nodes-2.md`). Workflow simple (≤4 nodos, sin ramas): una sola `workflow.md` (plantilla `readme-workflow-simple.md`). Notas de nodos borrados en `_eliminados/` | Entender o modificar un workflow sin abrir n8n; actualizar después de cualquier cambio en ese workflow |
 | `index/_sistema.md` e `index/<grupo>/` | `_sistema.md`: mapa de grupos y todas las llamadas entre workflows. `<grupo>/_grupo.md`: qué workflows tiene el grupo y cómo se llaman. `<grupo>/<workflow>.md`: conexiones y porqué de un workflow grande (plantilla `guías de escritura/2. index/readme-index.md`) | Visión global del sistema o de un grupo; saber quién llama a quién antes de cambiar un workflow |
 | `project status/node-list-sistema.md` | Registro único de documentación: cada workflow con su estado (✅/🟡/⬜), el `updatedAt` de n8n que está documentado, discrepancias encontradas y datos a confirmar | Saber qué está documentado y si quedó viejo (comparando `updatedAt` con `n8n_list_workflows`), sin abrir n8n |
-| `today's plan/documentacion-flujos.md` | Guía de la operación que armó la estructura de documentación (lotes L0-L10) | Solo mientras quede algún lote abierto (hoy: L10, Stock) |
+| `today's plan/documentacion-flujos.md` | Guía de la operación que armó la estructura de documentación (lotes L0-L11b, cerrada el 2026-09-28) | Ya no se lee por defecto: el mantenimiento sigue la regla de "Documentación de workflows" de acá abajo. Solo si hay que relanzar una puesta al día grande como orquestador (sección `## Para el orquestador`) |
 | `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y `guías de escritura/4. archivo/archivar-un-flujo.md`) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
 | `scripts/` | Vacía por ahora — destino futuro para scripts compartidos entre flujos | Si se agregan scripts propios del proyecto |
 | `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo, y `1. nodes/como-documentar-workflows.md` (reglas de las auditorías) | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
@@ -431,4 +431,5 @@ para ver el mapa completo de proyectos conectados.
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
 - 2026-09-28: `skills.md` (catálogo de skills) en la raíz; el catálogo de n8n-skills salió de `REFERENCES.md`. El paso 3 del flujo de feature nueva nombra el consejo (`council`).
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.
+- 2026-09-28: operación de documentación cerrada (L10 Stock y L11 puesta al día); marcador `<SHEET_ID_STOCK>`.
 - 2026-09-28: sección "Ahorro de contexto". "Cómo documentar bien un workflow" y el procedimiento de "Archivar un flujo" salieron a `guías de escritura/` (se leen solo cuando tocan); acá queda un puntero.
