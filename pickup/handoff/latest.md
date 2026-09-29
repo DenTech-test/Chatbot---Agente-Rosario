@@ -53,8 +53,8 @@
 > | 3 | **Reducir el gasto de OpenAI** (si da el tiempo): primero los números de OpenAI Usage, después la palanca 2 (Cerebro en `low`) | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
 > | 4 | **Juntar en un solo mensaje todo lo que hay que preguntarles a los dentistas**, para mandarlo **el 26 o el 27/09** y tener las respuestas la semana del 28/09. Con eso se piensa el pase a producción | **Hecho el 26/09, falta que Dueño lo mande**: en `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar`, que es el único lugar con todo lo que hay que preguntarles o pedirles (decisión de Dueño). Tiene tres mensajes: stock; clínica, preguntas frecuentes y cirugías; y lo que tienen que hacer para el pase a producción (línea nueva, contrato de datos, Chatwoot; los trámites de Meta no, van por el integrador). Además, un anexo con una fila por pregunta para armar un cuestionario con Claude Design (próximo paso posible). Cuando lleguen las respuestas, se cargan (sección `## Próximos pasos` de ese archivo) y se usan para el pase a producción |
 >
-> El paso 42 de stock, los hallazgos, el portugués, el L10 y el ciclo
-> automático quedan **después** de estos 4.
+> El paso 42 de stock, los hallazgos, el portugués y el ciclo automático
+> quedan **después** de estos 4. (El L10 de documentación ya está hecho, 28/09.)
 >
 > **🚀 PASE A PRODUCCIÓN — meta ~15/10 (planificado 2026-09-25, nada
 > aplicado).** Al ~15/10: sistema preparado para varias clínicas **y la
@@ -125,28 +125,29 @@
 > |---|---|---|
 > | **Arrancar por el escalón 2b** (refrescar la auditoría del Asesor y Stock, y comparar `prompt-cerebro.md` con n8n), y seguir sin pausa con el 3 (bloques PT-BR de los 4 agentes) y el 4 (aplicar en `es-AR`) | `today's plan/idioma-portugues-switch.md`, sección `## Escalones`, desde `**2b — Refrescar la auditoría.` | Decisiones en `### Decisiones nuevas (2026-09-23, sesión de planificación con stock ya terminado)`; SQL de insumos en `### Base de datos`; bitácora en `idioma-portugues-switch-proceso.md`, `## Decisiones 6 a 10 (2026-09-23)` |
 >
-> **Documentar todos los flujos — L0 a L9b ✅, auditado (2026-09-25).**
-> Están documentados todos los workflows salvo Stock. La auditoría final dio
-> "pasa con correcciones" y esas correcciones ya se aplicaron en el L9b. **Solo
-> falta el L10 (Stock)**, que **no se arranca** hasta que cierren los pasos 42 y
-> 47 de `control-de-stock.md` (decisión de Dueño, 25/09: documentar Stock cuando
-> esté completo). Se corre como orquestador: *"leé el handoff y seguí con la
-> documentación como orquestador"*.
+> **Documentar todos los flujos — ✅ OPERACIÓN CERRADA (2026-09-28).**
+> Todos los workflows vivos están documentados, Stock incluido (L10a/b/c,
+> 15 workflows, decisión de Dueño del 28/09: sin esperar el paso 42). El L11
+> puso al día 6 workflows que habían cambiado (Asesor v23, zona horaria del
+> 26/09). Auditoría de Opus: "pasa con correcciones", aplicadas en el L11b. De
+> acá en adelante es solo mantenimiento (regla de AGENTS.md, "Documentación de
+> workflows"): lo que construya el paso 42 se documenta al cerrarlo. Registro en
+> `project status/node-list-sistema.md`; mapa en `index/_sistema.md`.
+>
+> **Hallazgos del sistema real (2026-09-24 y 2026-09-28, nada aplicado):** al
+> documentar aparecieron problemas de producción. **Urgente: cancelar o
+> reagendar del lado paciente y dentista contestan "error del sistema" si el
+> turno no existe** (tema 1). **Nuevo del 28/09, corto y antes del primer turno
+> real: `Reagendar turno` (paciente) perdió el cruce por consultorio compartido**
+> (tema 20). **Antes de prender los crons de Stock (paso 46)**: `Enviar recuento`
+> falla siempre por un nombre de nodo equivocado (tema 21) y ningún cron avisa
+> si falla (tema 19). También: Stock para varias clínicas (temas 14-15),
+> planilla y `Ajustar stock` (16-17), grounding del Cerebro apagado,
+> `reasoningEffort`, `modificado_por`, prompts y 8 preguntas cortas.
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **L10** (Stock), después de cerrar los pasos 42 y 47 | `today's plan/documentacion-flujos.md`, `### L10`; ahorro de tokens para workflows grandes en `## Para el orquestador` | Avance en `project status/node-list-sistema.md` (tabla "Lotes"); mapa en `index/_sistema.md`; reglas en `guías de escritura/1. nodes/como-documentar-workflows.md` |
->
-> **Hallazgos del sistema real (2026-09-24, nada aplicado):** al documentar
-> aparecieron problemas de producción. **Urgente: cancelar o reagendar del
-> lado paciente y dentista contestan "error del sistema" si el turno no existe** (tema 1).
-> También: la verificación de grounding del Cerebro está apagada desde el 17/08,
-> `reasoningEffort` distinto de lo documentado, `modificado_por` sin completar,
-> prompts desfasados y 8 preguntas cortas para el dueño.
->
-> | Qué falta | Dónde leerlo | Archivos extra |
-> |---|---|---|
-> | Tema 1 (incluye los 2 clones del dentista) y 2 (mismo patrón, modo profesor), después decisiones de los temas 3 y 7 y las preguntas del 8 | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y la zona horaria (tema 6, ✅ cerrado el 28/09) |
+> | Tema 20 (+22) primero; después tema 1 (incluye los 2 clones del dentista) y 2 (mismo patrón, modo profesor); decisiones de los temas 3 y 7 y las preguntas del 8; temas 14-19 y 21 según `5b` | `today's plan/hallazgos-documentacion.md`, secciones `## Temas, por urgencia`, `## Agregado 2026-09-28: Stock (lotes L10a, L10b y L10c)`, `## Agregado 2026-09-28: puesta al día (lote L11)`, `## Agregado 2026-09-28: auditoría de Opus de L10-L11` y `## Próximos pasos` | Temas 4-6 viven en `reduccion-tokens-openai.md`, `historial-de-turnos.md` y la zona horaria (tema 6, ✅ cerrado el 28/09); evidencia por nodo en "A confirmar con Dueño" del node-list |
 >
 > **Hallazgos de la auditoría final (2026-09-25, nada aplicado):** plan propio,
 > continuación del anterior. "Vencer renegociaciones" puede dejar renegociaciones
