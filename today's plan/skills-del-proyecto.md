@@ -183,8 +183,11 @@ Dueño definió el orden. Se hace de a una etapa:
   `futuras mejoras/ciclo-automatico-de-trabajo.md` (manual hasta tener DEV).
 - **D. Qué skill va en cada paso.** Con la lista de `skills.md`, ubicar cada
   skill en el paso de B donde se usa (y actualizar AGENTS.md donde haga falta).
-- **E. Cómo se integra "jev" al flujo.** ⚠️ A confirmar con Dueño qué es
-  (el nombre llegó por dictado de voz).
+- **E. Cómo se integra "jev" al flujo.** ✅ Aclarado el 2026-09-29: Jev
+  (TypeSafe AI) no es una skill ni una herramienta de trabajo, es un modelo
+  clasificador para el **sistema** (n8n). Se evaluó en el plan de OpenAI:
+  `reduccion-tokens-openai.md`, `## Jev como clasificador (evaluado 2026-09-29)`.
+  Esta etapa queda sin contenido propio.
 
 ### Etapa A — tanda de consumo evaluada (2026-09-28)
 

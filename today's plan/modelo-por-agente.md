@@ -99,6 +99,24 @@ que es justo donde vive el bug de fechas. `gpt-4.1-mini`, de capacidad
 comparable en ese eje, ya demostró que no alcanza. Luna queda para el agente
 guionado (Renegociación), no para los que parsean fechas de texto libre.
 
+### 6. Clasificador stock/agenda del Asesor → GPT-5.6 Luna, reasoning effort `low` (29/09)
+Banco de 86 casos (`banco-clasificador-casos.md`, ejecución 9789 del workflow
+"Banco clasificador stock-agenda", `k0Nuv2WR1DL1f9KF`):
+
+| Candidato | Aciertos | Agenda → stock | Stock → agenda |
+|---|---|---|---|
+| `gpt-5.6-luna` low | 86/86 | 0 | 0 |
+| `gpt-5.6-terra` low | 86/86 | 0 | 0 |
+| `gpt-5.4-mini` low | 85/86 | 0 | 1 |
+| Jev 1.13 (OpenRouter) | 76/86 y 77/86 (2 corridas) | 0 | 10 y 9 |
+
+**Por qué Luna:** empata con Terra en el techo y cuesta 10 veces menos. No
+contradice la decisión 5: acá no parsea fechas, contesta una sola palabra.
+**Por qué no Jev:** falla 10 de 48 casos de stock, casi todos respuestas al
+cierre del día ("a los dos", "falto pedro", "el de las 9:00") y "compré 3
+implantes"; no entiende bien el español corto que depende del mensaje
+anterior. El banco entero de Jev costó US$0,0019.
+
 ## Nodos, parámetros, credenciales y servicios definidos
 
 Los 3 cambios son sobre el mismo sub-nodo: `OpenAI Chat Model`

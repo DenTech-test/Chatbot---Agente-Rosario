@@ -10,7 +10,29 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️ PRÓXIMA CONVERSACIÓN (actualizado al cierre del 2026-09-28):**
+> **▶️ PRÓXIMA CONVERSACIÓN (actualizado el 2026-09-29): aplicar el plan
+> de tokens.** Dueño decidió hacerlo ya, antes de seguir probando, para que
+> las pruebas salgan más baratas. Detalle completo en
+> `today's plan/reduccion-tokens-openai.md`,
+> `## Plan de aplicación (revisado en modo plan, 2026-09-29)`, escalones 0 a
+> 5 en modo profesor. **Escalones 0 a 3 ✅ (29/09); sigue el 4** (el Asesor
+> deja de hacer de cartero). Estado de cada uno al principio de esa sección.
+> El clasificador ganador es `gpt-5.6-luna` low (86/86): ver
+> `today's plan/banco-clasificador-casos.md`, `## Resultados`. **Ojo para el
+> escalón 4:** el clasificador necesita recibir `cierre_pendiente` además del
+> último mensaje del bot (ver el cambio anotado al principio del escalón 3), y
+> el prompt a usar es el de `## Workflow de prueba` de ese archivo.
+> **Pendientes chicos:** 1) documentar en `nodos/` los cambios de 0-2
+> (credencial nueva en 6 nodos, `promptCacheKey` en 4, 5 nodos nuevos del
+> tope en `Recepción anterior`) según la regla "Documentación de workflows" de
+> AGENTS.md; 2) renombrar `Send a text message` → `Aviso tope` en
+> `Recepción anterior` (Dueño); 3) `modelo-por-agente.md` dice Asesor en
+> `high` y Renegociación en `medium`, pero en n8n (29/09) los dos están en
+> `low`: confirmar con Dueño cuál vale. Lo de "Skills del
+> proyecto" (debajo) queda para después: la etapa E (Jev) ya está aclarada y
+> sigue la etapa B.
+>
+> **Estado anterior (al cierre del 2026-09-28):**
 > "Skills del proyecto" quedó al día: la primera lista de Dueño (4) ya se
 > evaluó el 28/09 (1 instalada, 2 descartadas, Headroom a la tanda de
 > consumo). **Dueño decidió seguir por acá**, en 5 etapas: A) tanda de
@@ -34,7 +56,11 @@
 >   criterio de Dueño: **se instala solo lo que tenga un beneficio real para
 >   este sistema**. Lo ya averiguado de Headroom está en `skills.md`,
 >   `## Candidatas para evaluar (paso 7 del plan)`.
-> - Pregunta pendiente: qué es "jev" (etapa E).
+> - Etapa E ✅ (29/09): Jev es un clasificador para n8n, no una skill. Evaluado
+>   en `today's plan/reduccion-tokens-openai.md`,
+>   `## Jev como clasificador (evaluado 2026-09-29)`: no reemplaza al Cerebro;
+>   es candidato para el clasificador de la palanca 1, con una prueba en
+>   español antes de usarlo.
 > - Si Dueño no quiere seguir con skills → volver al **orden de trabajo** de
 >   acá abajo: el paso 2 (zona horaria) quedó **✅ cerrado el 28/09 a la
 >   noche**; el siguiente es el **paso 3, reducir el gasto de OpenAI**.
@@ -55,7 +81,7 @@
 > |---|---|---|
 > | 1 | **Stock, paso 47** (agregar insumo nuevo por WhatsApp + `stock_minimo`) — **✅ COMPLETO (28/09)**: los 7 cambios aplicados y publicados, prompt Stock llegó a **v10** (v9 de Opus tras la prueba 1; v10 tras un hallazgo real de Dueño en la prueba 2: el mínimo usaba "por debajo" en vez de "menor o igual", corregido en el prompt y en las 2 queries de n8n), las 5 pruebas pasaron y la base quedó restaurada. Sigue el **paso 2 de este orden** (zona horaria) | `today's plan/control-de-stock.md`, decisión **36**, `### Diseño — paso 47` y `##### ✅ Pruebas 2 a 5 CERRADAS (2026-09-28)` (al final de `#### Pruebas del paso 47`, tiene el detalle completo de las 5 pruebas y el hallazgo del mínimo) |
 > | 2 | **Zona horaria — ✅ CERRADA Y ARCHIVADA (28/09)**: la prueba de bloqueos pasó a las 22:44 (ejec. 9729, con la base ya en el 29/09 apareció el bloqueo del 28/09); notas de los 5 nodos actualizadas; plan archivado. Lo único que queda (las variables `GENERIC_TIMEZONE`/`TZ` de la instancia) pasó al servidor nuevo del pase a producción. Sigue el **paso 3** | `Archivo/Reagendar turno/planes/2026-09-28.md`, `## Próximos pasos` |
-> | 3 | **Reducir el gasto de OpenAI** (si da el tiempo): primero los números de OpenAI Usage, después la palanca 2 (Cerebro en `low`) | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
+> | 3 | **Reducir el gasto de OpenAI — PLAN APROBADO el 29/09, se aplica YA (antes de seguir probando).** Medido: ~34 mil tokens de entrada por mensaje de stock y caché al 41 %. 6 escalones: 0) tope de gasto en OpenAI y cuenta de OpenRouter (Dueño); 1) `promptCacheKey` por agente; 2) tope de 40 respuestas por hora; 3) banco de 4 clasificadores; 4) el Asesor deja de hacer de cartero; 5) disponibilidad de varios dentistas en una llamada. Regla de Dueño: primero el resultado, después el costo. **Arrancar por el escalón 0** | `today's plan/reduccion-tokens-openai.md`, `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` |
 > | 4 | **Juntar en un solo mensaje todo lo que hay que preguntarles a los dentistas**, para mandarlo **el 26 o el 27/09** y tener las respuestas la semana del 28/09. Con eso se piensa el pase a producción | **Hecho el 26/09, falta que Dueño lo mande**: en `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar`, que es el único lugar con todo lo que hay que preguntarles o pedirles (decisión de Dueño). Tiene tres mensajes: stock; clínica, preguntas frecuentes y cirugías; y lo que tienen que hacer para el pase a producción (línea nueva, contrato de datos, Chatwoot; los trámites de Meta no, van por el integrador). Además, un anexo con una fila por pregunta para armar un cuestionario con Claude Design (próximo paso posible). Cuando lleguen las respuestas, se cargan (sección `## Próximos pasos` de ese archivo) y se usan para el pase a producción |
 >
 > El paso 42 de stock, los hallazgos, el portugués y el ciclo automático
@@ -200,7 +226,7 @@
 >
 > | Qué falta | Dónde leerlo | Archivos extra |
 > |---|---|---|
-> | **Dueño**: pasar los números de OpenAI Usage de los últimos 2 días (gasto por modelo, input con y sin descuento, output). **Después**: palanca 2 (Cerebro en `low`) y el plan formal de la palanca 1 | `today's plan/reduccion-tokens-openai.md`, secciones `## Palancas recomendadas, en orden` y `## Próximos pasos (si Dueño aprueba)` | Antecedente: `optimizacion-tokens-palanca-4.md` (recorte de prompts del 07/09, dio 2-6 %) |
+> | ✅ Números de Usage pasados (29/09). La palanca 2 quedó descartada. **Reemplazado por el plan aprobado del 29/09**: escalones 0 a 5 | `today's plan/reduccion-tokens-openai.md`, `## Plan de aplicación (revisado en modo plan, 2026-09-29)` | Antecedente: `optimizacion-tokens-palanca-4.md` (recorte de prompts del 07/09, dio 2-6 %) |
 >
 > **Otros temas (no stock):** el portugués ya no se retoma desde el handoff
 > archivado: se retoma desde el plan (fila de arriba). El archivado
