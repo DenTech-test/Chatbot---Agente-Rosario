@@ -53,3 +53,4 @@
 | `<GCAL_ID_2>` | ``  | calendario de un dentista |
 | `<GCAL_ID_3>` | ``  | calendario de un dentista |
 | `<GCAL_ID_4>` | ``  | calendario compartido de Dentista A y B |
+| `<SHEET_ID_STOCK>` | `` | planilla espejo de stock (Google Sheets) |

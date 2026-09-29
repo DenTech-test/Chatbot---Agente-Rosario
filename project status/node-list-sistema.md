@@ -20,7 +20,7 @@
 | L9 | Cierre: mapa del sistema, borrado de estructura vieja, AGENTS.md | ✅ | 2026-09-25 | `929535e` |
 | L9b | Corrección post-auditoría final (ver la guía) | ✅ | 2026-09-25 | `155ccff` |
 | L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ✅ | 2026-09-28 | `d56b6af` |
-| L10b | `7-Stock` (parte B): planilla y lista de compra | ⬜ | | |
+| L10b | `7-Stock` (parte B): planilla y lista de compra | ✅ | 2026-09-28 | `5898c2e` |
 | L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ⬜ | | |
 | L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ⬜ | | |
 
@@ -60,10 +60,10 @@
 | `7-Stock` | Registrar cierre de día | `fsXcGxrDrZO6IbQS` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-22T16:45:26.095Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
 | `7-Stock` | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-22T16:45:11.374Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
 | `7-Stock` | Consultar turnos pendientes de cierre | `JJPA73cGR1wTesUs` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-23T14:53:30.777Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
-| `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 11 | Por nodo | ⬜ | | | | L10b |
-| `7-Stock` | Generar lista de compras | `01UuCF3kex78L22W` | 2 | *(a confirmar al leer)* | ⬜ | | | | L10b |
-| `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 3 | *(a confirmar al leer)* | ⬜ | | | | L10b |
-| `7-Stock` | Actualizar planilla de stock | `Dr5qi021lbslILWt` | 2 | *(a confirmar al leer)* | ⬜ | | | | L10b |
+| `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 11 | Por nodo | ✅ | 2026-09-28T21:55:59.476Z | 2026-09-28 | 11/11 nodos · 10/10 conexiones | L10b |
+| `7-Stock` | Generar lista de compras | `01UuCF3kex78L22W` | 2 | Simple (`workflow.md`) | ✅ | 2026-09-28T22:22:27.301Z | 2026-09-28 | 2/2 nodos · 1/1 conexiones | L10b |
+| `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-23T21:09:27.981Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10b |
+| `7-Stock` | Actualizar planilla de stock | `Dr5qi021lbslILWt` | 2 | Simple (`workflow.md`) | ✅ | 2026-09-26T19:18:51.171Z | 2026-09-28 | 2/2 nodos · 1/1 conexiones | L10b |
 | `7-Stock` | Enviar cierre de día | `1nqFcnLYryrgBMPw` | 11 | Por nodo | ⬜ | | | | L10c |
 | `7-Stock` | Barrido de turnos sin confirmar | `E4G8z2LvH7jl2XnI` | 4 | *(a confirmar al leer)* | ⬜ | | | | L10c |
 | `7-Stock` | Preguntar por turno terminado | `anwvewnEPNwMX41E` | 11 | Por nodo | ⬜ | | | | L10c |
@@ -125,6 +125,9 @@
 | 2026-09-25 | Limpieza - Resumir y purgar mensajes_historial / Schedule Trigger | `Archivo/Limpieza de historial/planes/2026-08-10.md` (tabla de parámetros) | "Hora del disparo: 03:00 (hora Argentina — confirmar timezone del proyecto n8n)" | Confirmado contra n8n: el workflow tiene `settings.timezone = "America/Argentina/Buenos_Aires"` seteado a nivel workflow (no es el default de la instancia, que usan el resto de los workflows documentados hasta el L7). Cierra la pregunta abierta desde 2026-08-10: las 03:00 son hora de {{CIUDAD}}, no de Nueva York |
 | 2026-09-28 | Stock / AI Agent (prompt) | `prompt de agentes/stock/prompt-stock.md` (v10) | Versión v10 (incluye "menor o igual" en el pipeline 1, pasos 3 y 4) | Sin discrepancias: el `systemMessage` real coincide con la v10 (índice, identidad, final y 8 frases del cuerpo verificadas; no se comparó línea por línea) |
 | 2026-09-28 | Ajustar stock / trigger (`pinData`) | nota de diseño del paso 34d en `today's plan/control-de-stock.md` | El input `insumo_nombre` se reemplazó por `insumo_id` | El `pinData` del trigger todavía trae `insumo_nombre: "a"` y no trae `insumo_id` (solo afecta pruebas manuales) |
+| 2026-09-28 | Sincronizar pantalla de stock / Clear sheet | `today's plan/control-de-stock.md` (paso 39, nodo `Vaciar planilla`) | Rango `Stock!A2:G10000` | El nodo real usa `Stock!B3:H` y el `Escribir filas` lee los encabezados de la fila 2 (`headerRow: 2`): la planilla cambió de layout después del diseño |
+| 2026-09-28 | Generar lista de compra / Generar lista de compras (nombres) | `today's plan/control-de-stock.md` (paso 41) | El sub-workflow se llama `Generar lista de compra` y el cron `Generar listas de compra` | En n8n el sub-workflow es `Generar lista de compras` (`01UuCF3kex78L22W`) y el cron `Generar lista de compra` (`Ih33GYNAknuIGfEu`) |
+| 2026-09-28 | Sincronizar pantalla de stock / Consultar stock de planilla | `today's plan/control-de-stock.md` (paso 47, punto 5) | Regla del mínimo `b.stock_actual < b.stock_minimo` | El nodo real tiene `<=` (corregido al final del paso 47, prompt v10): coincide con la corrección posterior, no con el punto 5 del diseño |
 
 ## A confirmar con Dueño
 | Fecha | Workflow / nodo | Qué falta saber |
@@ -161,6 +164,13 @@
 | 2026-09-28 | Ajustar stock, Registrar cierre de día, Registrar recuento / Call 'Sincronizar pantalla de stock' y Agregar insumo | `consultorio_id` fijo en `1` (en Agregar insumo: `$json.resultado.consultorio_id ?? 1`). Es la decisión 24 (etapa solo para el consultorio 1), pero con otro consultorio se refrescaría la planilla del 1. ¿Se parametriza antes del paso a multi-clínica? |
 | 2026-09-28 | Consultar stock / Consultar stock del consultorio (y Ajustar stock / Buscar insumo) | El `SELECT` no usa `::int` / `::float8` (regla de tipos del paso 32). Si `id`/`stock_actual` son `bigint`/`numeric`, el agente los recibe como texto. ¿Es un problema para `insumo_id` (number en `$fromAI`)? No se leyó el tipo de columna. |
 | 2026-09-28 | Stock / crons (aviso para L10c) | Los crons de Stock, cuando se activen, deberían llevar "Notificación de error" (`GauPCQRT2vpzfG9C`) como `errorWorkflow` (decisión 2 de `hallazgos-auditoria-final.md`): se verifica en el L10c. Los 7 workflows del L10a son sub-workflows, sin trigger propio. |
+| 2026-09-28 | Sincronizar pantalla de stock / Consultar stock de planilla | Sin `alwaysOutputData`: con 0 filas (consultorio sin insumos activos) el flujo se corta ahí, `Escribir filas` y todo el historial no corren, y el workflow termina sin devolver ítems (patrón "sub-workflow sin respuesta"; los 4 llamadores conversacionales tienen `onError: continueRegularOutput`). No pasa hoy (hay insumos), pero ¿se agrega `alwaysOutputData` o se deja? |
+| 2026-09-28 | Sincronizar pantalla de stock / Clear sheet + Escribir filas | La pestaña `Stock` se borra antes de leer la base: si `Consultar stock de planilla` o `Escribir filas` fallan, la pestaña queda vacía hasta la próxima sincronización. Además no se leyó qué devuelve `Clear sheet` (la query siguiente lee `$json.consultorio_id`); funcionó en las pruebas. ¿Se reordena (leer primero, borrar después) o se deja? |
+| 2026-09-28 | Sincronizar pantalla de stock / Escribir hoja del mes | El ID de la planilla de Google está escrito a mano en la URL del HTTP Request (y en el `documentId` de 5 nodos de Sheets): para otra clínica o planilla hay que cambiarlo en 6 nodos. ¿Se saca a un solo lugar antes del multi-clínica? |
+| 2026-09-28 | Sincronizar pantalla de stock / llamadores | Este workflow lo llaman 5 workflows conocidos (Ajustar stock, Registrar cierre de día, Registrar recuento, Agregar insumo y el cron Actualizar planilla de stock). Faltan los 4 crons de L10c (Enviar cierre de día, Barrido, Preguntar por turno terminado, Enviar recuento): se verifica en el L10c si alguno también lo llama. |
+| 2026-09-28 | Actualizar planilla de stock y Generar lista de compra (crons, `active: false`) | Ninguno de los 2 tiene `settings.errorWorkflow`; cuando se activen (paso 46) deberían llevar "Notificación de error" (`GauPCQRT2vpzfG9C`) (decisión 2 de `hallazgos-auditoria-final.md`). Se suma a la fila del L10a; el resto de los crons se ve en el L10c. |
+| 2026-09-28 | Generar lista de compras / Execute a SQL query | Nadie manda la lista por WhatsApp (paso 42 sin diseñar) y, mientras nadie confirme la compra, `proxima_compra` no avanza: si queda en el pasado, el cron `Generar lista de compra` no vuelve a generar lista. ¿Se decide con el paso 42? Además, con `proxima_compra` en `NULL` (hoy, consultorio 1) no genera nada. |
+| 2026-09-28 | Sincronizar pantalla de stock y Generar lista de compras / hoy | Ambas usan `AT TIME ZONE 'America/Argentina/Buenos_Aires'` fijo (correcto para {{CIUDAD}}): para una clínica de otra zona hay que parametrizarlo. Se suma al tema multi-clínica. |
 
 ## Historial de cambios
 - 2026-09-24: L0 — estructura por grupos creada, notas existentes movidas sin cambios (77 notas: 41 de Asesor dentista + 1 de Cerebro del agente + 27 de Renegociación de turno + 8 de Limpieza de historial).
@@ -208,3 +218,4 @@
   corrección, no agrega hallazgos). Queda pendiente que Dueño re-audite si
   corresponde; no se arranca el L10 en esta sesión.
 - 2026-09-28: L10a — `7-Stock` (parte A) documentada completa: Stock (10 notas por nodo + índice), Ajustar stock (8 notas + índice) y 5 workflows simples con `workflow.md` (Consultar stock, Agregar insumo, Registrar cierre de día, Registrar recuento, Consultar turnos pendientes de cierre). 36/36 nodos, 29/29 conexiones, cada ID en una sola nota. Prompt de Stock: coincide con la v10. 2 discrepancias y 9 "a confirmar" nuevos. `updatedAt` sin cambios al cerrar. Falta: L10b y L10c.
+- 2026-09-28: L10b — `7-Stock` (parte B) documentada completa: Sincronizar pantalla de stock (11 notas por nodo + índice) y 3 workflows simples con `workflow.md` (Generar lista de compras, Generar lista de compra, Actualizar planilla de stock). 18/18 nodos, 14/14 conexiones, cada ID en una sola nota. 3 discrepancias y 7 "a confirmar" nuevos. `Generar lista de compras` tenía `updatedAt` 2026-09-28T22:22:27.301Z (el más nuevo del lote); sin cambios al cerrar. Falta: L10c.
