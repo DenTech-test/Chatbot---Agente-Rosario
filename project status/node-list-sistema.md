@@ -22,7 +22,7 @@
 | L10a | `7-Stock` (parte A): agente Stock y sus 6 tools de conversación | ✅ | 2026-09-28 | `d56b6af` |
 | L10b | `7-Stock` (parte B): planilla y lista de compra | ✅ | 2026-09-28 | `8a6f04a` |
 | L10c | `7-Stock` (parte C): los 4 crons, `_grupo.md` y `_sistema.md` | ✅ | 2026-09-28 | `47ec334` |
-| L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ✅ | 2026-09-28 | ver git log |
+| L11 | Puesta al día de 6 workflows que cambiaron después de documentarse | ✅ | 2026-09-28 | `fbca7cf` |
 
 ## Workflows
 | Grupo | Workflow | ID | Nodos | Tipo de doc | Estado | `updatedAt` documentado | Fecha | Chequeo | Lote |
