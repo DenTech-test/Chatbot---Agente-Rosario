@@ -65,8 +65,8 @@
 >
 > | Qué falta | Dónde leerlo |
 > |---|---|
-> | Dueño: mandar el mail a license@n8n.io (texto en la conversación del 03/10; resumen: 1 instancia Community por clínica, en nuestro servidor, sin acceso de las clínicas). Puerta antes de la clínica 2 | `pase-a-produccion.md`, decisión 1, "Puertas" |
-> | Dueño: captura de Easypanel con RAM/CPU por servicio, para elegir KVM 4 u 8 | `manual-instalacion.md`, `### 1.2 VPS + Easypanel` |
+> | Dueño: mandar el mail a license@n8n.io (puerta antes de la clínica 2) | `manual-instalacion.md`, `### Texto del mail de la pieza 0.6 (lo manda Dueño desde la cuenta del producto)` |
+> | Dueño: captura de Easypanel con RAM/CPU por servicio (la manda en la próxima sesión), para elegir KVM 4 u 8 y fijar el límite de memoria por contenedor | `manual-instalacion.md`, `### 1.2 VPS + Easypanel` |
 > | Construir las piezas previas: esquema base SQL (no existe: está repartido entre planes), plantilla de credenciales con los mismos IDs, export de workflows | `today's plan/manual-instalacion.md`, `## Parte 0 — Lo que tiene que existir antes de la primera instalación` |
 > | Confirmar los pasos ⚠ (importación por CLI de credenciales y workflows, límite de memoria, retención de ejecuciones) | `manual-instalacion.md`, `## Parte 2 — Alta de una clínica (se repite con cada una)` |
 > | Validar el manual dando de alta la clínica actual (semana 3) | `pase-a-produccion.md`, `**Semana 3 (11/10 – ~15/10)` |

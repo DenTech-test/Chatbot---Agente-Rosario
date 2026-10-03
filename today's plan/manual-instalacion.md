@@ -74,6 +74,27 @@ son pasos de instalación, pero sin ellas el manual no se puede seguir.
 
 ---
 
+### Texto del mail de la pieza 0.6 (lo manda Dueño desde la cuenta del producto)
+
+> **To:** license@n8n.io
+> **Subject:** Sustainable Use License — multiple self-hosted instances for our own product
+>
+> Hi, we run a WhatsApp appointment assistant for dental clinics. n8n is our
+> internal backend: clinics never access n8n, the workflow editor or
+> credentials; we build and maintain all workflows, and all credentials belong
+> to us. For data isolation (health data), we plan to run one self-hosted
+> Community instance per clinic, all on our own server and operated only by us
+> (initially 1, up to ~10 within 6 months).
+> Does the Sustainable Use License allow this setup, or does it fall under the
+> multi-environment case that requires a partner agreement? If so, what would
+> the terms and cost be?
+> Thanks!
+
+Guardar la respuesta en `pase-a-produccion-proceso.md`, en la sección de la
+decisión 1.
+
+---
+
 ## Parte 1 — Montar el servidor (una vez)
 
 ### 1.1 Dominio y DNS
