@@ -18,3 +18,12 @@ config/*.local.md
 
 # Prompts armados con datos reales para pegar en n8n
 prompt de agentes/_para-pegar/
+
+# Datos locales de las pruebas automáticas (bandeja de Chatwoot, contactos)
+config/*.local.json
+
+# Respaldos locales de workflows antes de que Claude los edite (tienen datos reales)
+respaldos-n8n/
+
+# Caché de Python
+__pycache__/

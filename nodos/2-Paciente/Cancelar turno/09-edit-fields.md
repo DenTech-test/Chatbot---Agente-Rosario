@@ -18,22 +18,27 @@
   N/A
 
 - **Entradas**:
-  - Item vacío/sin `dentista_id` — viene de `If` (rama false).
+  - Ítem vacío/sin `dentista_id` — viene de `If` (rama false). Desde el
+    2026-10-02 llega de verdad (ver `02-traer-turno.md`).
 
 - **Parámetros técnicos**:
-  - Asigna `mensaje` = `"Ese turno ya no está disponible para cancelar."`
+  - Asigna `mensaje` = `"No encontré ese turno como vigente: puede que ya se haya cancelado o movido."`
     (string)
   - Asigna `cancelado` = `false` (boolean)
+  - Asigna `motivo` = `"turno_no_encontrado"` (string; id del assignment:
+    `motivo-turno-no-encontrado`)
 
 - **Expresiones clave**:
   N/A (valores fijos, no expresiones)
 
 - **Comportamiento**:
-  Reemplaza el item con un objeto fijo de error.
+  Reemplaza el item con un objeto fijo. El `motivo` es la señal para el
+  agente (regla 5 del Cerebro): no es un error ni se reintenta, el turno ya
+  no está vigente; vuelve a consultar los turnos del paciente.
 
 - **Salidas**:
-  - `{ mensaje: "Ese turno ya no está disponible para cancelar.",
-    cancelado: false }`
+  - `{ mensaje: "No encontré ese turno como vigente: puede que ya se haya cancelado o movido.",
+    cancelado: false, motivo: "turno_no_encontrado" }`
   - Nodo terminal (no tiene salida conectada).
 
 - **Conexiones**:
@@ -44,12 +49,12 @@
   N/A
 
 - **Notas / gotchas**:
-  El mensaje es genérico: no distingue entre "el turno no existe", "no es
-  tuyo" y "ya estaba cancelado" — todas esas situaciones devuelven el
-  mismo texto.
+  El mensaje no distingue entre "el turno no existe", "no es tuyo" y "ya
+  estaba cancelado": todas devuelven el mismo texto.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial.
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-15T23:20:09.302Z);
     movida a `nodos/2-Paciente/Cancelar turno/`, renumerada de `04` a `09`
     (orden real del flujo); sin cambios de contenido.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `mensaje` nuevo (antes "Ese turno ya no está disponible para cancelar.") y campo nuevo `motivo: "turno_no_encontrado"`. Revisada contra n8n (updatedAt 2026-10-02T23:55:56.868Z).

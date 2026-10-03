@@ -328,7 +328,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 | `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Generar la respuesta cuando quien escribe es un dentista |
 | `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Atender al paciente mientras tiene una renegociación de turno pendiente |
 | `Call 'Agendar turno'` (tool) | Agendar turno (`mzjO31ZGj9opz0d4`) | Agendar un turno nuevo |
-| `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente |
+| `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente (cada uno con `dia_semana`; si no hay, `{ sin_turnos: true, mensaje }`) |
 | `Call 'Cancelar turno'` (tool) | Cancelar turno (`PG4C3sSwatVgIMjx`) | Cancelar un turno existente |
 | `Call 'Consultar disponibilidad'` (tool) | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | Traer horarios libres antes de agendar/reagendar |
 | `Call 'Reagendar turno'` (tool) | Reagendar turno (`ffX2QZ5G98mx0J4U`) | Reagendar un turno existente |
@@ -380,3 +380,4 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 - 2026-09-25 (L9b): copiada completa la query de `Buscar renegociación
   activa` (antes abreviada con `...`), verificada contra n8n modo
   `filtered`.
+- 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `systemMessage` del `AI Agent` con la regla 5 nueva (`motivo: "turno_no_encontrado"`, v33) y excepción en la regla 4. Revisado contra n8n (`updatedAt` 2026-10-03T00:02:34.978Z): conexiones sin cambios. El prompt publicado sigue sin el pipeline 9 de la copia del repo (tema 7 de `today's plan/hallazgos-documentacion.md`).

@@ -19,7 +19,7 @@
   mensaje por mensaje qué borrar (riesgo de fragmentación irreversible).
 
 - **Credenciales**:
-  - `OpenAi account` (id `zo6bVOy7danTBQuk`)
+  - `OpenAI Agente rosario` (OpenAI API, id `nZcUK9PRsR8ZtkKf`).
 
 - **Entradas**:
   - `{ conversation_id, telefono, cantidad_mensajes, transcript }` desde
@@ -65,3 +65,5 @@
 - **Historial de cambios**:
   - 2026-08-05: Creación del nodo, activo desde entonces.
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-08-07T15:53:11.167Z); sin cambios de contenido (solo formato del campo "Workflow / archivo").
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 0): credencial cambiada de `OpenAi account` (`zo6bVOy7danTBQuk`) a `OpenAI Agente rosario`, con la API key del proyecto propio de OpenAI que tiene tope de gasto.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T17:23:04.070Z); el resto del nodo sin cambios.

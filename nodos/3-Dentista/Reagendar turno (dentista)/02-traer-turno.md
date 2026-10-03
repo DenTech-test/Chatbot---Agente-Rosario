@@ -45,23 +45,28 @@
 - **Comportamiento**: Si hay match, devuelve `id`, `fecha`, `hora_inicio`,
   `hora_fin`, `dentista_id`, `cliente_id`, `tratamiento_id`,
   `google_event_id`, `google_calendar_id`, `nombre_dentista`,
-  `telefono_paciente`, `nombre_paciente`, `es_futuro`. Si no, 0 filas.
+  `telefono_paciente`, `nombre_paciente`, `es_futuro`. Si no hay match, la
+  query devuelve 0 filas pero el nodo emite igual **un ítem vacío**
+  (`alwaysOutputData: true`).
 
-- **Salidas**: (0 o 1 fila, campos de arriba). Va a: `If: ¿turno existe?`.
+- **Salidas**: los campos de arriba, o un ítem vacío `{}` si no matchea. Va a: `If: ¿turno existe?` (siempre).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Reagendar turno` (trigger).
   - Nodo(s) siguiente(s): `If: ¿turno existe?`.
 
-- **Manejo de errores (configuración)**: sin `alwaysOutputData` — con 0
-  filas, el nodo no emite ítem y el flujo se corta acá. Ver "Notas / gotchas".
+- **Manejo de errores (configuración)**: `alwaysOutputData: true` — con 0
+  filas emite un ítem vacío y el `If` siguiente lo manda a `Edit Fields`.
+  `onError`: por defecto.
 
 - **Notas / gotchas**:
-  - **Sub-workflow sin respuesta con 0 filas**: mismo gotcha que "Traer
-    turno" de "Cancelar turno (dentista)" — sin `alwaysOutputData`, un
-    `turno_id` inválido/no autorizado corta el sub-workflow sin devolver
-    nada, en vez de llegar al `If` y responder "turno no encontrado". Ver
-    tema 1 de `today's plan/hallazgos-documentacion.md`.
+  - **Turno que ya no está vigente**: con `alwaysOutputData: true`, un
+    `turno_id` inválido/no autorizado ya no corta el sub-workflow sin
+    devolver nada: llega al `If`, va a `Edit Fields` y el llamador ("Asesor
+    dentista") recibe `motivo: "turno_no_encontrado"`. Antes (hasta el
+    2026-10-02) recibía "The workflow did not return a response" (tema 1 de
+    `today's plan/hallazgos-documentacion.md`). Mismo cambio que "Traer
+    turno" de "Cancelar turno (dentista)".
   - **Zona horaria**: `es_futuro` compara contra la hora de {{CIUDAD}}
     (`AT TIME ZONE`), porque Supabase corre en UTC. Con `now()` solo, un
     turno de hoy se daba por "pasado" hasta 3 h antes de lo real (corregido
@@ -84,3 +89,4 @@
   - 2026-09-26: `es_futuro` pasa a comparar contra la hora de {{CIUDAD}}
     (`AT TIME ZONE`). Publicado y verificado.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido; la query ya traía el `AT TIME ZONE` (cambio del 2026-09-26, ya descrito arriba).
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo (antes: sin respuesta con 0 filas). Revisada contra n8n (updatedAt 2026-10-02T23:55:58.842Z); query sin cambios.

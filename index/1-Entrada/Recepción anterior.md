@@ -33,6 +33,13 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error` (`G
 - `11-verificar-debounce.md` → decide si esta ejecución es la "ganadora" que procesa el lote.
 - `12-borrar-buffer.md` → borra la lista de Redis una vez confirmada la ejecución ganadora.
 
+**Tope de 40 respuestas por hora (escalón 2 de `today's plan/reduccion-tokens-openai.md`)**
+- `30-incrementar-tope.md` → suma 1 al contador de la conversación en la hora de reloj.
+- `31-dentro-del-tope.md` → sigue solo si el contador es ≤ 40.
+- `32-recuperar-mensajes.md` → vuelve a poner el `message` del buffer, que el `incr` pierde.
+- `33-recien-paso.md` → si es justo el 41, avisa; si es más, no hace nada.
+- `34-aviso-tope.md` → aviso por Telegram a Dueño.
+
 **Procesamiento del lote acumulado**
 - `13-split-out.md` → separa el array de mensajes en items individuales.
 - `14-parsear-mensaje.md` → deserializa cada mensaje (string JSON → objeto).
@@ -127,9 +134,28 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error` (`G
 
 ### Procesamiento del lote acumulado
 
-- **`Borrar buffer` → `Split Out`**
-  - **Razón**: limpiar el estado antes de procesar, para que la próxima tanda de mensajes empiece de cero.
+- **`Borrar buffer` → `Incrementar tope`**
+  - **Razón**: limpiar el estado antes de procesar, para que la próxima tanda de mensajes empiece de cero; recién después se cuenta la respuesta.
   - **Lógica**: `DELETE {conversation_id}_buffer`, sin condición.
+
+### Tope de 40 respuestas por hora
+
+- **`Incrementar tope` → `¿Dentro del tope?`**
+  - **Razón**: freno de gasto por conversación (escalón 2): al pasar 40 respuestas en una hora de reloj, el bot se calla hasta la hora siguiente.
+  - **Lógica**: Redis `incr` sobre `{conversation_id}_tope_{yyyyMMddHH}`, vence en 3600 s. Cuenta una vez por respuesta porque solo llega la ejecución que ganó el debounce.
+
+| Rama / output | Condición | Nodo destino |
+|---|---|---|
+| Output 0 (true) | contador ≤ 40 | `Recuperar mensajes` |
+| Output 1 (false) | contador > 40 | `¿Recién pasó?` |
+
+- **`Recuperar mensajes` → `Split Out`**
+  - **Razón**: el `incr` devuelve solo el contador; hay que volver a poner la lista de mensajes.
+  - **Lógica**: `message = $('Borrar buffer').item.json.message`.
+
+- **`¿Recién pasó?` → `Aviso tope`** (rama true, contador == 41)
+  - **Razón**: avisar una sola vez por conversación y hora. La rama false queda sin conectar: el mensaje se descarta sin respuesta.
+  - **Lógica**: Telegram al chat de Dueño, con la misma credencial que `Notificación de error`.
 
 - **`Split Out` → `Parsear mensaje`**
   - **Razón**: el buffer devuelve un único array; hay que convertirlo en items individuales para procesar cada mensaje por separado.
@@ -217,7 +243,7 @@ Ver `index/2-Paciente/Cerebro del agente.md` (se escribe en el L2) para lo que h
 
 ## Estado actual del flujo
 
-- **Implementados**: todos los bloques descritos arriba (filtros iniciales, handoff bot-humano, buffer de Redis, normalización texto/audio, persistencia de historial, salida hacia el cerebro) — 29 nodos funcionales documentados en `nodos/1-Entrada/Recepción anterior/` (más 3 Sticky Notes en el canvas, resumidas arriba).
+- **Implementados**: todos los bloques descritos arriba (filtros iniciales, handoff bot-humano, buffer de Redis, normalización texto/audio, persistencia de historial, salida hacia el cerebro) — 34 nodos funcionales documentados en `nodos/1-Entrada/Recepción anterior/` (más 3 Sticky Notes en el canvas, resumidas arriba). Incluye el tope de 40 respuestas por hora (escalón 2, 2026-09-29).
 - **En desarrollo**: N/A.
 - **Pendientes**: el guardado real del mensaje del usuario en `mensajes_historial` no ocurre en este flujo — pasa en `Cerebro del agente` (nodo `Guardar mensaje del usuario`, se documenta en el L2). Si eso cambiara, revisar este índice.
 
@@ -225,3 +251,4 @@ Ver `index/2-Paciente/Cerebro del agente.md` (se escribe en el L2) para lo que h
 
 - 2026-07-24: Reescrito desde cero siguiendo la plantilla de `guías de escritura/2. index/readme-index.md`, reemplazando el índice viejo (desactualizado). Fuente de verdad: `Recepción anterior(1).json` (nombre del flujo activo elegido por Dueño, no "Recepción de mensajes", que está archivado en n8n).
 - 2026-09-24 (L1, operación `documentacion-flujos.md`): índice reescrito en `index/1-Entrada/` con el formato nuevo agrupado por función. Verificado nodo por nodo contra `n8n_get_workflow` (updatedAt 2026-08-17T16:28:05.740Z): estructura, conexiones y 29 nodos funcionales sin cambios respecto a la versión anterior de este índice. Se agregó la referencia a `settings.errorWorkflow` (Notificación de error) y se detalló la guarda ternaria de `Verificar debounce` (ver `11-verificar-debounce.md` y "Discrepancias" en `project status/node-list-sistema.md`).
+- 2026-10-01: revisado contra n8n (updatedAt 2026-09-29T17:47:46.865Z). Escalón 2 del plan de tokens: 5 nodos nuevos entre `Borrar buffer` y `Split Out` (notas 30-34); escalón 0: credencial `OpenAI Agente rosario` en `OpenAI` (Whisper). 37 nodos en n8n (34 funcionales + 3 Sticky Notes); 34 conexiones.

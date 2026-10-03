@@ -40,17 +40,17 @@
 - **Comportamiento**:
   Hace join con `clientes` (usando `dentista_id`) y filtra por `t.id`,
   `t.cliente_id` y `estado = 'confirmado'` simultáneamente. Si el turno no
-  existe, no pertenece a ese cliente, o ya no está confirmado, la query no
-  devuelve filas. Este nodo **no tiene `alwaysOutputData`** (confirmado
-  contra n8n, modo `filtered`): sin match, no emite ningún ítem — el
-  siguiente nodo (`If`) no llega a correr y el sub-workflow se corta acá
-  sin devolver nada. Ver "Notas / gotchas".
+  existe, no pertenece a ese cliente, o ya no está confirmado, la query
+  no devuelve filas. Este nodo **tiene `alwaysOutputData: true`**
+  (confirmado contra n8n, modo `filtered`): con 0 filas emite igual **un
+  ítem vacío** (`{}`), que el `If` evalúa como falso y manda a `Edit Fields`
+  (mensaje "turno no encontrado" con `motivo: "turno_no_encontrado"`). Así el
+  sub-workflow siempre responde. Ver "Notas / gotchas".
 
 - **Salidas**:
-  - `{ id, dentista_id, google_event_id, google_calendar_id }` — o
-    **ningún ítem** si no matchea (sin `alwaysOutputData`, 0 filas de
-    Postgres = 0 ítems de salida, no un ítem vacío).
-  - Va a `If` (cuando hay ítem).
+  - `{ id, dentista_id, google_event_id, google_calendar_id }`, o un ítem
+    vacío `{}` si no matchea (por `alwaysOutputData`).
+  - Va a `If` (siempre).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `When Executed by Another Workflow` (trigger)
@@ -64,16 +64,12 @@
   pueda cancelar el turno de otro. La query agrega `t.id` a la selección
   respecto de la versión archivada (necesario para el mensaje de aviso de
   Telegram del nodo 08, que referencia `Traer turno`.`id`).
-  - **Patrón de "sub-workflow sin respuesta" (turno inexistente/ajeno/no
-    confirmado)**: sin `alwaysOutputData`, cuando la query no matchea, el
-    workflow se corta acá — `If` (nodo 03) no llega a correr — y "Cancelar
-    turno" no devuelve nada al que lo llamó. Si quien invoca es el `AI
-    Agent` del Cerebro, recibe "The workflow did not return a response" y
-    el paciente termina escuchando "error del sistema" en vez de "no
-    encontré ese turno". Mismo patrón en "Reagendar turno" (ver
-    `Reagendar turno/02-traer-turno.md`). Fix pendiente (patrón estándar:
-    `alwaysOutputData` + rama explícita de "turno no encontrado") — ver
-    `today's plan/hallazgos-documentacion.md`, tema 1.
+  - **Turno que ya no está vigente**: con `alwaysOutputData: true`, el caso
+    "turno inexistente/ajeno/no confirmado" ya no deja al sub-workflow sin
+    respuesta: el `If` (nodo 03) recibe el ítem vacío y va por su rama false
+    a `Edit Fields` (nodo 09). Antes (hasta el 2026-10-02) el nodo no emitía
+    ítem y el paciente escuchaba "error del sistema" (tema 1 de
+    `today's plan/hallazgos-documentacion.md`, ejecución 10349).
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial (sin `t.id` en el `SELECT`).
@@ -84,3 +80,4 @@
     con 0 filas (el nodo no emite ítem, no "ningún item" ambiguo) y
     agregado el gotcha de sub-workflow sin respuesta — ver
     `today's plan/hallazgos-documentacion.md`, tema 1.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo. Con 0 filas ahora emite un ítem vacío y el `If` lo manda a `Edit Fields` (antes el sub-workflow se cortaba sin responder). Revisada contra n8n (updatedAt 2026-10-02T23:55:56.868Z); query sin cambios.

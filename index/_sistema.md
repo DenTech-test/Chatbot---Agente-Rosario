@@ -13,7 +13,7 @@ turno`, que el Cerebro deriva mientras la negociación siga `pendiente`).
 `6-Calendar` (`Sincronizar turno con Calendar`) es el único punto que habla
 con Google Calendar; `8-Programados` corre solo, sin que ningún mensaje lo
 dispare. `7-Stock` mezcla las dos formas: el dentista le escribe al Asesor,
-que deriva a `Stock`; y 6 crons (apagados hasta el paso 46): 3 le escriben ellos
+que pasa a `Stock` lo que su clasificador marca como stock; y 6 crons (apagados hasta el paso 46): 3 le escriben ellos
 al dentista por Chatwoot (cierre de día, pregunta por turno terminado y
 recuento), uno cierra turnos sin avisar (barrido) y dos refrescan la planilla y
 arman la lista de compra.
@@ -59,6 +59,7 @@ arman la lista de compra.
 | Asesor dentista → `Call 'Buscar paciente por nombre'` | Buscar paciente por nombre (`Tg36zktXWXiLjkjT`) | toolWorkflow |
 | Asesor dentista → `Call 'Agendar turno (dentista)'` | Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`) | toolWorkflow |
 | Asesor dentista → `Call 'Consultar turnos afectados por bloqueo'` | Consultar turnos afectados por bloqueo (`PNAjDFEmBDfemoZP`) | toolWorkflow |
+| Asesor dentista → `Call 'Stock'2` | Stock (`p3z8kXAtFMURi26C`) | Execute Workflow |
 | Asesor dentista → `Call 'Stock'` | Stock (`p3z8kXAtFMURi26C`) | Execute Workflow |
 | Bloquear horario → `Call 'Detectar turnos afectados'` | Detectar turnos afectados (`QQNHlE4sFH5Lt74l`) | Execute Workflow |
 | Agendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
@@ -118,3 +119,4 @@ tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
   `today's plan/hallazgos-documentacion.md`, tema 3).
 - 2026-09-28 (L10c): agregadas las 15 llamadas de `7-Stock` (tools de "Stock", sincronización de la planilla, lista de compra y llamadas de los crons), leídas de los index y `workflow.md` de L10a/L10b y de los 4 crons de L10c; la fila del grupo `7-Stock` deja de estar pendiente. `Asesor dentista → Call 'Stock'` ya estaba (L5).
 - 2026-09-28 (L11): puesta al día de 6 workflows (Asesor dentista, Consultar agenda propia, Consultar bloqueos propios, Consultar mis turnos, Reagendar turno, Reagendar turno (dentista)); las llamadas entre workflows no cambiaron.
+- 2026-10-01: puesta al día de los escalones 0-4 del plan de tokens (Asesor dentista, Stock, Cerebro del agente, Renegociación de turno, Recepción anterior, Limpieza - Resumir y purgar mensajes_historial). Única llamada nueva entre workflows: `Asesor dentista → Call 'Stock'2`.

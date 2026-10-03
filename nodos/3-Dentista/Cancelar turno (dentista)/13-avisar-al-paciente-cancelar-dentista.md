@@ -36,7 +36,7 @@
   - Nodo(s) anterior(es): `Preparar mensaje de cancelación`.
   - Nodo(s) siguiente(s): `Guardar aviso en historial (cancelar dentista)`.
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si Chatwoot falla al enviar el aviso, el flujo sigue por la salida normal (el historial se intenta igual) y el sub-workflow no cae a `error`: el aviso es secundario y la acción principal ya se hizo (fix de `today's plan/aviso-al-paciente-no-rompe-respuesta.md`).
 
 - **Notas / gotchas**: Usa la credencial de bot (`FYcxpI51skYx27JV`), distinta
   de la de admin que usan los nodos de búsqueda anteriores.
@@ -44,3 +44,4 @@
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-03 (fecha-en-avisos): `onError: continueRegularOutput`, para que una falla del aviso no tire el sub-workflow. Verificado contra n8n (updatedAt 2026-10-03T02:28:25.753Z).

@@ -23,18 +23,14 @@
     futuro?` (rama false).
 
 - **Parámetros técnicos**:
-  - Assignment: `mensaje` (string) = `=Ese turno ya pasó (era el {{
-    $('Traer turno').item.json.fecha.slice(0,10) }} a las {{
-    $('Traer turno').item.json.hora_inicio }}). No lo puedo mover — si
-    querés, te agendo uno nuevo para otro horario.`
+  - Assignment: `mensaje` (string) = `=Ese turno ya pasó (era el {{ (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', ''); })($('Traer turno').item.json.fecha) }} a las {{ String($('Traer turno').item.json.hora_inicio).slice(0, 5) }}). No lo puedo mover — si querés, te agendo uno nuevo para otro horario.`
 
 - **Expresiones clave**:
-  - `$('Traer turno').item.json.fecha.slice(0,10)` → toma solo la parte
-    `YYYY-MM-DD` de `fecha`.
-  - `$('Traer turno').item.json.hora_inicio` → hora original del turno.
+  - `(f => { ... timeZone: 'UTC' ... })($('Traer turno').item.json.fecha)` → fecha original en lenguaje natural, leída en UTC.
+  - `String($('Traer turno').item.json.hora_inicio).slice(0, 5)` → hora original `HH:MM`.
 
 - **Comportamiento**:
-  Arma un mensaje dinámico citando la fecha y hora original del turno.
+  Arma un mensaje dinámico citando la fecha (en lenguaje natural) y la hora original del turno.
 
 - **Salidas**:
   - `{ mensaje: string }`
@@ -51,6 +47,13 @@
   No incluye el campo `disponible` (a diferencia de `horario no
   disponible` y `Edit Fields`, que sí lo tienen) — otra pequeña
   inconsistencia de formato entre las ramas de error del flujo.
+  **Fecha en lenguaje natural (fecha-en-avisos)**: antes citaba
+  `fecha.slice(0,10)` (`AAAA-MM-DD`) y la hora cruda. Ahora dice, por
+  ejemplo, "era el martes 6 de octubre a las 11:00". **Lee la fecha en UTC
+  (`timeZone: 'UTC'`) sin convertirla a hora de Argentina**: `fecha` es un
+  `date` que n8n entrega como Date a medianoche UTC y convertirla a UTC-3
+  daría el día anterior. **Acepta Date o texto `AAAA-MM-DD`** (si es string
+  usa `slice(0, 10)`); si no se puede interpretar devuelve el valor crudo.
   Depende del mismo gotcha de zona horaria que `¿Turno es futuro?` (nodo
   04): puede mostrarse para un turno que en realidad todavía no pasó.
 
@@ -58,3 +61,4 @@
   - Fecha no registrada: nodo creado junto con `¿Turno es futuro?`.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural y hora `HH:MM` en el texto. Verificado contra n8n (updatedAt 2026-10-03T02:29:03.808Z).

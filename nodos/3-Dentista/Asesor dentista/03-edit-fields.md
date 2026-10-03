@@ -47,16 +47,19 @@
   - `{{ $json.<campo> }}` → los 4 campos de agenda/cierre, esos sí del ítem
     actual (`Traer agenda del dentista`).
 
-- **Comportamiento**: Arma el objeto de 10 campos que el `AI Agent` recibe
-  como `$json`, sin lógica condicional.
+- **Comportamiento**: Arma el objeto de 10 campos, sin lógica condicional.
+  El `AI Agent` lo recibe como `$json` a través de `Preparar Asesor`.
 
 - **Salidas**:
   - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente }`.
-  - Va a: `AI Agent`.
+  - Va a: `Último mensaje del bot`. Desde el escalón 4 el ítem ya no llega
+    directo al `AI Agent`: lo leen por nombre de nodo `Último mensaje del
+    bot`, el `Clasificador` y `Preparar Asesor` (que lo rearma para el
+    agente).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Traer agenda del dentista`.
-  - Nodo(s) siguiente(s): `AI Agent`.
+  - Nodo(s) siguiente(s): `Último mensaje del bot`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -73,3 +76,4 @@
   - 2026-09-24: nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z); la salida ya no va al `AI Agent` sino a `Último mensaje del bot` (escalón 4 de `today's plan/reduccion-tokens-openai.md`); los 10 campos sin cambios.

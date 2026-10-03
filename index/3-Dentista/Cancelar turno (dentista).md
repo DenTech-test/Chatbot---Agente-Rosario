@@ -38,9 +38,7 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
 
 - **`Traer turno` → `If`**
   - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `dentista_id` vino con valor. `Traer turno` no
-    tiene `alwaysOutputData`: con 0 filas el `If` no corre (no recibe ningún
-    ítem) y el sub-workflow se corta ahí, sin devolver nada.
+  - **Lógica**: evalúa si `dentista_id` vino con valor. Desde el 2026-10-02 `Traer turno` tiene `alwaysOutputData: true`: con 0 filas emite un ítem vacío, así que este `If` siempre corre y la rama false se alcanza.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -75,13 +73,15 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
     turno. El texto invita a reagendar; si el paciente responde, lo atiende
     el "Cerebro del agente" normal (no se dispara "Renegociación de turno").
   - **Lógica**: mismo patrón de búsqueda de contacto/conversación y armado de
-    mensaje que "Agendar turno (dentista)"/"Reagendar turno (dentista)".
+    mensaje que "Agendar turno (dentista)"/"Reagendar turno (dentista)". El
+    texto lleva la fecha en lenguaje natural ("martes 6 de octubre") y la hora
+    `HH:MM` (ver nota 12).
 
 ### Turno no encontrado
 
 - **`If` (false) → `Edit Fields`**
   - **Razón**: dar un mensaje claro sin distinguir "no existe" de "es de otro dentista".
-  - **Lógica**: `{ mensaje: "Ese turno ya no está disponible para cancelar.", cancelado: false }`, fijo.
+  - **Lógica**: `{ mensaje: "No encontré ese turno como vigente en tu agenda: puede que ya se haya cancelado o movido.", cancelado: false, motivo: "turno_no_encontrado" }`, fijo. El `motivo` le avisa al `AI Agent` del Asesor que el turno ya no está vigente (no es un error); no corre la cadena de aviso al paciente.
 
 ## Estado actual del flujo
 
@@ -89,11 +89,10 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
   2026-09-12/16 aprox. (cadena de aviso al paciente).
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - `today's plan/hallazgos-documentacion.md` (tema 1): `Traer turno` sin
-    `alwaysOutputData` — con 0 filas el sub-workflow se corta sin devolver
-    nada ("The workflow did not return a response").
-  - `today's plan/aviso-al-paciente-no-rompe-respuesta.md`: los nodos 10-14
-    no tienen `onError: continue`.
+  - Aplicado el 2026-10-03 (fecha-en-avisos): `Preparar mensaje de
+    cancelación`, `Avisar al paciente` y `Guardar aviso en historial` tienen
+    `onError: continueRegularOutput`. Los nodos de búsqueda (10-11) siguen
+    sin `onError`.
   - `today's plan/historial-de-turnos.md` (paso 4): `Update rows in a table`
     no completa `modificado_por`.
   - Discrepancia registrada en el node-list: la nota 09 de "Asesor dentista"
@@ -118,3 +117,5 @@ aviso al paciente no espera el resultado de la sincronización con Calendar.
   (antes `"..."`) y la descripción de `Traer turno → If` con 0 filas (el `If`
   no corre, en vez de "0 filas = vacío"). Verificado contra n8n (modo
   `filtered`).
+- 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` (cierra el tema 1 de `today's plan/hallazgos-documentacion.md` para este workflow) y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (14/14). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.523Z).
+- 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural en el aviso; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.

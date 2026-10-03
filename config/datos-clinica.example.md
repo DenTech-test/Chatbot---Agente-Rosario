@@ -25,6 +25,7 @@
 | `Paciente P2` | ``  | |
 | `<tel-redactado>` (Paciente P2) | ``  | |
 | `<tel-redactado>` (otro, plan no-atiendo) | ``  | |
+| `<TEL_PRUEBA>` | `` | prefijo de los teléfonos falsos de los contactos de prueba (paciente …01, dentista …02) |
 
 ## Clínica
 

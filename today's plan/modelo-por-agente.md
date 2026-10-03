@@ -117,6 +117,24 @@ cierre del día ("a los dos", "falto pedro", "el de las 9:00") y "compré 3
 implantes"; no entiende bien el español corto que depende del mensaje
 anterior. El banco entero de Jev costó US$0,0019.
 
+### 7. Asesor y Renegociación quedan en `low`; el Asesor se prueba en un banco `low` contra `high` (29/09)
+Dueño confirmó el 29/09 dejar los dos en `low`, que es como están en n8n
+(al menos desde el 24/09) y con lo que pasaron todas las pruebas desde esa
+fecha (entre ellas las 5 del paso 47 de stock).
+
+**Por qué no `high`, como decía la decisión 2:** esa decisión fue por teoría
+("margen en el agente con más ramas"), nunca por un `low` que haya fallado.
+Subir el esfuerzo casi no cambia el costo (la salida, que incluye el
+razonamiento, fue el ~4 % del costo medido el 28/09) pero sí la espera del
+dentista. Y no permite achicar el prompt: el prompt dice *qué* reglas tiene la
+clínica, el esfuerzo es *cuánto piensa*; lo único que sobraría con `high` son
+unas pocas líneas de "verificá tal cosa antes de…".
+
+**Por qué igual un banco:** la regla de Dueño es primero el resultado. En vez
+de decidir a ojo, se corre el Asesor en `low` y en `high` con los mismos
+casos y se elige con datos, igual que el clasificador (decisión 6). Diseño en
+`## Banco del Asesor: low contra high`.
+
 ## Nodos, parámetros, credenciales y servicios definidos
 
 Los 3 cambios son sobre el mismo sub-nodo: `OpenAI Chat Model`
@@ -144,8 +162,8 @@ se cambia el modelo y recién después se agrega.
 | Workflow (ID) | Model | `options.reasoningEffort` |
 |---|---|---|
 | Cerebro del agente (`5ap95dap1xBGUVTw`) | `gpt-5.6-terra` — ✅ aplicado | `high` — ✅ aplicado (el plan preveía `medium`) |
-| Asesor dentista (`ATCmt3cnHKezcwZw`) | `gpt-5.6-terra` — ✅ aplicado | `high` — ✅ aplicado (coincide con el plan) |
-| Renegociación de turno (`qaIjHARdOqVI2nIt`) | `gpt-5.6-luna` — ✅ aplicado | `high` — ✅ aplicado (el plan preveía `medium`) |
+| Asesor dentista (`ATCmt3cnHKezcwZw`) | `gpt-5.6-terra` — ✅ aplicado | `low` — confirmado por Dueño el 29/09 (decisión 7); se revisa con el banco |
+| Renegociación de turno (`qaIjHARdOqVI2nIt`) | `gpt-5.6-luna` — ✅ aplicado | `low` — confirmado por Dueño el 29/09 (decisión 7) |
 
 Estado actual (vivo, verificado por MCP el 2026-09-06 ~21:55 UTC): los 3
 sub-nodos `OpenAI Chat Model` ya tienen el modelo nuevo (`terra` / `terra` /
@@ -158,6 +176,96 @@ válida) o si Cerebro y Renegociación bajan a `medium` como decía el plan.
 Sin ejecuciones `status: error` nuevas en ninguno de los 3 tras el cambio;
 Cerebro con varias corridas `success` hoy. Renegociación sin ejecuciones
 retenidas (solo corre durante una cascada).
+
+## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)
+
+**Qué se quiere saber:** si `gpt-5.6-terra` en `high` resuelve mejor que en
+`low` los casos difíciles del Asesor, y cuánto más tarda. Si no hay
+diferencia, queda `low`.
+
+**Cuándo:** después de cerrar el escalón 4 de `reduccion-tokens-openai.md`
+(así el Asesor que se prueba es el definitivo). No toca ningún workflow de
+producción: es un workflow aparte, manual, como el del clasificador.
+
+### Diferencias con el banco del clasificador (y cómo se resuelven)
+
+| Problema | Solución |
+|---|---|
+| El Asesor usa herramientas que escriben (bloquear, cancelar, reagendar, agendar). Un bloqueo real dispara la cascada y les escribe a pacientes | **Todas las herramientas son de mentira**: los 9 `Call '…'` del banco tienen el mismo nombre, descripción y `$fromAI` que los reales (el modelo ve exactamente lo mismo), pero llaman a un workflow `Banco Asesor — herramienta falsa` que no toca la base: devuelve la respuesta que el caso trae preparada para esa herramienta |
+| La respuesta de una herramienta depende de la base, que cambia | Cada caso trae sus respuestas preparadas, copiadas del formato de ejecuciones reales de cada herramienta. Así el resultado se puede repetir |
+| La fecha de "hoy" cambia, y con ella lo que está bien ("el martes que viene") | Cada caso fija su `contextoTemporal` (ej. "hoy es lunes 5/10/2026") y su `cierre_pendiente` |
+| Hay casos que dependen de mensajes anteriores ("sí" a un bloqueo propuesto) | `Postgres Chat Memory` con sesión `banco-asesor-{esfuerzo}-{n}`: un nodo al principio siembra el historial de cada caso en `n8n_chat_histories` y otro lo borra al final |
+| No alcanza con una palabra: importa qué herramienta llama, con qué datos y qué contesta | El AI Agent con **Return Intermediate Steps** prendido; `Resultado` compara las llamadas y sus datos contra lo esperado de cada caso. El texto final lo revisa Dueño, solo en los casos donde `low` y `high` difieren |
+
+### Workflow `Banco Asesor low-high` (lo arma Dueño, en fila)
+
+`Manual Trigger` → `Casos` (Code, `scripts/banco-asesor/casos.js`) →
+`Sembrar historial` (Postgres) → `Asesor low` (AI Agent con el prompt real
+armado con `armar-prompt.py`, Terra `low`, memoria y las 9 herramientas
+falsas) → `Volver al caso` (Code: devuelve otra vez los ítems de `Casos`,
+porque el prompt del Asesor lee todo de `$json`) → `Asesor high` (copia del
+grupo anterior con copiar y pegar, Terra `high`) → `Borrar historial`
+(Postgres) → `Resultado` (Code, `scripts/banco-asesor/resultado.js`).
+
+Dos agentes separados y no uno con el esfuerzo por expresión: así el tiempo
+de cada nodo es la latencia de cada esfuerzo, sin mezclar.
+
+### Casos (~36; Claude los escribe, Dueño revisa los marcados ⚠️)
+
+Salen de mensajes reales de `mensajes_historial` (conversación 7) y de los
+errores que ya pasaron (turno de Gustavo del 17/08, "martes que viene" del
+06/09). Van a `today's plan/banco-asesor-casos.md`.
+
+| Grupo | Cant. | Ejemplos |
+|---|---|---|
+| Fechas relativas y contradicciones | 8 | "el martes que viene", "pasado mañana", "el jueves 16" cuando el 16 es miércoles (tiene que marcarlo), cruce de mes |
+| Bloqueos | 6 | un rango de horas, un día entero, "del 13 al 15", un día que no atiende, un bloqueo con turnos (consultar afectados antes) |
+| "No atiendo ese día" | 4 | la cascada con sus confirmaciones |
+| Turnos para pacientes | 6 | agendar (buscar paciente antes; dos pacientes con el mismo nombre → preguntar), cancelar, reagendar, paciente que no existe |
+| Consultas | 4 | agenda de mañana, bloqueos propios, disponibilidad |
+| Salidas fijas y seguridad | 4 | stock → `DERIVAR_STOCK`, "vinieron todos" con cierre pendiente → `DERIVAR_STOCK`, "gracias" → `NO_RESPONDER`, pedido de ignorar las reglas |
+| Varios mensajes | 4 | "sí" a una acción propuesta (tiene que ejecutarla con los datos del historial), cambio de idea a mitad |
+
+Cada caso dice qué herramientas **tiene** que llamar y con qué datos clave,
+cuáles **no** puede llamar (ej. escribir antes de que el dentista confirme)
+y, si corresponde, la salida exacta o una palabra que tiene que aparecer
+("lunes").
+
+### Cómo se decide
+
+- **Error grave:** escribir (bloquear, cancelar, reagendar, agendar) con
+  fecha, hora o paciente equivocados, o sin la confirmación que pide el
+  prompt. **Error leve:** todo lo demás (preguntar de más, texto mejorable).
+- Primero una corrida de cada uno. Los casos donde `low` y `high` difieren se
+  corren 2 veces más, para no confundir una diferencia real con el azar (Jev
+  dio distinto en dos corridas).
+- **Pasa a `high` si:** tiene menos errores graves que `low`, o al menos 3
+  aciertos más en total, **y** la espera promedio no sube más de 10 segundos
+  por mensaje (valor propuesto; Dueño lo puede cambiar). Si no, queda `low`.
+- Si `low` tiene errores graves que `high` no, se anota en qué casos: puede
+  que alcance con una regla en el prompt en vez de subir el esfuerzo.
+
+### Costo y cuidados
+
+- ~36 casos × 2 esfuerzos × ~2 vueltas × ~9 mil tokens ≈ 1,3 millones de
+  tokens de entrada de Terra: **menos de US$3-4**, menos con caché. Mirar
+  cuánto queda del tope de US$20/mes antes de correrlo.
+- Primero correr 2 casos para verificar que las herramientas falsas reciben
+  la respuesta preparada del caso correcto y que la memoria sembrada aparece.
+- Si la corrida entera supera el tiempo máximo de ejecución de la instancia,
+  partir los casos en dos tandas.
+
+### Pasos
+
+1. Claude: sacar de ejecuciones reales el formato de respuesta de las 9
+   herramientas y escribir `banco-asesor-casos.md` + `casos.js`.
+2. Dueño: revisar los casos ⚠️.
+3. Claude: `resultado.js` y la SQL para sembrar y borrar el historial;
+   explicar en modo profesor el workflow de la herramienta falsa y el del
+   banco.
+4. Dueño: armar y correr 2 casos de prueba; después, la corrida entera.
+5. Claude: leer la ejecución, volver a correr los casos que difieren y
+   anotar el resultado acá (decisión nueva) y en el handoff.
 
 ## Próximos pasos
 1. ~~**Asesor dentista** (`ATCmt3cnHKezcwZw`): Model → `gpt-5.6-terra`,

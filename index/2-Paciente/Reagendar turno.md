@@ -42,7 +42,7 @@ tenía antes.
 
 - **`Traer turno` → `If: ¿turno existe?`**
   - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `dentista_id` vino con valor.
+  - **Lógica**: evalúa si `dentista_id` vino con valor. Desde el 2026-10-02 `Traer turno` tiene `alwaysOutputData: true`: con 0 filas emite un ítem vacío, así que este `If` siempre corre y la rama false se alcanza.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -51,7 +51,7 @@ tenía antes.
 
 - **`If: ¿turno existe?` → `Edit Fields`** (rama false)
   - **Razón**: cortar el flujo temprano si el turno no es válido para reagendar.
-  - **Lógica**: arma una respuesta fija de error.
+  - **Lógica**: arma una respuesta fija: `{ mensaje: "No encontré ese turno como vigente: puede que ya se haya cancelado o movido.", disponible: false, motivo: "turno_no_encontrado" }`. El `motivo` distingue "turno ya no vigente" de "horario ya no disponible" (que se resuelve ofreciendo otro horario).
 
 ### Validación de que el turno todavía no pasó
 
@@ -162,3 +162,4 @@ tenía antes.
   describía una estructura (11 nodos, HTTP Request directo) que ya no
   existe.
 - 2026-09-28: revisado contra n8n (`updatedAt` 2026-09-26T18:36:02.827Z): 18/18 nodos y 17/17 conexiones sin cambios; `Revalidar slot libre` ya no cruza por `consultorio_id` (ver nota 05).
+- 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (17/17). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.008Z).

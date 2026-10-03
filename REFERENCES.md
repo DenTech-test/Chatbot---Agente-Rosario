@@ -30,12 +30,39 @@ usar ese otro repo.
   Dueño): CRUD de workflows, `n8n_executions` (list/get/delete),
   credenciales, audit, `health_check`.
 
-**Nivel de acceso de este proyecto: solo lectura** sobre la instancia real —
-`n8n_executions` (list/get), workflows (get/list), `health_check`.
-Bloqueado vía `DISABLED_TOOLS`: create/update/delete de workflows y gestión
-de credenciales. Esto es intencional: preserva el modo "profesor" — Dueño
-ejecuta los cambios en la UI de n8n, Claude nunca escribe el flujo
-directamente, ni siquiera con esta API conectada.
+**Nivel de acceso de este proyecto (desde 2026-10-02, tarde): `n8n-mcp` solo
+lee, valida y prueba.** La escritura pasó al MCP propio de n8n
+(`n8n-nativo`), que trabaja con borrador (ver abajo).
+- **`n8n-mcp` se puede usar para:** leer workflows y ejecuciones, validar el
+  workflow guardado (`n8n_validate_workflow`) y disparar pruebas sobre lo
+  publicado (`n8n_test_workflow`).
+- **Bloqueado en `.mcp.json`, `~/.claude.json` y `~/.codex/config.toml`:**
+  crear, editar y reemplazar workflows, rollback de versiones, borrar
+  workflows, credenciales, data tables, autofix, templates y borrar
+  ejecuciones o versiones. Por qué: un cambio por `n8n-mcp` se publica al
+  instante, sin borrador.
+
+### MCP propio de n8n (`n8n-nativo`): escritura con borrador
+
+- **Qué ve:** solo los workflows con "MCP access" activado en n8n
+  (`availableInMCP`).
+- **Flujo:** `update_workflow` o `create_workflow_from_code` editan el
+  borrador → `execute_workflow` con `executionMode: "manual"` prueba el
+  borrador → `publish_workflow` (con el `versionId` probado) lo pasa a
+  producción. Lo publicado no cambia hasta ese último paso (probado el
+  02/10).
+- **Permisos:** Claude puede editar; publicar, ejecutar y restaurar piden
+  permiso; archivar, despublicar, data tables y carpetas están bloqueados
+  (`.claude/settings.local.json`). Codex solo lee, edita y valida
+  (`enabled_tools` en `~/.codex/config.toml`); no publica ni ejecuta.
+- **`setNodeParameter` no acepta rutas con números** (como
+  `assignments.assignments.0.value`): usar `updateNodeParameters` con todos
+  los parámetros del nodo y cambiar solo el valor pedido.
+- **`validate_workflow` valida código SDK, no el workflow guardado.** Para
+  validar lo que quedó en n8n, usar `n8n_validate_workflow` de `n8n-mcp`.
+- **Antes de escribir:** respaldo en `respaldos-n8n/`.
+
+Reglas completas: AGENTS.md, "Escribir en n8n" y "Ciclo de trabajo".
 
 ### Buenas prácticas de uso (adaptadas del README del autor)
 
@@ -45,17 +72,17 @@ directamente, ni siquiera con esta API conectada.
 - **Templates primero**: antes de diseñar un nodo/flujo desde cero, revisar
   si `search_templates`/`get_template` ya tiene algo parecido en la
   librería (2000+ plantillas) — complementa la investigación de buenas
-  prácticas del paso 2 del "Flujo de trabajo: construir una feature nueva".
+  prácticas de la etapa 1 (Planificar) del "Ciclo de trabajo".
 - **Validación en niveles**: `validate_node(mode:'minimal')` (chequeo rápido
   de campos requeridos) → `validate_node(mode:'full')` (validación completa)
   → `validate_workflow` (conexiones/expresiones del flujo completo). Este es
-  el orden a seguir en el paso 3 del flujo de feature nueva.
+  el orden a seguir en la etapa 3 (Validar) del "Ciclo de trabajo".
 - **Nunca confiar en los valores por defecto**: la causa #1 de fallos en
   runtime de n8n son parámetros que se dejaron en su default sin
-  configurar explícitamente. Como Dueño ejecuta manualmente en la UI (modo
-  profesor), esto importa el doble: si al explicar un nodo no se menciona
-  un valor explícito para cada campo relevante, Dueño puede terminar
-  dejando el default de n8n sin saberlo, y el nodo falla.
+  configurar explícitamente. Por eso el encargo para el
+  constructor lleva un valor explícito para cada campo relevante: si no lo
+  dice, el constructor (Codex o Claude) puede dejar el default de n8n y el
+  nodo falla.
 - **Leer liviano (ahorro de contexto, 2026-09-28)**: todo lo que devuelve el
   MCP queda en la conversación y se relee en cada respuesta siguiente.
   - `n8n_get_workflow`: primero `mode:'structure'` (nodos y conexiones, sin
@@ -73,22 +100,19 @@ directamente, ni siquiera con esta API conectada.
     antes del detalle: ahí se ven todas las conexiones.
 
 Descartado a propósito del README del autor (no aplica a este proyecto):
-"silent execution" (ejecutar sin comentar nada hasta el final — contradice
-el modo profesor), el paso de "Deployment" vía API
-(`n8n_create_workflow`/`n8n_update_partial_workflow`/`n8n_test_workflow` —
-Claude no despliega, Dueño sí en la UI), `n8n_autofix_workflow` (modifica el
-workflow, es escritura), y la atribución obligatoria de templates públicos
-usados como base (proyecto interno, no se publica).
+"silent execution" (ejecutar sin comentar nada hasta el final: el ciclo pide
+avisarle a Dueño qué se tocó), `n8n_autofix_workflow` (aplica cambios sin
+mostrarlos antes; sigue bloqueado), y la atribución obligatoria de templates
+públicos usados como base (proyecto interno, no se publica).
 
-### Sintaxis de batch operations — referencia futura, no aplica hoy
+### Sintaxis de batch operations
 
-Si algún día se habilita escritura sobre la instancia real, `n8n-mcp` espera
-que `n8n_update_partial_workflow` reciba varias operaciones en una sola
+(Histórico: `n8n-mcp` ya no escribe desde el 2026-10-02.) `n8n-mcp` esperaba
+que `n8n_update_partial_workflow` recibiera varias operaciones en una sola
 llamada (batch) en vez de una llamada por cambio. La operación
 `addConnection` requiere cuatro parámetros string separados: `source`,
 `target`, `sourcePort`, `targetPort` (un error común es no separarlos bien).
-Ver detalle en el README del repo si esto se retoma más adelante — hoy no
-aplica porque la escritura está bloqueada por `DISABLED_TOOLS`.
+Ver detalle en el README del repo y en la skill `n8n-mcp-tools-expert`.
 
 ### Skills de n8n
 

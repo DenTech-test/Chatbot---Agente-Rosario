@@ -25,8 +25,8 @@
 - **Credenciales**: N/A directamente (usa la credencial del `OpenAI Chat Model` conectado).
 
 - **Entradas**:
-  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente }`
-    (main, de `Edit Fields`) + `OpenAI Chat Model` (`ai_languageModel`) +
+  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente, vino_de_stock }`
+    (main, de `Preparar Asesor`, que rearma el ítem de `Edit Fields`) + `OpenAI Chat Model` (`ai_languageModel`) +
     `Postgres Chat Memory` (`ai_memory`) + 9 tools (`ai_tool`, ver "Tools
     adjuntas").
 
@@ -41,9 +41,8 @@
     `{{ $json.dias_atencion }}`, `{{ $json.hora_atencion_inicio }}`,
     `{{ $json.hora_atencion_fin }}`, `{{ $json.cierre_pendiente ? 'sí' : 'no' }}`,
     `{{ $json.chatInput }}` — todas referencian el ítem actual (`$json`), que
-    en este punto es la salida del `Edit Fields` nuevo (no la del trigger
-    directo, a diferencia de cuando este nodo tenía solo 6 campos de
-    entrada).
+    en este punto es la salida de `Preparar Asesor` (los 10 campos de
+    `Edit Fields` más `vino_de_stock`, que el prompt no usa).
 
 - **Comportamiento**:
   Genera una respuesta en texto siguiendo el `systemMessage` (identidad,
@@ -56,9 +55,11 @@
     uno de los dos sentinels `DERIVAR_STOCK` (pipeline 7) / `NO_RESPONDER`
     (pipeline 10).
   - Va a: `If: ¿deriva a stock?`.
+  - Desde el escalón 4 este nodo **no corre** para los mensajes que el
+    `Clasificador` manda a Stock y Stock contesta.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Edit Fields` (main), `OpenAI Chat Model`
+  - Nodo(s) anterior(es): `Preparar Asesor` (main), `OpenAI Chat Model`
     (ai_languageModel), `Postgres Chat Memory` (ai_memory), 9 tools
     (ai_tool: `Call 'Consultar agenda propia'`, `Call 'Bloquear horario'`,
     `Call 'Cancelar turno (dentista)'`, `Call 'Reagendar turno (dentista)'`,
@@ -102,11 +103,15 @@
     mandaba `hora_deseada`/`hora_deseada_disponible`. Confirmado el 24/09
     contra n8n real: el gap ya no existe, la tool sí mapea `hora_deseada` —
     ver `11-call-consultar-disponibilidad-asesor-dentista.md`.
-  - **`reasoningEffort` real (`low`) no coincide con lo que registra
-    `today's plan/modelo-por-agente.md`** (`high`, "aplicado y verificado por
-    MCP" el 2026-09-06) — ver discrepancia y "A confirmar con Dueño" en
-    `project status/node-list-sistema.md` y en
+  - **`reasoningEffort` en `low` es a propósito** (confirmado por Dueño el
+    29/09, decisión 7 de `today's plan/modelo-por-agente.md`); ver
     `05-openai-chat-model-asesor-dentista.md`.
+  - **Desde el escalón 4 el Asesor es el segundo en hablar** en los mensajes
+    de stock que el `Clasificador` reconoce: esos van directo a Stock. El
+    Asesor recibe los de agenda y los que Stock devuelve con
+    `DERIVAR_ASESOR`. Si en ese segundo caso el Asesor contesta
+    `DERIVAR_STOCK`, no se vuelve a Stock (`If: ¿Ya pasó por stock?`,
+    nota 27).
 
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado (paso 6.1-6.2), `systemMessage` real cargado.
@@ -144,6 +149,10 @@
     completa (workflow pasó de 12 a 18 nodos desde el L0). Verificado contra
     n8n (updatedAt 2026-09-23T15:05:14.818Z).
   - 2026-09-28 (L11): revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); `systemMessage` ahora en v23 (pipeline 7 con "agregar un insumo nuevo", pegada en n8n después del 2026-09-24); nodo sin otros cambios (mismos 10 campos de entrada, mismos 9 tools).
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 4): la entrada pasa a venir de `Preparar Asesor` (antes `Edit Fields`); delante quedan `Último mensaje del bot`, `Clasificador` e `If: ¿Es stock?`.
+  - 2026-10-01: v24 del prompt (pipeline 7 deriva solo avisos explícitos; paso 2 "No derives"), pegada por Dueño tras las pruebas 9960 y 9918. Revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z): prompt comparado línea por línea, 9 tools sin cambios.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): v25 del prompt (paso nuevo al final de los pipelines 4 y 5 para `motivo: "turno_no_encontrado"`). Revisada contra n8n (updatedAt 2026-10-02T23:57:31.455Z); 9 tools y conexiones sin cambios.
+
 
 ---
 
@@ -152,12 +161,16 @@
 - **Modelo**: `gpt-5.6-terra` (vía `OpenAI Chat Model`, ver
   `05-openai-chat-model-asesor-dentista.md`).
 - **Temperature / parámetros de generación**: `options.reasoningEffort: "low"`
-  — ver discrepancia contra `today's plan/modelo-por-agente.md` (que registra
-  `high` como aplicado) en `05-openai-chat-model-asesor-dentista.md`.
+  y `options.promptCacheKey: "asesor"` (en `05-openai-chat-model-asesor-dentista.md`).
 - **System prompt**: puntero a
   `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (no se
   copia acá completo, ~45.000 caracteres).
-  - **Comparación con el archivo de referencia** (2026-09-28, contra el
+  - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
+    (v24) armado con `python scripts/armar-prompt.py` y el `systemMessage`
+    real (leído por la API de n8n) se compararon **línea por línea desde
+    `## Índice`**: 537 líneas cada uno, 0 diferencias. n8n tiene la **v24**
+    (pipeline 7 deriva solo lo explícito; paso 2 "No derives").
+  - Comparación anterior (2026-09-28, contra el
     `systemMessage` real leído de n8n; el archivo se armó con
     `python scripts/armar-prompt.py "prompt de agentes/asesor de dentista/prompt-asesor-dentista.md"`
     para sustituir los marcadores antes de comparar): el encabezado del
@@ -172,8 +185,17 @@
     pipeline 10, línea de `cierre_pendiente`, Identidad y Tono): todas
     idénticas. **Repo v23 = n8n**: la v23 ya está pegada en n8n (el 2026-09-24
     el nodo tenía la v22). No se comparó el prompt línea por línea completo.
-- **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de cada una):
-  - `Call 'Consultar agenda propia'` → sub-workflow `Consultar agenda propia`
+  - **Cambio del 2026-10-02 (v25, `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`)**:
+    paso nuevo al final de los pipelines 4 (paso 6, cancelar) y 5 (paso 9,
+    reagendar): si "Cancelar turno (dentista)" o "Reagendar turno
+    (dentista)" devuelve `motivo: "turno_no_encontrado"`, no es un error del
+    sistema ni se reintenta; vuelve a llamar a "Consultar agenda propia" y le
+    dice al dentista que ese turno ya no figura y qué hay ahora para ese
+    paciente. Verificado contra n8n (updatedAt 2026-10-02T23:57:31.455Z):
+    ambos pasos están en el `systemMessage` publicado. En la práctica el
+    Asesor consulta la agenda antes de actuar, así que suele detectar el
+    turno faltante sin llegar a llamar a la herramienta.
+- **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de cada una):  - `Call 'Consultar agenda propia'` → sub-workflow `Consultar agenda propia`
     (`OiYh8KSPIoyxcnIX`).
   - `Call 'Bloquear horario'` → sub-workflow `Bloquear horario` (`pysarHA4RAN2DVit`).
   - `Call 'Cancelar turno (dentista)'` → sub-workflow `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`).

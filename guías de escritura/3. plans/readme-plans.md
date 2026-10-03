@@ -41,9 +41,8 @@ Cada sección:
 - Si una sección condicional (Alcance, Nodos/parámetros/credenciales) no
   aplica a la tarea, se omite directamente del documento — no se deja vacía
   ni con "N/A".
-- Se escribe/actualiza en el paso 4 del flujo "construir una feature nueva"
-  de `AGENTS.md`, y se archiva junto con su `-proceso.md` en el paso 7 del
-  mismo flujo (sin cambios en ese procedimiento).
+- Se escribe/actualiza en la etapa 1 (Planificar) del "Ciclo de trabajo" de
+  `AGENTS.md`, y se archiva junto con su `-proceso.md` en la etapa 7 (Cerrar).
 
 ---
 
@@ -129,3 +128,119 @@ Fuente: [skill / herramienta MCP / archivo del proyecto consultado, con el
 detalle técnico relevante — ej. typeVersion confirmado, nombre exacto del
 nodo, ruta del archivo revisado]
 ```
+
+---
+
+## Secciones del ciclo de trabajo (desde 2026-10-02)
+
+Todo plan de tamaño **M** o **L** suma estas piezas (AGENTS.md, "Ciclo de
+trabajo"). Un plan **S** solo lleva el encabezado y 5 líneas: qué nodo, qué
+cambio, qué caso se prueba.
+
+- **Encabezado de estado:** va primero, arriba del título.
+- **Encargo para el constructor:** reemplaza la sección "Nodos, parámetros,
+  credenciales y servicios definidos".
+- **Casos de prueba:** van dentro de "Verificación".
+- **Rondas y medición:** se agregan al final, a medida que pasan.
+
+### Encabezado de estado
+
+Lo actualiza quien cambia de etapa. Una sesión nueva lee solo esto para saber
+dónde seguir.
+
+```markdown
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 3. Validar (vuelta 1)
+> - [x] 1 Planificar (OK Dueño AAAA-MM-DD)
+> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **Workflows del encargo:** `Nombre` (`id`, updatedAt al planificar: AAAA-MM-DDTHH:MM)
+```
+
+### Encargo para el constructor
+
+Es lo que Codex (o Claude en S) ejecuta **sin pensar el diseño**. Si algo no
+está escrito acá, el constructor no lo inventa en silencio: lo anota en
+"Decisiones fuera del encargo". Va con marcadores; los valores reales están en
+`config/datos-clinica.local.md`.
+
+```markdown
+## Encargo para el constructor
+
+**Workflow:** `Nombre` (`id`). **No tocar:** [nodos o ramas que quedan igual]
+**Terminó cuando:** [condición verificable, ej. "`n8n_validate_workflow` sin
+errores y el nodo X devuelve { ok, motivo }"]
+
+### Cambio 1 — [agregar / modificar / borrar] `Nombre del nodo` (`tipo n8n`, v[X])
+| Parámetro | Valor (explícito, nunca "el de por defecto") |
+|---|---|
+| ... | ... |
+Settings: `alwaysOutputData`: [true/false] · `onError`: [valor]
+
+**Código / SQL / prompt completo** (si aplica):
+\`\`\`js
+...
+\`\`\`
+
+### Conexiones (una por línea)
+- de `Nodo A` salida 0 → `Nodo B` entrada 0
+- de `Nodo B` salida 1 (false) → `Nodo C` entrada 0
+- **sacar**: de `Nodo A` salida 0 → `Nodo D`
+```
+
+### Casos de prueba (dentro de "Verificación")
+
+```markdown
+| # | Rol | Mensaje(s) | Respuesta esperada | Qué queda en la base / Calendar | Tipo |
+|---|---|---|---|---|---|
+| 1 | paciente | "quiero cancelar mi turno del martes" | Dice que no encuentra ese turno y ofrece ver los turnos | Nada cambia en `turnos` | nuevo |
+| 2 | paciente | "quiero un turno el jueves a las 10" | Agenda y confirma día y hora | Fila en `turnos` + evento | no romper |
+```
+
+"No romper" = casos de `pruebas/casos.md` del agente tocado.
+
+### Decisiones fuera del encargo (las entrega el constructor)
+
+```markdown
+## Decisiones fuera del encargo
+- [qué decidí] — [por qué: qué faltaba en el encargo]
+(o "Ninguna")
+```
+
+### Parte de monitoreo (etapa 5)
+
+```markdown
+## Parte de monitoreo — pruebas desde AAAA-MM-DD HH:MM
+- ✅ caso 1 — ejec. 7012
+- ❌ caso 2 — ejec. 7015, nodo `Buscar turno`: devolvió 0 filas y el agente dijo "error del sistema"
+```
+
+### Ronda N (etapa 6)
+
+```markdown
+## Ronda 2 — [falla en una línea]
+**Causa:** [qué pasó, con la ejecución que lo muestra]
+**Encargo:** [mismo formato de arriba, solo lo que cambia]
+**Pruebas a repetir:** casos #… + regresión del agente
+```
+
+### Registro de diferencias (cuando construye Codex)
+
+Desde el cierre del piloto (2026-10-03) se anota solo la tabla y las pruebas
+en la primera vuelta; la cuota ya no se mide por trabajo (ccusage da totales
+por día, no por tarea).
+
+```markdown
+## Medición
+| Diferencia | Gravedad | Origen | Cómo se encontró |
+|---|---|---|---|
+| [qué difiere del encargo] | grave / menor | hueco del encargo / error de lectura | Validar vuelta 1 / Probar / Monitorear |
+
+- Pruebas que pasaron en la primera vuelta: X de Y
+- Rondas de corrección: N (construcción: a · diseño: b)
+- Tiempo de Codex: ...
+```
+
+- **Grave:** cambia lo que hace el flujo. **Menor:** nombre, posición o algo
+  cosmético.
+- **Hueco del encargo:** el plan no lo decía. **Error de lectura:** el plan lo
+  decía y el constructor hizo otra cosa.

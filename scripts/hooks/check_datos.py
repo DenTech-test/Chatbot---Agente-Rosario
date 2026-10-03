@@ -1,5 +1,7 @@
 """Rechaza un commit si las líneas agregadas contienen datos reales de la clínica.
 
+Con un argumento (`check_datos.py <archivo>`) revisa ese archivo entero en vez del commit.
+
 Los valores reales salen de config/datos-clinica.local.md (columna "Valor real",
 entre backticks). Ese archivo no está en git: si no existe (por ejemplo, en una
 sesión en la nube) solo se chequean los patrones genéricos y se avisa.
@@ -44,10 +46,16 @@ def patron(valor):
 def main():
     for flujo in (sys.stdout, sys.stderr):
         flujo.reconfigure(encoding="utf-8")
-    diff = subprocess.run(
-        ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=RAIZ,
-    ).stdout
+    if len(sys.argv) > 1:
+        # Modo archivo suelto (lo usa la auditoría nocturna antes de copiar el reporte).
+        suelto = pathlib.Path(sys.argv[1])
+        lineas = suelto.read_text(encoding="utf-8").splitlines()
+        diff = "\n".join([f"+++ b/{suelto.name}"] + ["+" + l for l in lineas])
+    else:
+        diff = subprocess.run(
+            ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=RAIZ,
+        ).stdout
     reales = valores_reales()
     if not reales:
         print("[pre-commit] aviso: no está config/datos-clinica.local.md; solo se chequean patrones genéricos.", file=sys.stderr)

@@ -36,17 +36,18 @@
   - Nodo(s) anterior(es): `Avisar al paciente (reagendar dentista)`.
   - Nodo(s) siguiente(s): `None` (nodo final del workflow).
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si falla el guardado en `mensajes_historial`, no se tira el sub-workflow a `error` ni se hace creer al agente que la acción falló cuando ya se aplicó.
 
-- **Notas / gotchas**: Cadena de aviso completa (nodos 18-22) sin
-  `onError: continue` — mismo gotcha ya registrado en "Agendar turno
-  (dentista)" (nota 23) y confirmado en vivo para este mismo workflow
-  (ejecuciones 8464/8465, citadas en
-  `today's plan/aviso-al-paciente-no-rompe-respuesta.md`): un fallo acá tira
-  todo el sub-workflow a error aunque `Responder éxito` (nodo 13) ya haya
-  corrido y el turno ya esté movido y sincronizado.
+- **Notas / gotchas**: Desde 2026-10-03 (fecha-en-avisos) `Preparar mensaje
+  de reagendado`, `Avisar al paciente (reagendar dentista)` y este nodo tienen
+  `onError: continueRegularOutput`: un fallo del aviso ya no tira todo el
+  sub-workflow a error aunque `Responder éxito` (nodo 13) haya corrido y el
+  turno esté movido y sincronizado (bug confirmado en vivo con las
+  ejecuciones 8464/8465, de `today's plan/aviso-al-paciente-no-rompe-respuesta.md`).
+  Los nodos de búsqueda (18-19) siguen sin `onError`.
 
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-03 (fecha-en-avisos): `onError: continueRegularOutput`. Verificado contra n8n (updatedAt 2026-10-03T02:28:55.144Z).

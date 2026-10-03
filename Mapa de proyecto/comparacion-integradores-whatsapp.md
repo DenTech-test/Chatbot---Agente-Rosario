@@ -215,6 +215,11 @@ cuando haga falta.
      factura en Brasil y necesita nota fiscal en reales.
    - **Gupshup**: no publica precios claros, tiene fijo y no se conecta a
      Chatwoot.
+   - **Zernio** (mirado el 29/09/2026): barato, US$6 por clínica al mes
+     desde la tercera y sin recargo por mensaje. Pero no se conecta a
+     Chatwoot, y Meta le factura directo a la cuenta de WhatsApp de cada
+     clínica. Queda de reserva si Twilio no confirma que paga por la
+     clínica.
 
 ---
 

@@ -42,7 +42,7 @@
 
     | Rama / output | Condición | Nodo destino |
     |---|---|---|
-    | Output 0 (true) | `$json.output == 'DERIVAR_STOCK'` | `Call 'Stock'` |
+    | Output 0 (true) | `$json.output == 'DERIVAR_STOCK'` | `If: ¿Ya pasó por stock?` |
     | Output 1 (false) | cualquier otro texto (incluido `NO_RESPONDER`) | `No Operation, do nothing` |
 
 - **Manejo de errores (configuración)**: N/A.
@@ -67,3 +67,4 @@
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z); la rama `true` ya no va directo a `Call 'Stock'`: pasa antes por `If: ¿Ya pasó por stock?` (escalón 4), que corta si el mensaje ya vino de Stock. Condición sin cambios.

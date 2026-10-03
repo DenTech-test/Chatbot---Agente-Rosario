@@ -28,7 +28,7 @@ con el mismo ciclo que el Council.
 **Explícitamente fuera de esta etapa:**
 - Skills a nivel usuario (para todos los proyectos): este plan instala solo
   en el proyecto.
-- El ciclo automático Claude + Codex (`futuras mejoras/ciclo-automatico-de-trabajo.md`):
+- El ciclo automático Claude + Codex (`Archivo/forma de trabajo/planes/2026-10-02-ciclo-automatico-de-trabajo.md`):
   es otra decisión, aunque el Council use Codex.
 
 ## Decisiones (con el porqué)
@@ -176,11 +176,21 @@ Dueño definió el orden. Se hace de a una etapa:
   ya se sabe de Headroom está en `skills.md`, `## Candidatas para evaluar
   (paso 7 del plan)`. Antes de evaluar la tanda se puede correr
   `claude-automation-recommender` sobre el proyecto para sumar candidatas.
+> **B, C y D resueltas el 2026-10-02** en `today's plan/ciclo-de-trabajo.md`
+> (etapas, quién hace cada una con qué modelo y con qué skills, y por qué).
+> Lo que sigue abajo de B a D queda como historia.
+
 - **B. Flujo de trabajo de Dueño.** Dueño cuenta cómo trabaja; los pasos ya
   los tiene definidos. Se escriben tal cual él los cuenta.
 - **C. Quién hace cada paso y por qué.** Para cada paso de B: Claude o Codex,
   con qué modelo y el porqué. Cruzar con lo ya decidido en
-  `futuras mejoras/ciclo-automatico-de-trabajo.md` (manual hasta tener DEV).
+  `Archivo/forma de trabajo/planes/2026-10-02-ciclo-automatico-de-trabajo.md` (manual hasta tener DEV).
+  Idea a evaluar acá (2026-10-01, de Gentle AI): el modelo caro planifica y
+  subagentes con modelo más barato (campo `model:` del subagente) hacen lo
+  mecánico (documentar nodos, auditorías, recorrer ejecuciones). Gentle AI
+  no se instala: AGENTS.md, handoff y memoria ya cubren lo mismo. Medir con
+  `ccusage` antes y después. Evaluación completa en
+  `reduccion-tokens-openai.md`, `## Evaluación de Gentle AI (2026-10-01)`.
 - **D. Qué skill va en cada paso.** Con la lista de `skills.md`, ubicar cada
   skill en el paso de B donde se usa (y actualizar AGENTS.md donde haga falta).
 - **E. Cómo se integra "jev" al flujo.** ✅ Aclarado el 2026-09-29: Jev
@@ -331,12 +341,12 @@ Sonnet). Presidente: Claude Opus.
 
 - **Resultado**: los 3 votaron "manual hasta producción" con confianza alta
   (3.5 de 3.5). Veredicto completo en la respuesta de esa sesión; si Dueño lo
-  adopta, se pasa a `futuras mejoras/ciclo-automatico-de-trabajo.md`.
+  adopta, se pasa a `Archivo/forma de trabajo/planes/2026-10-02-ciclo-automatico-de-trabajo.md`.
 - **Costo**: 6 llamadas de miembros (2 de Codex, 4 de Sonnet de ~15 mil
   tokens cada una) + 1 del presidente. Sin contar los reintentos por el
   cuelgue de Codex, tarda 1-2 minutos.
 - **Adoptado por Dueño** (2026-09-28): manual hasta tener DEV. Quedó en
-  `futuras mejoras/ciclo-automatico-de-trabajo.md`, `## Decisión de Dueño (2026-09-28)`.
+  `Archivo/forma de trabajo/planes/2026-10-02-ciclo-automatico-de-trabajo.md`, `## Decisión de Dueño (2026-09-28)`.
 - **Abierto**: el consejo sugirió armar antes del 30/09 una planilla de
   tiempo y cuota por nodo armado a mano, para medir el beneficio del ciclo
   con números. Dueño todavía no dijo si la quiere.

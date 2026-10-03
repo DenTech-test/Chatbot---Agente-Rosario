@@ -37,18 +37,19 @@
   - Nodo(s) anterior(es): `Avisar al paciente (agendar dentista)`.
   - Nodo(s) siguiente(s): `None` (nodo final del workflow).
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si falla el guardado en `mensajes_historial`, no se tira el sub-workflow a `error` ni se hace creer al agente que la acción falló cuando ya se aplicó.
 
 - **Notas / gotchas**:
-  - Toda la cadena de aviso (nodos 18-23) no tiene `onError: continue` en
-    ninguno de sus nodos — si cualquiera falla (Chatwoot caído, contacto no
-    encontrado, etc.), el sub-workflow completo termina en `error` aunque
-    `Responder éxito` (nodo 11) ya haya corrido en paralelo con el turno ya
-    agendado y sincronizado. Es el mismo bug que motivó
-    `today's plan/aviso-al-paciente-no-rompe-respuesta.md`, confirmado en
-    vivo (ejecuciones 8464/8465) en "Reagendar turno (dentista)" — ese plan
-    lista las 3 cadenas a corregir (incluida esta), y sigue sin aplicarse.
+  - Desde 2026-10-03 (fecha-en-avisos) `Preparar mensaje de agendado`,
+    `Avisar al paciente (agendar dentista)` y este nodo tienen
+    `onError: continueRegularOutput`: si falla cualquiera de los tres, el
+    sub-workflow ya no termina en `error` aunque `Responder éxito` (nodo 11)
+    haya corrido en paralelo con el turno agendado y sincronizado. Es el fix
+    del bug de `today's plan/aviso-al-paciente-no-rompe-respuesta.md`
+    (ejecuciones 8464/8465 en "Reagendar turno (dentista)"). Los nodos de
+    búsqueda (18-20) siguen sin `onError`.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-03 (fecha-en-avisos): `onError: continueRegularOutput`, para que una falla del guardado no tire el sub-workflow. Verificado contra n8n (updatedAt 2026-10-03T02:28:37.899Z).

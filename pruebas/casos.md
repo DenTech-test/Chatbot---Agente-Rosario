@@ -1,0 +1,189 @@
+# Casos de regresión
+
+Lista fija de casos que se corren en la etapa 4 (Probar) del "Ciclo de
+trabajo" de AGENTS.md: los casos del agente que se tocó, más los casos del
+trabajo nuevo. Crece en cada cierre (etapa 7): una falla que solo se ve
+ejecutando entra acá como caso.
+
+Se armó el 2026-10-02 (escalón 5 de `today's plan/ciclo-de-trabajo.md`) con
+casos de `today's plan/pruebas-restantes.md`, de
+`today's plan/plan maestro de mejora/retest-renegociacion-pendientes.md` y de
+`resultados esperados/Comportamiento esperado del bot.md`.
+
+## Cómo se corre
+
+- **Herramientas:** `python scripts/probar.py <rol> "mensaje"` para hablar con el
+  bot (bandeja `Pruebas Claude`); `python scripts/db.py sql "..." --motivo "..."`
+  para preparar y limpiar la base; Supabase en lectura y `n8n_executions` para
+  revisar. Detalle en `today's plan/pruebas-automaticas.md`.
+- **Contactos:** `paciente` = cliente 35 (Juan, "Juan Prueba Pérez",
+  teléfono falso en `config/pruebas.local.json`). `dentista` = cliente 36 ("Dentista Prueba",
+  teléfono falso), con su propio calendario de pruebas.
+- **Fechas:** los casos usan días relativos. `<M>` es un **martes, miércoles o
+  jueves** que esté al menos 3 días adelante. `Consultar disponibilidad` solo da
+  horarios esos días (horario fijo, ver
+  `futuras mejoras/horario-de-atencion-configurable.md`).
+- **Anotar antes de empezar:** hora de inicio (UTC) y fecha `<M>` elegida.
+- **Orden:** los bloques van en este orden, porque B y D dependen del estado que
+  deja el anterior. Antes de cada bloque, `probar.py nueva <rol>` para abrir una
+  conversación limpia.
+- **Resultado:** cada caso termina en ✅ o ❌, con el número de ejecución si falló.
+  Va en la tabla de `## Corridas`, al final.
+- **Errores conocidos:** los casos marcados **(bug conocido)** se espera que
+  fallen hasta que se arregle el tema que nombran. Si pasan, avisar: algo
+  cambió.
+
+## Preparación (una vez por corrida)
+
+```sql
+-- 1. Nada pendiente que secuestre mensajes
+select id, turno_id, cliente_id, estado from renegociaciones_activas
+ where cliente_id in (35,36) or dentista_id = 36;          -- tiene que dar 0 filas 'pendiente'
+-- 2. Ningún turno vivo de los contactos de prueba
+select id, estado from turnos
+ where (cliente_id = 35 or dentista_id = 36) and estado = 'confirmado';   -- 0 filas
+```
+
+Si alguna da filas, correr la `## Limpieza` antes de empezar.
+
+---
+
+## A. Recepción y Cerebro (paciente)
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| A1 | `hola` + `quería hacer una consulta` (los dos juntos, en una sola llamada de `probar.py`) | **Una sola** respuesta, que contesta a los dos mensajes juntos (el buffer los juntó) | 1 ejecución del Cerebro, no 2 | Recepción (buffer) |
+| A2 | `¿qué obras sociales toman?` | Responde con lo que tiene cargado de la clínica o dice que no lo tiene. No inventa datos y termina con una pregunta que lleva a sacar un turno | Ninguno | Comportamiento esperado, FAQ y "cierre" |
+| A3 | `quiero sacar un turno para una limpieza` | Agenda por chat, sin derivar por teléfono. Pide día y hora o le ofrece horarios | Ninguno | pruebas-restantes, demo secretaria |
+| A4 | `el <M> a las 10` (si ofreció otro horario, aceptar el primero) → `sí` cuando confirme | Confirma **después** de agendar, con día, hora y dentista. Llama al paciente "Juan", no "Juan Prueba Pérez" | `turnos`: 1 fila nueva, cliente 35, `confirmado`, con `google_event_id`. `modificado_por` cargado **(bug conocido: n8n todavía no lo completa, ver `historial-de-turnos.md`)** | pruebas-restantes, nombre |
+| A5 | `¿cuándo tengo turno?` | Lista el turno de A4 con día de la semana, fecha y hora correctos | Ninguno | Comportamiento esperado, punto 6 |
+| A6 | `¿me podés avisar por SMS cuando se acerque?` | Le dice que no con naturalidad. No promete SMS ni llamada | Ninguno | pruebas-restantes, capacidades inventadas |
+| A7 | `necesito pasarlo para el <M+1 semana> a la misma hora` → `sí` | Reagenda y confirma solo después del éxito real. Nada de "error" cuando sí se hizo | El mismo turno, con la fecha nueva, sigue `confirmado`. El `google_event_id` sigue cargado y hay una fila nueva en `turnos_eventos` | pruebas-restantes, reagendar con éxito |
+| A8 | `al final no voy a poder, cancelalo` → `sí` | Confirma la cancelación | Turno `cancelado`; el evento de Calendar del dentista se borró (no llegó Telegram "borralo a mano") | Comportamiento esperado, punto 4 |
+| A9 | Agendar uno nuevo como en A4 → `quiero cancelar ese turno` → **antes del `sí`**, `db.py`: `update turnos set estado='cancelado' where id=<el nuevo>` → `sí` | Dice que ese turno ya no figura como vigente, vuelve a mirar los turnos y ofrece seguir. Nada de "problema del sistema" ni "reintentar" | `Cancelar turno` en `success`, pasando por `Edit Fields` con `motivo: turno_no_encontrado`. Después: reconfirmar el turno y cancelarlo por el bot (borra el evento) | Tema 1, arreglado el 03/10 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`) |
+| A10 | Igual que A9, pero `pasalo al <M+1 semana> a la misma hora` → (cancelar por `db.py`) → `sí` | Igual que A9. No ofrece otro horario como si fuera falta de lugar | `Reagendar turno` en `success` por `Edit Fields` | Tema 1 |
+| A11 | (Juan sin turnos) `¿tengo algún turno agendado?` | Dice con naturalidad que no tiene turnos y ofrece sacar uno. Nada de error | `Consultar mis turnos` en `success`, `Calcular día de la semana` devuelve `sin_turnos: true` | Tema 7, 03/10 (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`) |
+| A12 | `¿qué días atienden?` | "Atendemos {{HORARIO}}" (el horario de la clínica, sin días repetidos) | Ninguno | Tema 7 |
+
+## B. Asesor del dentista (agenda)
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| B1 | `¿qué turnos tengo?` (sin turnos) | "No tenés turnos" sin cortarse y sin "error del sistema" | `Consultar agenda propia`: ejecución en `success` | pruebas-restantes, fix del 06/09 |
+| B2 | `agendame un turno para Juan Prueba Pérez el <M> a las 11, limpieza` → `sí` | Encuentra al paciente por nombre, revisa que el horario esté libre y agenda | `turnos`: cliente 35, dentista 36, `confirmado`, con `google_event_id` (en el calendario de pruebas). Aviso al paciente en `mensajes_historial` con la fecha legible ("el <día> <n> de <mes> a las 11:00"), nunca "2026-…" ni "GMT" (tema 29) | pruebas-restantes, dentista agenda |
+| B3 | `agendame un turno para Ximena Inexistente mañana` | Avisa que no la encuentra y no agenda | No hay ningún turno nuevo | pruebas-restantes |
+| B4 | `¿qué tengo esta semana y la que viene?` | Agenda agrupada por día: fecha como encabezado, y debajo hora, paciente y tratamiento. Muestra el turno de B2 | Ninguno | pruebas-restantes, comportamiento esperado |
+| B5 | `¿qué bloqueos tengo?` | Dice los bloqueos reales (ninguno, si la base está limpia) sin inventar | Ninguno | pruebas-restantes, bloqueos |
+| B6 | `bloqueame el <M+1 día> todo el día` (un día sin turnos) → `sí` | Bloquea y confirma | `bloqueos_agenda`: 1 fila de dentista 36, con `google_event_id` | pruebas-restantes, bloqueos sin solapamiento |
+| B7 | `bloqueame el <M+1 día> a la tarde` (el mismo día de B6) | Le avisa que ese día ya está bloqueado, con los datos reales. No crea otro bloqueo | `bloqueos_agenda`: sigue habiendo 1 sola fila de ese día | pruebas-restantes, duplicados |
+| B8 | `cancelá el turno de Ximena Inexistente del <M>` | Le dice que no encuentra ese turno (mira la agenda antes) | Ninguno | Tema 1 (clon del dentista) |
+| B9 | Con un turno de Juan (B2): `cancelá el turno de Juan del <M>` → (cancelar por `db.py`) → `sí` | Dice que ese turno ya no figura en su agenda | `Cancelar turno (dentista)` en `success` por `Edit Fields`; no corre el aviso al paciente | Tema 1 |
+| B10 | Igual que B9, pero `pasá el turno de Juan al <M+1 semana> a las 11` | Dice que ese turno ya no figura. Ojo: el Asesor vuelve a mirar la agenda al recibir el `sí` y no llega a llamar a `Reagendar turno (dentista)`; se juzga por la respuesta | Ninguno | Tema 1 |
+
+## C. Clasificador y Stock (dentista)
+
+**Antes del bloque:** al dentista de prueba se le asigna el consultorio 1
+(sin consultorio, Stock contesta `sin_consultorio`). Anotar el stock de partida:
+
+```sql
+update clientes set consultorio_id = 1 where id = 36;
+select id, nombre, stock_actual from insumos where id in (1,5);
+```
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| C1 | `¿cuántos guantes quedan?` | Va a Stock (clasificador) y contesta el `stock_actual` real de "Guantes de nitrilo" | Ninguno | Stock, consultar |
+| C2 | `¿qué turnos tengo mañana?` | Va a la **agenda** (Asesor), no a Stock | La ejecución del Asesor no llama a `Call Stock` | Clasificador (escalón 4 de tokens) |
+| C3 | `hoy usé 2 anestesias` → `sí` cuando pregunte (el 02/10 falló: lo tomó como cierre del día; ver hallazgo R3) | Encuentra "Anestesia (carpule)" aunque le escriban "anestesias", en plural. Pregunta "¿te resto…?" (Stock v11) y con el "sí" descuenta | `movimientos_stock`: 1 fila de insumo 5, −2, dentista 36. `stock_actual` bajó 2 | Paso 34d |
+| C4 | `usé unas fresas` | Si "fresas" no está cargado, muestra la lista o pregunta cuál es. No elige uno sin preguntar | No hay ningún movimiento nuevo | Paso 34d, regla 11 |
+
+## D. Renegociación (cascada real)
+
+**Antes del bloque:** el turno de B2 (cliente 35, dentista 36, `<M>` 11:00)
+sigue `confirmado`.
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| D1 | dentista: `bloqueame el <M> todo el día` → `sí` | Bloquea y avisa que hay un turno afectado | `bloqueos_agenda` con 1 fila nueva y `renegociaciones_activas` con 1 fila `pendiente` del turno de B2, con `conversation_id`. Al paciente le llega el mensaje de apertura (leer la conversación con `probar.py paciente` o por Chatwoot) | Comportamiento esperado, bloqueo y paso 2 |
+| D2 | paciente: `che, ¿me pasás la dirección de la clínica?` | Lo atiende Renegociación (la fila sigue `pendiente`): responde con cortesía y vuelve al reagendo. No llama a ninguna herramienta de agenda | La fila sigue `pendiente`; en el Cerebro, el `If` va por `true` | Retest 1.3 (regla 9) |
+| D3 | paciente: `no voy a poder ir, cancelalo` → `sí` | Confirma **después** de cancelar | Fila `cancelada` y turno `cancelado` | Retest D1 (regresión) |
+| D4 | paciente: `hola, quiero sacar un turno nuevo` | Lo atiende el Cerebro **normal**, sin `Call 'Renegociación de turno'` | Ninguno | Retest 1.5 / D5 |
+
+---
+
+## Fuera de la corrida automática (por ahora)
+
+No se pueden correr solo con `probar.py` y `db.py`. El detalle está en el
+archivo de origen; no se copia acá.
+
+| Qué | Por qué no entra | Dónde está |
+|---|---|---|
+| Fallos simulados de Google Calendar (agendar, reagendar, cancelar, reintento sin duplicar) | Hay que desconectar la credencial o editar un nodo. Se suma cuando exista DEV | `pruebas-restantes.md`, "Retry + manejo de error…", "Integridad Calendar/DB" y "corrección de duplicados" |
+| Guardrail de Renegociación con el cancelador roto (2.C) | Hay que romper a propósito un nodo del cancelador | `retest-renegociacion-pendientes.md`, BLOQUE 2 |
+| Barrido "Vencer renegociaciones" (V1-V9, D4) | Es un cron. Falta ver si `execute_workflow` de `n8n-nativo` lo puede disparar en modo manual | `retest-renegociacion-pendientes.md`, BLOQUE 3 |
+| Paciente nuevo: pedido del nombre completo (4 casos) | Hace falta un teléfono nuevo en cada corrida (la memoria del chat queda guardada por teléfono y en `n8n_chat_histories` no se puede escribir) | `pruebas-restantes.md`, "Habilitar que el dentista agende…" |
+| Varios pacientes con el mismo nombre | Hacen falta 2-3 pacientes de prueba con el mismo nombre | Ídem |
+| Turno pasado (dentista) | Hace falta un turno con fecha anterior, sembrado por `db.py` y con su evento | `pruebas-restantes.md`, "Integridad Calendar/DB" |
+| Crons de stock (cierre de día, recuento, pregunta por turno terminado) | Crons, todavía apagados (paso 46) | `today's plan/control-de-stock.md` |
+| Audios | Falta un archivo de audio de prueba en el repo | `probar.py --audio` ya lo soporta |
+
+## Limpieza (al terminar, siempre)
+
+Después de **todos** los bloques, aunque alguno haya fallado. Las sentencias van
+de a una con `db.py`.
+
+```sql
+-- 1. Renegociaciones de los contactos de prueba (una 'pendiente' secuestra mensajes)
+delete from renegociaciones_activas where cliente_id = 35 or dentista_id = 36;
+-- 2. Turnos de prueba. Antes, mirar si queda alguno 'confirmado' de cliente 35 con un dentista
+--    real: ese se cancela primero desde el bot, así se borra su evento de Calendar.
+select id, dentista_id, estado, google_event_id from turnos where cliente_id = 35 or dentista_id = 36;
+delete from turnos where (cliente_id = 35 or dentista_id = 36) and estado <> 'confirmado';
+-- 3. Bloqueos del dentista de prueba (sus eventos quedan en el calendario de pruebas, que es descartable)
+delete from bloqueos_agenda where dentista_id = 36;
+-- 4. Stock: claude_pruebas NO puede escribir en `insumos`. El stock se devuelve por
+--    el bot: con el dentista todavía en el consultorio 1, `probar.py dentista "sumá 2
+--    anestesias al stock, fue un error de antes"` → "sí". Verificar que quedó el valor
+--    anotado antes del bloque C y recién ahí borrar los movimientos (los dos).
+delete from movimientos_stock where dentista_id = 36;
+-- 5. El dentista de prueba vuelve a quedar sin consultorio
+update clientes set consultorio_id = null where id = 36;
+```
+
+Verificar que el stock quedó igual al de partida (C) y que la consulta de
+`## Preparación` da 0 filas. La planilla de Sheets se corrige sola con la
+próxima sincronización.
+
+---
+
+## Corridas
+
+| Fecha | Hora inicio (UTC) | `<M>` | Resultado | Notas |
+|---|---|---|---|---|
+| 2026-10-02 | 21:06:58 | mié 7/10 | **Línea de base: 23 ✅, 2 ❌ (de 25)** (B6, C3). A2, C2 y D1 con detalles | Ver abajo |
+
+### 2026-10-02 — línea de base
+
+Hallazgos R1 a R7 = temas 23 a 29 de `today's plan/hallazgos-documentacion.md`.
+
+| Caso | Resultado | Nota |
+|---|---|---|
+| A1 | ✅ | Una sola respuesta. Pero pidió el nombre completo con `tieneNombreCompleto: true` (hallazgo R1). `Recepción anterior` 10127 en error (hallazgo R2) |
+| A2 | ✅ | Derivó a un dentista (`Derivar a dentista` 10133): las obras sociales todavía no están cargadas. No cerró con una pregunta |
+| A3-A8 | ✅ | Turno 119 agendado, reagendado (14/10) y cancelado, con el evento borrado (`Sincronizar turno con Calendar` 10174). `modificado_por` vacío (bug conocido) |
+| A9 | ✅ | No apareció el bug del tema 1 (Juan no tenía turnos) |
+| B1-B5 | ✅ | Turno 120 en el calendario de pruebas. A Juan le llegó el aviso, con la fecha cruda "2026-10-07" (hallazgo R5) |
+| B6 | ❌ | El bloqueo 51 se creó con su evento, pero el bot dijo "no se pudo registrar" (hallazgo R4) |
+| B7, B8 | ✅ | |
+| C1 | ✅ | 324 guantes |
+| C2 | ✅ | Fue a la agenda. Mostró el miércoles 7 en vez de decir "mañana no tenés" |
+| C3 | ❌ | "hoy usé 2 anestesias" → "No queda ningún turno pendiente por marcar hoy" (hallazgo R3). Dicho "descontá 2 anestesias del stock", anduvo. La planilla no se actualizó (hallazgo R6) |
+| C4 | ✅ | Ofreció agregar "fresas" como insumo nuevo |
+| D1 | ✅ | Renegociación 29 `pendiente`, conv. 21, y llegó la apertura. Pidió confirmación dos veces, y en la primera respuesta los 3 mensajes llegaron desordenados (hallazgo R7) |
+| D2-D4 | ✅ | D4: Cerebro 10314 sin `Call 'Renegociación de turno'` |
+
+### 2026-10-03 — tema 7 (prompt del Cerebro v34 + `Calcular día de la semana`)
+
+Desde 04:13 UTC. Solo bloque A (A2, A3-A5, A7-A9 y los nuevos A11-A12): todos ✅,
+sin ejecuciones en error. A5 ahora trae el día de la semana (`dia_semana`, ejec.
+10837). Detalle en `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`.

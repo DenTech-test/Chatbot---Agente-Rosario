@@ -19,23 +19,30 @@
   N/A
 
 - **Entradas**:
-  - Ninguna relevante (rama de error).
+  - Ítem vacío/sin `dentista_id` (rama false de `If: ¿turno existe?`).
+    Desde el 2026-10-02 llega de verdad (ver `02-traer-turno.md`).
 
 - **Parámetros técnicos**:
   - Assignments:
-    - `mensaje` (string) = `"Ese turno ya no está disponible para
-      reagendar."`
+    - `mensaje` (string) = `"No encontré ese turno como vigente: puede que ya se haya cancelado o movido."`
     - `disponible` (boolean) = `false`
+    - `motivo` (string) = `"turno_no_encontrado"` (id del assignment:
+      `motivo-turno-no-encontrado`)
 
 - **Expresiones clave**:
   N/A (valor fijo, no expresión)
 
 - **Comportamiento**:
-  Reemplaza el item de entrada con los dos campos fijos.
+  Reemplaza el item de entrada con los tres campos fijos. `disponible: false`
+  se parece al resultado de "el horario ya no está disponible" (que el
+  prompt manda a resolver ofreciendo otro horario), por eso se suma `motivo`:
+  es la señal inequívoca para el agente (regla 5 del Cerebro) de que el
+  turno ya no está vigente y no hay que ofrecer otro horario, sino volver a
+  consultar los turnos del paciente.
 
 - **Salidas**:
-  - `{ mensaje: "Ese turno ya no está disponible para reagendar.",
-    disponible: false }`.
+  - `{ mensaje: "No encontré ese turno como vigente: puede que ya se haya cancelado o movido.",
+    disponible: false, motivo: "turno_no_encontrado" }`.
   - Nodo terminal (sin conexiones salientes).
 
 - **Conexiones**:
@@ -56,3 +63,4 @@
     `18` (orden real del flujo); agregado el campo `disponible` que
     faltaba en la nota vieja.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `mensaje` nuevo (antes "Ese turno ya no está disponible para reagendar.") y campo nuevo `motivo: "turno_no_encontrado"`. Revisada contra n8n (updatedAt 2026-10-02T23:55:58.008Z).

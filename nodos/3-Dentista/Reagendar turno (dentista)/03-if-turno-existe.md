@@ -23,6 +23,8 @@
   - Una condición, combinador `and`:
     - Campo: `{{ $json.dentista_id }}`
     - Operador: `notEmpty` (string, single value)
+  - `looseTypeValidation: true` ("Convert types where required"), desde el
+    2026-10-03.
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → vacío si `Traer turno` no devolvió filas.
@@ -30,12 +32,9 @@
 - **Comportamiento**:
   - `true` (turno encontrado) → `¿Turno es futuro?`.
   - `false` (turno no encontrado/no autorizado) → `Edit Fields`.
-  - **En la práctica, la rama false casi nunca se ejecuta**: `Traer turno`
-    (nodo 02) no tiene `alwaysOutputData`, así que cuando el turno no
-    existe/no es del dentista/no está confirmado, ese nodo no emite ningún
-    ítem — este `If` directamente no corre, y el sub-workflow se corta en
-    `Traer turno` sin devolver nada (patrón de "sub-workflow sin
-    respuesta"). Ver "Notas / gotchas" y `02-traer-turno.md`.
+  - Desde el 2026-10-02 la rama false **sí se alcanza**: `Traer turno`
+    (nodo 02) tiene `alwaysOutputData: true`, así que con 0 filas le pasa a
+    este `If` un ítem vacío (sin `dentista_id`), que da falso.
 
 - **Salidas**: mismo ítem, sin transformar.
 
@@ -51,14 +50,17 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
+  - `dentista_id` llega como texto (`"36"`, columna `bigint`), pero con
+    validación estricta un número lo hacía caer con "Wrong type" (ejec.
+    10551/10552, prueba manual). Por eso convierte tipos (patrón 28 de
+    `auditoria nocturna/patrones.md`).
   - Mismo patrón que el `If` (sin nombre distintivo) de "Cancelar turno
     (dentista)" — acá sí tiene un nombre descriptivo (`If: ¿turno existe?`),
     heredado del workflow original de pacientes.
-  - **La rama false es en gran medida código muerto**: existe para el caso
-    "turno no encontrado", pero sin `alwaysOutputData` en `Traer turno` ese
-    caso nunca llega a este `If` — el sub-workflow ya cortó antes. Mismo
-    patrón que "Reagendar turno" (paciente). Ver
-    `today's plan/hallazgos-documentacion.md`, tema 1.
+  - Este nodo **no cambió** el 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`); lo que cambió es lo que
+    recibe. Antes, sin `alwaysOutputData` en `Traer turno`, la rama false era
+    código muerto (tema 1 de `today's plan/hallazgos-documentacion.md`). Ya
+    no aplica. Mismo cambio que en "Reagendar turno" (paciente).
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
@@ -72,3 +74,5 @@
     "Reagendar turno" (paciente) — con 0 filas `Traer turno` no emite ítem,
     este `If` no corre, y en la práctica la rama false no se usa.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): descripción corregida — con `alwaysOutputData: true` en `Traer turno` el `If` recibe el ítem vacío y la rama false se alcanza. Nodo sin cambios (updatedAt 2026-10-02T23:55:58.842Z).
+  - 2026-10-03 (tema 33 de `today's plan/hallazgos-documentacion.md`): activado `looseTypeValidation` para que un `dentista_id` numérico no corte el flujo. Probado por la bandeja (ejec. 10756, agendar → reagendar → cancelar como dentista). updatedAt 2026-10-03T03:36:53.345Z.

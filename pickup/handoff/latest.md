@@ -10,6 +10,85 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **▶️▶️ AL ABRIR LA PRÓXIMA SESIÓN (cierre 03/10 ~03:35 UTC, tema 29 cerrado):**
+> 1. ✅ **Limpieza hecha (revisado 03/10):** Dueño canceló el turno 131 por
+>    WhatsApp (03:38 UTC). Ejec. 10728 de `Cancelar turno (dentista)` sin
+>    errores: `sync_exitosa: true` (evento borrado del calendario), sin
+>    Telegram "borralo a mano", y el aviso (`mensajes_historial` 2370) dice
+>    "Dentista A tuvo que cancelar tu turno del miércoles 7 de octubre a las
+>    11:00". Tema 29 verificado de punta a punta. Al cancelar quedaron
+>    `modificado_por` en null y `updated_at` sin cambiar en `turnos`: es lo
+>    que ya estaba pendiente en la memoria del panel ("completar
+>    `modificado_por` en n8n"), no algo nuevo. Sigue vigente el turno 114
+>    (cliente 7, dentista 9, mar 6/10 9:00): ya estaba de antes, no tocarlo.
+> 2. **Fichas cruzadas (NO tocar, las maneja Dueño con su propia query):** el
+>    número de Dueño está en el dentista id 9 ("Dentista A") y el paciente con el nombre de Dueño
+>    (cliente 13) tiene el número real de Dentista A. **Nunca agendar ni avisar al
+>    cliente 13 en pruebas**: el 03/10 un aviso de prueba le llegó a Dentista A.
+>    Para pruebas, solo cliente 35 y dentista 36. **Actualizado 03/10 04:35
+>    UTC:** el número de Dueño ahora entra como paciente (ficha 13); antes de
+>    cualquier prueba con el número real, preguntarle en qué ficha está.
+> 3. ✅ **(03/10, ~04:30 UTC) Tema 7 CERRADO** (Dueño eligió la opción A).
+>    Cerebro v34 publicado: la v30 (pipeline 9 "Consultar mis turnos" +
+>    encuadre de cierre) con el horario de los ejemplos corregido, y nodo
+>    nuevo `Calcular día de la semana` en `Consultar mis turnos` (devuelve
+>    `dia_semana` o `{ sin_turnos, mensaje }`; era el paso 3 pendiente de
+>    `fix-fechas-dia-semana.md`). Repo y n8n vuelven a coincidir. Tamaño M,
+>    Codex 1 min, revisor "Coincide" en la vuelta 1, 7/7 pruebas, 0 rondas;
+>    casos nuevos A11 y A12 en `pruebas/casos.md`. Plan archivado en
+>    `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`
+>    (secciones "Medición" y "Aprender"). Mensaje real de Dueño por WhatsApp
+>    como paciente ✅ (ejec. 10893/10894, 04:35 UTC: "cuando tengo turno?" →
+>    `sin_turnos` → "Por ahora no tenés ningún turno agendado…"). Para esa
+>    prueba Dueño pasó su número de la ficha dentista 9 a la ficha paciente
+>    13 (a las 04:13 todavía era la 9 y fue bien ruteado al Asesor, ejec.
+>    10814: no era un bug).
+> 4. ✅ **(03/10, ~05:00 UTC) Decisión 7 aplicada con Dueño: Codex sigue
+>    construyendo y suma etapas.** Ahora Codex: revisa el plan también en M,
+>    valida lo que construye Claude, monitorea y documenta (Sonnet valida lo
+>    de Codex y queda de reemplazo). Modelo de Codex `gpt-6.1-sol` (en
+>    `~/.codex/config.toml`, respaldo `config.toml.bak-2026-10-03`; `gpt-5.5`
+>    sale de Codex el 14/10), esfuerzo y sandbox por etapa en
+>    `.claude/skills/ciclo/encargos.md`, "Cómo se lanza a Codex" (probado).
+>    Al día: AGENTS.md ("Ciclo de trabajo" + historial), skill `ciclo`,
+>    `readme-plans.md` (medición liviana) y `today's plan/ciclo-de-trabajo.md`,
+>    decisión 7 ("Resultado" y "Ampliación").
+>    **Siguiente trabajo:** el próximo tema real con los papeles nuevos
+>    (candidato tema 24 de `hallazgos-documentacion.md`), comparando monitor y
+>    documentación de Codex contra los de Sonnet (punto 7 de `## Próximos
+>    pasos` de `ciclo-de-trabajo.md`).
+> 5. ✅ **Commit hecho (03/10, ~05:10 UTC):** todo lo del 02/10 y 03/10
+>    (ciclo de trabajo, skill `ciclo`, pruebas, auditoría nocturna, temas 1,
+>    29, 31, 33 y 7, decisión 7). **Sin push:** el repo sigue adelante de
+>    GitHub; el push lo decide Dueño.
+> 6. **Estado al cortar (03/10, ~05:10 UTC):** n8n con todo publicado (Cerebro
+>    v34, `Consultar mis turnos` con 3 nodos); base de prueba limpia (0 turnos
+>    vivos de cliente 35 / dentista 36; queda el 114 de cliente 7, de antes).
+>    El número de Dueño quedó en la ficha paciente 13. Pendientes de Dueño
+>    sin cambios: mail a license@n8n.io, captura de Easypanel (RAM/CPU),
+>    reconectar la credencial de Google Sheets (tema 27).
+>
+> **✅ (2026-10-03, ~04:00 UTC) Servidor medido y revisado.** Con las capturas
+> de Easypanel: KVM 4 confirmado, tope de 1,5 GB por n8n, ~5 clínicas + DEV y
+> después KVM 8 (`manual-instalacion.md`, `### 1.2 VPS + Easypanel` y `### 2.4`;
+> decisión 6 de `pase-a-produccion.md`). Revisión de errores → temas 30-33 de
+> `hallazgos-documentacion.md`, `## Agregado 2026-10-03: revisión del servidor`:
+> - 30 (webhook del flujo viejo): **▶️ sigue mañana por acá.** Dueño borró una
+>   dirección pero el registro sigue mostrándolo. El bot DenTech de Chatwoot
+>   apunta a otro n8n (nube), no es la causa pero conviene borrarlo. La prueba
+>   de 3 pasos para ubicar al que llama está en el tema 30, bloque
+>   "Retomar aquí (03/10, noche)".
+> - 31 ✅ permisos de las funciones de trigger (L, construyó Dueño, 5/5),
+>   plan archivado en `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`.
+> - 32 (índices) → va al esquema base (pieza 0.1 del manual).
+> - 33 ✅ `If: ¿turno existe?` de Reagendar (dentista) convierte tipos (S, probado).
+> - Tema 27: Dueño estaba reconectando la credencial de Google Sheets.
+> Retención de ejecuciones decidida: 16 días (`EXECUTIONS_DATA_MAX_AGE=384`,
+> en horas). Evolution sigue: Dueño lo usa para probar WhatsApp hasta el
+> integrador. **Falta de Dueño:** el disco (Easypanel lo cobra; ver `df -h /`
+> desde la terminal de un contenedor o el panel de Hostinger).
+> Base de prueba limpia. Nada commiteado.
+>
 > **✅ (2026-10-02, noche) Escritura con borrador CERRADA.** Prueba repetida
 > con borrador y publicada; `n8n-mcp` sin escritura (Claude y Codex); AGENTS.md,
 > REFERENCES.md y el escalón 4 del plan al día (detalle en
@@ -45,8 +124,14 @@
 > cadena de aviso del dentista tiene `onError` (no tira la respuesta). Plan
 > archivado en `Archivo/asesor dentista/planes/2026-10-03-fecha-en-avisos.md`
 > (sección "Medición"); patrón 27 nuevo en `auditoria nocturna/patrones.md`.
-> Base de prueba limpia. **Falta Dueño:** 1 mensaje real por WhatsApp como
-> dentista (agendar/cancelar a un paciente de prueba) para ver el aviso.
+> Mensaje real de Dueño por WhatsApp como dentista ✅ (ejec. 10716, aviso
+> "Hola Juan, Dentista A te agendó un turno para el miércoles 7 de octubre a las
+> 11:00"). **Falta:** cancelar por el bot el turno 131 (Juan, dentista id 9,
+> mié 7/10 11:00, con evento en el calendario de la ficha id 9) — Dueño lo
+> cancela por WhatsApp. Ojo fichas: el número de Dueño está en el dentista
+> id 9 ("Dentista A") y el paciente con el nombre de Dueño (cliente 13) tiene el número real de
+> Dentista A → no usar cliente 13 en pruebas (un aviso le llegó a Dentista A el 03/10).
+> Dueño las cambia con su propia query; no tocarlas.
 >
 > **✅ (2026-10-03) Alojamiento multi-clínica DECIDIDO + manual de
 > instalación en borrador.** Dueño adoptó **"C con puertas"** después de
@@ -66,20 +151,20 @@
 > | Qué falta | Dónde leerlo |
 > |---|---|
 > | Dueño: mandar el mail a license@n8n.io (puerta antes de la clínica 2) | `manual-instalacion.md`, `### Texto del mail de la pieza 0.6 (lo manda Dueño desde la cuenta del producto)` |
-> | Dueño: captura de Easypanel con RAM/CPU por servicio (la manda en la próxima sesión), para elegir KVM 4 u 8 y fijar el límite de memoria por contenedor | `manual-instalacion.md`, `### 1.2 VPS + Easypanel` |
+> | ✅ (03/10) Captura de Easypanel recibida: KVM 4, tope de 1,5 GB por n8n | `manual-instalacion.md`, `### 1.2 VPS + Easypanel` |
 > | Construir las piezas previas: esquema base SQL (no existe: está repartido entre planes), plantilla de credenciales con los mismos IDs, export de workflows | `today's plan/manual-instalacion.md`, `## Parte 0 — Lo que tiene que existir antes de la primera instalación` |
 > | Confirmar los pasos ⚠ (importación por CLI de credenciales y workflows, límite de memoria, retención de ejecuciones) | `manual-instalacion.md`, `## Parte 2 — Alta de una clínica (se repite con cada una)` |
 > | Validar el manual dando de alta la clínica actual (semana 3) | `pase-a-produccion.md`, `**Semana 3 (11/10 – ~15/10)` |
 >
-> **▶️ POR DÓNDE SEGUIR (03/10): sigue el punto 2 de abajo (prompt del
-> Cerebro desfasado, tema 7 — decisión de Dueño) y después el piloto 3.**
-> 1. ✅ **Fecha cruda en los avisos al paciente** → tema 29 de
->    `today's plan/hallazgos-documentacion.md` (con el agregado del 03/10:
->    `Preparar mensaje de cancelación` y `Preparar mensaje de reagendado` del
->    dentista, y el aviso de agendar del dentista). Entra por la etapa 1
->    (la causa ya está vista en la ejec. 10484). Probablemente M → puede contar
->    como piloto 2 (construye Codex, medir con `ccusage`).
-> 2. **Prompt del Cerebro desfasado** → tema 7 de `hallazgos-documentacion.md`
+> **▶️ POR DÓNDE SEGUIR (03/10, ~05:00 UTC): temas 29 y 7 cerrados y decisión
+> 7 aplicada; sigue el próximo tema con los papeles nuevos de Codex (punto 4
+> del bloque de arriba).**
+> **Antes (pedido de Dueño para el 04/10): cerrar el tema 30** (webhook viejo),
+> con la prueba de 3 pasos de `hallazgos-documentacion.md`, tema 30, bloque
+> "Retomar aquí (03/10, noche)".
+> 1. ✅ **Fecha cruda en los avisos al paciente** (tema 29) — cerrado el 03/10
+>    como piloto 2; plan en `Archivo/asesor dentista/planes/2026-10-03-fecha-en-avisos.md`.
+> 2. ✅ (03/10, v34 publicada; ver punto 3 de arriba) **Prompt del Cerebro desfasado** → tema 7 de `hallazgos-documentacion.md`
 >    (agregado del 02/10). En n8n está v29+v31+v32+v33; el repo tiene además la
 >    v30 (pipeline 9 "Consultar mis turnos" + encuadre de cierre en Tono), nunca
 >    subida, y al armarlo el `{{HORARIO}}` sale duplicado en "Ejemplos de
@@ -110,7 +195,7 @@
 > otro que no existe (paciente y dentista). Si aparece "error del sistema",
 > mirar la ejecución de `Traer turno` (tema 1, sección "Dónde").
 > **Dueño:** 1) reconectar la credencial de Google Sheets
-> ("Google Sheets account - Agente Rosario") en n8n (tema 27); 2) el workflow `ZZ Prueba Codex (descartable)`
+> ("Google Sheets account - Agente {{CIUDAD}}") en n8n (tema 27); 2) el workflow `ZZ Prueba Codex (descartable)`
 > sigue apareciendo **activo** en n8n (el 02/10 a las 21:00): borrarlo o
 > archivarlo.
 >

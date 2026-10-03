@@ -55,3 +55,4 @@
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T15:05:14.818Z).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z); sin cambios. Desde el escalón 4 hay otros dos nodos terminales del mismo tipo (`No Operation, do nothing1` y `2`, notas 31 y 25) y dos `Mensaje fijo` (notas 28 y 30).

@@ -214,6 +214,10 @@ plan. Lo de arriba (guardrails de los prompts) queda como su primera parte.
   `plan-omega.md`).
 - Webhooks de n8n abiertos a internet: si alguien consigue la URL, ¿puede
   mandar mensajes falsos haciéndose pasar por un paciente o un dentista?
+  → Hoy sí. La medida ya está diseñada (firma de Chatwoot) en
+  `today's plan/pase-a-produccion.md`, `### 8. Seguridad`. Los mensajes
+  repetidos y el aviso al paciente si falla el modelo están en
+  `today's plan/lecciones-agentkit.md` (2026-09-29).
 - Panel de Easypanel y de n8n expuestos: contraseñas, 2FA, quién tiene
   acceso.
 - Credenciales y claves (OpenAI, Supabase, Google, WhatsApp): dónde están,
@@ -221,6 +225,11 @@ plan. Lo de arriba (guardrails de los prompts) queda como su primera parte.
 - Supabase: `n8n_chat_histories` con RLS apagado
   (`futuras mejoras/rls-deshabilitado-n8n-chat-histories.md`) y el resto de
   las tablas.
+- Supabase, funciones: ✅ (03/10) las tres funciones de trigger ya no se
+  pueden llamar sin login (`Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`).
+  **Pendiente para el panel web:** Supabase le da `EXECUTE` a `anon` y
+  `authenticated` a toda función nueva en `public`. Decidir con el panel si se
+  cambia con `ALTER DEFAULT PRIVILEGES` (decisión 4 de ese plan).
 - **Varias clínicas en el mismo sistema** (pase a producción ~15/10): que
   una clínica nunca vea datos de otra.
 - Abuso de costo: alguien que manda miles de mensajes y dispara la factura

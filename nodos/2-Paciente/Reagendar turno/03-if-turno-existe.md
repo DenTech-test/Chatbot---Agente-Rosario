@@ -30,13 +30,10 @@
 
 - **Comportamiento**:
   Si `dentista_id` no vino vacío, el turno existe y es válido → sigue a
-  chequear si es futuro. **En la práctica, la rama false casi nunca se
-  ejecuta**: `Traer turno` (nodo 02) no tiene `alwaysOutputData`, así que
-  cuando el turno no existe/no es del cliente/no está confirmado, ese nodo
-  no emite ningún ítem — este `If` directamente no corre, y el
-  sub-workflow se corta en `Traer turno` sin devolver nada (patrón de
-  "sub-workflow sin respuesta"). Ver "Notas / gotchas" y
-  `02-traer-turno.md`.
+  chequear si es futuro. Si no, va a `Edit Fields`. Desde el 2026-10-02 la
+  rama false **sí se alcanza**: `Traer turno` (nodo 02) tiene
+  `alwaysOutputData: true`, así que con 0 filas le pasa a este `If` un ítem
+  vacío (sin `dentista_id`), que da falso.
 
 - **Salidas**:
 
@@ -57,10 +54,10 @@
   como proxy de "turno no encontrado/no autorizado"). La rama true ya no
   va directo a `Revalidar slot libre` como en la versión archivada — ahora
   pasa primero por `¿Turno es futuro?` (nodo nuevo).
-  - **La rama false es en gran medida código muerto**: existe para el caso
-    "turno no encontrado", pero sin `alwaysOutputData` en `Traer turno` ese
-    caso nunca llega a este `If` — el sub-workflow ya cortó antes. Ver
-    `today's plan/hallazgos-documentacion.md`, tema 1.
+  - Este nodo **no cambió** el 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`); lo que cambió es lo que
+    recibe. Antes, sin `alwaysOutputData` en `Traer turno`, la rama false era
+    código muerto (tema 1 de `today's plan/hallazgos-documentacion.md`). Ya
+    no aplica.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial (rama true iba directo a `Revalidar
@@ -72,3 +69,4 @@
     no se dispara con un ítem "vacío": el nodo anterior directamente no
     emite ítem sin match. Agregado el gotcha de sub-workflow sin respuesta.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): descripción corregida — con `alwaysOutputData: true` en `Traer turno` el `If` recibe el ítem vacío y la rama false se alcanza. Nodo sin cambios (updatedAt 2026-10-02T23:55:58.008Z).

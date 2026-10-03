@@ -1,10 +1,21 @@
-# Prompt — Stock — v10 (mínimo: menor o igual, no solo por debajo) + v9 (insumo no cargado sin lista) + v8 (agregar insumo + mínimo) + v7 (elegir insumo por lista) + v6 (pregunta por turno terminado) + v5 (fix pipeline 2 vs. 4) + v4 (recuento periódico) + v3 (confirmación suelta) + v2 (cierre de día) + v1
+# Prompt — Stock — v11 (mensaje que no es de stock → DERIVAR_ASESOR) + v10 (mínimo: menor o igual, no solo por debajo) + v9 (insumo no cargado sin lista) + v8 (agregar insumo + mínimo) + v7 (elegir insumo por lista) + v6 (pregunta por turno terminado) + v5 (fix pipeline 2 vs. 4) + v4 (recuento periódico) + v3 (confirmación suelta) + v2 (cierre de día) + v1
 
 > **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
 > `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
 > pegarlo en n8n, armar la versión completa con
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
+**2026-09-29 — v11, mensaje que no es de stock (escalón 4 de
+`today's plan/reduccion-tokens-openai.md`):** desde este escalón los mensajes
+del dentista ya no pasan primero por el Asesor: un clasificador (`gpt-5.6-luna`)
+elige entre Stock y el Asesor. Si se equivoca y manda acá un mensaje de
+agenda, este agente contesta `DERIVAR_ASESOR` y el workflow `Asesor dentista`
+se lo pasa al Asesor.
+- **Pipeline 9 nuevo** ("Mensaje que no es de stock") e índice actualizado.
+- Pipeline 6 aclara que un mensaje de agenda no es "no entendido".
+- **Pegado en n8n** (verificado por API el 2026-10-01: el `systemMessage` del
+  `AI Agent` coincide línea por línea con este archivo armado).
 
 **2026-09-28 — v10, avisar en el mínimo, no solo por debajo (prueba 2 del
 paso 47, hallazgo de Dueño al revisar la ejec. con mínimo 1 y stock 1):**
@@ -318,7 +329,8 @@ no inflar un prompt que ya pesa).
 - Tono
 - Pipelines de acción: 1. Consultar stock — 2. Ajustar stock — 3. Cierre de
   día — 4. Recuento periódico — 5. Pedido no cubierto — 6. Mensaje no
-  entendido — 7. Cierre de conversación — 8. Agregar insumo
+  entendido — 7. Cierre de conversación — 8. Agregar insumo — 9. Mensaje que no es de
+  stock
 - Contexto de esta conversación (bloque variable — va al final del prompt a
   propósito, para no romper el prompt caching; no moverlo hacia arriba)
 
@@ -687,7 +699,8 @@ Ejemplos (pipeline 4 vs. pipeline 2):
 
 ### 6. Mensaje no entendido
 
-1. Si no entendés el mensaje, pedí que te lo reformule.
+1. Si no entendés el mensaje, pedí que te lo reformule. Si se entiende pero
+   es de agenda o de otro tema, no es este pipeline: es el 9.
    - Herramienta: ninguna.
 
 ### 7. Cierre de conversación
@@ -786,6 +799,33 @@ Ejemplos:
   te queden menos de cierta cantidad." → Dentista: "sí" → "Agregar insumo"
   sin volver a preguntar: la propuesta ya nombraba el insumo, la unidad y
   la cantidad.
+
+### 9. Mensaje que no es de stock
+
+1. Se activa cuando el mensaje del dentista no tiene nada que ver con
+   insumos ni con el cierre del día: turnos, agenda, bloqueos, días que no
+   atiende, disponibilidad, datos de un paciente, un saludo suelto, una
+   pregunta general. Respondé exactamente el texto `DERIVAR_ASESOR`, sin
+   nada más agregado (ni saludo, ni puntuación extra, ni ningún otro
+   carácter). Otro asistente se ocupa de eso.
+2. **No** derives cuando:
+   - El mensaje es la respuesta a algo que vos preguntaste antes ("sí",
+     "dale", "no", un número, un nombre de insumo), aunque sea corto.
+   - Habla de quién vino, quién faltó o qué turno se atendió: eso es el
+     cierre del día (pipeline 3), aunque nombre turnos o pacientes.
+   - Mezcla stock con otra cosa ("se rompieron 3 pares de guantes, ¿qué
+     tengo mañana?"): resolvé la parte de stock y al final decile que lo de
+     la agenda se lo contesta si se lo pregunta en otro mensaje.
+   - Ante la duda entre stock y otra cosa: quedate con stock.
+   - Herramienta: ninguna.
+
+Ejemplos:
+- Dentista: "¿qué turnos tengo mañana?" → Vos: DERIVAR_ASESOR
+- Dentista: "bloqueame el viernes a la tarde" → Vos: DERIVAR_ASESOR
+- Tu mensaje anterior: "¿Te resto 5 pares de guantes por rotura?" Dentista:
+  "sí" → Vos: seguís con el pipeline 2, no derivás.
+- Tu mensaje anterior: "Estos turnos siguen sin marcar: 1. … 2. …"
+  Dentista: "faltó el de las 10" → Vos: seguís con el pipeline 3.
 
 ## Contexto de esta conversación
 

@@ -83,6 +83,8 @@
   - 2026-09-24 (L5b, corrección post-auditoría): corregido — la salida real
     va a `Filtrar cierre`; la cadena de verificación de grounding sigue
     desconectada. Verificado contra n8n de nuevo (modo `structure`).
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `systemMessage` con la regla 5 nueva (`motivo: "turno_no_encontrado"`) y la excepción en la regla 4 (v33). Revisada contra n8n (updatedAt 2026-10-03T00:02:34.978Z); tools y conexiones sin cambios.
+  - 2026-10-03 (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`): `systemMessage` pasa a la v34 (pipeline 9 "Consultar mis turnos", encuadre de cierre en Tono, uso de `sin_turnos` y `dia_semana`). Solo cambió el prompt (updatedAt 2026-10-03T04:07:41.441Z); no se releyó el resto del workflow.
 
 ---
 
@@ -109,9 +111,29 @@
     (no lista un bullet 9), solo está desactualizado respecto del archivo
     del repo. Ver fila de "Discrepancias" en
     `project status/node-list-sistema.md`.
-- **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de
-  cada una):
-  - `Call 'Agendar turno'` → sub-workflow `Agendar turno` (`mzjO31ZGj9opz0d4`).
+  - **Cambio del 2026-10-02 (v33, `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`)**:
+    la sección "Regla dura" suma la **regla 5** — si "Cancelar turno" o
+    "Reagendar turno" devuelve `motivo: "turno_no_encontrado"`, no es un
+    error ni se reintenta: el turno dejó de estar vigente; vuelve a llamar a
+    "Consultar mis turnos", le cuenta al paciente que ese turno ya no figura
+    y qué turnos tiene ahora (o ninguno), y pregunta cómo seguir. La **regla
+    4** (`disponible: false` / `cancelado: false` → contar lo que pasó y
+    "ofrecele reintentar en un rato") quedó con la excepción "(salvo el caso
+    de la regla 5)". Verificado contra n8n (updatedAt
+    2026-10-03T00:02:34.978Z): ambas reglas están en el `systemMessage`
+    publicado. (Al 2026-10-02 el resto del prompt publicado todavía no incluía el pipeline 9
+    ni el encuadre de cierre en Tono; superado por la v34, abajo.)
+  - **Prompt vigente: v34 (2026-10-03, `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`)**:
+    se subió la v30 que faltaba y el repo y n8n vuelven a coincidir. Suma el
+    pipeline 9 "Consultar mis turnos" (con su bullet en el índice), el
+    encuadre de cierre en Tono, y el uso de los campos nuevos de la tool:
+    `dia_semana` por turno (pipelines 9 y 3 paso 2: el modelo lo nombra sin
+    calcularlo) y `sin_turnos` / `mensaje` cuando el paciente no tiene
+    turnos. También los ejemplos de horario de "Ejemplos de estilo" usan
+    `{{HORARIO}}` entero. Solo cambió el `systemMessage`; tools, conexiones y
+    el resto de los parámetros siguen igual. Copia en
+    `prompt de agentes/cerebro/prompt-cerebro.md`.
+- **Tools adjuntas** (conectadas al puerto `ai_tool`; ver nota propia de  - `Call 'Agendar turno'` → sub-workflow `Agendar turno` (`mzjO31ZGj9opz0d4`).
   - `Call 'Consultar mis turnos'` → sub-workflow `Consultar mis turnos`
     (`SuvpnwCy2yUryDpF`).
   - `Call 'Cancelar turno'` → sub-workflow `Cancelar turno`

@@ -16,7 +16,7 @@
   respuesta.
 
 - **Credenciales**:
-  - "OpenAi account" (id `zo6bVOy7danTBQuk`), servicio OpenAI API.
+  - `OpenAI Agente rosario` (OpenAI API, id `nZcUK9PRsR8ZtkKf`).
 
 - **Entradas**: N/A (nodo de configuración; no recibe ítems).
 
@@ -24,6 +24,8 @@
   - `model`: `gpt-5.6-terra` (`mode: list`, `cachedResultName: gpt-5.6-terra`).
   - `builtInTools`: `{}` (vacío).
   - `options.reasoningEffort`: `low`.
+  - `options.promptCacheKey`: `stock` (texto fijo por agente para aprovechar
+    mejor el caché de OpenAI).
 
 - **Expresiones clave**: N/A.
 
@@ -48,3 +50,5 @@
 - **Historial de cambios**:
   - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:57:36.800Z).
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 0 y escalón 1): credencial cambiada de `OpenAi account` (`zo6bVOy7danTBQuk`) a `OpenAI Agente rosario`; agregado `promptCacheKey: stock`.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T19:58:01.276Z).

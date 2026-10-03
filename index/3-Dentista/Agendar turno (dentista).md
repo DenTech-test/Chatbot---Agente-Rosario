@@ -110,16 +110,19 @@ compartido, y avisa al paciente.
   - **Lógica**: trae teléfono/nombre del paciente y nombre del dentista,
     busca el contacto y la conversación más reciente en Chatwoot, arma el
     texto, lo manda y lo guarda en `mensajes_historial` con `rol =
-    'assistant'`.
+    'assistant'`. El texto lleva la fecha en lenguaje natural ("martes 6 de
+    octubre") y la hora `HH:MM`, leyendo la fecha en UTC (ver nota 21).
 
 ## Estado actual del flujo
 
 - **Implementados**: los 23 nodos, activos desde el 2026-09-12.
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - `today's plan/aviso-al-paciente-no-rompe-respuesta.md`: los nodos 18-23
-    no tienen `onError: continue` — un fallo ahí tira todo el sub-workflow a
-    error aunque el turno ya haya sido agendado y sincronizado.
+  - Aplicado el 2026-10-03 (fecha-en-avisos): `Preparar mensaje de agendado`,
+    `Avisar al paciente` y `Guardar aviso en historial` tienen
+    `onError: continueRegularOutput`, así que una falla del aviso ya no tira
+    el sub-workflow a error. Los nodos de búsqueda (18-20) siguen sin
+    `onError`.
   - `today's plan/historial-de-turnos.md` (paso 4): `Insertar turno` y
     `Marcar turno con error de sync` no completan `modificado_por`.
   - Gotcha heredado del original de pacientes: `Send a text message` (nodo
@@ -135,3 +138,4 @@ compartido, y avisa al paciente.
   (`today's plan/notificacion-acciones-dentista.md`, Función 1).
 - 2026-09-24 (L6): índice creado por primera vez, junto con las 23 notas de
   nodo. Verificado contra n8n en modo `full` (updatedAt 2026-09-16T22:56:46.090Z).
+- 2026-10-03 (fecha-en-avisos): texto del aviso con fecha en lenguaje natural; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.

@@ -3,12 +3,13 @@
 - **ID del workflow**: `SuvpnwCy2yUryDpF`
 - **Grupo**: `2-Paciente`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-09-26T18:37:12.413Z
+- **`updatedAt` documentado**: 2026-10-03T04:05:50.527Z
 
 ## Propósito
 
 Lista los próximos turnos confirmados de un paciente. Es el sub-workflow
-más simple de los cinco conectados al Cerebro: solo trigger + una query. Si
+más simple de los cinco conectados al Cerebro: trigger + una query + un
+nodo Code que agrega el día de la semana. Si
 no existiera, el Cerebro tendría que armar la consulta SQL él mismo cada
 vez que un paciente pregunta "¿qué turnos tengo?".
 
@@ -52,20 +53,55 @@ vez que un paciente pregunta "¿qué turnos tengo?".
   Query Replacement: `={{ $json.cliente_id }}`
 - **Credencial**: `Postgres account` (id `BxgCJtUlvqAcshZQ`)
 - **Manejo de errores**: `alwaysOutputData: true` (si el cliente no tiene
-  turnos, igual devuelve 1 item vacío en vez de cortar la ejecución).
+  turnos, igual devuelve 1 item vacío en vez de cortar la ejecución; el nodo
+  siguiente lo detecta, ver más abajo).
+
+### 3. Calcular día de la semana — `Code` (`n8n-nodes-base.code`, v2) — ID `91659730-093c-4d6c-9032-8c0a11d4a500`
+- **Qué hace**: agrega a cada turno el campo `dia_semana` (en español, p. ej.
+  "jueves") para que el modelo no tenga que calcularlo. Si el paciente no
+  tiene turnos, devuelve un item explícito `{ sin_turnos: true, mensaje }`.
+- **Parámetros / query / expresiones**: `mode: runOnceForEachItem`,
+  `language: javaScript`. Código (completo):
+  ```javascript
+  // Caso sin turnos: el nodo Postgres tiene alwaysOutputData, así que cuando el
+  // paciente no tiene turnos igual llega 1 item pero sin ningún campo. Sin esta
+  // guarda, new Date(undefined) tira "RangeError: Invalid time value" (mismo
+  // crash que "Consultar agenda propia" el 26/08).
+  if (!$json.fecha) {
+    return {
+      json: {
+        sin_turnos: true,
+        mensaje: 'No tenés turnos confirmados a futuro.'
+      }
+    };
+  }
+
+  const fecha = new Date($json.fecha);
+  const dia_semana = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: 'UTC' }).format(fecha);
+
+  return {
+    json: {
+      ...$json,
+      dia_semana
+    }
+  };
+  ```
+- **Credencial**: N/A
+- **Manejo de errores**: `onError: stopWorkflow`, `alwaysOutputData: false`.
 
 ## Conexiones
 
-`When Executed by Another Workflow` → `Turnos agendados del paciente`.
+1. `When Executed by Another Workflow` → `Turnos agendados del paciente`.
+2. `Turnos agendados del paciente` → `Calcular día de la semana`.
 
 ## Salida
 
 Una fila por turno futuro confirmado, con `id`, `fecha`, `hora_inicio`,
-`hora_fin`, `tratamiento`, `dentista`. Si el cliente no tiene turnos
-futuros confirmados, la query devuelve cero filas — no hay un nodo de "no
-tenés turnos" explícito; esa respuesta queda a cargo del agente al
-interpretar un resultado vacío (o, si se aplica el paso 3 pendiente de
-abajo, un envelope `{ sin_turnos, mensaje }`).
+`hora_fin`, `tratamiento`, `dentista` y `dia_semana`. Si el cliente no tiene
+turnos futuros confirmados, devuelve un único item
+`{ sin_turnos: true, mensaje: "No tenés turnos confirmados a futuro." }`
+(ya no un item vacío). El Cerebro usa ambos campos (pipeline 9 y pipeline 3
+paso 2 de su prompt v34).
 
 ## Notas / gotchas
 
@@ -74,18 +110,14 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
   'America/Argentina/Buenos_Aires'`. Con `now()` solo, un turno de hoy
   dejaba de aparecer hasta 3 horas antes de su horario real (corregido el
   2026-09-26, plan archivado en `Archivo/Reagendar turno/planes/2026-09-28.md`).
-- **`dia_semana` no viene calculado**: a diferencia de "Consultar agenda
-  propia" (dentista), este workflow no tiene ningún nodo Code después de
-  la query — el modelo tiene que calcular mentalmente el día de la semana
-  de cada turno al listarlo. Ver `today's plan/fix-fechas-dia-semana.md`,
-  paso 3: está diseñado (nodo Code nuevo `Calcular día de la semana`, con
-  guarda `if (!$json.fecha)` para el caso de lista vacía) pero confirmado
-  **sin aplicar** al 2026-09-06, y el workflow real (`updatedAt`
-  2026-09-26) sigue con solo estos 2 nodos (verificado el 2026-09-28).
-- Si el `SELECT` no devuelve filas, `alwaysOutputData` igual entrega 1
-  item — pero como no hay ningún nodo después que dependa de un campo
-  específico (a diferencia del bug de `new Date(undefined)` que sí afectó
-  a "Consultar agenda propia" el 26/08), hoy no genera ningún crash.
+- **`dia_semana` viene calculado** desde el 2026-10-03 (nodo 3), igual que
+  en "Consultar agenda propia" (dentista). Se calcula con `timeZone: 'UTC'`
+  sobre la `fecha` que devuelve Postgres para evitar que un corrimiento de
+  zona horaria cambie el día.
+- **Guarda de lista vacía**: con 0 filas, `alwaysOutputData` entrega 1 item
+  sin campos; el `if (!$json.fecha)` del nodo 3 evita el
+  `new Date(undefined)` → "Invalid time value" (bug de "Consultar agenda
+  propia" del 26/08) y lo convierte en `sin_turnos`.
 
 ## Historial de cambios
 
@@ -103,3 +135,4 @@ abajo, un envelope `{ sin_turnos, mensaje }`).
 - 2026-09-26: el filtro de "turno futuro" compara contra la hora de
   {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.
 - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:37:12.413Z); 2/2 nodos y 1/1 conexión sin cambios; la query ya traía el `AT TIME ZONE 'America/Argentina/Buenos_Aires'` (cambio del 2026-09-26, ya descrito arriba); `alwaysOutputData` sigue en `true`; el nodo Code de día de la semana sigue sin existir.
+- 2026-10-03: nodo nuevo `Calcular día de la semana` (Code) después de la query y conexión nueva (3 nodos, 2 conexiones); la salida suma `dia_semana` por turno o `{ sin_turnos: true, mensaje }` si no hay turnos. Plan `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md` (tema 7 de `hallazgos-documentacion.md`; ejecuta el paso 3 de `fix-fechas-dia-semana.md`). Leído de n8n (updatedAt 2026-10-03T04:05:50.527Z).

@@ -37,19 +37,17 @@
   - Nodo(s) anterior(es): `Avisar al paciente (cancelar dentista)`.
   - Nodo(s) siguiente(s): `None` (nodo final del workflow).
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si falla el guardado en `mensajes_historial`, no se tira el sub-workflow a `error` ni se hace creer al agente que la acción falló cuando ya se aplicó.
 
 - **Notas / gotchas**:
-  - Cadena de aviso completa (nodos 10-14) sin `onError: continue` — mismo
-    gotcha ya registrado en las notas 18-23 de "Agendar turno (dentista)".
-    Acá el impacto es menor: como `Responder cancelación confirmada` (nodo
-    07) ya no depende del resultado de esta cadena en ningún caso (a
-    diferencia de "Agendar"/"Reagendar", esta cadena arranca de `Update rows
-    in a table`, no de `¿Sync exitosa?`), pero una falla acá igual tira el
-    sub-workflow completo a `error`, con el mismo síntoma de "no se pudo"
-    aunque la cancelación ya se aplicó. Ver
+  - Desde 2026-10-03 (fecha-en-avisos) `Preparar mensaje de cancelación`,
+    `Avisar al paciente (cancelar dentista)` y este nodo tienen
+    `onError: continueRegularOutput`: una falla del aviso o del guardado ya
+    no tira el sub-workflow a `error` ("no se pudo") cuando la cancelación ya
+    se aplicó. Los nodos de búsqueda (10-11) siguen sin `onError`. Ver
     `today's plan/aviso-al-paciente-no-rompe-respuesta.md`.
 
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-03 (fecha-en-avisos): `onError: continueRegularOutput`. Verificado contra n8n (updatedAt 2026-10-03T02:28:25.753Z).

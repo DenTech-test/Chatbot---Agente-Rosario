@@ -273,6 +273,81 @@ Fuentes: [OpenRouter, Jev vs LLM-as-a-Judge](https://openrouter.ai/blog/tutorial
   a 2-3 centavos cada uno ≈ **US$110-160/mes** hoy. Con las palancas 1-3
   debería bajar a algo del orden de la mitad.
 
+## Evaluación de Gentle AI (2026-10-01)
+
+Idea que le pasaron a Dueño: Gentle AI
+(`github.com/Gentleman-Programming/gentle-ai`) usa un modelo caro para armar el
+plan y modelos baratos para ejecutarlo. Pregunta: ¿sirve para el bot en n8n,
+solo o junto con OpenRouter? **Respuesta: no se aplica. La idea ya está usada
+donde rinde (escalones 3-5), y lo que falta es medir y arreglar el caché.**
+
+**Qué es.** Una herramienta para programadores, no para bots en producción:
+configura agentes de programación que ya tenés (Claude Code, Cursor, Codex…)
+con memoria, un flujo por fases y revisión de código. El reparto de modelos es
+por fase de programación: uno fuerte para especificar y diseñar, uno barato
+para explorar, uno bueno con herramientas para aplicar. No corre en un
+servidor ni recibe mensajes de WhatsApp: de ella solo se puede copiar la idea.
+
+**Por qué la idea no ahorra en el bot.** Al programar, lo caro es *escribir*
+(miles de líneas de código), y eso lo puede hacer un modelo barato siguiendo
+un buen plan. En el bot pasa lo contrario: el 99 % de los tokens es *lectura*
+(prompt + memoria en cada vuelta) y ~90 % del gasto de Terra es escritura al
+caché (ver `## Palanca 0` y el escalón 0). Y lo que en el bot sería "ejecutar"
+(agendar, cancelar, mover stock) ya lo hacen los sub-workflows de n8n, que
+cuestan cero tokens.
+
+Ejemplo: un paciente escribe "quiero turno el jueves a las 18".
+- Hoy: el Cerebro lee ~9 mil tokens, llama a la herramienta (código, gratis),
+  lee otra vez ~9 mil y contesta. ≈ 18 mil leídos.
+- Con planificador + ejecutor: Terra lee ~9 mil para armar el plan, y el
+  modelo barato **también** tiene que leer reglas, charla y plan para
+  ejecutarlo y redactar. Las lecturas no bajan, se suma una llamada, y el
+  barato puede entender mal un "sí" o una fecha (luna como Cerebro anduvo
+  peor: `modelo-por-agente.md`, decisión 5).
+
+"¿Y si Claude hace todo por API en vez de n8n?": es la misma forma que ya
+tenemos (un agente con herramientas) con otro proveedor. La cuenta de tokens no
+cambia, y se pierde n8n como ejecutor gratis. Sonnet 5 sigue como reserva del
+Cerebro.
+
+**Donde la idea sí tiene razón (ya hecho o planificado):** separar
+paciente/dentista por código sin IA (✅); Renegociación en luna (✅); luna
+decide stock/agenda antes de llamar a Terra (✅ elegido, se arma en el escalón
+4); menos vueltas del Cerebro (escalón 5).
+
+### Junto con OpenRouter
+
+OpenRouter da cientos de modelos con una sola cuenta y un **Auto Router**
+(`openrouter/auto`) que elige el modelo por mensaje según lo que más usa la
+comunidad de OpenRouter para ese tipo de tarea, en un nivel de precio (por
+defecto "bajo"). El router no cobra extra (sí el recargo de OpenRouter al
+cargar créditos). **No cambia la respuesta:**
+1. El gasto es leer, no escribir. Cambiar de modelo por mensaje no achica lo
+   que se lee; solo baja el precio bajando el modelo, y eso pide banco de
+   prueba (regla "resultado antes que costo").
+2. Cambiar de modelo en medio de la charla rompe el caché: cada modelo tiene
+   el suyo, así que el mensaje siguiente paga el prompt entero otra vez. Es
+   justo lo que hoy se lleva el 90 % del gasto.
+3. Elige por lo que usa otra gente, no por nuestras pruebas: el mismo "sí"
+   puede entenderse distinto según la semana.
+4. El nodo `OpenRouter Chat Model` de n8n (v1, revisado el 01/10) solo tiene
+   temperatura, máximo de tokens, formato, timeout y reintentos. No tiene nivel
+   de razonamiento, `promptCacheKey`, `session_id` (lo que OpenRouter pide para
+   sostener el caché) ni la lista de modelos permitidos del router. Se perdería
+   el escalón 1.
+5. Un intermediario más que puede fallar, con una key que vence (28/03/2027).
+
+OpenRouter sí sirve para **probar** modelos de otros proveedores en un banco
+(así perdió Jev en el escalón 3). El ganador se fija a mano por agente; no lo
+elige un router.
+
+### Qué faltaba de este plan (contraoferta)
+
+Se suman dos pasos antes del escalón 4 (ver `#### Escalón 1b` y
+`#### Escalón 1c` en el plan de aplicación), y quedan los que ya estaban:
+escalón 4 (Asesor deja de hacer de cartero), escalón 5 (disponibilidad en una
+llamada) y medir un mensaje de paciente real (`## Verificación`).
+
 ## Plan de aplicación (revisado en modo plan, 2026-09-29)
 
 Aprobado por Dueño el 29/09. **Se aplica ya**, antes de seguir con otras
@@ -281,7 +356,7 @@ tope de gasto de la organización en US$20/mes con alertas en 3, 11 y 20;
 cobro de la escritura al caché verificado (ver el paso 2); credencial nueva
 "OpenAI Agente rosario" puesta en los 6 nodos activos (verificado por API:
 los 4 agentes, Whisper de `Recepción anterior` y `Generar resumen` de la
-limpieza). OpenRouter ✅: key "Agente Rosario Open Router" con tope propio
+limpieza). OpenRouter ✅: key "Agente {{CIUDAD}} Open Router" con tope propio
 de US$5 y **vencimiento el 28/03/2027** (OpenRouter no deja cambiarlo). Si
 Jev pasa a producción, antes de esa fecha hay que crear una key nueva y
 cambiarla en la credencial de n8n, o el clasificador deja de andar. **Escalón 1 ✅ (29/09, verificado por API):** `cerebro`, `asesor`,
@@ -377,6 +452,69 @@ Workflows: `Cerebro del agente` (5ap95dap1xBGUVTw), `Asesor dentista`
 Verificación: al día siguiente de pruebas, comparar el hit rate en OpenAI →
 Prompt caching (hoy 40,9 %).
 
+#### Escalón 1b — Medir el caché después del escalón 1 (sumado 2026-10-01)
+El `promptCacheKey` se puso el 29/09 y el acierto no se volvió a medir. Es la
+palanca más grande: cada token que acierta el caché cuesta 12,5 veces menos
+que uno que falla, y fallar es ~90 % del gasto de Terra.
+1. OpenAI → Usage → Prompt caching: hit rate desde el 30/09 (antes: 40,9 %).
+2. Misma pantalla → "Prompt cache diagnostics": por qué falla (prompt que
+   cambia al principio, pedidos muy espaciados, etc.).
+Sin costo y sin tocar n8n. Si el acierto sigue cerca del 41 %, el escalón 1c
+pasa a ser prioridad antes del 4.
+**Resultado (01/10, captura de Dueño, período 29/09-01/10, todos los
+modelos):** acierto **31,4 %**; 0,55 lecturas por escritura; 189,5 mil tokens
+leídos del caché, 347,3 mil escritos (30 min), 0 escritos (12 h), 66,8 mil
+sin caché. Por día: el 29/09 casi todo sin caché o escrito (el
+`promptCacheKey` se puso ese día); el 30/09, poco volumen y mayoría leído; el
+01/10, ~415 mil tokens, ~150 mil leídos y ~260 mil escritos (~36 %). La
+sección "Prompt cache diagnostics" no entró en la captura.
+**Lectura:** el 01/10 no sirve como medida limpia. Ese día se pegaron el
+Asesor v24 y el IF de prueba, y cada cambio de prompt obliga a reescribir el
+caché. Además las pruebas venían en tandas separadas por más de 30 minutos.
+Con tráfico real y continuo (varios dentistas y pacientes) el caché se
+mantiene vivo y el acierto debería subir. Según la regla de arriba, el 1c va
+antes del 5: hecho el 01/10, ver abajo.
+
+#### Escalón 1c — Investigar la retención larga del caché (sumado 2026-10-01)
+OpenAI permite guardar el caché hasta 24 h (parámetro
+`prompt_cache_retention`), y el panel ya muestra una categoría "cache writes -
+12hr" en US$0. Si el prompt queda guardado todo el día, deja de vencerse entre
+mensajes espaciados más de ~30 minutos. Solo investigación:
+1. Si el nodo `OpenAI Chat Model` (v1.3) lo expone en Options.
+2. Si no, si se puede pasar de otra forma sin perder el AI Agent.
+3. Si con la serie 5.6 ya viene por defecto. En ese caso el 41 % se explica
+   por otra cosa, y lo dice el diagnóstico del escalón 1b.
+**Resultado (01/10): no hay palanca acá; el 1c se cierra.** Según la guía
+oficial de prompt caching de OpenAI
+(developers.openai.com/api/docs/guides/prompt-caching), para la serie 5.6:
+- La retención se controla con `prompt_cache_options.ttl`, y **el único
+  valor posible es `30m`**, que ya es el que tiene por defecto. Las opciones
+  `prompt_cache_retention` de `24h` (y la categoría "12 hr" del panel) son
+  solo para modelos anteriores. El caché queda vivo 30 minutos desde la
+  última escritura o lectura, y OpenAI puede guardarlo más tiempo.
+- El nodo `OpenAI Chat Model` v1.3 solo expone `promptCacheKey` (verificado
+  con `get_node`), pero aunque expusiera la retención, no habría nada que
+  cambiar.
+- Otros datos de la guía que sirven para el diagnóstico: 1) el prompt tiene
+  que tener al menos 1.024 tokens para cachearse, así que el `Clasificador`
+  (~300 tokens) nunca se cachea; es poco y barato. 2) En modo automático,
+  OpenAI pone el punto de corte al final del último mensaje, así que en cada
+  llamada se **escribe** (a 1,25 ×) todo lo que viene después del bloque fijo
+  del prompt: el bloque variable del final del system message, la memoria y
+  el mensaje nuevo. Por eso siempre va a haber bastante escritura, aunque el
+  bloque fijo acierte. 3) Cambiar las tools (nombre, descripción, orden) o
+  el `reasoningEffort` también rompe el caché. 4) Con más de 15 pedidos por
+  minuto con la misma key, OpenAI reparte los pedidos en otras máquinas y
+  baja el acierto (no es nuestro caso hoy).
+- Palanca posible para más adelante, **no se aplica ahora**: el caché
+  "explícito" de la 5.6 deja marcar el punto de corte justo después del
+  bloque fijo, y así lo variable se cobra como entrada normal (1 ×) en vez
+  de escritura (1,25 ×). El nodo de n8n no lo expone: haría falta reemplazar
+  el AI Agent por llamadas HTTP propias, y ese riesgo no se justifica por un
+  ahorro de este tamaño.
+**Sigue el escalón 5.** Se vuelve a medir el acierto cuando haya tráfico
+real; ahí sí sirve mirar "Prompt cache diagnostics".
+
 #### Escalón 2 — Tope de 40 respuestas por hora (`Recepción anterior`, v0AU0ExcDt4flZK9)
 Va **después de `Borrar buffer`** (así el buffer se vacía igual) y **antes de
 `Split Out`**. Cuenta una sola vez por respuesta, porque la ejecución que llega
@@ -429,6 +567,44 @@ Consecuencia para el escalón 4: el clasificador tiene que recibir
    de US$0,10.
 
 #### Escalón 4 — El Asesor deja de hacer de cartero (`Asesor dentista`)
+**Estado (29/09):** prompt de Stock **v11** escrito en el repo (pipeline 9,
+`DERIVAR_ASESOR`) y armado en `_para-pegar/`. Nodos explicados a Dueño en
+modo profesor. **Actualización (01/10, verificado por API):** Dueño armó
+los nodos y pegó el v11; los dos workflows están publicados (Asesor el 29/09
+20:20 UTC; el borrador solo cambia el nombre `Basic LLM Chain` →
+`Clasificador`). Revisados contra el diseño: sin errores. Clasificador =
+prompt del banco con luna `low` y `promptCacheKey` `clasificador`.
+**Pruebas del 01/10 (ejec. 9901-9972, conversación 7, dentista 9):** stock
+5/5, que fueron directo a Stock sin pasar por el Asesor (el "sí" después de
+"¿Agrego Implantes…?" también, 9937); agenda 3/3; cambio de tema: 10 ✅, 11 ✅
+(el clasificador dijo agenda, el Asesor derivó y Stock contestó la parte de
+stock: 3 llamadas), **9 ❌** ("listo lo de guantes, ¿qué tengo el jueves?",
+9960: el clasificador dijo agenda, el Asesor `DERIVAR_STOCK`, Stock
+`DERIVAR_ASESOR` y el dentista recibió el mensaje fijo). Lo mismo pasó con un
+"si" sin nada pendiente (9918). Causa: el Asesor derivaba confirmaciones
+cortas porque había turnos sin marcar. Arreglo: **Asesor v24** (deriva solo
+lo explícito), escrito y armado en `_para-pegar/`. **Pegado y probado
+(01/10):** el caso 9 → agenda del jueves 8 (9980); el "si" suelto → "¿Necesitás
+alguna otra gestión?" (9985); la rotura mixta sigue derivando (9990). **Prueba
+12 ✅ (10006):** con el IF forzado, Stock contestó `DERIVAR_ASESOR`, `Preparar
+Asesor` marcó `vino_de_stock: true` y el Asesor contestó la agenda.
+**Escalón 4 ✅ (01/10)**: el IF volvió a la expresión original y está
+publicado (verificado por API el 01/10, versión activa de las 17:45 UTC).
+Documentación ✅ (01/10, lote L12 de `project status/node-list-sistema.md`):
+notas 19-31 del Asesor, notas del tope en `Recepción anterior` y los cambios
+de los escalones 0-2 en los 6 workflows; prompts Asesor v24 y Stock v11
+iguales a n8n línea por línea.
+Quedó cargado el insumo de prueba "Implantes" (3, dentista 9). Detalle
+aparte, sin relación con el escalón: a "¿qué turnos tengo mañana?" un
+jueves, el Asesor contestó con el martes sin aclarar que el viernes no
+atiende. Diseño
+final verificado contra n8n: `Edit Fields` ya trae `cierre_pendiente`; el
+AI Agent del Asesor lee todo de `$json`, por eso hace falta un Code
+`Preparar Asesor` que rearme el ítem de `Edit Fields` (+ `vino_de_stock`)
+antes de entrar al agente; dos `Call 'Stock'` (uno por camino) para que no
+haya ping-pong; el filtro del último mensaje del bot excluye también
+`DERIVAR_ASESOR` y `NO_RESPONDER` (Stock y Asesor comparten la memoria por
+`conversationId`).
 Hoy: `Edit Fields` → `AI Agent` (Terra, ~8 mil tokens) → `If: ¿deriva a
 stock?` → `Call 'Stock'`.
 Nuevo, dentro del mismo workflow (el Cerebro no se toca):
@@ -455,6 +631,51 @@ Pruebas: 5 mensajes de stock (consultar, ajustar, agregar insumo, recuento),
 probar la red.
 
 #### Escalón 5 — Disponibilidad de varios dentistas en una sola llamada (menos vueltas del Cerebro)
+**✅ Probado (02/10, Claude por la bandeja de pruebas, `today's plan/pruebas-automaticas.md`):**
+las 4 pruebas pasaron. En cada caso el Cerebro hizo 2 llamadas a `Consultar
+disponibilidad` (antes eran 1 + una por dentista): la del paso 2, con el
+dentista pedido, y la del chequeo cruzado, con la lista.
+1. Ocupada con uno (6/10 9:00, Dentista A): lista `"10,11,12"` →
+   `hora_deseada_en_otros` = 10 no, 11 sí, 12 sí. Respuesta: "A las 9 con
+   Dentista A no hay lugar, pero tengo a esa hora con Dentista C o Dentista D; con
+   Dentista A puede ser desde las 10". Ejecuciones 10043/10044.
+2. Ocupada con todos (7/10 11:00): lista `"10,11,12"` → "no está libre con
+   Dentista A ni con los demás", con otros horarios de Dentista A (10048/10049).
+3. Conducto con Dentista C (7/10 11:00): lista `"12"`, sin Dentista A ni
+   Dentista B (10054).
+4. Reagendar el turno 118 al 7/10 11:00: misma llamada con
+   `excluir_turno_id: 118` y lista `"9,10,11"` (10067/10068).
+Limpieza: turnos 115-117 borrados (auditoría 901-906). El turno 118 (6/10
+9:00, Dentista D, cliente de prueba 35) se canceló por el bot después de que
+Dueño cargara saldo (OpenAI se había quedado sin créditos, ejecución 10071), y
+el evento de Calendar se borró (ejecución 10081). **Escalón 5 cerrado.**
+
+**Estado (01/10):** diseño cerrado y probado fuera de n8n; nodos explicados a
+Dueño en modo profesor y armados. Query nueva de `Turnos ocupados
+del día` probada en Supabase: devuelve una columna `para_dentista` (de quién es
+cada intervalo ocupado) y, sin `otros_dentistas_ids` (vacío o nulo), da las
+mismas filas que la query vieja. El cruce por consultorio vale para cada
+dentista de la lista, y los bloqueos no cruzan (igual que hoy). `Calcular slots
+libres` reescrito: filtra por `para_dentista` y solo agrega
+`hora_deseada_en_otros` si vinieron `hora_deseada` y otros dentistas; sin eso, la
+respuesta tiene los mismos 4 campos que hoy (probado con node: 4 casos). Prompt
+del Cerebro **v32** en el repo (solo cambian el pipeline 2 paso 4 y el
+pipeline 4 paso 5). Para n8n se cambian solo esos dos pasos, no se pega entero:
+`armar-prompt.py` no reemplaza los nombres "Dentista A-D", y en el Cerebro
+están en las tablas.
+**Armado y publicado (01/10, verificado por API):** `Consultar disponibilidad`
+versión activa de las 18:34 UTC, igual al diseño. La primera publicación
+(18:28) tenía 2 errores de pegado (la query empezaba con `ITH`, Query
+Parameters tenía `==`), corregidos antes de cualquier ejecución.
+**Pendiente (02/10):** documentar en `nodos/` (notas 01, 02 y 05 de
+`4-Compartidas/Consultar disponibilidad`, `21-call-consultar-disponibilidad` y
+`15-ai-agent` del Cerebro, con prompt v32) y el `updatedAt` en
+`project status/node-list-sistema.md`. Ninguna nota menciona todavía
+`otros_dentistas_ids`.
+**Hallazgo aparte:** `scripts/armar-prompt.py` reemplaza los marcadores
+`{{...}}`, pero no los nombres "Dentista A-D" ni "Dueño". Un prompt armado así
+no se puede pegar entero en el Cerebro. Falta decidir si el script suma esos
+reemplazos.
 Hoy, si la hora pedida no está libre, el pipeline 2 paso 4 del Cerebro obliga
 a llamar a `Consultar disponibilidad` una vez por cada dentista (3-4 vueltas,
 ~9 mil tokens cada una).
@@ -475,6 +696,44 @@ a llamar a `Consultar disponibilidad` una vez por cada dentista (3-4 vueltas,
 Pruebas: hora ocupada con un dentista y libre con otro, ocupada con todos,
 tratamiento de conducto (solo 2 dentistas elegibles), y reagendar con hora
 ocupada.
+
+#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)
+**De dónde sale:** un conocido de un amigo de Dueño tiene un bot que "no
+gasta nada" (menos de US$1 cada 1.000 mensajes). Los números no cierran con
+Opus atendiendo cada mensaje: Opus 5.5 cuesta US$4/M de entrada, o sea ≥ US$4
+cada 1.000 mensajes aun con un prompt de 1.000 tokens. Lo más probable es
+que Opus solo haya **armado** el bot y que conteste **DeepSeek gratis** por
+OpenRouter. El modelo gratis no nos sirve: tiene tope de 50 pedidos por día
+(1.000 si alguna vez se cargaron US$10) y 20 por minuto, y nosotros hacemos 2-4
+pedidos por mensaje y vamos a varias clínicas. Además, los proveedores gratis
+suelen guardar lo que reciben (datos de salud de pacientes) y se cortan sin
+aviso. Lo que sí vale es la idea: el **precio del modelo** es lo que más
+mueve el costo.
+
+**Qué se hace:** un banco de prueba, como el del clasificador (escalón 3) y
+el del Asesor (`modelo-por-agente.md`,
+`## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`),
+pero con el Cerebro contra Terra.
+1. **Antes de nada, privacidad:** para cada candidato, dónde se procesan los
+   datos y si el proveedor guarda o entrena con lo que recibe (se puede
+   elegir en OpenRouter: solo proveedores sin retención). Un candidato que no
+   lo garantiza queda afuera, aunque sea barato.
+2. **Candidatos:** DeepSeek **pago** (no el gratis), algún modelo barato de
+   otro proveedor y Terra como techo. Precios verificados el día que se arme,
+   no de memoria.
+3. **Casos:** los difíciles del Cerebro: fechas ("el jueves que viene",
+   "pasado mañana"), el "sí" después de "¿te agendo…?", reagendar, cancelar
+   un turno que no existe, tratamientos con dentistas restringidos.
+4. **Criterio:** igual que la regla de Dueño, primero el resultado. Un
+   candidato pasa solo si **no falla ningún caso que Terra acierta** en
+   fechas o confirmaciones. Entre los que pasan, gana el más barato.
+5. Si gana uno que no es de OpenAI, ver antes cómo se conecta en n8n sin
+   perder lo que hoy da el nodo de OpenAI (caché, razonamiento): el nodo
+   `OpenRouter Chat Model` no tiene esas opciones (ver
+   `### Junto con OpenRouter`).
+
+Va **después del escalón 4**. Si ningún candidato pasa, el Cerebro sigue en
+Terra y la decisión queda respaldada por la prueba.
 
 ### Al cerrar cada escalón
 - `today's plan/modelo-por-agente.md`: anotar el resultado del banco del

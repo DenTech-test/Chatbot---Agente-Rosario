@@ -1,26 +1,27 @@
 # Skills del proyecto
 
-Catálogo de las skills que usamos: qué hace cada una, en qué momento de
-nuestro flujo de trabajo (AGENTS.md) se usa y qué funciones todavía no
-aprovechamos. AGENTS.md solo nombra la skill en el paso donde va; el detalle
+Catálogo de las skills que usamos: qué hace cada una, en qué etapa del
+"Ciclo de trabajo" (AGENTS.md) se usa y qué funciones todavía no
+aprovechamos. AGENTS.md solo nombra la skill en la etapa donde va; el detalle
 vive acá. Plan que armó este catálogo: `today's plan/skills-del-proyecto.md`.
 
 **Regla para sumar una skill**: evaluar → auditar (decisión 5 del plan:
 leerla entera antes de instalar) → instalar en `.claude/skills/` del repo →
-fila en este archivo → nombrarla en el paso de AGENTS.md donde se usa.
+fila en este archivo → nombrarla en la etapa de AGENTS.md donde se usa.
 
 ## Instaladas en el proyecto (`.claude/`)
 
 | Skill | Qué hace | Cuándo se usa en nuestro flujo | Qué no usamos todavía |
 |---|---|---|---|
-| `n8n-error-handling` | Cómo hacer que un fallo en n8n avise en vez de quedar en silencio: salida de error por nodo (son 2 pasos: `onError` + cablear la salida), `retryOnFail`, workflow de errores con Error Trigger | Paso 3 del flujo de feature nueva y del de debugging, siempre que un nodo pueda fallar. Es el tema del patrón "error no capturado tira la respuesta" y de que los cron no avisan si fallan (hallazgo 12 de la auditoría final) | — |
-| `n8n-subworkflows` | Diseño de sub-workflows como funciones: entradas tipadas ("Define Below"), qué devuelven, `mode` each/all, buscar antes de construir | Paso 3, cada vez que se crea o cambia un sub-workflow o una tool `toolWorkflow` (el sistema entero son sub-workflows) | — |
-| `n8n-agents` | Diseño de nodos de IA: qué nodo usar, herramientas, `$fromAI`, prompt de sistema vs descripción de la tool, memoria, salida estructurada | Paso 3, y antes de tocar el prompt o las tools de Cerebro, Asesor, Stock o Renegociación | — |
-| `n8n-binary-and-data` | Archivos, audio e imágenes: `$binary` vs `$json`, cómo no perder el archivo en el camino | Cuando se toque la entrada de audios o imágenes de WhatsApp | — |
-| `supabase` | Reglas de seguridad de Supabase (RLS, vistas, funciones `SECURITY DEFINER`, Storage) y cómo depurar errores | Antes de cualquier cambio de esquema, RLS, vista o función en la base, y al depurar un error de Supabase. Ver lo que no aplica, abajo | — |
-| `supabase-postgres-best-practices` | Buenas prácticas de Postgres: índices, tipos de columna, bloqueos, RLS, migraciones seguras | Antes de escribir SQL nuevo o cambiar tablas (migraciones de stock, historial de turnos, multi-clínica) | — |
+| `n8n-error-handling` | Cómo hacer que un fallo en n8n avise en vez de quedar en silencio: salida de error por nodo (son 2 pasos: `onError` + cablear la salida), `retryOnFail`, workflow de errores con Error Trigger | Etapa 1 (Planificar) y 6 (Corregir), siempre que un nodo pueda fallar. Es el tema del patrón "error no capturado tira la respuesta" y de que los cron no avisan si fallan (hallazgo 12 de la auditoría final) | — |
+| `n8n-subworkflows` | Diseño de sub-workflows como funciones: entradas tipadas ("Define Below"), qué devuelven, `mode` each/all, buscar antes de construir | Etapa 1, cada vez que se crea o cambia un sub-workflow o una tool `toolWorkflow` (el sistema entero son sub-workflows) | — |
+| `n8n-agents` | Diseño de nodos de IA: qué nodo usar, herramientas, `$fromAI`, prompt de sistema vs descripción de la tool, memoria, salida estructurada | Etapa 1, y antes de tocar el prompt o las tools de Cerebro, Asesor, Stock o Renegociación | — |
+| `n8n-binary-and-data` | Archivos, audio e imágenes: `$binary` vs `$json`, cómo no perder el archivo en el camino | Etapa 1, cuando se toque la entrada de audios o imágenes de WhatsApp | — |
+| `supabase` | Reglas de seguridad de Supabase (RLS, vistas, funciones `SECURITY DEFINER`, Storage) y cómo depurar errores | Etapa 1 (tamaño L con cambios en la base): antes de cualquier cambio de esquema, RLS, vista o función, y en la 6 al depurar un error de Supabase. Ver lo que no aplica, abajo | — |
+| `supabase-postgres-best-practices` | Buenas prácticas de Postgres: índices, tipos de columna, bloqueos, RLS, migraciones seguras | Etapa 1 y 2: antes de escribir SQL nuevo o cambiar tablas (migraciones de stock, historial de turnos, multi-clínica) | — |
 | `claude-automation-recommender` (plugin oficial "Claude Code Setup" de Anthropic) | Mira el proyecto y recomienda qué sumarle a Claude Code: skills, hooks, MCP, subagentes, plugins. Solo lectura: no crea ni cambia archivos | Al buscar skills nuevas (paso 7 del plan de skills), antes de evaluar una tanda: sus recomendaciones son **candidatas**, no instalaciones. Cada una pasa por la regla de arriba (auditar, solo carpetas, sin hooks ni MCP propios) | No se corrió todavía sobre el proyecto |
-| `council` (Council of High Intelligence) | Somete una decisión a varias "personalidades" (18 disponibles, en `.claude/agents/council-*.md`), una de ellas puede ser Codex (GPT-5.5), y un presidente resume el veredicto | Paso 3 del flujo de feature nueva, cuando hay una decisión con trade-off, **antes** de presentarle las opciones a Dueño. También cuando Dueño dice "council this" o "pasalo por el consejo". Nunca en tareas mecánicas ni en preguntas con una sola respuesta. **Qué modo**: `--quick` para decisiones medianas; `--duo` si ya sospechamos la respuesta y queremos que alguien la ataque; 3 miembros sin `--quick` (`--triad <tema>` o `--members`) para decisiones caras de revertir; `--full` nunca. El porqué, en la decisión 6 del plan | Deliberación completa con 3 miembros y `--duo` (solo se probó `--quick`) |
+| `ciclo` (propia, 2026-10-02) | Paso a paso de las 7 etapas del "Ciclo de trabajo": ubicarse, clasificar S/M/L, respaldo y `updatedAt`, lanzar a Codex, revisor y monitor, topes, limpieza y cierre. `encargos.md` tiene los textos para Codex (construir, revisar plan) y los subagentes Sonnet (validar, monitorear, documentar) | Todas las etapas: se carga antes de cambiar un workflow, un prompt o la base (feature, bug o tema de hallazgos). Las reglas siguen en AGENTS.md; las plantillas, en `readme-plans.md` | Sin estrenar: el primer uso real es el piloto (escalón 7 del plan del ciclo) |
+| `council` (Council of High Intelligence) | Somete una decisión a varias "personalidades" (18 disponibles, en `.claude/agents/council-*.md`), una de ellas puede ser Codex (GPT-5.5), y un presidente resume el veredicto | Etapa 1 (Planificar), cuando hay una decisión con trade-off, **antes** de presentarle las opciones a Dueño. También cuando Dueño dice "council this" o "pasalo por el consejo". Nunca en tareas mecánicas ni en preguntas con una sola respuesta. **Qué modo**: `--quick` para decisiones medianas; `--duo` si ya sospechamos la respuesta y queremos que alguien la ataque; 3 miembros sin `--quick` (`--triad <tema>` o `--members`) para decisiones caras de revertir; `--full` nunca. El porqué, en la decisión 6 del plan | Deliberación completa con 3 miembros y `--duo` (solo se probó `--quick`) |
 
 **Origen** (instaladas el 2026-09-28, después de leerlas enteras): las 4 de
 n8n salen del repo `czlonkowski/n8n-skills` (commit `19cd793`, licencia MIT);
@@ -34,16 +35,12 @@ MCP de n8n alojado en internet, y el de Supabase trae su propio MCP llamado
 
 ### Lo que no se aplica de estas skills (manda el proyecto)
 
-Estas skills están escritas para alguien que arma los flujos con el MCP. En
-este proyecto el MCP de n8n es de **solo lectura** y Dueño arma todo a mano en
-la UI (modo profesor), algo que el consejo confirmó el 2026-09-28 ("manual
-hasta tener DEV"). Por eso:
+Desde el 2026-10-02 el MCP de n8n tiene escritura acotada (AGENTS.md,
+"Escribir en n8n"), así que las instrucciones de las skills de n8n con
+`n8n_update_partial_workflow`, `addConnection`, `n8n_create_workflow` y
+`n8n_test_workflow` se usan tal cual. Lo que sigue sin aplicarse:
 
-- Cuando una skill de n8n dice "hacelo con `n8n_update_partial_workflow`",
-  `addConnection`, `n8n_create_workflow`, `n8n_test_workflow` o
-  `n8n_autofix_workflow`, se toma **el qué** (qué campo, qué conexión) y se
-  le explica a Dueño cómo hacerlo en la UI. Esas herramientas están
-  bloqueadas igual.
+- `n8n_autofix_workflow`: bloqueado (aplica cambios sin mostrarlos antes).
 - No se renombran workflows con los prefijos que sugiere `n8n-subworkflows`
   (`Subworkflow:`, `Tool:`): los nombres actuales son los de la documentación
   de `nodos/`.
@@ -65,26 +62,25 @@ hasta tener DEV"). Por eso:
 |---|---|---|---|
 | `prompt-improver` | Hook que evalúa cada pedido; si es vago, investiga y hace preguntas antes de actuar | Paso 1 de "Prompt Handling" (AGENTS.md): se dispara solo | — |
 | `think` (comando `/think`) | Obliga a pensar el problema entero (opciones, riesgos, plan, "¿es demasiado?") y frena hasta que Dueño confirme el plan | Cuando Dueño la pide con `/think`, antes de una tarea de diseño | — |
-| `researcher` | Investigación con varias fuentes web y síntesis | Paso 2 del flujo de feature nueva, cuando hace falta algo fuera de la documentación de n8n (ej. comparar integradores de WhatsApp) | — |
+| `researcher` | Investigación con varias fuentes web y síntesis | Etapa 1, cuando hace falta algo fuera de la documentación de n8n (ej. comparar integradores de WhatsApp) | — |
 | `self-healing` | Guarda memoria, crea skills y ajusta el contexto del proyecto cuando nota patrones repetidos | Al cerrar una sesión con un aprendizaje nuevo, o cuando Dueño pide "acordate de esto" | Crear skills propias a partir de tareas repetidas |
-| `create-skill` | Arma una skill o comando nuevo con buena estructura | Si alguna tarea del proyecto se repite igual varias veces (candidata: "leé el handoff y sigamos") | No se usó nunca |
+| `create-skill` | Arma una skill o comando nuevo con buena estructura | Escalón 6 de `today's plan/ciclo-de-trabajo.md`: arma la skill propia `ciclo`. También si otra tarea se repite igual varias veces | — |
 | `scalability` | Guía para consultas, cachés y colas que aguanten carga | Diseño multi-clínica del pase a producción (`today's plan/pase-a-produccion.md`) | No se usó nunca |
-| `codex:rescue` y compañía (plugin `codex`) | Le pasa una investigación o un arreglo a Codex (GPT-5.5, por la suscripción de ChatGPT de Dueño) | Segunda opinión en un diagnóstico trabado. El consejo también lo usa como miembro | La "revisión al terminar" (`codex:setup` la prende) |
+| `codex:rescue` y compañía (plugin `codex`) | Le pasa una investigación o un arreglo a Codex (GPT-5.5, por la suscripción de ChatGPT de Dueño) | Etapa 1 en tamaño L: Codex revisa el plan buscando huecos (solo lectura). Etapa 2 en M y L: Codex construye (piloto, decisión 7 del ciclo). Etapa 6: segunda opinión en un diagnóstico trabado. El consejo también lo usa como miembro | La "revisión al terminar" (`codex:setup` la prende): no se activa, la etapa 3 ya tiene revisor aparte |
 
 ### n8n (plugin `n8n-mcp-skills` 1.7.0, repo https://github.com/czlonkowski/n8n-skills)
 
 Enseñan a usar bien las herramientas del MCP de n8n (`REFERENCES.md`, "Uso
-del MCP de n8n"). Todas van en los pasos 2 y 3 del flujo de feature nueva y
-en el paso 3 del flujo de debugging.
+del MCP de n8n"). Etapa de cada una en la tabla.
 
 | Skill | Qué hace |
 |---|---|
-| `n8n-mcp-tools-expert` | Qué herramienta de `n8n-mcp` usar para cada tarea, formato correcto de `nodeType`, perfiles de validación. Se lee antes de la primera llamada al MCP de n8n |
-| `n8n-workflow-patterns` | Los 5 patrones de arquitectura probados (webhook, API HTTP, base de datos, IA, tareas programadas) |
-| `n8n-node-configuration` | Qué campos son obligatorios según la operación elegida de cada nodo |
-| `n8n-validation-expert` | Cómo leer los errores y avisos de `validate_node`/`validate_workflow`, y cuáles son falsos positivos |
-| `n8n-expression-syntax` | Sintaxis correcta de `{{ }}`, incluido que los datos del webhook viven bajo `$json.body` |
-| `n8n-code-javascript` / `n8n-code-python` | Patrones correctos para los nodos Code (JS es la opción por defecto en el 95 % de los casos) |
+| `n8n-mcp-tools-expert` | Etapas 1, 2 y 6. Qué herramienta de `n8n-mcp` usar para cada tarea, formato correcto de `nodeType`, perfiles de validación. Se lee antes de la primera llamada al MCP de n8n |
+| `n8n-workflow-patterns` | Etapa 1. Los 5 patrones de arquitectura probados (webhook, API HTTP, base de datos, IA, tareas programadas) |
+| `n8n-node-configuration` | Etapa 2. Qué campos son obligatorios según la operación elegida de cada nodo |
+| `n8n-validation-expert` | Etapa 3. Cómo leer los errores y avisos de `validate_node`/`validate_workflow`, y cuáles son falsos positivos |
+| `n8n-expression-syntax` | Etapa 2. Sintaxis correcta de `{{ }}`, incluido que los datos del webhook viven bajo `$json.body` |
+| `n8n-code-javascript` / `n8n-code-python` | Etapa 2. Patrones correctos para los nodos Code (JS es la opción por defecto en el 95 % de los casos) |
 
 ## Candidatas para evaluar (paso 7 del plan)
 

@@ -27,13 +27,14 @@
     | Nombre | Tipo | Valor |
     |---|---|---|
     | `conversationId` | Number | `={{ $json.payload.sort((a,b) => b.last_activity_at - a.last_activity_at)[0].id }}` |
-    | `mensajeAgendado` | String | `=Hola {{ $('Traer datos de contacto').item.json.nombre_paciente }}, {{ $('Traer datos de contacto').item.json.nombre_dentista }} te agendó un turno para el {{ $('Agendar turno').item.json.fecha }} a las {{ $('Agendar turno').item.json.hora_inicio }}hs. Cualquier cosa, escribinos por acá.` |
+    | `mensajeAgendado` | String | `=Hola {{ $('Traer datos de contacto').item.json.nombre_paciente }}, {{ $('Traer datos de contacto').item.json.nombre_dentista }} te agendó un turno para el {{ (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', ''); })($('Agendar turno').item.json.fecha) }} a las {{ String($('Agendar turno').item.json.hora_inicio).slice(0, 5) }}. Cualquier cosa, escribinos por acá.` |
 
 - **Expresiones clave**:
   - `payload.sort((a,b) => b.last_activity_at - a.last_activity_at)[0].id` →
     conversación más reciente del contacto.
-  - `{{ $('Agendar turno').item.json.fecha }}` / `.hora_inicio` → texto sin
-    formatear (fecha en formato de base, ej. `2026-09-03`, no "3 de septiembre").
+  - `(f => { ... timeZone: 'UTC' ... })($('Agendar turno').item.json.fecha)` →
+    fecha en lenguaje natural ("martes 6 de octubre"), leída en UTC (ver gotchas).
+  - `String($('Agendar turno').item.json.hora_inicio).slice(0, 5)` → hora `HH:MM` (ej. "11:00").
 
 - **Comportamiento**: Agrega `conversationId` y `mensajeAgendado` al ítem, sin
   descartar el resto de los campos (`Include Other Fields`).
@@ -45,15 +46,21 @@
   - Nodo(s) anterior(es): `Buscar conversación vigente (agendar dentista)`.
   - Nodo(s) siguiente(s): `Avisar al paciente (agendar dentista)`.
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si el armado del mensaje falla, la cadena sigue y el sub-workflow no cae a `error` por el aviso (el turno ya está agendado y sincronizado).
 
 - **Notas / gotchas**:
-  - `{{ $('Agendar turno').item.json.fecha }}` no pasa por ningún formateo de
-    "día de la semana" (mismo patrón sin resolver que
-    `today's plan/fix-fechas-dia-semana.md` señala para "Consultar mis
-    turnos") — el paciente recibe la fecha en formato `AAAA-MM-DD`, no en
-    lenguaje natural.
+  - **Fecha en lenguaje natural (fecha-en-avisos)**: antes la fecha salía cruda
+    (`AAAA-MM-DD`) y la hora con `hs`. Ahora una función auxiliar arma, por
+    ejemplo, "martes 6 de octubre" a las "11:00". Decisiones: (1) **lee la
+    fecha en UTC (`timeZone: 'UTC'`) sin convertirla a hora de Argentina**: la
+    columna `fecha` es un `date` sin hora que n8n entrega como Date a
+    medianoche UTC; convertirla a UTC-3 daría el día anterior. (2) **Acepta
+    Date o texto `AAAA-MM-DD`**: si es string toma `slice(0, 10)`; si no se
+    puede interpretar (`isNaN`), devuelve el valor crudo en vez de romper.
+    (3) La hora sale con `String(hora_inicio).slice(0, 5)` (`HH:MM`).
+    Ejemplo con datos de prueba: "Hola Juan, Dentista Prueba te agendó un turno para el martes 6 de octubre a las 11:00. Cualquier cosa, escribinos por acá.".
 
 - **Historial de cambios**:
   - 2026-09-12: nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-03 (fecha-en-avisos): texto con fecha en lenguaje natural ("martes 6 de octubre") y hora `HH:MM` sin `hs`; `onError: continueRegularOutput`. Verificado contra n8n (updatedAt 2026-10-03T02:28:37.899Z).

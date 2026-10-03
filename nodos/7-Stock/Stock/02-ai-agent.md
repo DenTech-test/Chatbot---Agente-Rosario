@@ -42,16 +42,19 @@
     `={{ $json.dentista_id }}` (ver notas 05-10).
 
 - **Comportamiento**:
-  Sin lógica condicional en n8n: toda la lógica vive en el prompt (8
+  Sin lógica condicional en n8n: toda la lógica vive en el prompt (9
   pipelines: 1 Consultar stock, 2 Ajustar stock, 3 Cierre de día, 4
   Recuento periódico, 5 Pedido no cubierto, 6 Mensaje no entendido, 7
-  Cierre de conversación, 8 Agregar insumo) y en las tools. Puede devolver
-  el sentinel `NO_RESPONDER` (pipeline 7) cuando el dentista solo agradece
-  después de un cierre.
+  Cierre de conversación, 8 Agregar insumo, 9 Mensaje que no es de stock) y
+  en las tools. Puede devolver dos sentinels: `NO_RESPONDER` (pipeline 7)
+  cuando el dentista solo agradece después de un cierre, y `DERIVAR_ASESOR`
+  (pipeline 9) cuando el mensaje es de agenda y no de stock.
 
 - **Salidas**:
-  - `output`: texto de respuesta (o `NO_RESPONDER`). Es lo que devuelve el
-    workflow "Stock" a `Call 'Stock'` en "Asesor dentista".
+  - `output`: texto de respuesta (o `NO_RESPONDER` / `DERIVAR_ASESOR`). Es
+    lo que devuelve el workflow "Stock" a `Call 'Stock'2` o `Call 'Stock'`
+    en "Asesor dentista"; allí un `If` mira si es `DERIVAR_ASESOR` (notas
+    24 y 29 de `nodos/3-Dentista/Asesor dentista/`).
   - No tiene nodo siguiente: es el último nodo.
 
 - **Conexiones**:
@@ -76,6 +79,14 @@
     sección 5 del plan de documentación). Ver notas 08 y 09.
   - **Regla dura del prompt**: "Respuesta vacía de herramienta ≠ error";
     solo `error: true` o `resultado: "error"` son fallo técnico.
+  - **`DERIVAR_ASESOR` es la red de seguridad del clasificador** (escalón 4
+    de `today's plan/reduccion-tokens-openai.md`): desde el 29/09 los
+    mensajes del dentista llegan acá directo cuando el `Clasificador` del
+    Asesor dice "stock". Si se equivoca, este agente devuelve
+    `DERIVAR_ASESOR` y el Asesor contesta. Probado el 01/10 (ejec. 10006).
+    El sentinel queda guardado en la memoria compartida; el Postgres
+    `Último mensaje del bot` del Asesor lo excluye al buscar el último
+    mensaje real del bot.
   - **Memoria compartida por `conversationId`**: el `sessionKey` es el mismo
     `conversationId` que le pasa "Asesor dentista" (ver nota 04).
 
@@ -94,6 +105,11 @@
     no solo por debajo), según el encabezado de `prompt-stock.md`.
   - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:57:36.800Z).
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 4): v11,
+    pipeline 9 "Mensaje que no es de stock" → `DERIVAR_ASESOR`.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T19:58:01.276Z);
+    `systemMessage` en v11, comparado línea por línea (ver "Configuración de
+    IA").
 
 ---
 
@@ -102,10 +118,15 @@
 - **Modelo**: `gpt-5.6-terra` (vía `OpenAI Chat Model`, ver
   `03-openai-chat-model.md`).
 - **Temperature / parámetros de generación**: `options.reasoningEffort: "low"`
-  (en el `OpenAI Chat Model`); sin temperature.
+  y `options.promptCacheKey: "stock"` (en el `OpenAI Chat Model`); sin
+  temperature.
 - **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
   (no se copia acá, ~35.000 caracteres).
-  - **Comparación con el archivo de referencia** (versión v10 según su
+  - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
+    (v11) armado con `python scripts/armar-prompt.py` y el `systemMessage`
+    real (leído por la API de n8n) se compararon **línea por línea desde
+    `## Índice`**: 515 líneas cada uno, 0 diferencias. n8n tiene la **v11**.
+  - Comparación anterior (2026-09-28, versión v10 según su
     encabezado; armado con
     `python scripts/armar-prompt.py "prompt de agentes/stock/prompt-stock.md"`
     para sustituir los marcadores por los valores reales antes de comparar;

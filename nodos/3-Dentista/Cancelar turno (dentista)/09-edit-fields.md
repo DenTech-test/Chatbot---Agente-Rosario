@@ -18,18 +18,21 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: ítem vacío/sin `dentista_id` (rama `false` de `If`). Viene de: `If`.
+- **Entradas**: ítem vacío/sin `dentista_id` (rama `false` de `If`). Viene de: `If`. Desde el 2026-10-02 llega de verdad (ver `02-traer-turno.md`).
 
 - **Parámetros técnicos**:
-  - Assignments: `mensaje` (string) = `"Ese turno ya no está disponible para cancelar."`; `cancelado` (boolean) = `false`.
+  - Assignments: `mensaje` (string) = `"No encontré ese turno como vigente en tu agenda: puede que ya se haya cancelado o movido."`; `cancelado` (boolean) = `false`; `motivo` (string) = `"turno_no_encontrado"` (id del assignment: `motivo-turno-no-encontrado`).
 
 - **Expresiones clave**: N/A (valores fijos, no expresiones).
 
-- **Comportamiento**: Reemplaza el ítem por `{ mensaje: "Ese turno ya no
-  está disponible para cancelar.", cancelado: false }`.
+- **Comportamiento**: Reemplaza el ítem por `{ mensaje: "No encontré ese turno como vigente en tu agenda: puede que ya se haya cancelado o movido.",
+  cancelado: false, motivo: "turno_no_encontrado" }`. El `motivo` es la
+  señal para el `AI Agent` del Asesor (paso 6 del pipeline 4): no es un error
+  ni se reintenta, el turno ya no está vigente; vuelve a consultar la agenda.
 
-- **Salidas**: `{ mensaje: string, cancelado: false }`. No conecta a ningún
-  nodo más — es el nodo final de esta rama.
+- **Salidas**: `{ mensaje: string, cancelado: false, motivo: "turno_no_encontrado" }`. No conecta a
+  ningún nodo más — es el nodo final de esta rama (no corre la cadena de
+  aviso al paciente).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `If` (rama false).
@@ -49,3 +52,4 @@
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt
     2026-09-16T22:57:50.479Z); renumerada de 19 a 09; agregado el assignment
     `cancelado: false`, que la nota vieja no documentaba.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `mensaje` nuevo (antes "Ese turno ya no está disponible para cancelar.") y campo nuevo `motivo: "turno_no_encontrado"`. Revisada contra n8n (updatedAt 2026-10-02T23:55:58.523Z).

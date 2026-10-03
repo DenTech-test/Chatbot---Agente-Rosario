@@ -20,15 +20,11 @@
 - **Entradas**: ítem de `¿Turno es futuro?` (rama false), con `fecha`/`hora_inicio` de `Traer turno`.
 
 - **Parámetros técnicos**:
-  - Assignment: `mensaje` (string) = `=Ese turno ya pasó (era el {{
-    $('Traer turno').item.json.fecha.slice(0,10) }} a las {{ $('Traer
-    turno').item.json.hora_inicio }}). No lo puedo mover — si querés, te
-    agendo uno nuevo para otro horario.`
+  - Assignment: `mensaje` (string) = `=Ese turno ya pasó (era el {{ (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', ''); })($('Traer turno').item.json.fecha) }} a las {{ String($('Traer turno').item.json.hora_inicio).slice(0, 5) }}). No lo puedo mover — si querés, te agendo uno nuevo para otro horario.`
 
 - **Expresiones clave**:
-  - `$('Traer turno').item.json.fecha.slice(0,10)` → recorta la parte de
-    fecha (por si `fecha` viniera con hora incluida desde Postgres).
-  - `$('Traer turno').item.json.hora_inicio` → hora original del turno.
+  - `(f => { ... timeZone: 'UTC' ... })($('Traer turno').item.json.fecha)` → fecha original en lenguaje natural, leída en UTC.
+  - `String($('Traer turno').item.json.hora_inicio).slice(0, 5)` → hora original `HH:MM`.
 
 - **Comportamiento**: Reemplaza el ítem por `{ mensaje: string }`.
 
@@ -41,6 +37,13 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
+  - **Fecha en lenguaje natural (fecha-en-avisos)**: antes citaba
+    `fecha.slice(0,10)` (`AAAA-MM-DD`) y la hora cruda. Ahora dice, por
+    ejemplo, "era el martes 6 de octubre a las 11:00". **Lee la fecha en UTC
+    (`timeZone: 'UTC'`) sin convertirla a hora de Argentina**: `fecha` es un
+    `date` que n8n entrega como Date a medianoche UTC y convertirla a UTC-3
+    daría el día anterior. **Acepta Date o texto `AAAA-MM-DD`** (si es string
+    usa `slice(0, 10)`); si no se puede interpretar devuelve el valor crudo.
   - Hasta el 2026-09-26, un turno de hoy podía caer acá hasta 3 h antes
     de la hora real (zona horaria). Ya no: `es_futuro` se calcula en hora
     de {{CIUDAD}} (ver `Traer turno`, nodo 02).
@@ -50,3 +53,4 @@
     original "Reagendar turno" (paciente).
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural y hora `HH:MM` en el texto. Verificado contra n8n (updatedAt 2026-10-03T02:28:55.144Z).

@@ -33,7 +33,7 @@ evento, se avisa por Telegram a Dueño en paralelo.
 
 - **`Traer turno` → `If`**
   - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `dentista_id` vino con valor.
+  - **Lógica**: evalúa si `dentista_id` vino con valor. Desde el 2026-10-02 `Traer turno` tiene `alwaysOutputData: true`: con 0 filas emite un ítem vacío, así que este `If` siempre corre y la rama false se alcanza.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -42,7 +42,7 @@ evento, se avisa por Telegram a Dueño en paralelo.
 
 - **`If` → `Edit Fields`** (rama false)
   - **Razón**: cortar el flujo temprano si el turno no es válido para cancelar.
-  - **Lógica**: arma una respuesta fija de error.
+  - **Lógica**: arma una respuesta fija: `{ mensaje: "No encontré ese turno como vigente: puede que ya se haya cancelado o movido.", cancelado: false, motivo: "turno_no_encontrado" }`. El `motivo` le avisa al agente que el turno ya no está vigente (no es un error).
 
 ### Cancelación y sincronización con Google Calendar
 
@@ -94,3 +94,4 @@ evento, se avisa por Telegram a Dueño en paralelo.
   nodos, `updatedAt` 2026-08-15T23:20:09.302Z) — la documentación archivada
   describía una estructura (6 nodos, HTTP Request directo) que ya no
   existe.
+- 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (9/9). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:56.868Z).

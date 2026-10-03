@@ -46,10 +46,7 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   - **Lógica**: join `turnos`/`clientes` filtrando por `id`, `dentista_id` y `estado = 'confirmado'`; calcula `es_futuro` (sin corregir zona horaria) y trae los datos que necesitan la revalidación, la sincronización y el aviso.
 
 - **`Traer turno` → `If: ¿turno existe?`**
-  - **Lógica**: evalúa si `dentista_id` vino con valor. `Traer turno` no
-    tiene `alwaysOutputData`: con 0 filas el `If` no corre (no recibe ningún
-    ítem) y el sub-workflow se corta ahí, sin devolver nada — en la práctica
-    la rama false casi no se usa.
+  - **Lógica**: evalúa si `dentista_id` vino con valor. Desde el 2026-10-02 `Traer turno` tiene `alwaysOutputData: true`: con 0 filas emite un ítem vacío, así que este `If` siempre corre y la rama false se alcanza.
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -100,7 +97,9 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   - **Razón**: Función 3 de `today's plan/notificacion-acciones-dentista.md`.
     El texto invita a responder si el horario nuevo no sirve; esa respuesta
     la atiende el "Cerebro del agente" normal con el `turno_id` existente
-    (decisión 2 del plan: no se usa "Renegociación de turno").
+    (decisión 2 del plan: no se usa "Renegociación de turno"). El texto lleva
+    la fecha en lenguaje natural ("martes 6 de octubre") y la hora `HH:MM`
+    (ver nota 20); `Responder turno ya pasado` también.
 
 ## Estado actual del flujo
 
@@ -108,13 +107,11 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   2026-09-12/16 aprox. (cadena de aviso al paciente).
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - `today's plan/hallazgos-documentacion.md` (tema 1): `Traer turno` sin
-    `alwaysOutputData` — mismo gotcha de sub-workflow sin respuesta que
-    "Cancelar turno (dentista)".
-  - `today's plan/aviso-al-paciente-no-rompe-respuesta.md`: los nodos 18-22
-    no tienen `onError: continue` — confirmado en vivo (ejecuciones
-    8464/8465) que un fallo ahí tira todo el sub-workflow a error aunque el
-    turno ya esté movido y sincronizado.
+  - Aplicado el 2026-10-03 (fecha-en-avisos): `Preparar mensaje de
+    reagendado`, `Avisar al paciente` y `Guardar aviso en historial` tienen
+    `onError: continueRegularOutput` (el fallo que se vio en las ejecuciones
+    8464/8465 ya no tira el sub-workflow). Los nodos de búsqueda (18-19)
+    siguen sin `onError`.
   - `today's plan/historial-de-turnos.md` (paso 4): `Actualizar turno` y
     `Revertir turno a horario anterior` no completan `modificado_por`.
 
@@ -139,3 +136,5 @@ horario nuevo no le sirve, lo atiende el "Cerebro del agente" normal.
   corre (sin `alwaysOutputData`)", mismo ajuste que el L5b aplicó a
   "Reagendar turno" (paciente).
 - 2026-09-28 (L11): revisado contra n8n (`updatedAt` 2026-09-26T18:36:14.418Z): 22/22 nodos y 21/21 conexiones sin cambios; la corrección de zona horaria de `Traer turno` (`es_futuro`) ya estaba documentada.
+- 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` (cierra el tema 1 de `today's plan/hallazgos-documentacion.md` para este workflow) y `Edit Fields` con mensaje nuevo (`No encontré ese turno como vigente en tu agenda: puede que ya se haya cancelado o movido.`) y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (21/21). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.842Z).
+- 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural en el aviso y en `Responder turno ya pasado`; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.

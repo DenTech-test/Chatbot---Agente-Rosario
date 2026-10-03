@@ -185,7 +185,8 @@ semana` → salida.
    disponibilidad" (`O0HPAy2gzbT3uveh`) — ver arriba. El `jsCode` vivo sigue
    devolviendo solo `{ fecha, hora_deseada, hora_deseada_disponible, slots }`,
    sin `diaSemanaTexto` ni el campo `dia_semana` en los `return`.
-3. ⬜ **PENDIENTE — confirmado sin aplicar 2026-09-06.** Dueño agrega el nodo
+3. ✅ **HECHO 2026-10-03** (plan `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`,
+   el pipeline 9 del Cerebro ya usa `dia_semana` y `sin_turnos`). Texto original: Dueño agrega el nodo
    Code nuevo en "Consultar mis turnos" (`SuvpnwCy2yUryDpF`, ver arriba) —
    con la guarda `if (!$json.fecha)` incluida; sin ella reintroduce el crash
    "Invalid time value" del lado paciente (mismo bug que "Consultar agenda

@@ -17,14 +17,16 @@
   Única instancia de modelo del workflow — sin este nodo, ninguno de los
   dos `AI Agent` tendría motor de generación de texto conectado.
 
-- **Credenciales**: `OpenAi account` (`zo6bVOy7danTBQuk`).
+- **Credenciales**: `OpenAI Agente rosario` (OpenAI API, id `nZcUK9PRsR8ZtkKf`).
 
 - **Entradas**: N/A (no recibe datos por `main`; se conecta a los dos `AI
   Agent` vía `ai_languageModel`).
 
 - **Parámetros técnicos**:
   - Modelo: `gpt-5.6-terra` (modo lista).
-  - `options: {}` — sin `reasoningEffort` ni otro parámetro configurado.
+  - `options.promptCacheKey`: `cerebro` (texto fijo por agente: ayuda a que
+    OpenAI mande los pedidos de este agente a la misma copia del caché).
+  - Sin `reasoningEffort` configurado (usa el valor por defecto del modelo).
 
 - **Expresiones clave**: N/A.
 
@@ -53,3 +55,5 @@
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 0 y escalón 1): credencial cambiada de `OpenAi account` (`zo6bVOy7danTBQuk`) a `OpenAI Agente rosario`; agregado `promptCacheKey: cerebro`.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T17:27:28.975Z). Solo se revisó este nodo; el resto del workflow no cambió por los escalones 0-2.

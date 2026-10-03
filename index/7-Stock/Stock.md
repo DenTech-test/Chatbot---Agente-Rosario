@@ -3,11 +3,15 @@
 ## Visión global
 
 Es el asistente de control de stock de insumos por WhatsApp para el
-dentista. Lo invoca "Asesor dentista" (`Call 'Stock'`, pipeline 7) cuando el
-dentista pregunta por insumos, corrige el stock, cuenta lo que tiene, agrega
+dentista. Lo invoca "Asesor dentista": desde el escalón 4 de
+`today's plan/reduccion-tokens-openai.md` (2026-09-29), directo cuando su
+`Clasificador` dice "stock" (`Call 'Stock'2`), y como respaldo cuando el
+`AI Agent` del Asesor contesta `DERIVAR_STOCK` (`Call 'Stock'`). Llega acá
+cuando el dentista pregunta por insumos, corrige el stock, cuenta lo que tiene, agrega
 un insumo nuevo o contesta el cierre de día / la pregunta por un turno
-terminado. Es un `AI Agent` con memoria y 6 tools; devuelve texto (o el
-sentinel `NO_RESPONDER`) a "Asesor dentista", que lo devuelve a "Cerebro del
+terminado. Es un `AI Agent` con memoria y 6 tools; devuelve texto (o los
+sentinels `NO_RESPONDER` y `DERIVAR_ASESOR`, este último si el mensaje no
+era de stock) a "Asesor dentista", que lo devuelve a "Cerebro del
 agente". Es un agente aparte para no inflar el prompt del Asesor (decisión 14
 de `today's plan/control-de-stock.md`).
 
@@ -18,8 +22,9 @@ de `today's plan/control-de-stock.md`).
   `chatInput`, `conversationId`.
 
 **Agente**
-- `02-ai-agent.md` → genera la respuesta con 8 pipelines (prompt v10).
-- `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`.
+- `02-ai-agent.md` → genera la respuesta con 9 pipelines (prompt v11).
+- `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`,
+  `promptCacheKey: stock`.
 - `04-postgres-chat-memory.md` → memoria de 15 mensajes por `conversationId`.
 
 **Tools (6, todas `ai_tool` del `AI Agent`)**
@@ -94,8 +99,8 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v10
-  igual al del repo.
+- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v11
+  igual al del repo (comparado línea por línea el 2026-10-01).
 - **En desarrollo**: ninguno en este workflow. El paso 42 de
   `today's plan/control-de-stock.md` (mandar la lista de compra) aún no está
   diseñado; lo que agregue se documentará como mantenimiento.
@@ -126,3 +131,5 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 - 2026-09-28: prompt v9 y v10.
 - 2026-09-28 (L10a): índice nuevo, escrito contra n8n (updatedAt
   2026-09-28T21:57:36.800Z).
+- 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalones 0, 1 y 4): credencial `OpenAI Agente rosario`, `promptCacheKey: stock`, prompt v11 (pipeline 9, `DERIVAR_ASESOR`).
+- 2026-10-01: revisado contra n8n (updatedAt 2026-09-29T19:58:01.276Z): mismos 10 nodos y conexiones; notas 02 y 03 actualizadas.

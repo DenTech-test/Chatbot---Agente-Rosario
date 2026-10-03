@@ -108,6 +108,7 @@ dentistas pero 2 sillas (dos y dos): atienden como si fueran 2 consultorios.
 | **Twilio** | No tiene | US$0,005 por mensaje, **enviado o recibido** | **Sí** (una subcuenta por clínica; Twilio nos factura todo a nosotros) | **Sí, directo** |
 | **360dialog** | €49 por número (unos US$57) | Ninguno | Sí, pero solo con el programa de socios, que tiene un fijo propio desde €250/mes | **No**: Chatwoot lo sacó. Habría que armar un puente en n8n |
 | **YCloud** | No tiene | Ninguno | A confirmar | No, directo no |
+| **Zernio** (agregado 2026-09-29) | 2 cuentas gratis; de 3 a 10, US$6 por cuenta; de 11 a 100, US$3 | Ninguno | A confirmar: Meta le factura directo a la cuenta de WhatsApp de la clínica | No, directo no |
 | **Gupshup** | Planes desde ~US$80 | Recargo chico, +6 % en marketing | A confirmar | No, directo no |
 | **Zenvia / Blip** (Brasil) | R$600 a R$1.000+ | Según contrato | Sí, facturan en reales | No, directo no |
 
@@ -199,6 +200,17 @@ entre la primera clínica de 7 sillas o más**, no antes.
 - **YCloud**: el más barato (sin fijo y sin recargo), pero no se conecta a
   Chatwoot y no está confirmado que pague por la clínica. Queda como opción
   para más adelante, si el margen importa.
+- **Zernio** (visto el 2026-09-29, es el que usa el repo `whatsapp-agentkit`,
+  ver `today's plan/lecciones-agentkit.md`):
+  - A favor: barato (US$6 por clínica de la 3.ª a la 10.ª, sin recargo por
+    mensaje) y rápido de conectar.
+  - En contra, lo mismo que 360dialog: no se conecta a Chatwoot, así que
+    habría que armar un puente en n8n.
+  - Meta le factura a la cuenta de WhatsApp de cada clínica. Habría que
+    confirmar si podemos poner nuestra tarjeta ahí, que es la misma duda que
+    con Twilio.
+  - No cambia la recomendación. Se reconsidera solo si Twilio no confirma
+    que paga por la clínica.
 - **Zenvia y Blip** (Brasil): solo el fijo ya cuesta más que todo lo de
   Twilio. Tienen sentido solo si nuestra empresa factura en Brasil y
   necesita nota fiscal en reales.

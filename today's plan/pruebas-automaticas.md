@@ -1,0 +1,306 @@
+# Pruebas automáticas: que Claude pruebe el bot
+
+*Abierto 2026-10-01. Detalle de la investigación: `pruebas-automaticas-proceso.md`.*
+
+## Para qué es esto
+
+Probar a mano por WhatsApp lleva mucho tiempo. La idea es que Claude le
+escriba al bot, lea la respuesta y revise los datos solo, y que Dueño reciba
+el resultado ("✅" o "❌ falló en tal nodo por tal cosa").
+
+## Por qué se puede sin WhatsApp
+
+El bot no habla con WhatsApp: habla con **Chatwoot**. Un mensaje entra así:
+celular → Evolution → Chatwoot → n8n. La respuesta vuelve por el mismo
+camino. Si Claude escribe en una **bandeja de Chatwoot sin WhatsApp detrás**,
+n8n recibe exactamente el mismo aviso y contesta igual. La respuesta queda en
+Chatwoot y no sale a ningún celular.
+
+Lo único que no se prueba así es el tramo Chatwoot → Evolution → celular.
+Ese lo chequea Dueño con 1 mensaje real antes de cada pase a producción.
+(El 2º chip "probador" quedó fuera por ahora, decisión de Dueño del 01/10.)
+
+## Escalones
+
+### E1 — Bandeja de pruebas (sobre la instancia actual)
+
+**Lo hace Dueño en Chatwoot (~15 min):**
+1. Ajustes → Bandejas de entrada → Agregar bandeja → **API**. Nombre:
+   `Pruebas Claude`. Dejar vacía la "URL de webhook". Agregarse como agente
+   y, en Collaborators, **apagar "Enable auto assignment"**.
+2. Fijarse cómo le llegan hoy los mensajes a n8n:
+   - Si en Ajustes → **Bots** hay un bot (el de "Recepción Anterior") conectado
+     a la bandeja de WhatsApp: entrar a la bandeja nueva → pestaña **Bot** →
+     elegir ese mismo bot. Así la bandeja nueva le pega al mismo webhook.
+   - Si en Ajustes → **Integraciones → Webhooks** está la URL de n8n: no hay
+     que hacer nada, ese webhook ya recibe los mensajes de todas las bandejas.
+   - Pasarle a Claude cuál de los dos casos es.
+3. En la bandeja nueva → Configuración, copiar el **identificador de la
+   bandeja** (una cadena larga) y pasárselo a Claude, junto con la dirección
+   de Chatwoot.
+4. **Calendario de pruebas:** crear en Google Calendar un calendario
+   `Pruebas Claude` con la misma cuenta que usa n8n y pasarle a Claude su ID
+   (Configuración del calendario → "ID del calendario"). Es para el dentista
+   falso, así sus turnos no ensucian el calendario de un dentista real.
+
+**Lo hace Claude:**
+5. Guardar la configuración en `config/pruebas.local.json` (no se sube a git).
+6. Dar de alta los contactos falsos con `scripts/probar.py alta`: `paciente`
+   `<TEL_PRUEBA>01` y `dentista` `<TEL_PRUEBA>02`. **Nunca teléfonos
+   reales.** Los contactos de Chatwoot son de toda la cuenta, y los avisos
+   del bot buscan "la conversación más reciente de ese teléfono". Con un
+   número real, un aviso podría salir por WhatsApp.
+7. Cargar el dentista falso en `clientes` (`rol = 'dentista'`, el número
+   falso, el calendario de pruebas). Es un cambio aditivo.
+8. Primera prueba: `probar.py paciente "hola"`. Verificar que contesta, que la
+   ejecución aparece en n8n y que en el WhatsApp real no llegó nada.
+9. Armar `pruebas/casos.md` con los casos de `pruebas-restantes.md` y de
+   los `-pruebas.md` abiertos: mensajes a mandar, respuesta esperada y qué
+   tiene que quedar en Supabase/Calendar.
+10. Limpieza después de cada tanda: borrar turnos, eventos y filas de
+    `renegociaciones_activas` de los contactos falsos. Una fila `pendiente`
+    olvidada se queda con los mensajes, el bug de
+    `fix-enrutamiento-renegociacion.md`.
+
+### E2 — Armar DEV
+
+Seguir el checklist de `estrategia-entornos-dev-prod.md` §3.2, guiado
+(~30-40 min en Easypanel). Suma una 2ª entrada `n8n-mcp-dev` en `.mcp.json`,
+también en solo lectura.
+
+### E3 — La bandeja de pruebas apunta a DEV
+
+Que la bandeja `Pruebas Claude` le pegue al webhook de DEV:
+- con bot por bandeja: un bot nuevo `Bot pruebas` con la URL de DEV,
+  conectado solo a esa bandeja;
+- con webhook de cuenta: un filtro por bandeja en `Recepción anterior`
+  (PROD ignora `Pruebas Claude`, DEV atiende solo esa). Es un nodo If después
+  del Webhook, por `body.inbox.id`; lo arma Dueño en la UI.
+
+Desde ahí, **WhatsApp real → PROD y pruebas de Claude → DEV, al mismo
+tiempo**. Ya no hace falta el "swap" de webhook de la estrategia §4 punto 4,
+que dejaba a PROD sin atender. Actualizar esa estrategia y `AGENTS.md`.
+
+## Qué queda fuera
+
+- **Flujos programados** (cierre del día, vencer renegociaciones, recuento).
+  El MCP de n8n es de solo lectura y Claude no los puede disparar. En DEV los
+  ejecuta Dueño a mano, o más adelante se les suma un disparador por webhook
+  solo en DEV.
+- Claude sigue sin editar workflows: los cambios los hace Dueño en la UI.
+
+## Estado
+
+- [x] `scripts/probar.py` escrito y probado.
+- [x] Paso 1: bandeja `Pruebas Claude` (inbox id 3), con la asignación
+  automática **apagada**. Si queda prendida, Chatwoot asigna la conversación a
+  Dueño y el bot se calla (gate `Verificar label humano`).
+- [x] Paso 2: es **webhook de cuenta** (`/webhook/93cec9c5-…`), así que la
+  bandeja nueva le llega sola a `Recepción anterior`. En E3 hace falta el
+  filtro por `body.inbox.id`.
+- [x] Pasos 3, 5 y 6: config en `config/pruebas.local.json`; contactos
+  `paciente` (<TEL_PRUEBA>01) y `dentista` (<TEL_PRUEBA>02).
+- [x] Paso 8: `probar.py paciente "hola"` → el bot contestó en 22 s (conv. 16).
+- [x] Paso 4: calendario `Pruebas Claude` creado (el ID va en el INSERT del
+  dentista falso).
+- [x] Paso 7: dentista falso cargado (`clientes` id 36; el paciente falso
+  quedó como id 35, registrado por el bot). `probar.py dentista "hola"`: el
+  bot lo trata como dentista.
+- [x] Escritura de Claude en Supabase (02/10): instalada y probada. Rechaza
+  borrar, vaciar o cambiar tablas, crear tablas, tocar el catálogo y
+  `n8n_chat_histories`, escribir o borrar la auditoría, apagar triggers y
+  hacerse admin. El tope corta en 21 filas y deja pasar 20. Deshacer anda
+  para UPDATE, DELETE e INSERT. Lo que escribe n8n no entra en la auditoría
+  (se comprobó con el nombre del paciente falso).
+- [x] Pasos 9-10 (02/10): `pruebas/casos.md` armado y corrido una vez
+  (23 ✅ y 2 ❌), con la limpieza escrita en el mismo archivo.
+- [ ] E2, E3.
+
+## Escritura de Claude en Supabase
+
+*Decidido con Dueño el 01/10: Claude escribe en Supabase (opción B), pero
+nunca puede borrar una tabla ni hacer borrados masivos, y todo lo que cambia
+por fuera de n8n queda auditado.*
+
+### Cómo funciona
+
+- **El MCP de Supabase sigue en solo lectura.** Entra como administrador:
+  sin `--read-only` podría hacer `DROP TABLE` y no hay forma de recortarlo.
+- **Claude escribe solo con `scripts/db.py`**, que entra con un usuario de
+  base propio, `claude_pruebas`. Los límites los pone la base de datos, no
+  la buena conducta de Claude:
+  1. **No puede tocar la estructura.** No es dueño de ninguna tabla: no hay
+     `DROP`, `ALTER`, `TRUNCATE` ni `CREATE`. Puede escribir solo en `turnos`,
+     `turnos_eventos`, `clientes`, `renegociaciones_activas`,
+     `bloqueos_agenda`, `movimientos_stock`, `mensajes_historial` y
+     `resumenes_conversaciones`. El resto solo lo lee (catálogo de stock,
+     tratamientos, consultorios). `n8n_chat_histories` no lo toca: para
+     resetear la memoria de un contacto falso se abre otra conversación.
+  2. **Tope de 20 filas.** Si un `UPDATE` o `DELETE` de Claude toca más de 20
+     filas de una vez, la base lo rechaza y no cambia nada.
+  3. **Auditoría.** Cada fila que Claude cambia queda en `auditoria_claude`,
+     con su versión anterior, la nueva y el motivo. Lo que hace n8n no se
+     anota ahí. Claude puede leer la auditoría pero no puede tocarla.
+  4. **Deshacer.** `db.py deshacer <n>` vuelve una fila a como estaba usando
+     la auditoría.
+  5. **Modo producción.** Al pasar a producción se corre el SQL de abajo:
+     desde ahí Claude solo puede ver y tocar filas de los teléfonos de prueba
+     (`<TEL_PRUEBA>…`).
+
+### Instalación (Dueño, SQL Editor de Supabase)
+
+Cambiar `CAMBIAR-ESTA-CLAVE` por una contraseña larga antes de correrlo.
+
+```sql
+-- 1. Usuario de Claude
+create role claude_pruebas login password 'CAMBIAR-ESTA-CLAVE'
+  nosuperuser nocreatedb nocreaterole nobypassrls noinherit;
+grant usage on schema public to claude_pruebas;
+
+-- 2. Lectura de todo; escritura solo en la lista cerrada
+grant select on all tables in schema public to claude_pruebas;
+grant insert, update, delete on
+  turnos, turnos_eventos, clientes, renegociaciones_activas, bloqueos_agenda,
+  movimientos_stock, mensajes_historial, resumenes_conversaciones
+  to claude_pruebas;
+grant usage on all sequences in schema public to claude_pruebas;
+
+-- 3. RLS: n8n entra como administrador y no lo ve; claude_pruebas necesita
+--    una política por tabla. Hoy abiertas (todo es de prueba).
+do $$
+declare t text;
+begin
+  foreach t in array array['turnos','turnos_eventos','clientes',
+    'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
+    'mensajes_historial','resumenes_conversaciones'] loop
+    execute format('create policy claude_escribe on public.%I for all
+      to claude_pruebas using (true) with check (true)', t);
+  end loop;
+  foreach t in array array['tratamientos','consultorios','proveedores',
+    'insumos','recetas_consumo','listas_compra','listas_compra_items',
+    'ritmo_tratamientos'] loop
+    execute format('create policy claude_lee on public.%I for select
+      to claude_pruebas using (true)', t);
+  end loop;
+end $$;
+
+-- 4. Auditoría
+create table public.auditoria_claude (
+  id bigint generated always as identity primary key,
+  cuando timestamptz not null default now(),
+  tabla text not null,
+  operacion text not null,
+  fila_antes jsonb,
+  fila_despues jsonb,
+  motivo text
+);
+alter table public.auditoria_claude enable row level security;
+create policy claude_lee on public.auditoria_claude for select
+  to claude_pruebas using (true);
+grant select on public.auditoria_claude to claude_pruebas;
+
+create function public.auditar_claude() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if session_user <> 'claude_pruebas' then
+    return null;
+  end if;
+  insert into auditoria_claude (tabla, operacion, fila_antes, fila_despues, motivo)
+  values (TG_TABLE_NAME, TG_OP,
+    case when TG_OP <> 'INSERT' then to_jsonb(OLD) end,
+    case when TG_OP <> 'DELETE' then to_jsonb(NEW) end,
+    nullif(current_setting('app.motivo', true), ''));
+  return null;
+end $$;
+
+-- 5. Tope de 20 filas por sentencia
+create function public.tope_claude() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if session_user <> 'claude_pruebas' then
+    return null;
+  end if;
+  select count(*) into n from filas;
+  if n > 20 then
+    raise exception 'Claude no puede cambiar % filas de % de una vez (tope 20)',
+      n, TG_TABLE_NAME;
+  end if;
+  return null;
+end $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['turnos','turnos_eventos','clientes',
+    'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
+    'mensajes_historial','resumenes_conversaciones'] loop
+    execute format('create trigger auditar_claude after insert or update or delete
+      on public.%I for each row execute function public.auditar_claude()', t);
+    execute format('create trigger tope_claude_update after update on public.%I
+      referencing old table as filas for each statement
+      execute function public.tope_claude()', t);
+    execute format('create trigger tope_claude_delete after delete on public.%I
+      referencing old table as filas for each statement
+      execute function public.tope_claude()', t);
+  end loop;
+end $$;
+```
+
+Notas:
+- Los triggers miran `session_user`, no `current_user`. Así también se
+  auditan los cambios que Claude provoca de rebote (ej. el evento que el
+  trigger del historial escribe en `turnos_eventos` cuando Claude toca un
+  turno).
+- Para n8n los triggers salen enseguida (`session_user` es el administrador):
+  no cambia nada de cómo anda el bot.
+
+### Modo producción (correr el día del pase)
+
+```sql
+create function public.claude_es_prueba(p_cliente bigint) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from clientes
+                 where id = p_cliente and numero like '<TEL_PRUEBA>%')
+$$;
+
+alter policy claude_escribe on clientes
+  using (numero like '<TEL_PRUEBA>%') with check (numero like '<TEL_PRUEBA>%');
+alter policy claude_escribe on turnos
+  using (claude_es_prueba(cliente_id) or claude_es_prueba(dentista_id))
+  with check (claude_es_prueba(cliente_id) or claude_es_prueba(dentista_id));
+alter policy claude_escribe on turnos_eventos
+  using (exists (select 1 from turnos t where t.id = turno_id
+                 and (claude_es_prueba(t.cliente_id) or claude_es_prueba(t.dentista_id))))
+  with check (true);
+alter policy claude_escribe on renegociaciones_activas
+  using (claude_es_prueba(cliente_id)) with check (claude_es_prueba(cliente_id));
+alter policy claude_escribe on bloqueos_agenda
+  using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
+alter policy claude_escribe on movimientos_stock
+  using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
+alter policy claude_escribe on mensajes_historial
+  using (telefono like '<TEL_PRUEBA>%') with check (telefono like '<TEL_PRUEBA>%');
+alter policy claude_escribe on resumenes_conversaciones
+  using (telefono like '<TEL_PRUEBA>%') with check (telefono like '<TEL_PRUEBA>%');
+```
+
+### Desinstalar (si algún día hace falta)
+
+```sql
+do $$
+declare t text;
+begin
+  foreach t in array array['turnos','turnos_eventos','clientes',
+    'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
+    'mensajes_historial','resumenes_conversaciones'] loop
+    execute format('drop trigger if exists auditar_claude on public.%I', t);
+    execute format('drop trigger if exists tope_claude_update on public.%I', t);
+    execute format('drop trigger if exists tope_claude_delete on public.%I', t);
+  end loop;
+end $$;
+drop owned by claude_pruebas;  -- saca permisos y políticas del rol
+drop role claude_pruebas;
+drop function if exists public.auditar_claude, public.tope_claude, public.claude_es_prueba;
+-- auditoria_claude se deja: es el registro de lo que hizo Claude.
+```

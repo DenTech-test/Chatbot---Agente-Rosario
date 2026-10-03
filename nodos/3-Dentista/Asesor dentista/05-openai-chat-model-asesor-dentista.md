@@ -18,7 +18,7 @@
   generación de texto conectado.
 
 - **Credenciales**:
-  - `OpenAi account` (OpenAI API, id `zo6bVOy7danTBQuk`).
+  - `OpenAI Agente rosario` (OpenAI API, id `nZcUK9PRsR8ZtkKf`).
 
 - **Entradas**: N/A (no recibe datos por `main`; se conecta al `AI Agent` vía `ai_languageModel`).
 
@@ -28,7 +28,10 @@
     en lenguaje libre + lógica ramificada de la cascada "no atiendo ese
     día").
   - `builtInTools`: ninguna habilitada.
-  - `options.reasoningEffort`: `"low"`.
+  - `options.reasoningEffort`: `"low"` (confirmado por Dueño el 29/09,
+    `today's plan/modelo-por-agente.md`, decisión 7).
+  - `options.promptCacheKey`: `asesor` (texto fijo por agente para aprovechar
+    mejor el caché de OpenAI).
 
 - **Expresiones clave**: N/A.
 
@@ -44,12 +47,14 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - **`reasoningEffort` real (`low`) no coincide con `today's plan/modelo-por-agente.md`**,
-    que registra `high` como aplicado y "verificado por MCP" el 2026-09-06
-    para este mismo nodo. Hoy (24/09) el valor real es `low`. No hay ningún
-    plan en el repo que documente ese cambio de `high` a `low` — ver
-    "Discrepancias" y "A confirmar con Dueño" en
-    `project status/node-list-sistema.md`.
+  - **`reasoningEffort` en `low` es a propósito**: el 24/09 no coincidía con
+    lo que registraba `today's plan/modelo-por-agente.md` (`high`); Dueño lo
+    confirmó el 29/09 (decisión 7 de ese plan). Queda para revisar con el
+    banco del Asesor `low` contra `high` (mismo plan, sección
+    `## Banco del Asesor: low contra high`).
+  - El Asesor ya no recibe los mensajes de stock: los separa antes el
+    `Clasificador` (nota 20), que usa su propio modelo (`OpenAI Chat Model1`,
+    nota 21).
 
 - **Historial de cambios**:
   - 2026-08-09/10: nodo creado como parte del paso 6.2 de "Asesor dentista",
@@ -66,3 +71,5 @@
     del agente"): ambos usan la **misma** credencial `OpenAi account` (id
     `zo6bVOy7danTBQuk`). El dato anterior era incorrecto.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); sin cambios.
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 0 y escalón 1): credencial cambiada de `OpenAi account` (`zo6bVOy7danTBQuk`) a `OpenAI Agente rosario`; agregado `promptCacheKey: asesor`. Dueño confirmó que `low` es el valor buscado (decisión 7 de `modelo-por-agente.md`).
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z).

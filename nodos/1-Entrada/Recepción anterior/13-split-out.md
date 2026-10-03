@@ -17,7 +17,7 @@
 
 - **Entradas**:
   - Un item con el campo `message` (array de strings JSON).
-  - Viene de: `Borrar buffer`.
+  - Viene de: `Recuperar mensajes` (que copia el `message` de `Borrar buffer`).
 
 - **Parámetros técnicos**:
   - Field to split out: `message`.
@@ -32,7 +32,7 @@
   - Va a: `Parsear mensaje`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Borrar buffer`.
+  - Nodo(s) anterior(es): `Recuperar mensajes`.
   - Nodo(s) siguiente(s): `Parsear mensaje`.
 
 - **Manejo de errores (configuración)**: N/A.
@@ -43,3 +43,4 @@
 - **Historial de cambios**:
   - 2026-07-15: Nota creada a partir del flow.json exportado (con el ID de un workflow anterior, "Agente rosario").
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-17T16:28:05.740Z); corregido el ID en n8n; movida a `nodos/1-Entrada/Recepción anterior/`.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T17:47:46.865Z); la entrada ya no viene de `Borrar buffer` sino de `Recuperar mensajes` (escalón 2). El campo `message` llega igual.

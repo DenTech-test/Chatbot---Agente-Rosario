@@ -32,11 +32,11 @@
 
 - **Salidas**:
   - Confirmación de la operación delete.
-  - Va a: `Split Out`.
+  - Va a: `Incrementar tope`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Verificar debounce` (rama `Seguir`).
-  - Nodo(s) siguiente(s): `Split Out`.
+  - Nodo(s) siguiente(s): `Incrementar tope`.
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -53,3 +53,4 @@
 - **Operación**: `delete`.
 - **TTL**: N/A.
 - **Propósito del buffer/debounce**: cerrar el ciclo de debounce, dejando la key lista para el próximo lote de mensajes de esta conversación.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T17:47:46.865Z); la salida ya no va a `Split Out` sino a `Incrementar tope` (tope de 40 respuestas por hora, escalón 2 de `today's plan/reduccion-tokens-openai.md`). `Recuperar mensajes` vuelve a leer el `message` de este nodo por nombre.

@@ -17,7 +17,7 @@ grupo, solo desde el Cerebro.
 | Agendar turno | `mzjO31ZGj9opz0d4` | Por nodo | Confirma un turno nuevo, con deduplicación de reintentos | `nodos/2-Paciente/Agendar turno/`, `index/2-Paciente/Agendar turno.md` |
 | Reagendar turno | `ffX2QZ5G98mx0J4U` | Por nodo | Mueve un turno existente a un nuevo horario | `nodos/2-Paciente/Reagendar turno/`, `index/2-Paciente/Reagendar turno.md` |
 | Cancelar turno | `PG4C3sSwatVgIMjx` | Por nodo | Cancela un turno existente | `nodos/2-Paciente/Cancelar turno/`, `index/2-Paciente/Cancelar turno.md` |
-| Consultar mis turnos | `SuvpnwCy2yUryDpF` | Simple (`workflow.md`) | Lista los próximos turnos confirmados del paciente | `nodos/2-Paciente/Consultar mis turnos/workflow.md` |
+| Consultar mis turnos | `SuvpnwCy2yUryDpF` | Simple (`workflow.md`) | Lista los próximos turnos confirmados del paciente, con `dia_semana` (o `sin_turnos` si no hay) | `nodos/2-Paciente/Consultar mis turnos/workflow.md` |
 | Guardar nombre completo | `2aHYnB21hGXWIoKQ` | Simple (`workflow.md`) | Actualiza el nombre completo/corto del cliente | `nodos/2-Paciente/Guardar nombre completo/workflow.md` |
 
 ## Cómo se llaman entre sí y con otros grupos

@@ -107,8 +107,8 @@ y se discute con Dueño aparte.
 | Tamaño | Criterio | Cómo cambia el ciclo |
 |---|---|---|
 | **S** | 1 nodo, sin cambiar conexiones ni prompt | Plan de 5 líneas, en el plan del tema o en el handoff. Construye Claude. Validar sin revisor aparte, salvo que toque más de un parámetro. Probar: 1 caso + la regresión del agente afectado |
-| **M** | Varios nodos de 1-2 workflows, o un cambio de prompt | Ciclo completo. Construye Codex mientras dure el piloto (decisión 7 del plan) |
-| **L** | Feature nueva, 3 o más workflows, o cambios en la base | Ciclo completo. Además, Codex revisa el plan antes de que Dueño lo apruebe |
+| **M** | Varios nodos de 1-2 workflows, o un cambio de prompt | Ciclo completo. Codex revisa el plan y construye (piloto cerrado el 2026-10-03, decisión 7 del plan) |
+| **L** | Feature nueva, 3 o más workflows, o cambios en la base | Ciclo completo. Codex revisa el plan antes de que Dueño lo apruebe y construye |
 
 Si hay duda, se elige el tamaño más grande.
 
@@ -121,20 +121,22 @@ Si hay duda, se elige el tamaño más grande.
 
 | Etapa | Quién | Herramientas | Entrega · pasa cuando |
 |---|---|---|---|
-| **1. Planificar** | Claude Opus, con Dueño | `REFERENCES.md` (una vez por tarea); skills `n8n-workflow-patterns`, `n8n-agents`, `n8n-subworkflows`, `n8n-error-handling`; `supabase` y `supabase-postgres-best-practices` si toca la base; Context7; MCP de n8n para leer; `council` solo si hay trade-off; en L, Codex revisa el plan (`codex:rescue`, solo lectura); OpenRouter solo para bancos de modelos del bot | Plan con encabezado de estado, encargo y casos de prueba · pasa con el OK de Dueño |
+| **1. Planificar** | Claude Opus, con Dueño | `REFERENCES.md` (una vez por tarea); skills `n8n-workflow-patterns`, `n8n-agents`, `n8n-subworkflows`, `n8n-error-handling`; `supabase` y `supabase-postgres-best-practices` si toca la base; Context7; MCP de n8n para leer; `council` solo si hay trade-off; en M y L, Codex revisa el plan (solo lectura); OpenRouter solo para bancos de modelos del bot | Plan con encabezado de estado, encargo y casos de prueba · pasa con el OK de Dueño |
 | **2. Construir** | Codex en M y L; Claude en S | MCP propio de n8n (`n8n-nativo`, sobre el borrador; Codex no publica); skills `n8n-node-configuration`, `n8n-expression-syntax`, `n8n-code-javascript`, `n8n-mcp-tools-expert`; prompts con `scripts/armar-prompt.py`. **Antes**, Claude guarda el respaldo en `respaldos-n8n/` y re-lista `updatedAt` | Workflow cambiado + lista de "decisiones fuera del encargo" |
-| **3. Validar** (sin ejecutar) | `n8n_validate_workflow` + skill `n8n-validation-expert`. Después, un revisor que no construyó (subagente Sonnet 5.5, solo lectura) compara contra el encargo nodo por nodo y conexión por conexión, y contra `auditoria nocturna/patrones.md`. Claude Opus clasifica cada diferencia | `patrones.md` | "Coincide" o lista de diferencias · máximo 2 vueltas al constructor; a la tercera, Claude lo revisa en persona |
+| **3. Validar** (sin ejecutar) | `n8n_validate_workflow` + skill `n8n-validation-expert`. Después, un revisor que no construyó (si construyó Codex, subagente Sonnet 5.5; si construyó Claude, Codex; siempre solo lectura) compara contra el encargo nodo por nodo y conexión por conexión, y contra `auditoria nocturna/patrones.md`. Claude Opus clasifica cada diferencia | `patrones.md` | "Coincide" o lista de diferencias · máximo 2 vueltas al constructor; a la tercera, Claude lo revisa en persona |
 | **4. Probar** (ejecutando) | Claude | `n8n_test_workflow` (piezas), `scripts/probar.py` (conversación), `scripts/db.py` y Supabase en lectura (qué quedó guardado), `pruebas/casos.md` (casos del plan + regresión del agente tocado). Dueño: solo audios y 1 mensaje real por WhatsApp al cerrar | Casos corridos, con hora de inicio anotada |
-| **5. Monitorear** | Subagente Sonnet 5.5 en segundo plano | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); Supabase en lectura | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
+| **5. Monitorear** | Codex en segundo plano (si no está disponible, subagente Sonnet 5.5) | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); lo que quedó en la base lo verifica Claude | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
 | **6. Corregir** | Claude Opus | Pasos de "Diagnóstico", más abajo | "Ronda N" dentro del mismo plan · tope de 3 rondas por la misma falla; a la tercera vuelve a 1, porque es un problema de diseño |
-| **7. Cerrar y aprender** | Documentación: subagente Sonnet 5.5. Lecciones: Claude Opus | Pasos de "Cierre", más abajo | Plan archivado y cada falla convertida en patrón o caso |
+| **7. Cerrar y aprender** | Documentación: Codex (Claude revisa el diff). Lecciones: Claude Opus | Pasos de "Cierre", más abajo | Plan archivado y cada falla convertida en patrón o caso |
 
 **Por qué estos responsables** (resumen; el detalle está en la decisión 6 del
 plan):
 - **Opus** planifica, diagnostica y juzga, porque ahí un error sale más caro.
-- **Codex** construye: gasta la cuota de ChatGPT y obliga a que el encargo
-  esté completo.
-- **Sonnet** lee lo largo: ejecuciones, workflows y documentación.
+- **Codex** revisa planes, construye, monitorea y documenta: reparte el gasto
+  con la cuota de ChatGPT y obliga a que el encargo esté completo. Modelo
+  `gpt-6.1-sol`; el esfuerzo por etapa está en `encargos.md` de la skill.
+- **Sonnet** valida lo que construye Codex y lee lo largo en el diagnóstico.
+  Reemplaza a Codex si no está disponible.
 - **Quien construye nunca valida su propio trabajo.**
 
 **Monitoreo de producción** (desde el alta de la clínica real). Procedimiento
@@ -200,8 +202,9 @@ Cada problema que encuentra entra a la etapa 6 como un bug más.
   versión publicada no cambia (probado 02/10). Claude lo prueba con
   `execute_workflow` en modo `manual` y lo publica con `publish_workflow`
   solo con el OK de Dueño. Codex no publica ni ejecuta.
-- **Lanzar a Codex:** `codex exec --skip-git-repo-check "<encargo>" < /dev/null`.
-  Sin el `< /dev/null` se queda esperando entrada y nunca arranca.
+- **Lanzar a Codex:** la línea completa (modelo, esfuerzo y sandbox por etapa)
+  está en `encargos.md` de la skill, "Cómo se lanza a Codex". Sin el
+  `< /dev/null` se queda esperando entrada y nunca arranca.
 - **Prompts:** se arman con `scripts/armar-prompt.py`, se reemplaza el
   `systemMessage` en el borrador y se actualiza la copia en `prompt de agentes/`.
 
@@ -228,7 +231,7 @@ Cada problema que encuentra entra a la etapa 6 como un bug más.
    - como **patrón** en `auditoria nocturna/patrones.md`, si se ve leyendo el
      workflow;
    - como **caso** en `pruebas/casos.md`, si solo se ve ejecutando.
-2. **Documentar** (subagente Sonnet):
+2. **Documentar** (Codex; Claude revisa el `git diff` y corre `check_datos.py`):
    - notas de nodo en `nodos/<grupo>/<workflow>/`, con la plantilla de
      `guías de escritura/1. nodes/`. Los nodos borrados pasan a `_eliminados/`
      con `git mv`; un workflow nuevo va en el grupo que corresponda;
@@ -478,3 +481,4 @@ para ver el mapa completo de proyectos conectados.
 - 2026-09-28: sección "Ahorro de contexto". "Cómo documentar bien un workflow" y el procedimiento de "Archivar un flujo" salieron a `guías de escritura/` (se leen solo cuando tocan); acá queda un puntero.
 - 2026-10-02 (tarde): la escritura en n8n pasa a `n8n-nativo` (borrador → prueba `manual` → publicar con OK); `n8n-mcp` queda de solo lectura/validación/prueba.
 - 2026-10-02: Claude escribe en n8n por el MCP ("Escribir en n8n"). "Ciclo de trabajo" (7 etapas, tamaños S/M/L, quién hace qué) reemplaza los flujos de feature nueva y de debugging. Plan: `today's plan/ciclo-de-trabajo.md`.
+- 2026-10-03: piloto de Codex cerrado (decisión 7, 3 trabajos sin diferencias): Codex sigue construyendo M/L y además revisa planes M, valida lo que construye Claude, monitorea y documenta; Sonnet valida lo de Codex. Modelo de Codex `gpt-6.1-sol` (`gpt-5.5` sale el 14/10), esfuerzo y sandbox por etapa en `.claude/skills/ciclo/encargos.md`.

@@ -3,8 +3,9 @@
 ## Qué hace este grupo
 
 El control de stock de insumos del consultorio. El dentista le escribe al
-"Asesor dentista", que deriva las consultas y avisos de insumos y de asistencia
-al agente "Stock"; ese agente consulta y ajusta el stock, cierra turnos
+"Asesor dentista", que pasa las consultas y avisos de insumos y de asistencia
+al agente "Stock" (desde el 2026-09-29, un clasificador los separa antes de
+que hable el Asesor); ese agente consulta y ajusta el stock, cierra turnos
 (descuenta por receta), registra recuentos y da de alta insumos con 6 tools
 propias. Después de cada cambio se refresca la planilla espejo de Google
 Sheets (la "pantalla" de stock). Además hay 6 crons que corren solos (hoy
@@ -68,3 +69,4 @@ de stock".
   Call 'Stock'`, del grupo `3-Dentista`), leídas de las notas, los
   `workflow.md` y los index; los 4 crons del L10c se leyeron contra n8n. Los 6
   crons siguen apagados (`active: false`) hasta el paso 46.
+- 2026-10-01: Stock revisado contra n8n (prompt v11, credencial nueva, `promptCacheKey`); "Asesor dentista" llama a Stock desde dos nodos (`Call 'Stock'2` y `Call 'Stock'`).

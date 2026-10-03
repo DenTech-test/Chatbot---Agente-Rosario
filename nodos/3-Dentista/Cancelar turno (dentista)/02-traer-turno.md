@@ -46,29 +46,28 @@
   `cliente_id`, `tratamiento_id`, `fecha`, `hora_inicio`, `google_event_id`,
   `google_calendar_id`, `nombre_dentista`, `telefono_paciente`,
   `nombre_paciente`. Si no hay match (turno inexistente, no `confirmado`, o
-  de otro dentista), devuelve 0 filas.
+  de otro dentista), la query devuelve 0 filas pero el nodo emite igual **un
+  ítem vacío** (`alwaysOutputData: true`).
 
 - **Salidas**:
-  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente }` (0 o 1 fila). Va a: `If`.
+  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente }`, o un ítem vacío `{}` si no matchea. Va a: `If`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `When Executed by Another Workflow`.
   - Nodo(s) siguiente(s): `If`.
 
-- **Manejo de errores (configuración)**: sin `alwaysOutputData` — con 0 filas
-  (turno inexistente/no autorizado), el nodo no emite ítem y el flujo se
-  corta acá, sin llegar a `If`. Ver "Notas / gotchas".
+- **Manejo de errores (configuración)**: `alwaysOutputData: true` — con 0
+  filas (turno inexistente/no autorizado) emite un ítem vacío y el `If`
+  siguiente lo manda a `Edit Fields`. `onError`: por defecto.
 
 - **Notas / gotchas**:
-  - **Sub-workflow sin respuesta con 0 filas**: como no tiene
-    `alwaysOutputData`, si el `turno_id` no matchea (no existe, ya no está
-    `confirmado`, o es de otro dentista), el nodo no emite ningún ítem y el
-    sub-workflow se corta ahí mismo — el `If` siguiente nunca corre, y el
-    llamador ("Asesor dentista") recibe "The workflow did not return a
-    response" en vez de un mensaje claro de "turno no encontrado". Mismo
-    patrón que el tema 1 de `today's plan/hallazgos-documentacion.md`
-    (documentado ahí para "Cancelar turno"/"Reagendar turno" de pacientes;
-    este workflow "(dentista)" tiene el mismo problema, sin corregir).
+  - **Turno que ya no está vigente**: con `alwaysOutputData: true`, un
+    `turno_id` que no matchea (no existe, ya no está `confirmado`, o es de
+    otro dentista) ya no corta el sub-workflow sin respuesta: llega al `If`,
+    va a `Edit Fields` y el llamador ("Asesor dentista") recibe
+    `motivo: "turno_no_encontrado"`. Antes (hasta el 2026-10-02) recibía "The
+    workflow did not return a response" (tema 1 de
+    `today's plan/hallazgos-documentacion.md`).
   - Query ampliada respecto a la nota vieja (que solo traía `dentista_id`,
     `google_event_id`, `google_calendar_id`): ahora también trae `id`,
     `cliente_id`, `tratamiento_id`, `fecha`, `hora_inicio`,
@@ -85,3 +84,4 @@
     2026-09-16T22:57:50.479Z); renumerada de 16 a 02; reescrita con la query
     real (la nota vieja documentaba una versión anterior, más chica, del
     `SELECT`) y el gotcha de sub-workflow sin respuesta.
+  - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo (antes: sin respuesta con 0 filas). Revisada contra n8n (updatedAt 2026-10-02T23:55:58.523Z); query sin cambios.

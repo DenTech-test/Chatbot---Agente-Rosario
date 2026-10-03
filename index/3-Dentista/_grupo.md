@@ -46,7 +46,8 @@ de paciente.
 | Asesor dentista → `Call 'Buscar paciente por nombre'` | Buscar paciente por nombre (`Tg36zktXWXiLjkjT`) | Resolver `cliente_id` por nombre |
 | Asesor dentista → `Call 'Agendar turno (dentista)'` | Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`) | Agendar un turno nuevo |
 | Asesor dentista → `Call 'Consultar turnos afectados por bloqueo'` | Consultar turnos afectados por bloqueo (`PNAjDFEmBDfemoZP`) | Preview de a quién afecta un bloqueo |
-| Asesor dentista → `Call 'Stock'` | Stock (`p3z8kXAtFMURi26C`, grupo `7-Stock`) | Derivar consultas/avisos de insumos y asistencia |
+| Asesor dentista → `Call 'Stock'2` | Stock (`p3z8kXAtFMURi26C`, grupo `7-Stock`) | Camino directo: el `Clasificador` dijo stock |
+| Asesor dentista → `Call 'Stock'` | Stock (`p3z8kXAtFMURi26C`, grupo `7-Stock`) | Camino de respaldo: el `AI Agent` contestó `DERIVAR_STOCK` |
 | Bloquear horario → `Call 'Detectar turnos afectados'` | Detectar turnos afectados (`QQNHlE4sFH5Lt74l`, grupo `5-Renegociación`) | Arrancar la cascada de renegociación de los turnos afectados |
 | Agendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Crear el evento del turno agendado en Google Calendar |
 | Cancelar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado en Google Calendar |
@@ -61,3 +62,4 @@ de paciente.
   (dentista)" (documentación completa, `Por nodo`) y sus 3 llamadas a
   `Sincronizar turno con Calendar` (`6-Calendar`).
 - 2026-09-28 (L11): revisados contra n8n Asesor dentista, Consultar agenda propia, Consultar bloqueos propios y Reagendar turno (dentista); las llamadas entre workflows no cambiaron.
+- 2026-10-01: Asesor dentista revisado contra n8n (escalón 4: clasificador antes del agente, 31 nodos); suma la llamada `Call 'Stock'2` a Stock.

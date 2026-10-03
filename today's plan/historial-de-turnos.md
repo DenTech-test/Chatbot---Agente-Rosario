@@ -265,6 +265,10 @@ origen vacío. No se pierde el evento, solo el "quién".
    borrados: `turnos_eventos` arranca vacía. No se pudo probar como el rol
    `n8n_app` (`permission denied to set role`), así que el permiso real de n8n
    lo confirma el paso 3.
+   **Reemplazado el 2026-10-03:** el permiso a `PUBLIC` se volvió a sacar
+   (aviso de seguridad de Supabase) y se les dio `EXECUTE` explícito a
+   `n8n_app` y `claude_pruebas`; probado 5/5. Ver
+   `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`.
 3. 🟡 **Confirmado en la práctica que n8n escribe bien con el trigger**
    (revisado 2026-09-22): las pruebas de los pasos 34b, 35 y 36 del plan de
    stock pasaron por `Registrar cierre de día`, que escribe en `turnos` con la

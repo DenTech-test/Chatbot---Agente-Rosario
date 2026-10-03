@@ -65,7 +65,7 @@ son pasos de instalación, pero sin ellas el manual no se puede seguir.
 
 | # | Pieza | Para qué | Cuándo tiene que estar |
 |---|---|---|---|
-| 0.1 | `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes | Antes del simulacro (semana 3) |
+| 0.1 | `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes. **Requisito (03/10):** las funciones de trigger (`auditar_claude`, `tope_claude`, `registrar_evento_turno`) van sin `EXECUTE` para `anon`, `authenticated` ni `PUBLIC`, y con `EXECUTE` explícito para el rol de n8n y el de pruebas (SQL en `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`, cambio 1). Sumar los índices del tema 32 de `hallazgos-documentacion.md` | Antes del simulacro (semana 3) |
 | 0.2 | `config/credenciales-plantilla.json`: las credenciales de n8n con **los mismos IDs** que usan los workflows y los valores como marcadores | Que los workflows importados encuentren sus credenciales sin reapuntar nodos | Antes del simulacro |
 | 0.3 | `scripts/exportar_workflows.py` (o el comando de la CLI de n8n documentado acá): exporta de DEV todos los workflows, conservando los IDs | Tener el paquete de workflows para importar en cada instancia | Antes del simulacro |
 | 0.4 | Prueba de Chatwoot por bandeja: un mensaje a cada bandeja y comprobar que llega a la cuenta correcta | Puerta antes de la clínica 2 | Antes de la clínica 2 |
@@ -113,8 +113,20 @@ decisión 1.
 ### 1.2 VPS + Easypanel
 - [ ] **Qué**: contratar el VPS e instalar Easypanel.
 - **Dónde**: Hostinger.
-- **Valores**: KVM 4 (16 GB), o KVM 8 si la medición de RAM lo pide
+- **Valores**: **KVM 4 (16 GB)**, confirmado con la medición de RAM
   (`pase-a-produccion.md`, decisión 6). Imagen con Easypanel.
+- **Medición (2026-10-03, capturas de Easypanel del servidor actual, en
+  reposo)**: n8n 782 MB; Chatwoot 420 + sidekiq 582 + su Postgres 90 + su
+  Redis 8 (≈1,1 GB); Evolution API 173 + su Postgres 61 + su Redis 5 (se
+  retira con el integrador oficial, decisión 2; mientras tanto Dueño lo usa
+  para probar WhatsApp). Total ≈2,1 GB; CPU de todos por debajo del 1 %.
+  Supabase no corre acá: va en la nube, un proyecto por clínica (en el
+  servidor actual ya se trabó cuando se intentó). Cuenta para el KVM 4:
+  ~2 GB sistema + Easypanel, ~1,5 GB Chatwoot (crece con las clínicas),
+  ~2 GB de margen, y 1,5 GB por n8n de clínica (tope de 2.4) más ~0,1 GB de
+  su base (DEV cuenta como uno más) → entran ~5 clínicas más DEV, contando
+  cada n8n en su tope. Pasar a KVM 8 al llegar a 5 clínicas, o antes si la
+  memoria usada pasa del 80 % de forma sostenida.
 - **Además**:
   - solo los puertos 80 y 443 abiertos, más el de Easypanel restringido;
   - snapshots automáticos de Hostinger activados;
@@ -266,9 +278,13 @@ Antes de empezar, la clínica ya entregó el **kit**
     - `GENERIC_TIMEZONE` y `TZ`: la zona de la clínica (ej.
       `America/Argentina/Buenos_Aires`, `America/Sao_Paulo`).
     - `NODE_FUNCTION_ALLOW_BUILTIN=crypto`.
-    - `EXECUTIONS_DATA_PRUNE=true` y `EXECUTIONS_DATA_MAX_AGE` ⚠ (definir
-      los días).
-  - **Límite de memoria** del contenedor: ⚠ (se fija con la medición de RAM).
+    - `EXECUTIONS_DATA_PRUNE=true` y `EXECUTIONS_DATA_MAX_AGE=384` (va en
+      **horas**: 384 = 16 días; decidido por Dueño el 2026-10-03, con margen
+      sobre las ~2 semanas en que una clínica suele avisar de un problema).
+  - **Límite de memoria** del contenedor: **1,5 GB** (medición del
+    2026-10-03 en 1.2: el n8n actual usa ~0,8 GB en reposo; el tope deja
+    lugar a los picos de los agentes y evita que una clínica trabada tire a
+    las demás). Si un n8n se reinicia por falta de memoria, subirlo a 2 GB.
   - **Dominio**: `<clinica>.n8n.<DOMINIO>`.
 - **Además**: crear el usuario dueño con 2FA. Sin MCP de escritura.
 - **Verificar**:

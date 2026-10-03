@@ -22,7 +22,9 @@
 
 - **Credenciales**: N/A directamente (las tiene el sub-workflow invocado).
 
-- **Entradas**: ítem que llega por la rama `true` de `If: ¿deriva a stock?`
+- **Entradas**: ítem que llega por la rama `false` de `If: ¿Ya pasó por stock?`
+  (o sea, el `AI Agent` contestó `DERIVAR_STOCK` y el mensaje no había
+  pasado por Stock)
   (la salida del `AI Agent`, con `output: 'DERIVAR_STOCK'`) — pero los
   inputs que manda no salen de ahí, sino del trigger original (ver
   "Parámetros técnicos").
@@ -53,11 +55,13 @@
 - **Salidas**: `{ output: <texto de Stock> }` — mismo shape que devuelve el
   `AI Agent` de "Asesor dentista", así "Cerebro del agente" no tiene que
   distinguir si la respuesta vino de "Asesor dentista" o de "Stock" vía
-  derivación.
+  derivación. Va a `If: ¿Stock lo devuelve?1`, que la deja salir por
+  `No Operation, do nothing1` o la cambia por el mensaje fijo si es
+  `DERIVAR_ASESOR`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `If: ¿deriva a stock?` (rama `true`).
-  - Nodo(s) siguiente(s): `None` (nodo final de esta rama).
+  - Nodo(s) anterior(es): `If: ¿Ya pasó por stock?` (rama `false`).
+  - Nodo(s) siguiente(s): `If: ¿Stock lo devuelve?1` (main, índice 0).
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -81,6 +85,8 @@
     2026-09-23T15:05:14.818Z).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-28T20:27:48.537Z); mapeo de los 4 inputs sin cambios; "Sub-workflow invocado" ahora apunta a la documentación de Stock (`nodos/7-Stock/Stock/`, `index/7-Stock/Stock.md`) en vez de "diferida al L10".
   - 2026-09-28: corrección post-auditoría (L11b): la línea de revisión contra n8n estaba al final de "Sub-workflow invocado"; movida acá.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-10-01T17:45:56.401Z); desde el escalón 4 ya no es el nodo final: lo precede `If: ¿Ya pasó por stock?` y lo sigue `If: ¿Stock lo devuelve?1`. Es el camino de respaldo (el clasificador dijo agenda y el Asesor derivó); el camino principal a Stock es `Call 'Stock'2` (nota 23). Mapeo de los 4 inputs sin cambios.
+
 
 ## Sub-workflow invocado
 

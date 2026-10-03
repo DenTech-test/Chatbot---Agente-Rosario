@@ -17,7 +17,9 @@
 
 ## Temas, por urgencia
 
-### 1. 🔴 Cancelar y Reagendar (paciente y dentista) contestan "error del sistema" si el turno no existe
+### 1. ✅ (03/10) ~~🔴 Cancelar y Reagendar (paciente y dentista) contestan "error del sistema" si el turno no existe~~
+
+- **✅ Arreglado el 2026-10-03** (piloto del escalón 7 del ciclo): `alwaysOutputData` en `Traer turno` de los 4 workflows, `motivo: "turno_no_encontrado"` en la rama falsa, Cerebro v33 y Asesor v25. Plan `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`. Casos A9, A10, B9 y B10 de `pruebas/casos.md`.
 
 - **Qué pasa**: si el paciente pide cancelar o reagendar un turno que no existe,
   que no es suyo o que ya no está confirmado, la consulta `Traer turno` devuelve
@@ -44,6 +46,16 @@
   respuesta explícita (`{ ok: false, motivo: "turno_no_encontrado" }`), y el
   prompt del Cerebro aclara qué decir con ese motivo. Probar con un turno
   inexistente y con uno de otro paciente.
+- **Reproducido (2026-10-02, 22:04 UTC, piloto del escalón 7 de `ciclo-de-trabajo.md`)**:
+  con un turno vigente del paciente de prueba, el bot pidió confirmación para
+  cancelar; antes del "sí" el turno se pasó a `cancelado` por `db.py`. Ejecución
+  **10349** de "Cancelar turno": `Traer turno` devolvió 0 filas y el workflow
+  terminó ahí (el `If` y su rama `Edit Fields` "ya no está disponible" nunca
+  corrieron). El bot contestó "No pude cancelar el turno por un problema del
+  sistema". Se reproduce con cualquier turno que cambie de estado entre que el
+  bot lo lista y que el paciente confirma. Ojo: la rama falsa ya existe; falta
+  que le lleguen datos. Limpieza hecha (turno 121 cancelado por el bot,
+  ejecución 10357 con `sync_exitosa: true`, y borrado).
 - **Evidencia**: auditoría del 2026-09-24; las notas 02/03 de los dos workflows
   describen hoy este comportamiento mal y se corrigen en el lote L5b.
 
@@ -108,7 +120,11 @@
   confirmó que sigue sin aplicar, igual que "Consultar mis turnos" sin el día de
   la semana (`today's plan/fix-fechas-dia-semana.md`, paso 3).
 
-### 7. 🟢 Prompts desfasados entre el repo y n8n
+### 7. ✅ (03/10) ~~🟢 Prompts desfasados entre el repo y n8n~~
+
+> **Cerrado 2026-10-03:** v30 subida como v34 (con el horario de los ejemplos
+> corregido y el nodo `Calcular día de la semana` en `Consultar mis turnos`).
+> Repo y n8n coinciden. Plan: `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`.
 
 - Cerebro: `prompt de agentes/cerebro/prompt-cerebro.md` (v31) tiene un
   pipeline "9. Consultar mis turnos" que el `systemMessage` de n8n no tiene.
@@ -116,6 +132,14 @@
   o sacar el pipeline 9 del repo.
 - Asesor: repo v23, n8n v22. Es a propósito: la v23 se pega con el paso 47 de
   stock (`today's plan/control-de-stock.md`, decisión 36).
+
+- **Agregado 2026-10-02 (plan `turno-inexistente.md`)**: el Cerebro sigue
+  desfasado. En n8n está v29 + v31 + v32 + v33; la copia del repo además
+  tiene la v30 (pipeline 9 "Consultar mis turnos" y el encuadre de cierre en
+  Tono), que nunca se subió. Y al armar el repo con `armar-prompt.py`, en
+  "Ejemplos de estilo" el `{{HORARIO}}` sale duplicado ("los jueves de martes,
+  miércoles y jueves de 8:30…", líneas ~745-747): corregir el texto antes de
+  subir la v30. Asesor: coincide con el repo (v25).
 
 ### 8. Preguntas sueltas para responder de una sentada
 
@@ -286,6 +310,181 @@ el paso 46 de stock. Antes de prenderlos:
   antes de cambiar nada.
 - **Se hace** junto con el tema 20 (mismo nodo).
 
+## Agregado 2026-10-02: primera corrida de `pruebas/casos.md`
+
+Salieron de la línea de base del escalón 5 del ciclo de trabajo, corrida
+por la bandeja de pruebas. En la tabla de corridas de `pruebas/casos.md` se
+nombran como R1 a R7. Nada aplicado.
+
+### 23. (R4) 🟠 `Bloquear horario` sin turnos afectados → el bot dice "no se pudo"
+
+- Caso B6: el bloqueo se guardó (fila 51) con su evento de Calendar, pero el
+  Asesor le contestó al dentista "No se pudo registrar el bloqueo…".
+- **Causa (verificada, ejec. 10224):** el último nodo,
+  `Call 'Detectar turnos afectados'`, devuelve 0 ítems cuando no hay turnos
+  en el rango, y la tool queda sin respuesta. Es el patrón de "sub-workflow
+  sin respuesta", que ya pasó 4 veces. Cuando hay un turno afectado (caso D1),
+  devuelve algo y anda.
+- **Arreglo:** el estándar de ese patrón. Una respuesta explícita al final
+  (`alwaysOutputData` + Code con el ítem de éxito), que no dependa de lo que
+  devuelva la cascada. Tamaño S.
+
+### 24. (R3) 🟠 "hoy usé 2 anestesias" lo toma como cierre del día
+
+- Caso C3: Stock contestó "No queda ningún turno pendiente por marcar hoy" y
+  no registró el consumo. Con "quiero descontar 2 anestesias del stock" anduvo.
+- La frase es la del caso real que originó el paso 34d. El prompt Stock v11
+  parece mandar todo "hoy usé…" al cierre de día. Revisar las reglas de
+  ruteo del prompt (cierre contra ajuste) antes de tocar nada. Cambio de
+  prompt, tamaño M.
+
+### 25. (R1) 🟡 El Cerebro pide el nombre completo aunque ya lo tiene
+
+- Caso A1: primer mensaje de Juan ("hola / quería hacer una consulta"). El
+  Cerebro recibió `tieneNombreCompleto: true` (ejec. 10128) y aun así
+  preguntó "¿Me pasás tu nombre completo…?".
+- Contradice el caso de `pruebas-restantes.md`: "si ya lo contestó, no
+  vuelve a preguntarlo". Mirar la regla del prompt que dispara la pregunta en
+  el primer mensaje.
+
+### 26. (R2) 🟡 `Recepción anterior`: dos mensajes seguidos → una ejecución en error
+
+- Caso A1 (2 mensajes a 2 s): la ejecución 10127 pasó `Verificar debounce`,
+  encontró el buffer ya vaciado (`Split Out` → `message: null`) y se cayó en
+  `Parsear mensaje` ("Cannot read properties of null (reading 'file_type')").
+  La otra ejecución contestó bien, así que el paciente no lo ve. Pero cada
+  ráfaga de mensajes deja un error y dispara `Notificación de error`.
+- **Arreglo:** una guarda al principio de `Parsear mensaje` (o un filtro
+  antes) que descarte los ítems con `message` nulo. No tocar el `LPUSH` del
+  buffer (memoria del proyecto: rompe el debounce).
+
+### 27. (R6) 🟡 Credencial de Google Sheets desconectada
+
+- `Sincronizar pantalla de stock`, ejec. 10270: "The credential 'Google Sheets
+  account - Agente {{CIUDAD}}' needs to be reconnected". El ajuste de stock se
+  registró igual (el enganche está en *On Error → Continue*), pero la
+  planilla no se actualiza.
+- **Dueño:** reconectar la credencial en n8n. Es la misma familia de OAuth
+  en modo Testing que la de Calendar (`futuras mejoras/google-oauth-produccion.md`).
+
+### 28. (R7) 🟢 Asesor: doble confirmación y mensajes desordenados
+
+- Caso D1: el bloqueo pidió confirmación dos veces. En la primera respuesta,
+  los 3 mensajes partidos llegaron al revés (la pregunta primero, la
+  introducción al final).
+- Mirar el envío partido del Asesor (¿manda en paralelo, sin esperar entre un
+  mensaje y otro?) antes de suponer que es el prompt.
+
+### 29. (R5) 🟢 Aviso al paciente con la fecha cruda — ✅ 2026-10-03
+
+> **Arreglado el 03/10** en los 3 avisos del dentista y en los 2 "Responder
+> turno ya pasado" (que además daban error con `.slice()` sobre un `Date`);
+> de paso, `onError` en la cadena de aviso. 12/12 pruebas. Plan archivado:
+> `Archivo/asesor dentista/planes/2026-10-03-fecha-en-avisos.md`.
+
+- Caso B2: "Dentista Prueba te agendó un turno para el 2026-10-07 a las
+  11:00hs". Tendría que decir "el miércoles 7 de octubre a las 11:00".
+  Formatear la fecha en el nodo que arma el aviso.
+- **Agregado 2026-10-03 (monitoreo del tema 1, ejec. 10484):** en `Cancelar
+  turno (dentista)` (`dOYqA4iAM1OVenKT`), el nodo `Preparar mensaje de
+  cancelación` manda "tu turno del Tue Oct 06 2026 00:00:00 GMT+0000
+  (Coordinated Universal Time) a las 11:00:00hs" (usa `$('Traer turno').item.json.fecha`
+  y `hora_inicio` crudos). Revisar también `Preparar mensaje de reagendado` en
+  `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`) y el aviso de B2 (agendar
+  del dentista). Arreglo: formatear fecha ("martes 6 de octubre") y hora
+  ("11:00") en esos nodos. Tamaño S/M según cuántos nodos sean. Ojo zona
+  horaria: la fecha viene como medianoche UTC; formatear sin convertir de zona.
+
+## Agregado 2026-10-03: revisión del servidor (capturas de Easypanel + MCP)
+
+Revisados: registros de n8n (captura), ejecuciones en error de n8n (las 21
+que hay; todas son de pruebas o de los temas 26 y 27, ya anotados) y los
+avisos de Supabase. No vistos: registros de Chatwoot, sidekiq, Evolution y
+Redis, ni el disco del servidor.
+
+### 30. 🟠 Algo sigue llamando al webhook del flujo viejo de recepción
+
+> **03/10:** Dueño encontró la dirección y la borró. Confirmado que el flujo
+> vivo (`Recepción anterior`) usa otra (`…/webhook/93cec9c5-…`). Falta mirar
+> que el registro de n8n ya no muestre "unknown webhook". Después de borrarla
+> el registro seguía mostrando el mensaje (el registro no tiene hora: puede ser
+> viejo). Próximo paso: mandar un mensaje de prueba y ver si aparecen líneas
+> nuevas; si aparecen, buscar la dirección en Chatwoot → Bots (Agent Bot), en
+> la configuración del inbox (canal API, "URL del webhook") y en el webhook de
+> la instancia de Evolution.
+>
+> **Retomar aquí (03/10, noche):**
+> - Chatwoot → Bots tiene 2: **DenTech** → `https://<N8N_CLOUD_VIEJO>/webhook/65ba78f4-…`
+>   (otro n8n, el de la nube de la prueba inicial: **no** genera el registro de
+>   nuestro n8n) y **Recepción anterior Bot** → `…<EASYPANEL_HOST>/webhook/93cec9c5-…`
+>   (el vivo, no tocar). DenTech se recomienda borrar igual: si está asignado a
+>   una bandeja, manda mensajes de pacientes a un servicio externo que no
+>   usamos. Antes, confirmar en Bandejas → la bandeja → Bot que el elegido es
+>   "Recepción anterior Bot".
+> - Lo que llama a **nuestro** n8n con la dirección vieja sigue sin aparecer.
+>   Prueba para ubicarlo: (1) Dueño anota la última línea del registro de n8n;
+>   (2) Claude manda un mensaje solo por Chatwoot (`probar.py`) → ¿líneas
+>   nuevas? = Chatwoot; (3) Dueño manda un WhatsApp desde el celular (Evolution
+>   + Chatwoot) → líneas nuevas solo acá = webhook de la instancia de
+>   Evolution; (4) sin líneas nuevas en ninguno = eran viejas, cerrado.
+
+- El registro de n8n repite sin parar "Received request for unknown webhook
+  … `<WEBHOOK_PATH_2>` is not registered". Ese webhook es
+  el de `Recepción de mensajes` (`kkESFCiI0YLgirxD`), **archivado el 06/09**.
+  Quien lo llama tiene configuradas todavía las dos direcciones (la vieja y la
+  de `Recepción anterior`), así que cada mensaje se manda dos veces y una
+  falla. Sospechoso principal: los webhooks de Chatwoot (sidekiq lleva 27 GB
+  de tráfico de salida); si no, el webhook de Evolution.
+- **Dueño:** en Chatwoot → Configuración → Integraciones → Webhooks, borrar
+  la dirección que termina en `65ba78f4-…`. Si no está ahí, buscarla en la
+  configuración de webhook de Evolution. Verificar: el registro de n8n deja
+  de mostrar el mensaje.
+- Para el manual: al dar de alta una clínica, Chatwoot tiene que tener **un
+  solo** webhook, el de su n8n.
+
+### 31. 🟠 Tres funciones de la base se pueden llamar desde afuera sin login — ✅ 2026-10-03
+
+- Aviso de seguridad de Supabase: `auditar_claude()`, `tope_claude()` y
+  `registrar_evento_turno()` son `SECURITY DEFINER` y los roles `anon` y
+  `authenticated` las pueden ejecutar por `/rest/v1/rpc/…`. Hoy el riesgo es
+  bajo (la clave `anon` no está publicada en ningún lado y
+  `registrar_evento_turno` es de trigger), pero con el panel web la clave
+  pasa a estar en el navegador.
+- **Arreglo (S, SQL):** `REVOKE EXECUTE ON FUNCTION … FROM anon,
+  authenticated, public;` para las tres. Entra también en el esquema base de
+  `manual-instalacion.md`, Parte 0.
+- Menor, mismo aviso: la extensión `unaccent` está en el esquema `public`.
+- ✅ **Arreglado el 03/10:** `EXECUTE` revocado a `anon`, `authenticated` y
+  `PUBLIC`, y dado explícito a `n8n_app` y `claude_pruebas` (las tres son
+  funciones de trigger). Avisos de Supabase apagados, 5/5 pruebas. Plan
+  archivado: `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`.
+  Queda abierto lo menor de `unaccent`.
+
+### 32. 🟢 Índices faltantes en claves foráneas (para el esquema base)
+
+- Supabase marca 17 claves foráneas sin índice (`turnos.cliente_id`,
+  `turnos.dentista_id`, `turnos.tratamiento_id`, `clientes.consultorio_id`,
+  tablas de stock y renegociaciones…). Con el volumen de hoy no se nota;
+  agregarlos en el esquema base de `manual-instalacion.md`, Parte 0, así cada
+  clínica nueva arranca con ellos.
+
+### 33. 🟢 `If: ¿turno existe?` de `Reagendar turno (dentista)` con chequeo de tipo estricto — ✅ 2026-10-03
+
+> **Arreglado el 03/10 (tamaño S, construyó Claude):** `looseTypeValidation:
+> true` en el nodo; validado, publicado con OK de Dueño y probado por la
+> bandeja (agendar → reagendar → cancelar como dentista; `Reagendar turno
+> (dentista)` 10756 en `success`, pasa por la rama true con `dentista_id:
+> "36"`). Base limpia. Respaldo previo:
+> `respaldos-n8n/lY33QUWMDnhzyZMX-2026-10-03-0036.json`. Patrón 28 en
+> `auditoria nocturna/patrones.md`.
+
+- Ejec. 10551/10552 (prueba manual del 03/10, 02:31 UTC): "Wrong type: '36'
+  is a number but was expecting a string". El nodo compara `dentista_id`
+  como texto con validación estricta. Las ejecuciones reales (10528, 10579)
+  pasaron, así que hoy llega como texto, pero si `Traer turno` alguna vez lo
+  devuelve como número, se cae. **Arreglo (S):** activar "Convert types where
+  required" (`looseTypeValidation`) o comparar `String($json.dentista_id)`.
+
 ## Próximos pasos
 
 0. Tema 20 (corto, antes del primer turno real): devolverle el cruce por
@@ -303,5 +502,9 @@ el paso 46 de stock. Antes de prenderlos:
    consultorio; el 16 y el 17 en una pasada corta de modo profesor; el 18 se
    reparte en sus planes (historial de turnos, paso 42 y paso 46 de stock); el
    19 es condición para activar los crons en el paso 46.
+5c. Temas 23 a 29 (primera corrida de `pruebas/casos.md`): el 27 lo hace
+   Dueño (reconectar la credencial). El 23 y el 26 son tamaño S. El 24 y el 25
+   son cambios de prompt (M). El 28 y el 29 son menores. Al cerrar cada uno, se
+   vuelve a correr su caso en `pruebas/casos.md`.
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).

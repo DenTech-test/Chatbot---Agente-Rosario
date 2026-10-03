@@ -240,6 +240,11 @@ administrador en todas.
 - Evolution no se instala.
 - Se revisa al llegar a ~10 clínicas, o si el CPU queda arriba de 70% de forma
   sostenida. En ese momento, Chatwoot pasa a su propio VPS.
+- **Medido el 2026-10-03** (capturas de Easypanel, detalle en
+  `manual-instalacion.md`, `### 1.2 VPS + Easypanel`): el KVM 4 alcanza para
+  ~5 clínicas más DEV, con cada n8n limitado a 1,5 GB. Al llegar a 5 se pasa
+  a KVM 8 (32 GB), donde entran las ~10; la señal "10 instancias no entran en
+  la RAM" de la decisión 1 no se dispara.
 - n8n Community (gratis) sigue alcanzando. **A confirmar leyendo la licencia**
   (Sustainable Use License): usar n8n como motor interno de un producto está
   permitido; revender n8n, no.
