@@ -1,0 +1,378 @@
+# Manual de instalación (servidor + alta de clínica)
+
+> **Qué es**: el paso a paso para levantar el sistema sin tener que pensarlo.
+> La **parte 1** monta el servidor del producto: se hace una vez, o para
+> reconstruirlo si se pierde. La **parte 2** da de alta una clínica y se repite
+> con cada una.
+>
+> **Modelo** (decisión 1 de `pase-a-produccion.md`, 2026-10-03):
+> - un VPS para todas las clínicas;
+> - **un n8n y un proyecto de Supabase por clínica**;
+> - Chatwoot y Redis compartidos, con una cuenta y una base separadas por
+>   clínica.
+>
+> **Datos reales**: nunca en este archivo. Acá van marcadores (`<...>`); los
+> valores viven en `config/datos-clinica.local.md` (parte 2) y en el gestor
+> de contraseñas (claves).
+>
+> **Estado**: borrador del 2026-10-03, todavía sin usar. Se valida dando de
+> alta la clínica actual (semana 3 de `pase-a-produccion.md`). Cada paso que
+> haya que improvisar se corrige acá mismo. Los pasos con ⚠ tienen algo a
+> confirmar la primera vez.
+
+## Cómo usar este manual
+
+- Cada paso tiene **Qué**, **Dónde**, **Valores** y **Verificar**. No se pasa
+  al siguiente sin que "Verificar" dé bien.
+- Al terminar un paso, marcar la casilla en la copia de trabajo de esa
+  instalación. La copia vive en `config/` (fuera de git) como
+  `instalacion-<clinica>-<AAAA-MM-DD>.md`, copiando la parte que toque.
+- Si algo no coincide con lo que dice el manual, se frena y se corrige el
+  manual antes de seguir.
+
+## Mapa: qué se conecta con qué
+
+```
+Paciente / dentista (WhatsApp)
+        │
+        ▼
+Integrador (Twilio / 360dialog) ── un número por clínica
+        │
+        ▼
+Chatwoot (compartido) ── una cuenta + una bandeja por clínica
+        │  webhook firmado (una URL por cuenta)
+        ▼
+n8n de la clínica X (contenedor propio) ──► Redis (base N.º X)
+        │        │          │          │
+        ▼        ▼          ▼          ▼
+ Supabase de X  OpenAI   Google (cuenta    Telegram
+ (proyecto      (tope    de servicio:      (avisos de
+  propio)       de gasto) calendarios y     error)
+                          planilla de X)
+```
+
+**Compartido entre todas las clínicas**: VPS, Easypanel, Chatwoot, Redis,
+el Postgres interno de los n8n, la organización de Supabase, Google
+Workspace, el integrador de WhatsApp, OpenAI y Telegram. Son los puntos donde
+una falla alcanza a todas: se vigilan en "Mantenimiento".
+
+---
+
+## Parte 0 — Lo que tiene que existir antes de la primera instalación
+
+Son piezas que se construyen **una vez**, como trabajo normal del ciclo. No
+son pasos de instalación, pero sin ellas el manual no se puede seguir.
+
+| # | Pieza | Para qué | Cuándo tiene que estar |
+|---|---|---|---|
+| 0.1 | `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes | Antes del simulacro (semana 3) |
+| 0.2 | `config/credenciales-plantilla.json`: las credenciales de n8n con **los mismos IDs** que usan los workflows y los valores como marcadores | Que los workflows importados encuentren sus credenciales sin reapuntar nodos | Antes del simulacro |
+| 0.3 | `scripts/exportar_workflows.py` (o el comando de la CLI de n8n documentado acá): exporta de DEV todos los workflows, conservando los IDs | Tener el paquete de workflows para importar en cada instancia | Antes del simulacro |
+| 0.4 | Prueba de Chatwoot por bandeja: un mensaje a cada bandeja y comprobar que llega a la cuenta correcta | Puerta antes de la clínica 2 | Antes de la clínica 2 |
+| 0.5 | Script de publicación de DEV a todas las instancias, con canario y número de versión | Puerta antes de la clínica 3 | Antes de la clínica 3 |
+| 0.6 | Respuesta escrita de license@n8n.io | Puerta antes de la clínica 2 | Antes de la clínica 2 |
+
+---
+
+## Parte 1 — Montar el servidor (una vez)
+
+### 1.1 Dominio y DNS
+- [ ] **Qué**: comprar el dominio del producto y crear los subdominios.
+- **Dónde**: el registrador del dominio.
+- **Valores**:
+  - `chat.<DOMINIO>` → Chatwoot;
+  - `<clinica>.n8n.<DOMINIO>` → el n8n de cada clínica (se agregan en la
+    parte 2);
+  - `dev.n8n.<DOMINIO>` → DEV;
+  - `panel.<DOMINIO>` → Easypanel.
+
+  Todos son registros A hacia la IP del VPS.
+- **Verificar**: `nslookup chat.<DOMINIO>` devuelve la IP del VPS.
+
+### 1.2 VPS + Easypanel
+- [ ] **Qué**: contratar el VPS e instalar Easypanel.
+- **Dónde**: Hostinger.
+- **Valores**: KVM 4 (16 GB), o KVM 8 si la medición de RAM lo pide
+  (`pase-a-produccion.md`, decisión 6). Imagen con Easypanel.
+- **Además**:
+  - solo los puertos 80 y 443 abiertos, más el de Easypanel restringido;
+  - snapshots automáticos de Hostinger activados;
+  - contraseña fuerte y 2FA en Hostinger y en Easypanel.
+- **Verificar**:
+  - `https://panel.<DOMINIO>` abre con candado;
+  - un escaneo de puertos desde afuera solo muestra el 80 y el 443.
+
+### 1.3 Postgres interno de los n8n
+- [ ] **Qué**: un servicio Postgres en Easypanel donde cada n8n guarda sus
+  workflows, credenciales y ejecuciones (no los turnos, que van en Supabase).
+- **Dónde**: Easypanel → servicio Postgres.
+- **Valores**: una base y un usuario por instancia (`n8n_<clinica>`). Se
+  crean en la parte 2.
+- **Verificar**: el servicio está "running" y acepta conexiones desde la red
+  interna.
+
+### 1.4 Redis
+- [ ] **Qué**: el servicio Redis compartido (buffer de mensajes).
+- **Dónde**: Easypanel → servicio Redis, con contraseña.
+- **Valores**: cada clínica usa su propia base numerada (0, 1, 2…). La
+  numeración se anota en la ficha de cada clínica. **Nunca** dos clínicas en
+  la misma base.
+- **Verificar**: `redis-cli -a <pass> -n 1 PING` responde `PONG`.
+
+### 1.5 Chatwoot
+- [ ] **Qué**: instalar Chatwoot (web + sidekiq + su base + su Redis).
+- **Dónde**: Easypanel → plantilla de Chatwoot.
+- **Valores**:
+  - `ENABLE_ACCOUNT_SIGNUP=false`;
+  - dominio `chat.<DOMINIO>`;
+  - una versión que firme los webhooks (`pase-a-produccion.md`, decisión 8).
+- **Además**: crear el superadministrador (Dueño) con 2FA.
+- **Verificar**:
+  - entrar con 2FA;
+  - intentar registrarse desde afuera da error.
+
+### 1.6 Google Workspace + cuenta de servicio
+- [ ] **Qué**: Workspace del producto, una unidad compartida y una cuenta de
+  servicio con su llave JSON.
+- **Dónde**: admin.google.com y console.cloud.google.com.
+- **Valores**: APIs de Calendar, Sheets y Drive habilitadas. La llave JSON se
+  guarda en el gestor de contraseñas, **nunca** en el repo.
+- **Verificar**: con la llave, una llamada de prueba lista los calendarios
+  sin error ⚠ (se define el método la primera vez).
+
+### 1.7 Organización de Supabase
+- [ ] **Qué**: la organización del producto en plan Pro.
+- **Dónde**: supabase.com.
+- **Valores**:
+  - plan Pro;
+  - 2FA para los miembros;
+  - región por defecto São Paulo (`sa-east-1`).
+
+  Los proyectos de cada clínica se crean en la parte 2.
+- **Verificar**: la organización aparece como Pro en la facturación.
+
+### 1.8 Integrador de WhatsApp
+- [ ] **Qué**: la cuenta del producto en el integrador, el Meta Business del
+  producto y el número de prueba.
+- **Dónde**: `today's plan/integrador-whatsapp.md`, `## Próximos pasos`.
+- **Verificar**: un mensaje al número de prueba llega a una bandeja de
+  prueba de Chatwoot.
+
+### 1.9 OpenAI
+- [ ] **Qué**: la organización con un **proyecto por clínica**, que se crea en
+  la parte 2. Así cada clínica tiene su clave, su consumo visible y su tope.
+- **Valores**: tope de gasto mensual por proyecto, con alerta.
+- **Verificar**: la página de límites muestra el tope.
+
+### 1.10 Telegram
+- [ ] **Qué**: el bot de avisos de error y el chat de Dueño
+  (`<TELEGRAM_CHAT_ID>`).
+- **Verificar**: un mensaje de prueba con el token llega al chat.
+
+### 1.11 Monitor externo
+- [ ] **Qué**: UptimeRobot o similar, contra Chatwoot y contra el
+  `/healthz` de cada n8n (se agrega uno por clínica en la parte 2).
+- **Verificar**: apagar un servicio de prueba dispara el aviso.
+
+### 1.12 Backups del servidor
+- [ ] **Qué**:
+  - base de Chatwoot: un dump diario fuera del VPS;
+  - Postgres interno de los n8n: un dump diario fuera del VPS;
+  - workflows: un export diario a git, desde DEV;
+  - claves de cifrado de n8n: en el gestor de contraseñas (una por
+    instancia).
+- **Verificar**: restaurar el dump de Chatwoot en una base de prueba funciona.
+
+### 1.13 DEV
+- [ ] **Qué**: el n8n de DEV, con un proyecto Supabase de prueba (free) y una
+  bandeja de prueba en Chatwoot apuntando a DEV. Se arma igual que una
+  clínica (parte 2), con datos ficticios.
+- **Además**: es la **única** instancia con escritura por MCP
+  (`n8n-nativo`). Las de producción quedan de solo lectura.
+- **Verificar**: `python scripts/probar.py paciente "hola"` contra DEV
+  responde.
+
+---
+
+## Parte 2 — Alta de una clínica (se repite con cada una)
+
+Antes de empezar, la clínica ya entregó el **kit**
+(`pase-a-produccion.md`, "Entregables al ~15/10", punto 4):
+- la línea nueva;
+- la llamada de Meta hecha;
+- los emails de los dentistas;
+- horarios, tratamientos, insumos y obra social;
+- el contrato de datos firmado.
+
+### 2.1 Ficha de la clínica
+- [ ] **Qué**: copiar `config/datos-clinica.example.md` a la ficha de esta
+  clínica y completarla, incluida la sección "Instancia" (nombre corto,
+  número de base de Redis, subdominio, zona horaria, idioma).
+- **Verificar**: no queda ningún valor vacío en la ficha.
+
+### 2.2 Proyecto Supabase de la clínica
+- [ ] **Qué**: un proyecto nuevo con el esquema base.
+- **Dónde**: supabase.com → la organización → New project (São Paulo).
+- **Pasos**:
+  1. Crear el proyecto y guardar la contraseña de la base en el gestor.
+  2. SQL Editor → correr `config/esquema-base.sql` (pieza 0.1).
+  3. Crear el rol `n8n_app` con su contraseña.
+  4. Instalar `claude_pruebas` y el "modo producción"
+     (`today's plan/pruebas-automaticas.md`, "Instalación" y "Modo
+     producción").
+  5. Restringir el acceso a la IP del VPS.
+  6. Correr los "advisors" de seguridad.
+- **Verificar**:
+  - `list_tables` muestra las mismas tablas que DEV;
+  - los advisors no muestran errores;
+  - RLS está activo en todas las tablas.
+
+### 2.3 Base y usuario en el Postgres interno
+- [ ] **Qué**: crear la base `n8n_<clinica>` y su usuario en el Postgres de
+  1.3.
+- **Verificar**: conectarse con ese usuario solo ve su base.
+
+### 2.4 Contenedor n8n de la clínica
+- [ ] **Qué**: un servicio App nuevo en Easypanel.
+- **Valores**:
+  - **Imagen**: la misma versión fija que DEV (nunca `latest`).
+  - **Variables de entorno**:
+    - `N8N_ENCRYPTION_KEY`: nueva, al azar; guardarla en el gestor **antes**
+      de arrancar.
+    - `DB_TYPE=postgresdb` y `DB_POSTGRESDB_*`: los datos de 2.3.
+    - `N8N_HOST`, `WEBHOOK_URL`, `N8N_PROTOCOL=https`: el subdominio
+      `<clinica>.n8n.<DOMINIO>`.
+    - `GENERIC_TIMEZONE` y `TZ`: la zona de la clínica (ej.
+      `America/Argentina/Buenos_Aires`, `America/Sao_Paulo`).
+    - `NODE_FUNCTION_ALLOW_BUILTIN=crypto`.
+    - `EXECUTIONS_DATA_PRUNE=true` y `EXECUTIONS_DATA_MAX_AGE` ⚠ (definir
+      los días).
+  - **Límite de memoria** del contenedor: ⚠ (se fija con la medición de RAM).
+  - **Dominio**: `<clinica>.n8n.<DOMINIO>`.
+- **Además**: crear el usuario dueño con 2FA. Sin MCP de escritura.
+- **Verificar**:
+  - el subdominio abre n8n con candado;
+  - Settings muestra la zona horaria correcta.
+
+### 2.5 Credenciales
+- [ ] **Qué**: cargar las credenciales con los **mismos IDs** que esperan los
+  workflows.
+- **Cómo**:
+  1. Partir de `config/credenciales-plantilla.json` (pieza 0.2) y completar
+     los valores de esta clínica:
+     - Postgres → el Supabase de 2.2 con `n8n_app`;
+     - Redis → la base numerada de la ficha;
+     - OpenAI → la clave del proyecto de esta clínica;
+     - Chatwoot → los tokens de su cuenta (2.8);
+     - Google → la cuenta de servicio;
+     - Telegram.
+  2. Importar con la CLI de n8n desde la terminal del contenedor ⚠
+     (`n8n import:credentials --input=<archivo>`).
+  3. **Borrar** el archivo con valores reales del contenedor y de la
+     notebook.
+- **Verificar**: en n8n → Credentials, cada credencial pasa su "Test".
+
+### 2.6 Workflows
+- [ ] **Qué**: importar el paquete de workflows de DEV (pieza 0.3),
+  conservando los IDs.
+- **Cómo**: CLI de n8n, `n8n import:workflow --separate --input=<carpeta>` ⚠.
+- **Verificar**:
+  - `n8n_list_workflows` contra esta instancia muestra los mismos IDs que DEV;
+  - ningún nodo pide credencial ("credential not found").
+
+### 2.7 Prompts
+- [ ] **Qué**: armar los prompts con los datos de esta clínica y pegarlos.
+- **Cómo**: `python scripts/armar-prompt.py "<prompt>.md"` con la ficha de
+  esta clínica. Pegar el resultado en el `systemMessage` de cada agente.
+  Idioma: si la clínica es de Brasil, el interruptor de
+  `today's plan/idioma-portugues-switch.md`.
+- **Verificar**: ningún prompt de esta instancia contiene `{{`.
+
+### 2.8 Chatwoot: cuenta, bandeja y bot
+- [ ] **Qué**:
+  - la cuenta de la clínica;
+  - su bandeja de WhatsApp (conectada al número del integrador);
+  - el Agent Bot apuntando a **su** n8n;
+  - el webhook con secreto;
+  - los dentistas como agentes de **esa** cuenta.
+- **Valores**: URL del webhook =
+  `https://<clinica>.n8n.<DOMINIO>/webhook/<WEBHOOK_PATH>`.
+- **Verificar**:
+  - la prueba de Chatwoot por bandeja (pieza 0.4) da 100 %: cada mensaje cae
+    en la cuenta correcta y en ninguna otra;
+  - un dentista de esta clínica no ve ninguna otra cuenta.
+
+### 2.9 Número y plantillas
+- [ ] **Qué**:
+  - conectar el número de la clínica al integrador (llamada de 15 minutos);
+  - nombre visible aprobado;
+  - plantillas aprobadas por Meta.
+- **Dónde**: `integrador-whatsapp.md`.
+- **Verificar**: Meta muestra el nombre y las plantillas como aprobados.
+
+### 2.10 Google: calendarios y planilla
+- [ ] **Qué**:
+  - con la cuenta de servicio, crear un calendario por dentista (o el
+    compartido) y la planilla de stock en la unidad compartida;
+  - compartirlos con los emails de los dentistas.
+- **Valores**: los IDs van a la ficha (`<GCAL_ID_n>`, `<SHEET_ID_STOCK>`) y a
+  la base (2.11).
+- **Verificar**: un turno de prueba aparece en el calendario correcto.
+
+### 2.11 Datos de la clínica en la base
+- [ ] **Qué**: cargar con `db.py` o con el SQL Editor:
+  - `consultorios`;
+  - dentistas (teléfono, calendario);
+  - horarios;
+  - tratamientos;
+  - insumos y stock inicial.
+- **Verificar**: "¿qué horarios hay el lunes?" por `probar.py` responde con
+  los horarios reales.
+
+### 2.12 Activar y probar
+- [ ] **Qué**:
+  1. Publicar los workflows.
+  2. Prender los crons.
+  3. Sumar el `/healthz` al monitor (1.11).
+  4. Fijar el `errorWorkflow`.
+- **Pruebas**:
+  - `pruebas/casos.md` completo contra esta instancia;
+  - 1 mensaje real por WhatsApp;
+  - un error forzado en un cron hace llegar el aviso a Telegram.
+- **Limpieza**: borrar con `db.py` los turnos y conversaciones de prueba.
+- **Verificar**: casos en ✅ y el aviso de error llegó.
+
+### 2.13 Entrega
+- [ ] **Qué**: unos días de prueba con los dentistas (app de Chatwoot
+  instalada, derivación probada) antes de avisarles a los pacientes.
+- **Verificar**: cada dentista contestó una derivación de prueba desde la
+  app.
+
+---
+
+## Mantenimiento (cada vez que cambia algo)
+
+- **Todo cambio nace en DEV.** Nunca se edita una instancia de producción
+  directo, ni siquiera "por urgencia".
+- **Publicar** (desde la clínica 3, con la pieza 0.5): canario en una
+  instancia, esperar 24 h y después el resto. Cada instancia guarda su número
+  de versión; una consulta diaria avisa si alguna quedó atrás.
+- **Cambios en la base**: por script en todos los proyectos, con registro por
+  proyecto; si uno falla, se frena.
+- **Actualizar n8n**: la misma versión en todas, primero en DEV y en el
+  canario.
+- **Vigilar las piezas compartidas**: pagos (Supabase, OpenAI, integrador,
+  Hostinger), RAM del VPS y estado de la cuenta del integrador.
+
+## Señales para volver atrás
+
+Si pasa alguna de las señales de la decisión 1 de `pase-a-produccion.md`, se
+frena el alta de clínicas nuevas y se replanifica con la decisión 9 ("A
+endurecida"):
+- la licencia dice que no;
+- publicar a todas lleva más de medio día;
+- aparece una copia desfasada;
+- no entra en la RAM.
+
+## Historial de cambios
+- 2026-10-03: borrador inicial, todavía sin usar.

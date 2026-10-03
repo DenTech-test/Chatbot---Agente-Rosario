@@ -54,3 +54,17 @@
 | `<GCAL_ID_3>` | ``  | calendario de un dentista |
 | `<GCAL_ID_4>` | ``  | calendario compartido de Dentista A y B |
 | `<SHEET_ID_STOCK>` | `` | planilla espejo de stock (Google Sheets) |
+
+## Instancia (una por clínica; `today's plan/manual-instalacion.md`, parte 2)
+
+| Dato | Valor real | Dónde se usa |
+|---|---|---|
+| Nombre corto de la clínica (sin espacios) | `` | nombre del contenedor, de la base interna y del subdominio |
+| Subdominio de su n8n | `` | `N8N_HOST`, `WEBHOOK_URL`, webhook de Chatwoot, monitor |
+| Proyecto Supabase (ref) | `` | credencial Postgres, MCP |
+| Base de Redis (número) | `` | credencial Redis; nunca repetido entre clínicas |
+| Cuenta de Chatwoot (id) | `` | bandeja, Agent Bot, tokens |
+| Proyecto de OpenAI | `` | clave y tope de gasto de la clínica |
+| Zona horaria | `` | `GENERIC_TIMEZONE`, `TZ` |
+| Idioma | `` | prompts (interruptor ES/PT) |
+| Dónde están las claves | `` | nombre de la entrada en el gestor de contraseñas (nunca la clave) |

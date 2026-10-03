@@ -49,23 +49,81 @@ Lo que definió Dueño el 2026-09-25:
 
 ## Decisiones (con el porqué)
 
-### 1. Un solo sistema compartido para todas las clínicas, no una copia por clínica
-Hay un solo n8n, una sola base y un solo Chatwoot para todas las clínicas.
-Cada dato lleva `consultorio_id`. "Levantar producción para una clínica
-nueva" **no** es montar otro servidor. Es un **alta**:
-- cargar la clínica en la base;
-- crear su cuenta de Chatwoot;
-- conectar su número y sus calendarios.
+### 1. Un servidor, una instancia por clínica ("C con puertas")
 
-Calculamos ~1 día de trabajo nuestro por clínica, más la espera de lo que
-tiene que aprobar Meta (nombre y plantillas). Esos trámites los hacemos
-nosotros con el integrador, no la clínica (decisión 2).
+> **Corregida el 2026-10-03 (Dueño, después de pasarlo por el consejo).**
+> Antes decía "un solo sistema compartido": 1 n8n, 1 base y 1 Chatwoot, con
+> `consultorio_id` en cada dato. Se cambió por el riesgo de mezclar datos de
+> salud entre clínicas.
 
-**Por qué**: los cambios en n8n los hace Dueño a mano en la UI. Con 5 copias,
-cada arreglo se haría 5 veces y alguna copia quedaría atrasada. El modelo de
-datos ya va por este camino: existe `consultorios` y el stock usa
-`consultorio_id`. El costo: hay que hacer que todo el sistema sepa "de qué
-clínica es este mensaje" (decisión 9).
+Todas las clínicas viven en **un mismo VPS**, pero cada una tiene lo suyo:
+- **su propio n8n**: un contenedor más en Easypanel, con su zona horaria, su
+  idioma y su clave de cifrado;
+- **su propio proyecto de Supabase**, dentro de la organización Pro del
+  producto.
+
+Hay dos piezas compartidas, separadas por dentro:
+- **Chatwoot**: una cuenta y una bandeja por clínica, con el webhook a su n8n;
+- **Redis**: una base numerada por clínica.
+
+Dar de alta una clínica es levantar su instancia siguiendo
+`today's plan/manual-instalacion.md`, parte 2. Lleva ~1 día nuestro, más la
+espera de Meta (nombre y plantillas).
+
+**Por qué**:
+- **Una fuga entre clínicas no se puede deshacer, y en el modelo compartido
+  pasa en silencio.** Alcanza con un filtro olvidado en uno de los ~40
+  workflows. En C, el n8n de una clínica no tiene las credenciales de la base de
+  otra, así que el aislamiento no depende de la disciplina.
+- **Que una copia quede desfasada sí se puede arreglar.** Se nota, queda dentro
+  de una clínica y tiene arreglo.
+- **El sistema de hoy ya es de una sola clínica.** C evita casi toda la
+  decisión 9 antes del 15/10.
+- **Zona horaria e idioma (Argentina y Brasil)** se configuran en cada
+  instancia.
+- **Restaurar o borrar los datos de una sola clínica** es restaurar o borrar su
+  proyecto.
+- **El costo no decide.** Sale ~14 USD por clínica (VPS + ~10 USD de proyecto
+  Supabase), contra ~5 del modelo compartido, con un presupuesto de más de 80.
+
+**Lo que sigue compartido, y por eso es riesgo:**
+- Chatwoot guarda las conversaciones de todas las clínicas.
+- Un solo VPS.
+- Un solo integrador de WhatsApp, una sola cuenta de OpenAI y una sola
+  organización de Supabase: un bloqueo o un pago fallido tira a todas.
+- El script de publicación puede romper todas las instancias a la vez.
+
+**Puertas** (si no se cumplen, no entra la clínica siguiente):
+- **15/10:** la clínica actual sale como instancia 1, sin trabajo de
+  multi-clínica.
+- **Antes de la clínica 2:**
+  - respuesta escrita de license@n8n.io;
+  - un backup de Supabase restaurado de verdad;
+  - una prueba automática que manda un mensaje a cada bandeja de Chatwoot y
+    verifica que llega a la cuenta correcta.
+- **Antes de la clínica 3:**
+  - un script que publica de DEV a todas las instancias conservando los IDs,
+    con canario (una instancia primero y el resto 24 h después) y un número de
+    versión por instancia;
+  - los cambios de base aplicados por script a todos los proyectos, que frenan
+    si alguno falla;
+  - la regla de que ningún cambio se hace solo en producción.
+
+**Señales para volver atrás**: pasar a "A endurecida" (decisión 9) si pasa
+cualquiera de estas:
+- n8n dice que no a varias instancias;
+- publicar un cambio a todas lleva más de medio día, o aparece una copia
+  desfasada;
+- 10 instancias no entran en la RAM medida del VPS;
+- a los 6 meses hay 3 clínicas o menos.
+
+**Licencia de n8n**: según el FAQ oficial:
+- usarlo por detrás del producto está permitido;
+- atender muchos clientes desde una sola instancia está permitido
+  explícitamente;
+- manejarlo "en varios entornos de clientes" hay que consultarlo.
+
+Por eso la respuesta escrita es la primera puerta.
 
 ### 2. WhatsApp oficial a través de un integrador que pagamos nosotros; Evolution se retira
 
@@ -213,14 +271,35 @@ WhatsApp oficial de punta a punta sin ninguna clínica.
 - n8n y Easypanel:
   - contraseña fuerte y 2FA;
   - versión al día;
-  - un secreto en el header del webhook de entrada.
+  - comprobar la firma del webhook de entrada (detalle agregado el
+    2026-09-29, `today's plan/lecciones-agentkit.md`). Chatwoot ya firma
+    cada webhook: manda `X-Chatwoot-Signature` = `sha256=` + HMAC-SHA256 del
+    secreto del webhook sobre `"{X-Chatwoot-Timestamp}.{cuerpo crudo}"`. El
+    primer nodo de `Recepción anterior` (Code) recalcula esa firma. Si no
+    coincide, o si el timestamp tiene más de 5 minutos, la ejecución corta
+    antes del buffer. Hace falta:
+    - una versión de Chatwoot que firme; hay un reporte de que el secreto no
+      verificaba, issue `chatwoot/chatwoot#13809`;
+    - el Webhook con la opción de cuerpo crudo;
+    - `NODE_FUNCTION_ALLOW_BUILTIN=crypto` en n8n.
+
+    Si no se puede firmar, alternativa mínima: autenticación por header en
+    el nodo Webhook, con el secreto cargado como header en el webhook de
+    Chatwoot.
 - VPS: solo quedan abiertos los puertos 80 y 443.
 - Supabase:
   - RLS activado en **todas** las tablas (hoy `n8n_chat_histories` lo tiene
     apagado, `futuras mejoras/rls-deshabilitado-n8n-chat-histories.md`);
   - n8n entra con el rol `n8n_app`, que ya tiene permisos mínimos;
   - acceso restringido a la IP del VPS;
-  - pasar los "advisors" de seguridad de Supabase.
+  - pasar los "advisors" de seguridad de Supabase;
+  - escritura de Claude (agregado el 2026-10-01,
+    `today's plan/pruebas-automaticas.md`, "Escritura de Claude en
+    Supabase"): en el proyecto nuevo, correr la instalación de
+    `claude_pruebas` **y** el SQL de "modo producción", para que Claude solo
+    vea y toque los teléfonos de prueba. Como el acceso queda restringido a
+    la IP del VPS, `scripts/db.py` deja de conectar desde la notebook. Hay que
+    sumar esa IP o correr las pruebas contra DEV.
 - Backups:
   - el diario de Supabase (viene con el plan Pro);
   - un export diario de los workflows de n8n a git;
@@ -230,7 +309,13 @@ WhatsApp oficial de punta a punta sin ninguna clínica.
   - aviso de error en todos los crons y en la entrada (tema 12 de
     `hallazgos-auditoria-final.md`);
   - un monitor externo gratis (tipo UptimeRobot) que avise si n8n o Chatwoot
-    se caen.
+    se caen;
+  - después del 15/10, un chequeo de salud de las credenciales, porque que
+    el servidor conteste no significa que el bot pueda responder (agregado el
+    2026-09-29, `today's plan/lecciones-agentkit.md`). Es un workflow
+    programado cada 30 minutos que hace una llamada liviana a la API de
+    Chatwoot, a OpenAI y a Supabase, y avisa por Telegram si alguna falla
+    (token vencido, tope de gasto alcanzado, clave rotada).
 - Legal (Ley 25.326, los datos de salud son datos sensibles):
   - política de privacidad y términos publicados en el dominio;
   - un aviso al paciente en el primer contacto;
@@ -257,7 +342,15 @@ WhatsApp oficial de punta a punta sin ninguna clínica.
 - El backup de n8n no sirve sin `N8N_ENCRYPTION_KEY`, por eso la clave va
   guardada aparte.
 
-### 9. Qué implica "multi-clínica" en n8n
+### 9. Qué implica "multi-clínica" en n8n (plan B: "A endurecida")
+
+> **Desde el 2026-10-03 esto no se construye.** Queda como camino de retirada
+> si se activa alguna señal de la decisión 1. Si se construye, va **endurecida**:
+> además de filtrar, cada consulta corre con `SET LOCAL app.consultorio_id` y
+> RLS en Postgres. Así, un filtro olvidado devuelve cero filas en vez de datos
+> de otra clínica. Ojo: un nodo que entre con la clave de servicio se saltea el
+> RLS.
+
 - La entrada deduce la clínica por la cuenta o bandeja de Chatwoot y le pasa
   el `consultorio_id` a todo lo que sigue.
 - Todas las consultas de turnos, pacientes, bloqueos e historial filtran por
@@ -317,16 +410,21 @@ paralelo sin frenar la salida.
     del servidor nuevo (en Easypanel no tomaron).
   - El tema 3 (grounding apagado) se decide en su propio plan.
 
-**Semana 2 (04/10 – 10/10): multi-clínica, seguridad y lo que falta del producto**
-- Decisión 9 completa, más la auditoría de `$fromAI` en todas las tools.
+**Semana 2 (04/10 – 10/10): seguridad y lo que falta del producto**
+- ~~Decisión 9 completa~~: no se hace (decisión 1, corregida el 2026-10-03).
+  Lo que sí queda es la auditoría de `$fromAI` en todas las tools, por
+  seguridad (decisión 8).
+- Escribir el manual de instalación (`today's plan/manual-instalacion.md`) y
+  mandar la consulta a license@n8n.io.
 - Credencial de Google por cuenta de servicio.
 - Mensajes proactivos pasados a plantillas.
 - Derivación a dentista (decisión 5).
 - El resto de la decisión 8.
 
 **Semana 3 (11/10 – ~15/10): pruebas, DEV/PROD y salida de la clínica actual**
-- Cargar 2 clínicas ficticias y hacer la prueba completa con el número de
-  prueba del integrador, incluida la de aislamiento.
+- Levantar una instancia de una clínica ficticia con la parte 2 del manual y
+  hacer la prueba completa con el número de prueba del integrador. Incluye la
+  prueba de Chatwoot por bandeja contra la instancia de la clínica actual.
 - Separar DEV de PROD (decisión 7). Tiene que estar listo **antes** de que
   entre la clínica actual: a partir de ahí, nada se prueba en PROD.
 - **Dar de alta la clínica actual usando el procedimiento de alta.** Es el
@@ -339,8 +437,10 @@ paralelo sin frenar la salida.
 
 **Entregables al ~15/10**
 1. **La clínica actual atendiendo pacientes reales** con el sistema final.
-2. Sistema preparado para varias clínicas y probado con clínicas ficticias.
-3. Procedimiento de alta de clínica, ya usado una vez con la clínica actual.
+2. Servidor preparado para varias instancias y probado con una clínica
+   ficticia.
+3. Manual de instalación (`today's plan/manual-instalacion.md`): montar el
+   servidor y dar de alta una clínica. Ya usado una vez con la clínica actual.
 4. **Kit de la clínica**: todo lo que la clínica tiene que hacer o darnos,
    con cuánto tarda cada cosa. Sin trámites de Meta (decisión 2):
    - línea nueva;
@@ -376,14 +476,23 @@ Lo de varias clínicas, la seguridad y DEV/PROD no se corren.
 | Qué | Compartido | Por clínica |
 |---|---|---|
 | VPS KVM 4 | 10-25 | — |
-| Supabase Pro | 25 | — |
+| Supabase Pro (organización; incluye el primer proyecto) | 25 | ~10 por proyecto extra (decisión 1: un proyecto por clínica) |
 | Google Workspace (1 usuario) + dominio | ~9 | — |
 | Chatwoot, n8n y monitor | 0 | — |
 | WhatsApp (integrador + Meta, lo pagamos nosotros) | — | según el tamaño: `integrador-whatsapp.md`, `## Cuánto tiene que cubrir el abono` (ej. clínica actual, US$95 en un mes malo) |
 | OpenAI | — | se mide en las pruebas; tope con alerta |
 
-Con 5 clínicas, el costo fijo es de ~45-60 USD en total, más WhatsApp y
-OpenAI.
+Con 5 clínicas, el costo fijo es de ~85-100 USD en total (~17-20 por clínica),
+más WhatsApp y OpenAI. Con el modelo compartido eran ~45-60 USD; la diferencia
+son los proyectos de Supabase de la decisión 1.
+
+Licencia de n8n: 0 USD. Según el FAQ, usar n8n por detrás del producto y
+atender muchos clientes desde una instancia es gratis. Pagaría solo si n8n
+dijera que las varias instancias del modelo C necesitan un acuerdo de partner
+(sin precio publicado). En ese caso se pasa a la decisión 9 en vez de pagar.
+Como referencia: la licencia "Embed" (con marca propia o con los clientes
+editando workflows) ronda los 50.000 USD/año según fuentes no oficiales. No
+aplica a nuestro caso.
 Queda muy por debajo del presupuesto. Si sobra, lo primero que conviene pagar
 es separar Chatwoot en su propio VPS y el backup "a cualquier minuto" (PITR)
 de Supabase.

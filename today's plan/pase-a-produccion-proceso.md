@@ -25,6 +25,55 @@ Fuente: memoria `feedback_no_editar_json_flujo` (Dueño edita n8n a mano) y
 memoria de stock (`consultorios` + `consultorio_id` ya existen). Dueño dijo
 "más de 5 clínicas".
 
+**Reabierta y corregida el 2026-10-02/03 → "C con puertas".** Disparador:
+Dueño pidió un manual para "levantar un servidor por clínica" y, al marcarle
+el choque con esta decisión, planteó la duda entre que se mezclen datos (en el
+modelo compartido) y el costo (un VPS por clínica).
+- Credenciales reales de n8n: `list_credentials` de `n8n-nativo` (18
+  credenciales). En n8n la credencial de un nodo es fija, así que un n8n
+  compartido no puede apuntar a una base distinta por clínica.
+- Huecos del modelo compartido encontrados en el sistema:
+  - buffer de Redis y memoria del chat con el teléfono como única clave
+    (`index/_sistema.md`, memoria `project_buffer_lpush_debounce`);
+  - zona horaria única de n8n (memoria `project_zona_horaria`);
+  - idioma como interruptor (memoria `project_plan_idioma_portugues`).
+- Respuestas de Dueño: cada dentista atiende en una sola clínica; hay
+  clínicas en Argentina y Brasil (propuso un servidor por país, opción D).
+- Precios (WebSearch 2026-10-02):
+  - Supabase: Pro 25 USD por organización, ~10 USD por proyecto extra
+    ([selfhost.dev](https://selfhost.dev/blog/supabase-pricing-explained/),
+    [jetadmin](https://www.jetadmin.io/blog/supabase-pricing-2026-guide-to-plans-limits-and-real-world-costs/));
+  - Hostinger: KVM 2/4/8 a 8,99/12,99/25,99 USD y 14,99/28,99/49,99 al renovar
+    ([tradingvpshub](https://tradingvpshub.com/hostinger-vps-pricing/));
+  - RAM de n8n sin uso: 0,1-0,5 GB
+    ([Hostinger benchmark](https://www.hostinger.com/tutorials/n8n-benchmark/));
+  - Chatwoot: ~0,8 GB sin uso, mínimo 4 GB recomendado
+    ([docs Chatwoot](https://developers.chatwoot.com/self-hosted/deployment/requirements)).
+- Licencia de n8n: [FAQ oficial](https://docs.n8n.io/n8n-community-license/community-license/license-faq),
+  leído con WebFetch.
+  - Por detrás del producto: permitido.
+  - Muchos clientes desde una sola instancia: permitido.
+  - "Varios entornos de clientes": hay que escribir a license@n8n.io.
+  - Precios de referencia, no oficiales: Embed ~50.000 USD/año
+    ([novelvista](https://www.novelvista.com/blogs/ai-and-ml/n8n-pricing-2026));
+    Business autoalojado ~667 €/mes
+    ([jetadmin](https://www.jetadmin.io/blog/n8n-pricing/)).
+- Consejo (`council`, modo completo):
+  - miembros: Taleb (Opus), Torvalds (Codex) y Munger (Sonnet); presidente:
+    el coordinador;
+  - resultado: unánime "C con puertas", confianza media (2,25 de 3,0; umbral
+    2,0);
+  - aportes:
+    - Taleb: Chatwoot compartido sigue siendo un punto de mezcla, igual que
+      las cuentas únicas (integrador, OpenAI, Supabase), y el script de
+      publicación es la falla que alcanza a todas, por eso el canario;
+    - Munger: decisión con puertas y señales de retirada, y el riesgo de que
+      las copias se desfasen por ediciones hechas directo en una instancia;
+    - Torvalds: no hacer multi-clínica bajo la presión del 15/10;
+  - contrafáctico, la mejor alternativa: "A endurecida" (RLS + `SET LOCAL`,
+    que falla cerrado). Quedó como plan B en la decisión 9.
+- Transcripción: scratchpad de la sesión (`council/`), fuera del repo.
+
 ### 2. WhatsApp: Cloud API + Chatwoot
 Fuente: `estrategia-entornos-dev-prod.md` §3.1 (lista de servicios de
 Easypanel: Evolution API + Chatwoot). Dueño: número nuevo por clínica, de uso

@@ -10,7 +10,225 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️ PRÓXIMA CONVERSACIÓN (actualizado el 2026-09-29): aplicar el plan
+> **✅ (2026-10-02, noche) Escritura con borrador CERRADA.** Prueba repetida
+> con borrador y publicada; `n8n-mcp` sin escritura (Claude y Codex); AGENTS.md,
+> REFERENCES.md y el escalón 4 del plan al día (detalle en
+> `today's plan/ciclo-de-trabajo.md`, "Repetido con borrador"). Dueño ya
+> activó "MCP access" en todos los workflows, borró `ZZ Prueba Codex` y
+> reinició Claude Code y Codex.
+>
+> **✅ (2026-10-02, noche) Escalón 5 del ciclo de trabajo CERRADO.**
+> `pruebas/casos.md` armado (25 casos) y corrido como línea de base: 23 ✅ y
+> 2 ❌, con la base limpia al terminar. Bloqueo de `n8n-mcp` confirmado (sin
+> herramientas de escritura) y `n8n-nativo` lista los 68 workflows. Detalle
+> debajo del punto 5 de `today's plan/ciclo-de-trabajo.md`, `## Próximos pasos`.
+> Salieron 7 hallazgos: temas 23 a 29 de `today's plan/hallazgos-documentacion.md`,
+> `## Agregado 2026-10-02: primera corrida de pruebas/casos.md`.
+>
+> **✅ Escalón 6 también cerrado:** skill `ciclo` en `.claude/skills/ciclo/`
+> (detalle debajo del punto 6 del plan).
+>
+> **✅ (2026-10-03, madrugada) Piloto 1 de 3 CERRADO: tema 1** (turno que ya
+> no está vigente → "problema del sistema"). Reproducido (ejec. 10349),
+> arreglado en los 4 sub-workflows de Cancelar/Reagendar (construyó Codex),
+> Cerebro v33 y Asesor v25, publicado con OK de Dueño, 12/12 pruebas, 0
+> rondas. Plan archivado en `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`
+> (sección "Medición"). El Cerebro quedó **desfasado a propósito**: en n8n no
+> está la v30 del repo y el `{{HORARIO}}` sale duplicado al armarlo (tema 7 de
+> `hallazgos-documentacion.md`).
+>
+> **✅ (2026-10-03, ~03:00 UTC) Piloto 2 de 3 CERRADO: tema 29** (fecha cruda
+> en los avisos). Tamaño L (4 workflows), construyó Codex en 2 min, revisor
+> "Coincide" en la vuelta 1, 12/12 pruebas, 0 rondas. Publicados los 4 con OK
+> de Dueño. Avisos ahora: "el martes 6 de octubre a las 11:00". De paso:
+> "Responder turno ya pasado" (dentista y paciente) ya no da error, y la
+> cadena de aviso del dentista tiene `onError` (no tira la respuesta). Plan
+> archivado en `Archivo/asesor dentista/planes/2026-10-03-fecha-en-avisos.md`
+> (sección "Medición"); patrón 27 nuevo en `auditoria nocturna/patrones.md`.
+> Base de prueba limpia. **Falta Dueño:** 1 mensaje real por WhatsApp como
+> dentista (agendar/cancelar a un paciente de prueba) para ver el aviso.
+>
+> **✅ (2026-10-03) Alojamiento multi-clínica DECIDIDO + manual de
+> instalación en borrador.** Dueño adoptó **"C con puertas"** después de
+> pasarlo por el consejo (Taleb, Torvalds, Munger; unánime):
+> - un VPS, **un n8n y un proyecto Supabase por clínica**;
+> - Chatwoot y Redis compartidos, separados por cuenta y por base numerada;
+> - se descartó el "todo compartido": en el sistema actual mezclaría datos
+>   (memoria del chat por número de conversación, "Buscar paciente por nombre",
+>   `turno_id` desde `$fromAI`, buffer de Redis por teléfono);
+> - la decisión 9 (multi-clínica) **sale del plan del 15/10** y queda como
+>   plan B ("A endurecida", con RLS + `SET LOCAL`).
+>
+> Detalle: `today's plan/pase-a-produccion.md`, `### 1. Un servidor, una
+> instancia por clínica ("C con puertas")`. Fuentes y consejo:
+> `pase-a-produccion-proceso.md`, `### 1. Un solo sistema compartido`.
+>
+> | Qué falta | Dónde leerlo |
+> |---|---|
+> | Dueño: mandar el mail a license@n8n.io (texto en la conversación del 03/10; resumen: 1 instancia Community por clínica, en nuestro servidor, sin acceso de las clínicas). Puerta antes de la clínica 2 | `pase-a-produccion.md`, decisión 1, "Puertas" |
+> | Dueño: captura de Easypanel con RAM/CPU por servicio, para elegir KVM 4 u 8 | `manual-instalacion.md`, `### 1.2 VPS + Easypanel` |
+> | Construir las piezas previas: esquema base SQL (no existe: está repartido entre planes), plantilla de credenciales con los mismos IDs, export de workflows | `today's plan/manual-instalacion.md`, `## Parte 0 — Lo que tiene que existir antes de la primera instalación` |
+> | Confirmar los pasos ⚠ (importación por CLI de credenciales y workflows, límite de memoria, retención de ejecuciones) | `manual-instalacion.md`, `## Parte 2 — Alta de una clínica (se repite con cada una)` |
+> | Validar el manual dando de alta la clínica actual (semana 3) | `pase-a-produccion.md`, `**Semana 3 (11/10 – ~15/10)` |
+>
+> **▶️ POR DÓNDE SEGUIR (03/10): sigue el punto 2 de abajo (prompt del
+> Cerebro desfasado, tema 7 — decisión de Dueño) y después el piloto 3.**
+> 1. ✅ **Fecha cruda en los avisos al paciente** → tema 29 de
+>    `today's plan/hallazgos-documentacion.md` (con el agregado del 03/10:
+>    `Preparar mensaje de cancelación` y `Preparar mensaje de reagendado` del
+>    dentista, y el aviso de agendar del dentista). Entra por la etapa 1
+>    (la causa ya está vista en la ejec. 10484). Probablemente M → puede contar
+>    como piloto 2 (construye Codex, medir con `ccusage`).
+> 2. **Prompt del Cerebro desfasado** → tema 7 de `hallazgos-documentacion.md`
+>    (agregado del 02/10). En n8n está v29+v31+v32+v33; el repo tiene además la
+>    v30 (pipeline 9 "Consultar mis turnos" + encuadre de cierre en Tono), nunca
+>    subida, y al armarlo el `{{HORARIO}}` sale duplicado en "Ejemplos de
+>    estilo" (líneas ~745-747 de `prompt de agentes/cerebro/prompt-cerebro.md`).
+>    Decisión pendiente con Dueño: subir la v30 (corrigiendo el horario) o
+>    sacarla del repo. Si se sube, es un cambio de prompt (M) con casos de
+>    "Consultar mis turnos" (A5 de `pruebas/casos.md`). Cómo subir un prompt y
+>    verificarlo: ver "Notas de la construcción" del plan archivado
+>    `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`.
+> 3. Después: piloto 3 (candidato: tema 24, "hoy usé 2 anestesias" tomado
+>    como cierre del día). Tras 3 trabajos M, aplicar la regla de la decisión 7
+>    de `ciclo-de-trabajo.md`.
+>
+> **Estado al cerrar (03/10, ~02:15 UTC):** los 6 workflows del tema 1
+> publicados; base de prueba limpia (0 turnos confirmados de los contactos de
+> prueba); mensaje real por WhatsApp de Dueño OK (ejec. 10546-10548; quedó la
+> pregunta "¿es ese el que querés cancelar?" de un turno del martes 6 a las 9,
+> **no confirmar**). Nada commiteado (el repo sigue con lo del 02/10 sin
+> commitear y 37+ commits adelante de GitHub).
+>
+> **(Historial 02/10)** escalón 7 (piloto) del mismo plan, con `/ciclo`.
+> El tema 1 entra por la etapa 6: **antes hay que reproducir el bug**, porque
+> en la corrida no apareció (ver la nota del escalón 5). Si no se reproduce,
+> el piloto puede tomar el tema 23 (S) o el 24 (M) de `hallazgos-documentacion.md`.
+> **Estado al cerrar la sesión del 02/10:** el escalón 7 **no arrancó**. No hay
+> plan, no se tocó n8n y la base quedó limpia. Para reproducir el bug: dejarle
+> a Juan (cliente 35) un turno vigente y pedirle al bot que cancele o reagende
+> otro que no existe (paciente y dentista). Si aparece "error del sistema",
+> mirar la ejecución de `Traer turno` (tema 1, sección "Dónde").
+> **Dueño:** 1) reconectar la credencial de Google Sheets
+> ("Google Sheets account - Agente Rosario") en n8n (tema 27); 2) el workflow `ZZ Prueba Codex (descartable)`
+> sigue apareciendo **activo** en n8n (el 02/10 a las 21:00): borrarlo o
+> archivarlo.
+>
+> **Pendientes:** push a GitHub más tarde (Dueño lo decide; repo 37+ commits
+> adelante y lo del 02/10 sin commitear). El bloque de abajo queda como historial.
+>
+> **(Historial) AL REABRIR (2026-10-02, tarde): escritura con borrador.** Dueño
+> pidió borrador también en DEV: `n8n-mcp` publica cada cambio al instante
+> (desde n8n 2.39, y las llaves con permisos acotados son de Enterprise).
+> Se pasa la escritura al **MCP propio de n8n** (`n8n-nativo`):
+> `update_workflow` edita el borrador, `execute_workflow` en modo `manual`
+> lo prueba y `publish_workflow` publica.
+> - ✅ Activado en n8n; `ZZ Prueba Codex (descartable)` expuesto ("Workflows
+>   exposed"; auto-expose apagado).
+> - ✅ Claude Code: `n8n-nativo` en scope local (token fuera del repo), conectado.
+>   En `.claude/settings.local.json`: deny para archivar, despublicar, data
+>   tables y carpetas; ask para publish, execute y restore.
+> - ✅ Codex: `[mcp_servers.n8n-nativo]` con `enabled_tools` (solo leer,
+>   construir y validar); ve los workflows expuestos.
+> - **Falta, Dueño:** en `~/.codex/config.toml`, `approval_mode = "approve"`
+>   para `n8n-nativo` → `update_workflow` y `create_workflow_from_code`.
+>   (El clasificador de permisos no me deja escribirlo a mí.)
+> - **Falta, Claude, en orden:** 1) repetir la prueba del escalón 4 con
+>   borrador: Codex edita, Claude prueba en `manual`, mira que la versión
+>   publicada no cambió, publica con OK de Dueño; 2) sacar la escritura de
+>   `n8n-mcp` (`DISABLED_TOOLS` en `.mcp.json` y en Codex; borrar los
+>   `approve` de `n8n-mcp` en Codex) y dejarlo para leer/validar;
+>   3) actualizar AGENTS.md ("Escribir en n8n", "Construir"), REFERENCES.md
+>   y el escalón 4 del plan.
+> - Primer token expuesto en el chat → reiniciado; el actual no lo está.
+> - Respaldo de workflows en git: NO existe (está en `pase-a-produccion.md`,
+>   lista de backups). Repo local 37 commits adelante de GitHub: preguntarle
+>   a Dueño si se hace push.
+>
+> **▶️▶️ PRIMERO (2026-10-02): ciclo de trabajo.** Claude escribe en n8n
+> por el MCP y todo trabajo sigue el "Ciclo de trabajo" de AGENTS.md (7
+> etapas, tamaños S/M/L, Codex construye en M/L). Plan:
+> `today's plan/ciclo-de-trabajo.md`, `## Próximos pasos`. **Hechos los
+> escalones 0 a 4 (el 4 el 02/10: Codex lee y escribe en n8n; resultados
+> debajo del escalón 4 del plan); sigue el 5.** Dueño: borrar a mano el
+> workflow `ZZ Prueba Codex (descartable)`. Al arrancar:
+> 1. Confirmar que el MCP de n8n expone `n8n_update_partial_workflow` y
+>    `n8n_test_workflow`. Dueño ya editó `~/.claude.json` (verificado 02/10).
+> 2. ✅ (02/10) `~/.codex/config.toml`: bloque `[mcp_servers.n8n-mcp]`
+>    completo (URL y clave iguales a las de Claude, verificado sin
+>    mostrarlas) y `codex mcp list` lo muestra `enabled`. Falta la prueba
+>    real de lectura/escritura (escalón 4).
+> 3. Escalón 4 (prueba de lectura + cambio chico de Codex), después 5
+>    (`pruebas/casos.md` + corrida de base), 6 (skill `ciclo`), 7 (piloto) y
+>    8 (monitoreo de producción).
+> Nada de esto está commiteado todavía.
+>
+> **▶️ PRÓXIMA CONVERSACIÓN (actualizado el 2026-10-01): escalón 4 del plan
+> de tokens ✅** (clasificador luna + Stock v11 + Asesor v24, 12 pruebas
+> pasadas). Detalle al principio de `#### Escalón 4` en
+> `today's plan/reduccion-tokens-openai.md`. En este orden:
+> 0. ✅ (01/10) `If: ¿Es stock?` verificado por API: expresión original,
+>    publicada (versión activa de las 17:45 UTC).
+> 1. ✅ (01/10) Escalón 1b: acierto 31,4 % (el 01/10 no es una medida
+>    limpia: hubo cambios de prompt y tandas de pruebas separadas). Escalón
+>    1c ✅: la serie 5.6 solo permite caché de 30 min, no hay nada que
+>    cambiar. Detalle debajo de `#### Escalón 1b` y `#### Escalón 1c` del
+>    plan. **Sigue el escalón 5.**
+> 2. ✅ (01/10) Documentación en `nodos/` de los escalones 0-4 (lote L12 de
+>    `project status/node-list-sistema.md`). De paso: `Aviso tope` ya estaba
+>    renombrado, y los prompts Asesor v24 y Stock v11 son iguales a n8n.
+> 3. ✅ (01/10) Insumo de prueba "Implantes" borrado (insumo 15 y su único
+>    movimiento).
+> 4. ✅ (02/10) **Escalón 5 cerrado**: las 4 pruebas pasaron (las corrió
+>    Claude por la bandeja de pruebas), los turnos 115-117 están borrados y
+>    el 118 se canceló por el bot, con su evento de Calendar. Detalle al
+>    principio de `#### Escalón 5`.
+>    **Falta la documentación en `nodos/`** (5 notas + node-list) y decidir
+>    el hallazgo de `armar-prompt.py` (no reemplaza "Dentista A-D"): bloques
+>    `**Pendiente (02/10)**` y `**Hallazgo aparte**` del mismo escalón.
+>
+> **Nuevo (2026-10-01): respuesta rápida al dentista, plan listo, sin
+> aplicar.** El dentista saltea la espera de 10 s de Recepción, y Stock v12
+> aplica los ajustes claros sin preguntar "¿te resto…?". Agregar insumo y
+> las acciones de agenda siguen confirmando. Plan:
+> `today's plan/respuesta-rapida-dentista.md`, `## Próximos pasos` (el paso 1
+> es de Claude: verificar el formato del teléfono en n8n).
+>
+> **Nuevo (2026-10-02): pruebas automáticas.** Claude prueba el bot sin
+> WhatsApp (`scripts/probar.py`) y escribe en Supabase solo con
+> `scripts/db.py` (auditado, tope 20 filas). Sigue: lista de casos y DEV.
+> Plan: `today's plan/pruebas-automaticas.md`, sección `## Estado`.
+> Después: banco del Asesor (low contra high), escalón 6.
+>
+> **Nuevo (2026-10-02): auditoría nocturna de n8n, armada, sin programar.**
+> Lunes, miércoles y viernes a las 3:00 en la laptop. El script saca una foto
+> de n8n, Opus y Codex la leen por separado, un verificador cruza los dos
+> reportes, y el resultado llega a `auditoria nocturna/reportes/` con aviso a
+> @auditorias_claudia_bot. Prueba rápida y Telegram ✅; Codex actualizado a
+> 0.160 con `gpt-6-astra`. **Pendiente**: corrida real con Opus de día (el
+> comando está ahí) y registrar la tarea programada. Plan: `today's
+> plan/auditoria-nocturna.md`, sección `## Estado (2026-10-02)`. Sin
+> commitear.
+>
+> **Nuevo (2026-10-01): Graphify + Obsidian evaluados, no se aplican.** Se
+> queda la documentación actual (`nodos/` + `index/` + mapa de AGENTS.md):
+> sin código en el proyecto, todo pasaría por IA, y sería una segunda fuente
+> de verdad sin verificar. Sin pendientes; el porqué está en la memoria
+> `project_graphify_obsidian_descartado`.
+>
+> **Nuevo (2026-10-01): Gentle AI + OpenRouter evaluados, no se aplican**
+> (`today's plan/reduccion-tokens-openai.md`,
+> `## Evaluación de Gentle AI (2026-10-01)`). Salieron dos pasos nuevos
+> **antes del escalón 4**, en el plan de aplicación:
+> `#### Escalón 1b — Medir el caché después del escalón 1 (sumado 2026-10-01)`
+> (Dueño, en el panel de OpenAI) y
+> `#### Escalón 1c — Investigar la retención larga del caché (sumado 2026-10-01)`
+> (Claude). Si el 1b da un acierto cerca del 41 %, el 1c va antes del 4.
+> También se sumó `#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)`
+> (DeepSeek pago y otros contra Terra; primero se revisa la privacidad), va
+> después del 4.
+>
+> **Estado anterior (2026-09-29), superado por el bloque de arriba: aplicar el plan
 > de tokens.** Dueño decidió hacerlo ya, antes de seguir probando, para que
 > las pruebas salgan más baratas. Detalle completo en
 > `today's plan/reduccion-tokens-openai.md`,
@@ -22,13 +240,16 @@
 > escalón 4:** el clasificador necesita recibir `cierre_pendiente` además del
 > último mensaje del bot (ver el cambio anotado al principio del escalón 3), y
 > el prompt a usar es el de `## Workflow de prueba` de ese archivo.
-> **Pendientes chicos:** 1) documentar en `nodos/` los cambios de 0-2
+> **Pendientes chicos:** 1) ✅ (01/10) documentar en `nodos/` los cambios de 0-2
 > (credencial nueva en 6 nodos, `promptCacheKey` en 4, 5 nodos nuevos del
 > tope en `Recepción anterior`) según la regla "Documentación de workflows" de
-> AGENTS.md; 2) renombrar `Send a text message` → `Aviso tope` en
-> `Recepción anterior` (Dueño); 3) `modelo-por-agente.md` dice Asesor en
-> `high` y Renegociación en `medium`, pero en n8n (29/09) los dos están en
-> `low`: confirmar con Dueño cuál vale. Lo de "Skills del
+> AGENTS.md; 2) ✅ renombrar `Send a text message` → `Aviso tope` en
+> `Recepción anterior` (Dueño); 3) ✅ (29/09) Dueño confirmó Asesor y
+> Renegociación en `low` (`modelo-por-agente.md`, decisión 7). **Nuevo:
+> banco del Asesor `low` contra `high`**, planificado y sin armar, va
+> después del escalón 4: `today's plan/modelo-por-agente.md`,
+> `## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`,
+> `### Pasos`. **Escalón 4 ✅ (01/10)**, ver el bloque de arriba. Lo de "Skills del
 > proyecto" (debajo) queda para después: la etapa E (Jev) ya está aclarada y
 > sigue la etapa B.
 >
@@ -99,6 +320,7 @@
 > |---|---|---|
 > | Trámites de la clínica actual + trámites del producto (el primero es el dominio) + arreglos bloqueantes | `today's plan/pase-a-produccion.md`, secciones `## Etapas (clínica actual en producción al ~15/10)` y `## Próximos pasos` | Bitácora: `pase-a-produccion-proceso.md` |
 > | **Integrador de WhatsApp** (2026-09-26): está decidido usar un integrador que pagamos nosotros, y la decisión 2 del pase a producción ya está corregida. Falta elegir cuál: la recomendación es Twilio para arrancar y 360dialog desde 7 sillas. Resuelto el 26/09: la cuenta de Meta es de cada clínica, que la crea en una llamada de 15 minutos con nosotros, y la factura nos llega a nosotros. Falta que Twilio confirme por escrito que los cargos de Meta no van a la clínica y qué ve la clínica en el panel de Meta | `today's plan/integrador-whatsapp.md`, `## Recomendación`, `## Qué cambia en otros documentos` y `## Próximos pasos` | Bitácora: `integrador-whatsapp-proceso.md`; tabla comparativa en `Mapa de proyecto/comparacion-integradores-whatsapp.md` |
+> | **Lecciones del repo `whatsapp-agentkit`** (2026-09-29, **para que Dueño lo revise**, nada aplicado). No se enchufa el repo: se replican en n8n 7 cosas que hace mejor. Antes del 15/10: (1) relevar los pacientes sin teléfono (BSUID), que es solo lectura y va primero porque puede cambiar prioridades; (2) firma del webhook + descartar repetidos + liberar si falla el envío; (3) aviso al paciente si falla el modelo. Zernio queda de reserva en integradores | `today's plan/lecciones-agentkit.md`, `## Alcance`, `## Decisiones (con el porqué)` y `## Próximos pasos`; BSUID en `### 5. Relevar el impacto de los pacientes sin teléfono (BSUID)`; firma en `today's plan/pase-a-produccion.md`, `### 8. Seguridad` | Bitácora: `lecciones-agentkit-proceso.md` |
 >
 > **Plan (fuente de verdad):** `today's plan/control-de-stock.md`
 >

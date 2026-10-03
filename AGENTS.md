@@ -78,158 +78,168 @@ Hay que reflejar la respuesta como regla escrita acá mismo — actualizar
 tabla o en una sección nueva. El cambio de estructura no está terminado hasta
 que el mapa quede actualizado.
 
-# Flujo de trabajo: construir una feature nueva en el flujo n8n
+# Ciclo de trabajo
 
-Este proceso se activa cuando la tarea clasificó como **"Construcción nueva"**
-o **"Decisión / diseño"** en la tabla del Paso 2 de Prompt Handling (arriba).
-Un ajuste menor sobre algo que ya existe (cambiar un parámetro, corregir un
-nodo) no dispara este flujo completo.
+Todo trabajo sobre el sistema (feature, mejora, bug, cambio de prompt) sigue
+el mismo ciclo de 7 etapas. Se decidió con Dueño el 2026-10-02. El porqué de
+cada decisión está en `today's plan/ciclo-de-trabajo.md`. **El paso a paso
+de cada etapa está en la skill `ciclo`** (`.claude/skills/ciclo/`, `/ciclo`):
+se carga antes de cambiar un workflow, un prompt o la base. Ahí también están
+los textos para lanzar a Codex, al revisor, al monitor y al documentador
+(`encargos.md`). Las plantillas del plan siguen en
+`guías de escritura/3. plans/readme-plans.md`.
 
-Cada paso indica qué herramientas usar, para no mezclar el MCP de n8n (lectura
-del flujo real) donde no hace falta.
+**No se rediseña este ciclo dentro de una tarea.** Si algo no encaja, se anota
+y se discute con Dueño aparte.
 
-1. **Disparador**: la tarea clasificó como "Construcción nueva" o "Decisión /
-   diseño".
-   - *Herramientas*: ninguna, es solo clasificación.
-2. **Leer `REFERENCES.md`** e **investigar buenas prácticas de n8n** relevantes
-   a la tarea.
-   - `REFERENCES.md` tiene la filosofía de diseño del proyecto (patrón de
-     sub-agentes separados, ejemplos de buen trabajo, anti-patrones a evitar,
-     esquemas de servicios externos, links relevantes) — se lee siempre que
-     se arranca una "Construcción nueva" o "Decisión / diseño", **una sola
-     vez por tarea**. No hace falta releerlo en cada paso subsiguiente de la
-     misma tarea (ej. si ya se leyó al arrancar "armemos un buffer de
-     Redis", los pasos 3-6 de esa misma tarea no lo vuelven a leer).
-   - *Herramientas*: lectura de `REFERENCES.md`, más skills
-     `n8n-workflow-patterns`, `n8n-node-configuration`, `n8n-mcp-tools-expert`,
-     y Context7 si hace falta documentación externa de un servicio (ej. API
-     de Supabase). **No** usar el MCP de n8n acá — todavía no importa el
-     estado actual del flujo, solo qué es "correcto" en general.
-3. **Definir qué se necesita**: nodos concretos, parámetros de cada uno,
-   credenciales (nombre + servicio), y servicios externos que haya que dar de
-   alta (ej. tabla en Supabase antes de poder usar el nodo de Supabase).
-   Explicar el *por qué* de cada elección, no solo el *qué*.
-   - *Herramientas*: MCP de n8n en modo lectura (`search_nodes`, `get_node`,
-     `validate_node`) contra el workflow real, para no proponer algo que ya
-     existe o que no encaja con lo que hay armado.
+```
+ 1 Planificar → 2 Construir → 3 Validar → 4 Probar → 5 Monitorear
+                    ▲                                     │
+                    │              ❌ falla               ▼
+                    └──────────── 6 Corregir ◄────────────┤
+                                                          │ ✅ todo en verde
+                                                          ▼
+                                                 7 Cerrar y aprender
+```
 
-   **Cuándo decidir sola vs. cuándo preguntarle a Dueño** (aplica a los pasos
-   2 y 3): Dueño no quiere estar a cargo de investigar buenas prácticas ni de
-   armar la lista de nodos/parámetros — eso lo resuelve Claude. Pero dentro de
-   ese trabajo van a aparecer decisiones de diseño que no tienen una respuesta
-   técnicamente superior, sino un trade-off que depende de qué priorice Dueño
-   para ese caso puntual. Antes de presentarle ese trade-off, pasarlo por el
-   consejo (skill `council`; qué modo usar, en `skills.md`).
-   - **Decidir sin preguntar** cuando hay una opción objetivamente mejor (más
-     correcta, más segura, evita un bug conocido, es la práctica estándar sin
-     contrapartida real).
-   - **Preguntar a Dueño** cuando dos o más opciones son válidas pero
-     compiten entre sí (ej: rapidez vs. precisión, costo vs. robustez,
-     simplicidad vs. flexibilidad futura) y la elección depende de sus
-     preferencias o de cómo va a usarse el flujo, no de cuál es "la correcta".
-   - **Formato de la pregunta**: nunca abierta ("¿qué preferís?"). Presentar
-     cada opción concreta con su trade-off (ej: "Opción A: `X` — más rápido,
-     menos preciso. Opción B: `Y` — más lento, más preciso, mejor si después
-     querés hacer Z."), y dejar que Dueño elija. Usar `AskUserQuestion` si hay
-     2-4 opciones bien definidas.
-4. **Escribir/actualizar `today's plan/latest.md`**, documentando lo definido
-   en los pasos 2 y 3, siguiendo la plantilla de
-   `guías de escritura/3. plans/readme-plans.md`.
-   - La sección "Decisiones (con el porqué)" se escribe en formato **guía**:
-     decisión + por qué, sin mencionar qué skill, herramienta MCP o archivo
-     del proyecto se consultó para llegar ahí. Es lo que Dueño lee para
-     entender y validar el camino elegido, no un registro de cómo Claude
-     investigó.
-   - En paralelo, escribir/actualizar el archivo hermano
-     `today's plan/latest-proceso.md` (mismo nombre base + sufijo
-     `-proceso`) con el detalle de investigación: qué skill/MCP/archivo se
-     consultó para cada decisión, con el mismo orden/títulos para poder
-     cruzarlos. Este archivo **no se lee por defecto** — solo cuando Dueño
-     pregunta explícitamente el porqué de una decisión ("¿por qué esto y no
-     esto otro?"), para responder con el detalle sin tener que
-     re-investigar desde cero.
-   - *Herramientas*: edición de archivos del proyecto, nada de MCP.
-5. **Modo profesor**: Claude explica paso a paso cómo armar cada nodo en la
-   UI de n8n (el MCP conectado es de solo lectura a propósito). Dueño
-   ejecuta en n8n; Claude no edita el workflow directamente.
-   - *Herramientas*: MCP de n8n en modo lectura, para referenciar el estado
-     real del canvas mientras se explica cada paso.
-6. **Cuando el flujo funciona y está probado en n8n**:
-   - Escribir o actualizar la documentación del workflow tocado en
-     `nodos/<grupo>/<workflow>/`: una nota por nodo nuevo o cambiado
-     (plantilla `guías de escritura/1. nodes/readme-nodes-2.md`) o, si el
-     workflow es simple, su `workflow.md` (plantilla
-     `readme-workflow-simple.md`). Si un nodo se borró, mover su nota a
-     `_eliminados/` con `git mv`. Si la feature creó un workflow nuevo, ubicarlo
-     en el grupo que corresponda por función.
-   - Si cambiaron conexiones, actualizar `index/<grupo>/<workflow>.md`; si
-     cambió quién llama a quién, también `index/<grupo>/_grupo.md` e
-     `index/_sistema.md`.
-   - Actualizar la fila del workflow en `project status/node-list-sistema.md`
-     con el `updatedAt` de n8n que quedó documentado.
-   - *Herramientas*: lectura/escritura de archivos del proyecto. Se puede
-     reconsultar el MCP de n8n en modo lectura si hace falta confirmar algún
-     parámetro exacto que quedó configurado.
-7. **Recién cuando el punto 6 está 100% completo** (no antes), archivar el
-   plan y vaciar `today's plan/latest.md`:
-   - Copiar `today's plan/latest.md` a
-     `Archivo/<nombre-del-flujo-activo>/planes/<fecha-de-hoy AAAA-MM-DD>.md`
-     (crear `Archivo/<nombre-del-flujo-activo>/` y `planes/` si todavía no
-     existen — no hace falta que el flujo esté archivado para que esta
-     carpeta exista). Si ya hay un archivo con la fecha de hoy en esa
-     carpeta, usar sufijo numérico (`-2`, `-3`...).
-   - Copiar también el archivo hermano `today's plan/latest-proceso.md` (si
-     existe) a
-     `Archivo/<nombre-del-flujo-activo>/planes/<fecha-de-hoy AAAA-MM-DD>-proceso.md`,
-     con el mismo sufijo numérico que su plan si corresponde.
-   - Recién después, vaciar `today's plan/latest.md` y
-     `today's plan/latest-proceso.md`, dejándolos listos para la próxima
-     tarea.
-   - *Herramientas*: edición de archivo, nada de MCP.
+## Tamaño y entrada
 
-**Regla dura**: si se corta la sesión antes del punto 6, `today's plan/latest.md`
-queda como está — es la fuente de verdad de qué falta, no se borra a mitad de
-camino. El archivado del plan (copiarlo a `Archivo/<flujo>/planes/`) es parte
-del punto 7, no un paso aparte: no se archiva un plan sin haber completado
-antes el punto 6.
+| Tamaño | Criterio | Cómo cambia el ciclo |
+|---|---|---|
+| **S** | 1 nodo, sin cambiar conexiones ni prompt | Plan de 5 líneas, en el plan del tema o en el handoff. Construye Claude. Validar sin revisor aparte, salvo que toque más de un parámetro. Probar: 1 caso + la regresión del agente afectado |
+| **M** | Varios nodos de 1-2 workflows, o un cambio de prompt | Ciclo completo. Construye Codex mientras dure el piloto (decisión 7 del plan) |
+| **L** | Feature nueva, 3 o más workflows, o cambios en la base | Ciclo completo. Además, Codex revisa el plan antes de que Dueño lo apruebe |
 
-# Flujo de trabajo: debugging con ejecuciones
+Si hay duda, se elige el tamaño más grande.
 
-Este proceso se activa cuando Dueño reporta un bug, un comportamiento
-inesperado, o un número de ejecuciones/respuestas que no cuadra con lo
-esperado (ej. "mandé 4 mensajes y me contestó 6 veces"). Es paralelo al
-"Flujo de trabajo: construir una feature nueva" de arriba — no se mezclan:
-uno diseña algo nuevo, este otro diagnostica algo que ya existe y no se
-comporta como debería.
+**Por dónde entra cada trabajo:**
+- Una feature o mejora entra por la etapa 1.
+- Un bug, reportado por Dueño o encontrado en Monitorear, entra por la
+  etapa 6. Una vez diagnosticado, se clasifica S, M o L.
 
-1. **Disparador**: Dueño reporta el bug/comportamiento raro.
-   - *Herramientas*: ninguna, es solo clasificación.
-2. **Inspeccionar ejecuciones reales antes de teorizar**. Refuerza la nota
-   ya existente en `REFERENCES.md` ("Notes"): inspeccionar el formato/datos
-   reales antes de aplicar un fix. Usar `n8n_executions({action:'list',
-   ...filtros por workflow/estado/fecha})` para ubicar las ejecuciones
-   relevantes al reporte de Dueño, y `n8n_executions({action:'get', id})`
-   para ver el detalle nodo por nodo de las sospechosas (duplicadas, en
-   paralelo, fallidas).
-   - *Herramientas*: MCP de n8n, bloque de gestión, **solo lectura** (ver
-     `REFERENCES.md` → "Uso del MCP de n8n").
-3. **Cruzar con el flujo real**: si el patrón de ejecuciones sugiere un nodo
-   mal cableado o una condición de carrera, usar `get_node`/`validate_node`
-   de solo lectura sobre el nodo sospechoso para confirmar la hipótesis
-   contra la configuración real — no contra lo que diga un handoff o plan
-   viejo, que puede estar desactualizado.
-   - *Herramientas*: MCP de n8n en modo lectura.
-4. **Diagnóstico + explicación a Dueño**: explicar la causa encontrada y la
-   corrección propuesta, en modo profesor. Dueño la aplica en la UI de n8n;
-   Claude no edita el workflow directamente (mismo principio que el paso 5
-   del flujo de feature nueva).
-5. **Registrar el hallazgo**:
-   - Si el bug/fix queda confirmado y afecta un nodo ya documentado,
-     actualizar la nota de ese nodo en `nodos/<grupo>/<workflow>/` y el `updatedAt` en `project status/node-list-sistema.md`.
-   - Si es un hallazgo nuevo sin nodo asociado todavía, o el fix sigue
-     pendiente de que Dueño lo aplique, dejarlo registrado en
-     `pickup/handoff/latest.md` hasta que se resuelva.
-   - *Herramientas*: edición de archivos del proyecto, nada de MCP.
+## Las etapas
+
+| Etapa | Quién | Herramientas | Entrega · pasa cuando |
+|---|---|---|---|
+| **1. Planificar** | Claude Opus, con Dueño | `REFERENCES.md` (una vez por tarea); skills `n8n-workflow-patterns`, `n8n-agents`, `n8n-subworkflows`, `n8n-error-handling`; `supabase` y `supabase-postgres-best-practices` si toca la base; Context7; MCP de n8n para leer; `council` solo si hay trade-off; en L, Codex revisa el plan (`codex:rescue`, solo lectura); OpenRouter solo para bancos de modelos del bot | Plan con encabezado de estado, encargo y casos de prueba · pasa con el OK de Dueño |
+| **2. Construir** | Codex en M y L; Claude en S | MCP propio de n8n (`n8n-nativo`, sobre el borrador; Codex no publica); skills `n8n-node-configuration`, `n8n-expression-syntax`, `n8n-code-javascript`, `n8n-mcp-tools-expert`; prompts con `scripts/armar-prompt.py`. **Antes**, Claude guarda el respaldo en `respaldos-n8n/` y re-lista `updatedAt` | Workflow cambiado + lista de "decisiones fuera del encargo" |
+| **3. Validar** (sin ejecutar) | `n8n_validate_workflow` + skill `n8n-validation-expert`. Después, un revisor que no construyó (subagente Sonnet 5.5, solo lectura) compara contra el encargo nodo por nodo y conexión por conexión, y contra `auditoria nocturna/patrones.md`. Claude Opus clasifica cada diferencia | `patrones.md` | "Coincide" o lista de diferencias · máximo 2 vueltas al constructor; a la tercera, Claude lo revisa en persona |
+| **4. Probar** (ejecutando) | Claude | `n8n_test_workflow` (piezas), `scripts/probar.py` (conversación), `scripts/db.py` y Supabase en lectura (qué quedó guardado), `pruebas/casos.md` (casos del plan + regresión del agente tocado). Dueño: solo audios y 1 mensaje real por WhatsApp al cerrar | Casos corridos, con hora de inicio anotada |
+| **5. Monitorear** | Subagente Sonnet 5.5 en segundo plano | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); Supabase en lectura | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
+| **6. Corregir** | Claude Opus | Pasos de "Diagnóstico", más abajo | "Ronda N" dentro del mismo plan · tope de 3 rondas por la misma falla; a la tercera vuelve a 1, porque es un problema de diseño |
+| **7. Cerrar y aprender** | Documentación: subagente Sonnet 5.5. Lecciones: Claude Opus | Pasos de "Cierre", más abajo | Plan archivado y cada falla convertida en patrón o caso |
+
+**Por qué estos responsables** (resumen; el detalle está en la decisión 6 del
+plan):
+- **Opus** planifica, diagnostica y juzga, porque ahí un error sale más caro.
+- **Codex** construye: gasta la cuota de ChatGPT y obliga a que el encargo
+  esté completo.
+- **Sonnet** lee lo largo: ejecuciones, workflows y documentación.
+- **Quien construye nunca valida su propio trabajo.**
+
+**Monitoreo de producción** (desde el alta de la clínica real). Procedimiento
+en la decisión 8 del plan:
+- **Al instante:** avisos de Telegram del workflow `Notificación de error`.
+- **Una vez por día:** un subagente Sonnet revisa las ejecuciones fallidas y
+  las conversaciones con señales raras: el bot dijo "error del sistema",
+  alguien pidió un humano, la charla quedó trunca.
+
+Cada problema que encuentra entra a la etapa 6 como un bug más.
+
+## Reglas de cada etapa
+
+**Planificar.**
+- **Dónde vive el plan:** en `today's plan/<tema>.md`, con la plantilla de
+  `guías de escritura/3. plans/readme-plans.md`.
+- **Encabezado de estado:** el plan arranca con el tamaño, quién construye, la
+  etapa actual y una casilla por etapa. Una sesión nueva sigue desde ahí, sin
+  rediseñar.
+- **Decisiones:** la sección "Decisiones (con el porqué)" va en formato guía:
+  decisión + por qué, sin mencionar qué skill, MCP o archivo se consultó. Ese
+  detalle va en el archivo hermano `<tema>-proceso.md`, que no se lee por
+  defecto: solo si Dueño pregunta el porqué de una decisión.
+- **Encargo para el constructor:** cada nodo, cada parámetro con su valor
+  explícito, cada conexión escrita una por una, qué no tocar y cómo sabe el
+  constructor que terminó. Va con marcadores: los valores reales están en
+  `config/datos-clinica.local.md`.
+- **Casos de prueba:** mensaje, respuesta esperada y qué tiene que quedar en
+  la base. Siempre incluyen casos de "lo que no se puede romper", sacados de
+  `resultados esperados/`.
+- **Cuándo decidir sola y cuándo preguntarle a Dueño.** Dueño no investiga
+  buenas prácticas ni arma la lista de nodos: eso lo resuelve Claude.
+  - **Decidir sin preguntar** cuando hay una opción objetivamente mejor: más
+    correcta, más segura, evita un bug conocido, o es la práctica estándar sin
+    contrapartida.
+  - **Preguntar** cuando dos opciones válidas compiten (rapidez contra
+    precisión, costo contra robustez, simple contra flexible) y la elección
+    depende de las preferencias de Dueño. Antes de preguntar, pasarlo por
+    `council` (el modo está en `skills.md`).
+  - Nunca una pregunta abierta: cada opción con su trade-off.
+    `AskUserQuestion` si son 2-4 opciones.
+
+**Construir.**
+- **Solo lo que dice el encargo aprobado.** Antes de escribir, re-listar los
+  workflows y comparar `updatedAt`. Si cambió desde que se planificó, frenar:
+  puede estar tocándolo Dueño.
+- **Se escribe solo por `n8n-nativo`** (`update_workflow`), que edita el
+  borrador. Cambios chicos por operación, nunca reescribir el workflow
+  entero. `n8n-mcp` ya no escribe. El respaldo y los bloqueos están en
+  "Escribir en n8n", más abajo.
+- **Si sos Codex (constructor):**
+  - Ejecutás el encargo tal cual, sin rediseñar.
+  - Si al encargo le falta algo para decidir, elegís lo más conservador y lo
+    anotás en "Decisiones fuera del encargo" al final de tu respuesta: qué
+    decidiste y por qué.
+  - No tocás nada que no esté en el encargo, no borrás nodos que el encargo no
+    nombre y no tocás credenciales.
+  - Terminás corriendo `n8n_validate_workflow` sobre cada workflow tocado.
+- **Rutas con números:** `setNodeParameter` de `n8n-nativo` no acepta
+  `assignments.assignments.0.value`. Usar `updateNodeParameters` con todos
+  los parámetros del nodo, cambiando solo el valor pedido.
+- **Borrador:** lo que escribe el constructor queda en el borrador; la
+  versión publicada no cambia (probado 02/10). Claude lo prueba con
+  `execute_workflow` en modo `manual` y lo publica con `publish_workflow`
+  solo con el OK de Dueño. Codex no publica ni ejecuta.
+- **Lanzar a Codex:** `codex exec --skip-git-repo-check "<encargo>" < /dev/null`.
+  Sin el `< /dev/null` se queda esperando entrada y nunca arranca.
+- **Prompts:** se arman con `scripts/armar-prompt.py`, se reemplaza el
+  `systemMessage` en el borrador y se actualiza la copia en `prompt de agentes/`.
+
+**Validar y Probar.**
+- Validar nunca ejecuta. Probar siempre deja anotada la hora de inicio.
+- Al terminar las pruebas, limpiar con `db.py` los turnos, eventos y filas de
+  `renegociaciones_activas` de los contactos de prueba. Una fila `pendiente`
+  olvidada secuestra mensajes.
+
+**Diagnóstico** (etapa 6, también para los bugs que entran directo):
+1. **Inspeccionar las ejecuciones reales antes de teorizar.**
+   `n8n_executions({action:'list', ...filtros})` para ubicarlas y
+   `action:'get'` en modo `error` o `filtered` para ver el detalle
+   (`REFERENCES.md` → "Uso del MCP de n8n"). Si son muchas, las lee un
+   subagente Sonnet y devuelve el resumen.
+2. **Confirmar la hipótesis contra el workflow real** (`get_node`,
+   `validate_node`), no contra un handoff o un plan viejo.
+3. **Explicarle la causa a Dueño y escribir el arreglo** como "Ronda N" en el
+   plan del tema, o como un plan S nuevo si es un bug suelto, con su encargo y
+   las pruebas a repetir. Sigue en la etapa 2.
+
+**Cierre** (etapa 7, recién con todas las pruebas en ✅):
+1. **Aprender:** cada falla de esta vuelta termina en uno de dos lugares:
+   - como **patrón** en `auditoria nocturna/patrones.md`, si se ve leyendo el
+     workflow;
+   - como **caso** en `pruebas/casos.md`, si solo se ve ejecutando.
+2. **Documentar** (subagente Sonnet):
+   - notas de nodo en `nodos/<grupo>/<workflow>/`, con la plantilla de
+     `guías de escritura/1. nodes/`. Los nodos borrados pasan a `_eliminados/`
+     con `git mv`; un workflow nuevo va en el grupo que corresponda;
+   - `index/`, si cambiaron las conexiones o quién llama a quién;
+   - la fila del workflow en `project status/node-list-sistema.md`, con el
+     `updatedAt`.
+3. **Archivar el plan**, solo con el punto 2 completo: copiar el plan y su
+   `-proceso.md` a `Archivo/<flujo>/planes/<AAAA-MM-DD>[-N].md`, y recién ahí
+   sacarlos de `today's plan/`. Si la sesión se corta antes, el plan queda
+   como está: es la fuente de verdad de lo que falta.
+4. **Handoff y memoria**, como siempre.
 
 # Mapa del proyecto
 
@@ -262,6 +272,34 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 - **Supabase MCP**: `.mcp.json` usa `${SUPABASE_PROJECT_REF}`; el valor va en
   `.claude/settings.local.json` → `env` (local) o en las variables del
   environment (sesiones en la nube).
+- **Escribir en Supabase**: el MCP queda **siempre** en `--read-only`, porque
+  entra como administrador y podría borrar tablas. Claude escribe **solo**
+  con `python scripts/db.py sql "<sentencia>" --motivo "<por qué>"`, que entra
+  como `claude_pruebas`. Ese usuario no puede cambiar la estructura, tiene un
+  tope de 20 filas por sentencia y cada cambio queda en `auditoria_claude`
+  (`db.py auditoria`, `db.py deshacer <n>`). Reglas e instalación:
+  `today's plan/pruebas-automaticas.md`, "Escritura de Claude en Supabase".
+  Los cambios de estructura (tablas, columnas) siguen siendo SQL que corre
+  Dueño.
+- **Escribir en n8n** (habilitado 2026-10-02, instancia única = DEV de hecho
+  hasta el alta de la clínica real, ~15/10): **solo por el MCP propio de n8n
+  (`n8n-nativo`)**, que edita un borrador; se prueba en modo `manual` y se
+  publica con el OK de Dueño. Ve solo los workflows con "MCP access"
+  activado en n8n. `n8n-mcp` queda para leer, validar y `n8n_test_workflow`:
+  su escritura está bloqueada (`DISABLED_TOOLS` en `.mcp.json`,
+  `~/.claude.json` y `~/.codex/config.toml`) porque publica al instante.
+  Detalle y permisos: `REFERENCES.md`, "MCP propio de n8n". Antes de
+  cada tanda: guardar el JSON de cada workflow a tocar en `respaldos-n8n/`
+  (fuera de git, tiene datos reales) como `<id>-<AAAA-MM-DD-HHMM>.json`
+  (`python scripts/respaldar_n8n.py <id> [...]`, que también muestra el
+  `updatedAt`); al cerrar, avisarle a Dueño qué se tocó y probar con
+  `probar.py`. Cuando exista
+  el DEV del servidor nuevo, la escritura pasa solo a DEV y PROD vuelve a
+  solo lectura (`today's plan/pase-a-produccion.md`, decisión 7).
+- **Probar el bot sin WhatsApp**: `python scripts/probar.py <rol> "mensaje"`
+  escribe desde la bandeja `Pruebas Claude` de Chatwoot con contactos de
+  teléfono falso (prefijo 549 seguido de ceros, nunca reales). Detalle en el
+  mismo plan.
 - **Barrera automática**: `scripts/hooks/pre-commit` rechaza commits con
   valores reales o con teléfonos/emails/identifiers de WhatsApp. Se activa una
   vez por clon con `git config core.hooksPath scripts/hooks`. No saltearlo con
@@ -284,16 +322,21 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `index/_sistema.md` e `index/<grupo>/` | `_sistema.md`: mapa de grupos y todas las llamadas entre workflows. `<grupo>/_grupo.md`: qué workflows tiene el grupo y cómo se llaman. `<grupo>/<workflow>.md`: conexiones y porqué de un workflow grande (plantilla `guías de escritura/2. index/readme-index.md`) | Visión global del sistema o de un grupo; saber quién llama a quién antes de cambiar un workflow |
 | `project status/node-list-sistema.md` | Registro único de documentación: cada workflow con su estado (✅/🟡/⬜), el `updatedAt` de n8n que está documentado, discrepancias encontradas y datos a confirmar | Saber qué está documentado y si quedó viejo (comparando `updatedAt` con `n8n_list_workflows`), sin abrir n8n |
 | `today's plan/documentacion-flujos.md` | Guía de la operación que armó la estructura de documentación (lotes L0-L11b, cerrada el 2026-09-28) | Ya no se lee por defecto: el mantenimiento sigue la regla de "Documentación de workflows" de acá abajo. Solo si hay que relanzar una puesta al día grande como orquestador (sección `## Para el orquestador`) |
-| `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver paso 7 del "Flujo de trabajo" y `guías de escritura/4. archivo/archivar-un-flujo.md`) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
-| `scripts/` | Vacía por ahora — destino futuro para scripts compartidos entre flujos | Si se agregan scripts propios del proyecto |
+| `Archivo/<nombre-del-flujo>/` | Flujos ya terminados y archivados, cada uno con su propia copia de flow.json, index.md, node-list.md y nodes/. También contiene `planes/`, que puede empezar a llenarse antes de que el flujo se archive del todo (ver "Cierre" en "Ciclo de trabajo" y `guías de escritura/4. archivo/archivar-un-flujo.md`) | Consultar o revisar un flujo que ya no está activo, o repasar los planes de tareas ya completadas de un flujo (activo o archivado) |
+| `today's plan/manual-instalacion.md` | Manual paso a paso: parte 1 monta el servidor (una vez o para reconstruirlo), parte 2 da de alta una clínica (un n8n + un proyecto Supabase por clínica, decisión 1 de `pase-a-produccion.md`). Parte 0: piezas que tienen que existir antes | Al levantar el servidor, al dar de alta una clínica (seguirlo al pie de la letra y corregirlo si algo no coincide), y antes de cambiar algo que afecte la instalación (variables, credenciales, esquema) |
+| `today's plan/ciclo-de-trabajo.md` | Plan y porqué del ciclo de trabajo (etapas, tamaños, quién hace qué, medición del piloto de Codex, monitoreo de producción) | Solo si hay que entender el porqué de una regla del "Ciclo de trabajo" o retomar sus escalones |
+| `pruebas/casos.md` | Regresión fija: casos con mensaje, respuesta esperada, qué queda en la base y limpieza. Crece en cada cierre (etapa 7) | Etapa 4 (Probar) de todo trabajo, y al cerrar para sumar los casos nuevos |
+| `respaldos-n8n/` | JSON de cada workflow antes de que Claude o Codex lo editen (`<id>-<AAAA-MM-DD-HHMM>.json`). **Fuera de git**: tiene datos reales | Para volver atrás un cambio; se escribe antes de cada tanda de la etapa 2 |
+| `scripts/` | Scripts del proyecto: `armar-prompt.py` (prompts con datos reales), `probar.py` (pruebas por Chatwoot), `db.py` (única escritura de Claude en Supabase), hooks de git, y los de la auditoría nocturna (`n8n_foto.py`, `auditoria_nocturna.ps1`, `avisar_telegram.py`) | Antes de usar o cambiar un script |
+| `auditoria nocturna/` | Auditoría automática de n8n de lunes, miércoles y viernes a las 3:00: `instrucciones.md` y `verificador.md` (lo que leen los lectores), `patrones.md` (patrones de falla y decisiones intencionales), `reportes/AAAA-MM-DD.md` (un reporte por noche). Las corridas (foto de n8n con datos reales, reportes crudos de cada lector, log) viven fuera del repo, en `%LOCALAPPDATA%\auditoria-nocturna\`. Plan: `today's plan/auditoria-nocturna.md` | A la mañana de una auditoría ("leé la auditoría de anoche"). Al arreglar un hallazgo nuevo o tomar una decisión intencional, sumar el patrón o la decisión a `patrones.md` |
 | `guías de escritura/1. nodes/` y `guías de escritura/2. index/` | Plantillas de escritura de notas de nodo e índice de flujo, y `1. nodes/como-documentar-workflows.md` (reglas de las auditorías) | Tarea sobre cómo escribir/documentar un nodo o un índice de flujo |
 | `guías de escritura/4. archivo/archivar-un-flujo.md` | Procedimiento para archivar un flujo terminado y plantilla de `Archivo/<flujo>/` | Solo cuando Dueño pide archivar un flujo |
-| `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (paso 4 del flujo de trabajo de arriba) |
+| `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (etapa 1 del "Ciclo de trabajo") |
 | `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
 | `pickup/handoff/latest.md` | Bitácora de continuidad entre sesiones (Dueño + cualquier agente): qué está hecho, qué falta y por dónde seguir. **No contiene planes**: cada pendiente apunta al archivo y la sección del plan donde está el detalle (ver "Pickup/Handoff" abajo). Arranca con un bloque "RETOMAR AQUÍ"; debajo, las entradas de las últimas sesiones | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (escribir) sesión |
 | `pickup/handoff/archivo/` | Entradas viejas de `latest.md`, ya cerradas (hoy: `handoff-hasta-2026-09-19.md`, del 2026-07-26 al 2026-09-16, ~3800 líneas). Lo que valía de cada una ya vive en planes, notas de nodo, prompts y memoria | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Al escribir una entrada nueva, si `latest.md` pasa de ~500 líneas, mover las entradas más viejas a un archivo nuevo acá (nombre con la fecha de corte) |
-| `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Flujo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando el paso 6 del flujo de feature nueva está 100% completo (flow + notas de nodo + node list + índice actualizados), y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` (ver paso 7) |
-| `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (ver paso 7 del "Flujo de trabajo") |
+| `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Ciclo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando la documentación del cierre (etapa 7) está 100% completa, y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` |
+| `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (etapa 7 del "Ciclo de trabajo") |
 | `today's plan/plan maestro de mejora/` | Los 4 documentos del "plan maestro de mejora" del bot. Los 3 primeros nacieron de cruzar `resultados esperados/Comportamiento esperado del bot.md` contra los 3 prompts: (1) `1-fixes-de-prompt.md` — fixes aplicables sin tocar n8n; (2) `2-revision-de-sistema.md` — índice de lo que necesita n8n, un plan separado por item; (3) `3-info-necesaria-del-dueno.md` — datos/definiciones que Claude necesita de Dueño o de los dentistas (incluye la lista de FAQ). (4) `4-cancelar-desde-renegociacion.md` — bug del 2026-09-08: el agente de Renegociación afirmaba cancelaciones que no ejecutaba; herramienta real de cancelación + wrapper + estado `cancelada` + guardrail de prompt. Desde el 2026-09-09 la carpeta también contiene `4-cancelar-desde-renegociacion-pruebas.md` (retest del doc 4, sacado aparte) y, co-ubicados ahí aunque se trabajan por separado, los planes `renegociacion-vencida.md` (item K del doc 2) y `ruteo-renegociacion-multiturno.md` (Opción B: el agente de Renegociación maneja la conversación completa, no solo el primer mensaje), cada uno con su `-proceso.md`. Ver `_LEEME.md` de la carpeta | Al retomar cualquier tramo de la mejora integral del bot, y al cerrar un documento para pasar al siguiente. Se trabajan de a uno |
 
 Nota: `obsidian vault/` existe en disco pero no es una carpeta activa del
@@ -433,3 +476,5 @@ para ver el mapa completo de proyectos conectados.
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.
 - 2026-09-28: operación de documentación cerrada (L10 Stock y L11 puesta al día); marcador `<SHEET_ID_STOCK>`.
 - 2026-09-28: sección "Ahorro de contexto". "Cómo documentar bien un workflow" y el procedimiento de "Archivar un flujo" salieron a `guías de escritura/` (se leen solo cuando tocan); acá queda un puntero.
+- 2026-10-02 (tarde): la escritura en n8n pasa a `n8n-nativo` (borrador → prueba `manual` → publicar con OK); `n8n-mcp` queda de solo lectura/validación/prueba.
+- 2026-10-02: Claude escribe en n8n por el MCP ("Escribir en n8n"). "Ciclo de trabajo" (7 etapas, tamaños S/M/L, quién hace qué) reemplaza los flujos de feature nueva y de debugging. Plan: `today's plan/ciclo-de-trabajo.md`.
