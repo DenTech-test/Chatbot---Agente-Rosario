@@ -10,6 +10,40 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **▶️▶️▶️ (03/10 ~23:00 UTC, cierre de sesión) SEGUIR POR ACÁ:**
+> 1. ✅ **Tema 24 CERRADO (ronda 1).** Stock v13 + `contextoTemporal` desde
+>    `Asesor dentista`, publicados juntos el 03/10 21:26 UTC (Stock
+>    `f6d90694-…`, Asesor `0adcbe59-…`). R1-R5 ✅ (R5 "por diseño": sin turnos
+>    por marcar, "vino Juan" va a agenda; el texto flojo quedó como tema 34),
+>    monitoreo de Codex 9/9 ✅, documentación de Codex revisada, patrón 31,
+>    casos C10-C11. Plan archivado:
+>    `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`. Base limpia.
+>    **Mensaje real de Dueño ✅** (22:47 UTC, `Stock` ejec. 11229): "hoy use
+>    1 anestesia" con 94-96 pendientes → descontó directo (mov. 357, anestesia
+>    79 → 78). Ese −1 queda (es un uso real de Dueño, no de prueba; si no lo
+>    era, que lo diga y se devuelve por el bot). 94-96 siguen pendientes: decide
+>    Dueño. De `respuesta-rapida-dentista.md`
+>    queda solo la parte del `Wait` de 10 s.
+> 2. **Ejecutar sub-workflows en borrador (planificado 03/10, nada armado).**
+>    Hoy no se puede probar antes de publicar un workflow con trigger "When
+>    Executed by Another Workflow". Dueño pidió el plan para retomarlo en otra
+>    conversación: `today's plan/pruebas-automaticas.md`,
+>    `### E1b — Ejecutar sub-workflows en borrador`. Arranca por verificar si
+>    un `ZZ Probar sub-workflow` en modo manual llama al borrador o a la
+>    versión publicada (pasos 1-2); de eso depende el resto.
+> 3. **Tema 30 (webhook viejo): hay que hacerlo, pero Dueño lo bajó de
+>    prioridad (03/10):** primero otras cosas más importantes. No arrancar por
+>    acá. Cuando toque: prueba de 3 pasos en `hallazgos-documentacion.md`,
+>    tema 30, "Retomar aquí (03/10, noche)".
+> 4. Todo commiteado al cierre del 03/10 (temas 24 y planes del día).
+> 5. **Al retomar:** preguntarle a Dueño por dónde sigue (dijo que hay cosas
+>    de más prioridad que el tema 30). Opciones que ya están planificadas: E1b
+>    de sub-workflows (punto 2), la espera de 10 s del dentista
+>    (`respuesta-rapida-dentista.md`), tema 34 (texto del Asesor, menor).
+>    Decisiones abiertas de Dueño: dejar o devolver el −1 de anestesia del
+>    mensaje real, y qué hacer con los turnos 94-96 (ya no hace falta que
+>    sigan pendientes).
+>
 > **▶️▶️ AL ABRIR LA PRÓXIMA SESIÓN (cierre 03/10 ~03:35 UTC, tema 29 cerrado):**
 > 1. ✅ **Limpieza hecha (revisado 03/10):** Dueño canceló el turno 131 por
 >    WhatsApp (03:38 UTC). Ejec. 10728 de `Cancelar turno (dentista)` sin

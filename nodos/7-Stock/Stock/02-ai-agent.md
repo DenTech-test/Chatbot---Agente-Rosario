@@ -9,7 +9,7 @@
 
 - **Descripción**:
   Es el asistente de control de stock: recibe el mensaje del dentista y,
-  según los 8 pipelines de su `systemMessage`, consulta o ajusta stock,
+  según los 9 pipelines de su `systemMessage`, consulta o ajusta stock,
   cierra el día (marca atendidos/ausentes y descuenta insumos por receta),
   registra un recuento, agrega un insumo nuevo o responde que el pedido no
   está cubierto. Devuelve texto.
@@ -24,7 +24,7 @@
 
 - **Entradas**:
   - Main (de `When Executed by Another Workflow`):
-    `{ dentista_id, nombre, chatInput, conversationId }`.
+    `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal }`.
   - `OpenAI Chat Model` (`ai_languageModel`), `Postgres Chat Memory`
     (`ai_memory`) y 6 tools (`ai_tool`).
 
@@ -37,7 +37,9 @@
   - `{{ $json.chatInput }}` → mensaje actual del dentista.
   - Dentro del `systemMessage` (bloque final "Contexto de esta
     conversación", puesto al final a propósito para no romper el prompt
-    caching): `{{ $json.nombre }}` y `{{ $json.chatInput }}`.
+    caching): `{{ $json.nombre }}`, `{{ $json.contextoTemporal }}` y
+    `{{ $json.chatInput }}`. La línea temporal es literal:
+    `Fecha y hora: {{ $json.contextoTemporal }}`.
   - `dentista_id` no entra al prompt: cada tool lo completa sola con
     `={{ $json.dentista_id }}` (ver notas 05-10).
 
@@ -49,6 +51,31 @@
   en las tools. Puede devolver dos sentinels: `NO_RESPONDER` (pipeline 7)
   cuando el dentista solo agradece después de un cierre, y `DERIVAR_ASESOR`
   (pipeline 9) cuando el mensaje es de agenda y no de stock.
+  - **Uso y pendientes del día (v13)**: el pipeline 3 consulta siempre los
+    pendientes. Si devuelve `error: true`, informa el fallo y no sigue,
+    tampoco al pipeline 2. Para un uso sin información de asistencia, busca
+    los pendientes del día mencionado (si no nombra día, hoy según
+    `contextoTemporal`, comparado con `fecha`) o el turno que nombra por
+    paciente, tratamiento u hora. Si no hay ninguno, aunque haya pendientes
+    de otros días, un uso general pasa al pipeline 2 desde el paso 2 como
+    salida suelta (`delta` negativo, `nota: "uso del día"`), sin mostrar
+    pendientes de otros días ni decir que no quedan turnos por marcar.
+    Si nombra un turno concreto que no está pendiente, pregunta si el uso
+    fue adicional a lo ya descontado por receta y ajusta solo si lo confirma.
+    Si hay pendientes del día y no dijo cuál, pregunta en cuál de esos turnos
+    lo usó o si fue aparte; si fue aparte, pasa al pipeline 2. Si nombró un
+    turno pendiente, sigue el cierre con ese turno y su ajuste de consumo.
+    Si informa asistencia y `cantidad: 0`, responde que no quedan turnos por
+    marcar y no escribe nada.
+  - **Ajuste claro (v12)**: consulta siempre el stock y resuelve el insumo
+    con la regla 11. Pregunta antes de aplicar solo si el nombre es ambiguo,
+    falta la cantidad o no se entiende, la salida dejaría stock negativo,
+    o recibió un valor final con motivo (confirma el delta calculado).
+    Revisa esas condiciones de nuevo tras cada respuesta. Si ninguna
+    aplica, ajusta directamente y transmite el mensaje de la herramienta
+    con "Si no era así, decime y lo corrijo." Una corrección posterior es
+    un ajuste nuevo por la diferencia. Un valor final sin motivo sigue
+    siendo recuento (pipeline 4).
 
 - **Salidas**:
   - `output`: texto de respuesta (o `NO_RESPONDER` / `DERIVAR_ASESOR`). Es
@@ -91,6 +118,16 @@
     `conversationId` que le pasa "Asesor dentista" (ver nota 04).
 
 - **Historial de cambios**:
+  - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): prompt v13,
+    fecha y hora desde `contextoTemporal` y uso suelto cuando los pendientes
+    son de otro día. Documentado contra `get_workflow_details` de
+    `n8n-nativo`: versión publicada `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`,
+    igual al borrador; `updatedAt: 2026-10-03T21:16:53.065Z`.
+  - 2026-10-03 (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`, sin rondas): prompt v12,
+    uso sin pendientes como ajuste suelto y ajuste claro sin confirmación
+    previa. Documentado contra `get_workflow_details` de `n8n-nativo`:
+    versión publicada `11347405-0dd2-4b6d-85a3-f7d7645ff377`, igual al
+    borrador; `updatedAt: 2026-10-03T20:10:47.633Z`.
   - 2026-09-15/16 (`today's plan/control-de-stock.md`, paso 16): agente
     creado (v1 del prompt, 2026-09-15) con Consultar/Ajustar stock.
   - 2026-09-20: v2, pipeline nuevo "Cierre de día" (paso 34).
@@ -121,11 +158,27 @@
   y `options.promptCacheKey: "stock"` (en el `OpenAI Chat Model`); sin
   temperature.
 - **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
-  (no se copia acá, ~35.000 caracteres).
+  (no se copia acá por su extensión). Versión publicada actual: **v13**.
+  - **Verificación v13 contra n8n (2026-10-03, Ronda 1)**: leído el
+    `systemMessage` publicado con `get_workflow_details` de `n8n-nativo`.
+    El pipeline 3, paso 2, filtra por día o turno nombrado, ofrece "¿o fue
+    aparte de los turnos?" y deriva el uso general sin pendientes de ese día
+    al pipeline 2. El ejemplo con pendientes del miércoles 30 y jueves 1,
+    y uso del sábado 3, aplica un ajuste suelto sin mostrar los turnos viejos.
+    El bloque final incluye `Fecha y hora: {{ $json.contextoTemporal }}`.
+  - **Verificación v12 contra n8n (2026-10-03, antes de Ronda 1)**: leído el `systemMessage`
+    publicado con `get_workflow_details` de `n8n-nativo`. Se verificaron
+    las reglas v12 en la regla dura 3 y los pipelines 2 y 3, y los ejemplos
+    actualizados de los pipelines 2, 4 y 9. La descripción de
+    `Call 'Ajustar stock'` remite al paso 3 del pipeline 2 (nota 06).
+    Además, en la etapa Validar el `systemMessage` del borrador (luego
+    publicado sin cambios) se comparó **carácter por carácter** contra
+    `prompt de agentes/_para-pegar/prompt-stock-systemMessage.txt` (el
+    armado de la v12 desde `## Índice`): idénticos.
   - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
     (v11) armado con `python scripts/armar-prompt.py` y el `systemMessage`
     real (leído por la API de n8n) se compararon **línea por línea desde
-    `## Índice`**: 515 líneas cada uno, 0 diferencias. n8n tiene la **v11**.
+    `## Índice`**: 515 líneas cada uno, 0 diferencias. n8n tenía la **v11**.
   - Comparación anterior (2026-09-28, versión v10 según su
     encabezado; armado con
     `python scripts/armar-prompt.py "prompt de agentes/stock/prompt-stock.md"`
@@ -144,7 +197,7 @@
     - se contrastaron además 8 frases largas del cuerpo elegidas al azar
       (pipelines 3, 4, 7 y 8): las 8 coinciden. **No se comparó el prompt
       completo línea por línea**: no hay diferencias conocidas.
-    - Conclusión: n8n tiene la **v10**, igual que el repo.
+    - Conclusión de esa revisión: n8n tenía la **v10**, igual que el repo.
 - **Tools adjuntas** (puerto `ai_tool`; ver la nota de cada una):
   - `Call 'Consultar stock'` → "Consultar stock" (`BcSkTYcF7NFZAuyK`):
     listado o búsqueda de insumos del consultorio.

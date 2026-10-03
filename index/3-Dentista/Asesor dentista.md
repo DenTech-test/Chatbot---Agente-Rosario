@@ -114,7 +114,10 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 - **`If: ¿Es stock?` → `Call 'Stock'2`** (rama true)
   - **Razón**: el mensaje es de stock; Stock lo contesta sin pasar por el
     Asesor.
-  - **Lógica**: mismos 4 inputs que `Call 'Stock'`, leídos del trigger.
+  - **Lógica**: mismos cinco inputs que `Call 'Stock'`, leídos del trigger
+    original: `dentista_id: number`, `nombre: string`, `chatInput: string`,
+    `conversationId: string` y `contextoTemporal: string`. La fecha y hora
+    permite a Stock v13 distinguir el uso del día de pendientes de otros días.
 
 - **`Call 'Stock'2` → `If: ¿Stock lo devuelve?`**
   - **Razón**: red de seguridad por si el clasificador mandó a Stock un
@@ -162,7 +165,9 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
   - **Razón**: el clasificador dijo agenda pero el Asesor ve un pedido de
     stock explícito (ej. un mensaje mixto con una rotura).
   - **Lógica**: reenvía el `chatInput` **original** (no `DERIVAR_STOCK`) al
-    sub-workflow "Stock", leído por nombre de nodo del trigger.
+    sub-workflow "Stock", leído por nombre de nodo del trigger. Envía el mismo
+    contrato de cinco inputs que `Call 'Stock'2`, incluido `contextoTemporal`:
+    `={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}`.
 
 - **`Call 'Stock'` → `If: ¿Stock lo devuelve?1`**
   - **Razón**: el Asesor ya habló; si Stock tampoco lo toma, sale el
@@ -226,3 +231,9 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 4): el Asesor deja de hacer de cartero. 13 nodos nuevos (`Último mensaje del bot`, `Clasificador`, `OpenAI Chat Model1`, `If: ¿Es stock?`, `Call 'Stock'2`, `If: ¿Stock lo devuelve?`, `No Operation, do nothing2`, `Preparar Asesor`, `If: ¿Ya pasó por stock?`, `Mensaje fijo`, `If: ¿Stock lo devuelve?1`, `Mensaje fijo1`, `No Operation, do nothing1`). Escalones 0 y 1: credencial `OpenAI Agente rosario` y `promptCacheKey: asesor`.
 - 2026-10-01: prompt v24 pegado. Revisado contra n8n (`updatedAt` 2026-10-01T17:45:56.401Z, versión activa): 31/31 nodos; 19 conexiones main (+12 IA: 9 tools, memoria y 2 modelos). Notas 19-31 nuevas; 03, 04, 05, 16, 17 y 18 actualizadas.
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): prompt v25 (paso nuevo al final de los pipelines 4 y 5 para `motivo: "turno_no_encontrado"`). Revisado contra n8n (`updatedAt` 2026-10-02T23:57:31.455Z): conexiones sin cambios (19 main + 12 IA).
+
+- 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): los dos
+  Call Stock pasan `contextoTemporal` desde el trigger original. Versión
+  publicada `0adcbe59-e4bf-477f-a27d-13dad190e40e`, igual al borrador,
+  leída con `n8n-nativo`; `updatedAt: 2026-10-03T21:17:05.584Z`.
+  Las conexiones y los workflows llamados no cambiaron.

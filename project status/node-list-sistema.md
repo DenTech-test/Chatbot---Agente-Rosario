@@ -36,7 +36,7 @@
 | `2-Paciente` | Cancelar turno | `PG4C3sSwatVgIMjx` | 9 | Por nodo | ✅ | 2026-10-02T23:55:56.868Z | 2026-10-02 | 9/9 nodos · 9/9 conexiones | L3 + turno-inexistente |
 | `2-Paciente` | Consultar mis turnos | `SuvpnwCy2yUryDpF` | 3 | Simple | ✅ | 2026-10-03T04:05:50.527Z | 2026-10-03 | 3/3 nodos · 2/2 conexiones | consultar-mis-turnos |
 | `2-Paciente` | Guardar nombre completo | `2aHYnB21hGXWIoKQ` | 2 | Simple | ✅ | 2026-09-06T20:00:54.283Z | 2026-09-24 | 2/2 nodos · 1/1 conexión | L3 |
-| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 31 | Por nodo | ✅ | 2026-10-02T23:57:31.455Z | 2026-10-02 | 31/31 nodos · 19/19 conexiones main (+12 IA) | L12 + turno-inexistente |
+| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 31 | Por nodo | ✅ | 2026-10-03T21:17:05.584Z | 2026-10-03 | 31/31 nodos · 19/19 conexiones main (+12 IA) · notas 17 y 23: contextoTemporal al contrato de Stock; publicado `0adcbe59-e4bf-477f-a27d-13dad190e40e` | L12 + turno-inexistente + stock-uso-suelto Ronda 1 |
 | `3-Dentista` | Bloquear horario | `pysarHA4RAN2DVit` | 11 | Por nodo | ✅ | 2026-09-11T23:19:35.699Z | 2026-09-24 | 11/11 nodos · 10/10 conexiones | L5 |
 | `3-Dentista` | Consultar agenda propia | `OiYh8KSPIoyxcnIX` | 3 | Simple | ✅ | 2026-09-26T18:37:21.947Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L11 |
 | `3-Dentista` | Consultar bloqueos propios | `939oGHOgnuYil45K` | 3 | Simple | ✅ | 2026-09-26T18:37:59.181Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L11 |
@@ -55,7 +55,7 @@
 | `8-Programados` | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | 8 | Por nodo | ✅ | 2026-09-29T17:23:04.070Z | 2026-10-01 | 8/8 nodos · 8/8 conexiones | L12 |
 | `8-Programados` | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | 6 | Por nodo | ✅ | 2026-08-29T15:13:21.797Z | 2026-09-25 | 6/6 nodos · 6/6 conexiones | L8 |
 | `8-Programados` | Notificación de error | `GauPCQRT2vpzfG9C` | 2 | Por nodo | ✅ | 2026-07-25T03:34:49.029Z | 2026-09-25 | 2/2 nodos · 1/1 conexión | L8 |
-| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-09-29T19:58:01.276Z | 2026-10-01 | 10/10 nodos · 9/9 conexiones | L12 |
+| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-10-03T21:16:53.065Z | 2026-10-03 | 10/10 nodos · 9/9 conexiones · notas 01 y 02: input contextoTemporal y prompt v13; nota 06 conserva description de Ajustar stock; publicado `f6d90694-de7a-4860-8e5b-b02c04d9ea6b` | L12 + stock-uso-suelto Ronda 1 |
 | `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:36:21.306Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
 | `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 8 | Por nodo | ✅ | 2026-09-23T19:10:36.396Z | 2026-09-28 | 8/8 nodos · 7/7 conexiones | L10a |
 | `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:31:31.750Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
@@ -239,3 +239,6 @@
 - 2026-10-02: turno-inexistente (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`) — 6 workflows. `Cancelar turno`, `Reagendar turno`, `Cancelar turno (dentista)` y `Reagendar turno (dentista)`: `Traer turno` con `alwaysOutputData: true` (con 0 filas emite un ítem vacío y el `If` lo manda a `Edit Fields`) y `Edit Fields` con mensaje nuevo y campo `motivo: "turno_no_encontrado"`; `If` sin cambios (notas 02, 03 y 09/17/18 de cada uno corregidas: ya no describen el corte con 0 filas como vigente). `Cerebro del agente`: `systemMessage` del `AI Agent` con la regla 5 nueva (`motivo: "turno_no_encontrado"`, v33) y la regla 4 con la excepción; ojo, el prompt publicado en n8n sigue SIN el pipeline 9 "Consultar mis turnos" de la copia del repo (ver fila de "Discrepancias" del 2026-09-24 y tema 7 de `today's plan/hallazgos-documentacion.md`). `Asesor dentista`: `systemMessage` en v25 (paso nuevo al final de los pipelines 4 y 5). Conexiones sin cambios (no cambió ninguna), nodos sin cambios de cantidad. `updatedAt` leídos de n8n.
 
 - 2026-10-03: consultar-mis-turnos (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`) — 2 workflows. `Consultar mis turnos`: nodo Code nuevo `Calcular día de la semana` y conexión nueva (3 nodos, 2 conexiones); devuelve `dia_semana` por turno o `{ sin_turnos: true, mensaje }`. `Cerebro del agente`: solo cambió el `systemMessage` del `AI Agent` (prompt v34: pipeline 9, encuadre de cierre en Tono, uso de `sin_turnos`/`dia_semana`).
+
+
+- 2026-10-03: stock-uso-suelto (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`) — 1 workflow. `Stock`: `systemMessage` del `AI Agent` en v12 (uso sin turnos pendientes → ajuste suelto; ajuste claro sin confirmación previa) y `description` de `Call 'Ajustar stock'` (remite al paso 3 del pipeline 2). Conexiones y nodos sin cambios.

@@ -113,6 +113,25 @@ un bug, sumarla a "Decisiones intencionales".
     es pedir string y hacer `JSON.parse(... || '[]')` en el nodo.
 26. **El agente puede afirmar una acción sin haber llamado a la tool** (no hay
     verificación posterior).
+30. **Pipeline de prompt que corta sin plan B cuando una herramienta da 0.**
+    Un paso que dice "si `cantidad` es 0, decile X y no llames a nada más"
+    tira lo que el mensaje pedía además (un uso de insumo, un dato a
+    guardar) si el disparador del pipeline cubre más de un tipo de pedido. Al
+    revisar un prompt, mirar cada "si da 0 / vacío → no sigas" y preguntar
+    qué pasa con cada disparador de ese pipeline. Visto en Stock v11,
+    pipeline 3 ("hoy usé 2 anestesias" sin turnos pendientes se perdía;
+    tema 24, arreglado el 03/10 con la v12,
+    `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`).
+31. **Sub-agente que razona con "hoy" o "ayer" sin recibir la fecha.** Si el
+    prompt habla de días relativos ("los turnos de hoy", "si no nombra día, el
+    de hoy") y el trigger del sub-workflow no tiene un input
+    `contextoTemporal` (o el `Call` que lo llama no se lo pasa), el modelo no
+    sabe qué día es y mezcla todo: en Stock v12, con turnos pendientes de
+    otros días, preguntaba "¿en cuál de estos turnos?" y los mostraba todos.
+    Al revisar: cada agente con fechas relativas en el prompt tiene que tener
+    `contextoTemporal` en el trigger, en **todos** los `Call` que lo llaman
+    (patrón 12) y en el bloque de contexto del prompt. Tema 24, ronda 1
+    (03/10).
 
 ## Decisiones intencionales (no son bugs)
 

@@ -62,6 +62,72 @@ Ese lo chequea Dueño con 1 mensaje real antes de cada pase a producción.
     olvidada se queda con los mensajes, el bug de
     `fix-enrutamiento-renegociacion.md`.
 
+### E1b — Ejecutar sub-workflows en borrador (sumado 2026-10-03, nada armado)
+
+> **Tamaño:** S (workflows nuevos de prueba, ninguno de producción se toca) · **Construye:** Claude · **Etapa actual:** 1. Planificar (pedido de Dueño 03/10; retomar en otra conversación)
+
+**Problema.** Desde el 02/10 Claude cambia n8n en borrador y lo prueba antes de
+publicar (`execute_workflow` en modo `manual`). Pero ese comando solo arranca
+workflows con trigger Schedule, Webhook, Form o Chat. Casi todo el sistema son
+sub-workflows y agentes con trigger "When Executed by Another Workflow"
+(`Stock`, `Asesor dentista`, `Ajustar stock`, `Cancelar turno`…), así que
+**su borrador no se puede probar**. `test_workflow` tampoco sirve: simula los
+nodos con credenciales, incluido el modelo de OpenAI y Postgres. Hoy se publica
+con OK de Dueño y se prueba con `probar.py` (pasó con Stock v12, tema 24): si
+algo sale mal, quedó publicado un rato.
+
+**Decisión: un solo workflow de prueba genérico, sin tocar los de producción.**
+`ZZ Probar sub-workflow`: Webhook (recibe `{workflowId, inputs}`) → Execute
+Workflow (`workflowId` por expresión) → devuelve lo que contestó el
+sub-workflow. Por qué así:
+- sirve para los 30 y pico sub-workflows con un solo workflow nuevo;
+- no suma nodos ni direcciones públicas a los de producción (descartado: un
+  Webhook extra en cada sub-workflow);
+- **nunca se publica**: Claude lo corre solo en modo `manual`, así que su
+  Webhook no queda escuchando en producción;
+- DEV sigue siendo la solución de fondo (E2), pero está diferida.
+
+**Lo que hay que verificar primero (decide si sirve):** cuando el workflow de
+prueba corre en `manual` y llama a otro con Execute Workflow, ¿corre el
+**borrador** del sub-workflow o su **versión publicada**? Si corre la
+publicada, este camino no sirve para probar antes de publicar (solo sirve
+para probar lo publicado sin pasar por Chatwoot), y se vuelve a pensar.
+
+**Pasos (etapa 2 en adelante):**
+1. Buscar en la documentación de n8n (Context7) cómo resuelve Execute Workflow
+   la versión del sub-workflow desde que existen borradores (n8n 2.x), y si el
+   nodo tiene una opción para elegirla. Si la documentación lo dice claro, igual
+   se comprueba con el paso 2.
+2. Prueba con dos workflows descartables (`create_workflow_from_code` de
+   `n8n-nativo`):
+   - `ZZ Sub prueba`: trigger "When Executed by Another Workflow" → Set
+     `{version: "publicada"}`. Publicarlo. Después cambiar el borrador a
+     `{version: "borrador"}` **sin publicar**.
+   - `ZZ Probar sub-workflow` como en la decisión, sin publicar.
+   - `execute_workflow` `manual` del segundo con `{workflowId: <ZZ Sub prueba>,
+     inputs: {}}` → mirar qué `version` volvió.
+   - Ojo: un workflow nuevo puede necesitar que Dueño le active "MCP access"
+     (el auto-expose está apagado) para que `n8n-nativo` lo vea y lo ejecute.
+3. **Si vuelve "borrador":**
+   - resolver cómo pasar `inputs` genéricos: los sub-workflows definen sus
+     inputs uno por uno ("Define Below") y el Execute Workflow los mapea por
+     nombre. Probar si el mapeo acepta el objeto entero por expresión; si no,
+     ver otra forma, por ejemplo un modo de entrada distinto en el nodo;
+   - probarlo con un sub-workflow simple de lectura (`Consultar stock`, dentista 36
+     en consultorio 1) y después con `Stock` (agente: usar un `conversationId`
+     de prueba propio, porque la memoria del chat queda guardada por esa clave);
+   - sumar el paso "probar el borrador con `ZZ Probar sub-workflow`" en la skill
+     `ciclo` (etapa 4), AGENTS.md ("Escribir en n8n") y la memoria de escritura
+     en n8n.
+4. **Si vuelve "publicada":** anotarlo acá, borrar los dos `ZZ` (Dueño, a mano)
+   y dejar el camino actual (publicar con OK + `probar.py`) hasta DEV.
+5. Borrar `ZZ Sub prueba` al terminar (Dueño). `ZZ Probar sub-workflow` queda
+   si sirvió, siempre sin publicar.
+
+**Terminó cuando:** se sabe qué versión corre, y si es el borrador, Claude
+probó el borrador de un sub-workflow real antes de publicarlo y las reglas
+(skill `ciclo`, AGENTS.md) lo dicen.
+
 ### E2 — Armar DEV
 
 Seguir el checklist de `estrategia-entornos-dev-prod.md` §3.2, guiado
@@ -114,6 +180,7 @@ que dejaba a PROD sin atender. Actualizar esa estrategia y `AGENTS.md`.
   (se comprobó con el nombre del paciente falso).
 - [x] Pasos 9-10 (02/10): `pruebas/casos.md` armado y corrido una vez
   (23 ✅ y 2 ❌), con la limpieza escrita en el mismo archivo.
+- [ ] E1b (03/10): ejecutar sub-workflows en borrador; planificado, nada armado.
 - [ ] E2, E3.
 
 ## Escritura de Claude en Supabase

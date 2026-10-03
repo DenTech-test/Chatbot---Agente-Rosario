@@ -329,7 +329,17 @@ nombran como R1 a R7. Nada aplicado.
   (`alwaysOutputData` + Code con el ítem de éxito), que no dependa de lo que
   devuelva la cascada. Tamaño S.
 
-### 24. (R3) 🟠 "hoy usé 2 anestesias" lo toma como cierre del día
+### 24. (R3) 🟠 "hoy usé 2 anestesias" lo toma como cierre del día — ✅ 2026-10-03
+
+> **03/10:** Stock v12 publicado (sin turnos pendientes, el uso va como salida
+> suelta y se aplica sin preguntar; 11/11 pruebas; patrón 30 en
+> `auditoria nocturna/patrones.md`). El mensaje real de Dueño falló con
+> pendientes viejos (ejec. 11097) → **ronda 1** (v13 + `contextoTemporal`)
+> en `today's plan/stock-uso-suelto.md`, `## Ronda 1`.
+> **Cerrado el 03/10 ~21:50 UTC:** Stock v13 + `contextoTemporal` desde el
+> Asesor, publicados 21:26 UTC; R1-R5 ✅, monitoreo 9/9 ✅; patrón 31 y casos
+> C10-C11. Plan archivado en `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`.
+> Mensaje real de Dueño ✅ (22:47 UTC, ejec. 11229: descontó sin preguntar).
 
 - Caso C3: Stock contestó "No queda ningún turno pendiente por marcar hoy" y
   no registró el consumo. Con "quiero descontar 2 anestesias del stock" anduvo.
@@ -484,6 +494,19 @@ Redis, ni el disco del servidor.
   pasaron, así que hoy llega como texto, pero si `Traer turno` alguna vez lo
   devuelve como número, se cae. **Arreglo (S):** activar "Convert types where
   required" (`looseTypeValidation`) o comparar `String($json.dentista_id)`.
+
+### 34. 🟢 "Vino Juan" sin turnos por marcar: el Asesor contesta de usted y sin el motivo
+
+- Visto en la ronda 1 del tema 24 (03/10, caso R5, ejec. 11169 de `Asesor
+  dentista`). Con "Turnos sin marcar: no", "vino Juan" va a agenda (por
+  diseño) y el Asesor cae en el pipeline 8: "Por ahora no puedo registrar la
+  asistencia de un paciente desde acá. Gestionelo por el circuito habitual."
+  Funciona, pero sale de usted (el resto del bot tutea) y no dice lo que el
+  dentista necesita saber: que no le queda ningún turno por marcar.
+- **Arreglo posible (M, prompt del Asesor):** en el pipeline 7, para "Turnos
+  sin marcar: no" y un aviso de asistencia, contestar "No te queda ningún
+  turno por marcar" en vez de mandarlo al pipeline 8; y en el pipeline 8
+  pedir el tuteo de forma explícita. No urgente.
 
 ## Próximos pasos
 

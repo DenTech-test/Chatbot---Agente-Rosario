@@ -8,8 +8,9 @@
 - **Estado**: Productivo
 
 - **Descripción**:
-  Punto de entrada del workflow "Stock". Recibe 4 campos de quien lo llama
-  (`Asesor dentista` → `Call 'Stock'`) y los pasa al `AI Agent`.
+  Punto de entrada del workflow "Stock". Recibe 5 campos de "Asesor
+  dentista" (`Call 'Stock'2` o `Call 'Stock'`) y los pasa al `AI Agent`,
+  incluida la fecha y hora de la conversación.
 
 - **Rol en el sistema**:
   "Stock" es un agente separado (prompt y tools propias) al que "Asesor
@@ -20,18 +21,18 @@
 - **Credenciales**: N/A.
 
 - **Entradas**:
-  - Los 4 inputs declarados (`workflowInputs`, orden real):
+  - Los 5 inputs declarados (`workflowInputs`, orden real):
     - `dentista_id` — tipo `number`.
     - `nombre` — sin tipo declarado (texto).
     - `chatInput` — sin tipo declarado (texto).
     - `conversationId` — sin tipo declarado (texto).
-  - Ejemplo real (`pinData` del nodo):
-    `{ "dentista_id": 9, "nombre": "Dentista A", "chatInput": "vinieron todos", "conversationId": "999" }`
-  - Lo llama `Call 'Stock'` de "Asesor dentista" (`ATCmt3cnHKezcwZw`), nodo 17
-    de esa carpeta; no recibe `contextoTemporal` ni `rol`.
+    - `contextoTemporal` — sin tipo declarado (texto).
+  - Lo llaman `Call 'Stock'` y `Call 'Stock'2` de "Asesor dentista"
+    (`ATCmt3cnHKezcwZw`), notas 17 y 23 de esa carpeta. Ambos pasan
+    `contextoTemporal` desde el trigger original del Asesor; no recibe `rol`.
 
 - **Parámetros técnicos**:
-  - `workflowInputs.values`: los 4 campos de arriba. No hay `inputSource`
+  - `workflowInputs.values`: los 5 campos de arriba. No hay `inputSource`
     explícito (modo por defecto: campos definidos).
 
 - **Expresiones clave**: N/A.
@@ -41,7 +42,7 @@
   vacío, el `AI Agent` arrancaría igual y las tools fallarían más abajo.
 
 - **Salidas**:
-  - El ítem con los 4 campos, a `AI Agent` (main).
+  - El ítem con los 5 campos, a `AI Agent` (main).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `None` (trigger de sub-workflow).
@@ -50,11 +51,15 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Tiene `pinData` cargado (`chatInput: "vinieron todos"`, de una prueba de
-    cierre de día); solo afecta ejecuciones manuales desde el editor.
-  - Los tres campos de texto no declaran tipo; solo `dentista_id` es `number`.
+  - Los cuatro campos de texto no declaran tipo; solo `dentista_id` es `number`.
+  - No calcula la fecha: el prompt v13 usa `contextoTemporal` para identificar
+    el día del uso y evitar asociarlo a pendientes de otra fecha.
 
 - **Historial de cambios**:
+  - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): input nuevo
+    `contextoTemporal`. Leído en la versión publicada
+    `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`, igual al borrador;
+    `updatedAt: 2026-10-03T21:16:53.065Z`. Conexión main sin cambios.
   - 2026-09-16 (`today's plan/control-de-stock.md`, paso 16): workflow
     creado junto con el enganche desde "Asesor dentista".
   - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt

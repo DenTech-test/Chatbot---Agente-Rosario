@@ -36,19 +36,32 @@
     - `nombre`: `={{ $('When Executed by Another Workflow').item.json.nombre }}`
     - `chatInput`: `={{ $('When Executed by Another Workflow').item.json.chatInput }}`
     - `conversationId`: `={{ $('When Executed by Another Workflow').item.json.conversationId }}`
+    - `contextoTemporal`: `={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}`
+  - `matchingColumns: []`; `attemptToConvertTypes: false`.
+  - Schema: `dentista_id: number`; `nombre`, `chatInput`,
+    `conversationId` y `contextoTemporal: string`. Los cinco tienen
+    `required: false`, `defaultMatch: false`, `display: true`,
+    `canBeUsedToMatch: true` y `removed: false`.
   - `convertFieldsToString: true`.
+  - `options: {}`.
 
 - **Expresiones clave**:
-  - `{{ $('When Executed by Another Workflow').item.json.<campo> }}` → lee
-    los 4 campos por nombre de nodo, no del ítem actual (que en este punto
-    es la salida del `AI Agent`/`If`, no la del trigger) — mismo patrón que
-    `Edit Fields` (nodo 03).
-  - **`chatInput` es el mensaje original del dentista, no `DERIVAR_STOCK`**:
-    Stock recibe la pregunta real ("cómo estamos de guantes", "vino Dueño"),
-    no el sentinel — el sentinel solo existe para que este `If` sepa que hay
-    que derivar.
+  Los cinco inputs se leen del trigger original, no del ítem actual:
 
-- **Comportamiento**: Ejecuta "Stock" con los 4 inputs mapeados, esperando su
+```json
+{
+  "dentista_id": "={{ $('When Executed by Another Workflow').item.json.dentista_id }}",
+  "nombre": "={{ $('When Executed by Another Workflow').item.json.nombre }}",
+  "chatInput": "={{ $('When Executed by Another Workflow').item.json.chatInput }}",
+  "conversationId": "={{ $('When Executed by Another Workflow').item.json.conversationId }}",
+  "contextoTemporal": "={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}"
+}
+```
+
+  `chatInput` es el mensaje original del dentista. `contextoTemporal`
+  conserva la fecha y hora recibida por el Asesor: no la calcula este nodo.
+
+- **Comportamiento**: Ejecuta "Stock" con los 5 inputs mapeados, esperando su
   respuesta (no es fire-and-forget: el resultado se usa como respuesta
   final).
 
@@ -63,7 +76,9 @@
   - Nodo(s) anterior(es): `If: ¿Ya pasó por stock?` (rama `false`).
   - Nodo(s) siguiente(s): `If: ¿Stock lo devuelve?1` (main, índice 0).
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**: N/A (sin `onError`, reintentos
+  ni `alwaysOutputData`). Si Stock devuelve 0 ítems, el `If` siguiente no
+  corre y este camino no devuelve respuesta; si falla, falla el Asesor.
 
 - **Notas / gotchas**:
   - **El sentinel duplica un turno en la memoria compartida** (mismo
@@ -78,6 +93,11 @@
     la base directamente, solo reenvía el mensaje.
 
 - **Historial de cambios**:
+  - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): pasa
+    `contextoTemporal` desde el trigger del Asesor al input nuevo de Stock.
+    Leído en la versión publicada `0adcbe59-e4bf-477f-a27d-13dad190e40e`,
+    igual al borrador; `updatedAt: 2026-10-03T21:17:05.584Z`.
+    Conexiones sin cambios.
   - 2026-09-16 (`today's plan/control-de-stock.md`, paso 16): nodo creado,
     conectado a la rama `true` de `If: ¿deriva a stock?`, retest end-to-end
     4/4 el mismo día.
@@ -97,5 +117,5 @@
   `reasoningEffort: low`, mismo patrón que "Asesor dentista"); sus tools están
   en `nodos/7-Stock/Stock/05-call-consultar-stock.md` a
   `10-call-agregar-insumo.md`.
-- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string }` — sin `contextoTemporal` ni `rol`, a diferencia de "Asesor dentista" (confirmado en `control-de-stock.md`, paso 16).
+- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string }` — incluye la fecha y hora, sin `rol`.
 - **Output que devuelve**: `{ output: string }`.

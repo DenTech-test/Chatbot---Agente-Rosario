@@ -19,10 +19,10 @@ de `today's plan/control-de-stock.md`).
 
 **Entrada**
 - `01-when-executed-by-another-workflow.md` → recibe `dentista_id`, `nombre`,
-  `chatInput`, `conversationId`.
+  `chatInput`, `conversationId`, `contextoTemporal`.
 
 **Agente**
-- `02-ai-agent.md` → genera la respuesta con 9 pipelines (prompt v11).
+- `02-ai-agent.md` → genera la respuesta con 9 pipelines (prompt v13).
 - `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`,
   `promptCacheKey: stock`.
 - `04-postgres-chat-memory.md` → memoria de 15 mensajes por `conversationId`.
@@ -43,7 +43,15 @@ de `today's plan/control-de-stock.md`).
 
 - **`When Executed by Another Workflow` → `AI Agent`** (Output 0)
   - **Razón**: pasa el mensaje y el contexto mínimo al agente.
-  - **Lógica**: sin transformación; `dentista_id` queda en el ítem y cada
+  - **Lógica**: sin transformación; el contrato de entrada es
+    `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string }`.
+    El trigger solo declara explícitamente el tipo de `dentista_id`.
+    Ambos Call Stock del Asesor leen los cinco campos del trigger original.
+    `contextoTemporal` entra al bloque final del prompt como
+    `Fecha y hora: {{ $json.contextoTemporal }}`. En v13, un uso general sin
+    pendientes del día mencionado (hoy si no nombra día) pasa a ajuste suelto
+    aunque haya pendientes de otras fechas; si nombra un turno, busca ese.
+    `dentista_id` queda en el ítem y cada
     tool lo toma de ahí (`={{ $json.dentista_id }}`), por eso el modelo
     nunca lo pide ni lo inventa.
 
@@ -72,8 +80,10 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 
 - **`Call 'Ajustar stock'` → `AI Agent`**
   - **Razón**: pipeline 2 (cambio con motivo).
-  - **Lógica**: `insumo_id` + `delta` con signo, tras confirmar con el
-    dentista. Sub-workflow: `index/7-Stock/Ajustar stock.md`.
+  - **Lógica**: `insumo_id` + `delta` con signo. Aplica directamente si el
+    ajuste es claro; pregunta ante nombre ambiguo, cantidad faltante o
+    confusa, stock negativo o valor final con motivo (pipeline 2, paso 3).
+    Sub-workflow: `index/7-Stock/Ajustar stock.md`.
 
 - **`Call 'Consultar turnos pendientes de cierre'` → `AI Agent`**
   - **Razón**: primer paso del pipeline 3 (cierre de día).
@@ -99,8 +109,10 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v11
-  igual al del repo (comparado línea por línea el 2026-10-01).
+- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v13
+  y contrato de cinco inputs. Versión publicada
+  `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`, igual al borrador;
+  `updatedAt: 2026-10-03T21:16:53.065Z`.
 - **En desarrollo**: ninguno en este workflow. El paso 42 de
   `today's plan/control-de-stock.md` (mandar la lista de compra) aún no está
   diseñado; lo que agregue se documentará como mantenimiento.
@@ -133,3 +145,8 @@ nodo siguiente. El prompt decide cuándo llamarlas.
   2026-09-28T21:57:36.800Z).
 - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalones 0, 1 y 4): credencial `OpenAI Agente rosario`, `promptCacheKey: stock`, prompt v11 (pipeline 9, `DERIVAR_ASESOR`).
 - 2026-10-01: revisado contra n8n (updatedAt 2026-09-29T19:58:01.276Z): mismos 10 nodos y conexiones; notas 02 y 03 actualizadas.
+
+- 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): contrato de
+  entrada con `contextoTemporal` y prompt v13; leído en la versión publicada
+  con `n8n-nativo`. Mismos 10 nodos y 9 conexiones (1 main + 8 IA),
+  verificados origen por origen; `updatedAt: 2026-10-03T21:16:53.065Z`.

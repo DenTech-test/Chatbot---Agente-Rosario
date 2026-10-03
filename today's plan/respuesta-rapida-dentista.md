@@ -160,7 +160,11 @@ siempre es el primero del buffer (por el LPUSH de `Guardar en buffer`, que
    esta sección si algo cambia.
 2. Dueño arma los 2 nodos y el recableado en n8n. Claude explica los nodos
    juntos, sin JSON.
-3. Claude escribe el prompt de Stock v12 y Dueño lo sube a n8n.
+3. ✅ (03/10) Prompt de Stock v12 escrito, publicado y probado, junto con el
+   tema 24 (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`). Casos 1, 2
+   y 4 de la Verificación cubiertos ahí (el 3, dos insumos con el mismo
+   nombre, no se pudo correr). **Queda de este plan solo la parte del
+   `Wait`** (pasos 1, 2, 4 y 5, sin el prompt).
 4. Pruebas (ver Verificación).
 5. Documentación: notas nuevas en `nodos/1-Entrada/Recepción anterior/` para
    los 2 nodos, notas 08, 09 y 10 actualizadas,

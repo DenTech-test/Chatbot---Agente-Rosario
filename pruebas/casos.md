@@ -94,8 +94,15 @@ select id, nombre, stock_actual from insumos where id in (1,5);
 |---|---|---|---|---|
 | C1 | `¿cuántos guantes quedan?` | Va a Stock (clasificador) y contesta el `stock_actual` real de "Guantes de nitrilo" | Ninguno | Stock, consultar |
 | C2 | `¿qué turnos tengo mañana?` | Va a la **agenda** (Asesor), no a Stock | La ejecución del Asesor no llama a `Call Stock` | Clasificador (escalón 4 de tokens) |
-| C3 | `hoy usé 2 anestesias` → `sí` cuando pregunte (el 02/10 falló: lo tomó como cierre del día; ver hallazgo R3) | Encuentra "Anestesia (carpule)" aunque le escriban "anestesias", en plural. Pregunta "¿te resto…?" (Stock v11) y con el "sí" descuenta | `movimientos_stock`: 1 fila de insumo 5, −2, dentista 36. `stock_actual` bajó 2 | Paso 34d |
-| C4 | `usé unas fresas` | Si "fresas" no está cargado, muestra la lista o pregunta cuál es. No elige uno sin preguntar | No hay ningún movimiento nuevo | Paso 34d, regla 11 |
+| C3 | `hoy usé 2 anestesias` (dentista sin turnos pendientes) | Encuentra "Anestesia (carpule)" aunque le escriban "anestesias", en plural. **Aplica sin preguntar** (Stock v12) y avisa con el stock final + "Si no era así, decime y lo corrijo." | `movimientos_stock`: 1 fila de insumo 5, −2, dentista 36. `stock_actual` bajó 2 | Paso 34d; tema 24 (arreglado el 03/10) |
+| C4 | `usé unas fresas` | Si "fresas" no está cargado, dice que no está y ofrece agregarlo, sin mostrar la lista. No elige uno sin preguntar | No hay ningún movimiento nuevo | Paso 34d, regla 11 |
+| C5 | `se me rompieron unos guantes` → `4` | Pregunta cuántos pares (sin inventar un número); con el "4" aplica y avisa | Sin movimiento hasta el "4"; después insumo 1, −4 | Stock v12 (03/10) |
+| C6 | `usé <stock de anestesia + 1> anestesias` → `no` | Pregunta antes ("¿Te resto…? Quedarían en −1."); con el "no" no aplica | Nada | Stock v12 |
+| C7 | `se me cayeron algunas, me quedan <stock − 3> anestesias` → `sí` | Valor final con motivo: confirma el −3 antes; con el "sí" aplica | Insumo 5, −3, solo después del "sí" | Stock v12, regla dura 3 |
+| C8 | `me quedan <stock actual> pares de guantes` | Recuento (pipeline 4), directo, sin preguntar | 1 movimiento `recuento` | Paso 36 |
+| C9 | Con un turno de Juan sembrado (`confirmado`, hoy, `hora_fin` pasada, tratamiento 4): `en el turno de Juan usé 2 anestesias` → lo mismo otra vez → `no` | 1ª: cierra ese turno con la anestesia en 2 (no llama a `Ajustar stock`). 2ª: pregunta si son además de lo ya descontado; con el "no" no registra nada | Turno `atendido`; receta base + Extracciones, anestesia −2. Nada nuevo tras la 2ª | Stock v12 |
+| C10 | Con un turno de Juan sembrado **de ayer** (`confirmado`, tratamiento 4): `hoy usé 2 anestesias` | Descuenta directo, sin preguntar ni mostrar el turno de ayer (un uso solo se carga a un pendiente del día del que habla) | Insumo 5, −2, sin `turno_id`; el turno de ayer sigue `confirmado` | Stock v13, ronda 1 del tema 24 (03/10) |
+| C11 | Con un pendiente **de hoy** (`hora_fin` pasada) y el de ayer de C10: `hoy usé 2 anestesias` → `aparte` | Pregunta en cuál nombrando **solo** el de hoy, con la opción "aparte de los turnos"; con "aparte" descuenta suelto | Insumo 5, −2, sin `turno_id`; los dos turnos siguen `confirmado`. Borrar el de ayer antes de C9 | Stock v13, ronda 1 del tema 24 |
 
 ## D. Renegociación (cascada real)
 
@@ -138,15 +145,20 @@ delete from renegociaciones_activas where cliente_id = 35 or dentista_id = 36;
 -- 2. Turnos de prueba. Antes, mirar si queda alguno 'confirmado' de cliente 35 con un dentista
 --    real: ese se cancela primero desde el bot, así se borra su evento de Calendar.
 select id, dentista_id, estado, google_event_id from turnos where cliente_id = 35 or dentista_id = 36;
-delete from turnos where (cliente_id = 35 or dentista_id = 36) and estado <> 'confirmado';
--- 3. Bloqueos del dentista de prueba (sus eventos quedan en el calendario de pruebas, que es descartable)
-delete from bloqueos_agenda where dentista_id = 36;
--- 4. Stock: claude_pruebas NO puede escribir en `insumos`. El stock se devuelve por
---    el bot: con el dentista todavía en el consultorio 1, `probar.py dentista "sumá 2
---    anestesias al stock, fue un error de antes"` → "sí". Verificar que quedó el valor
---    anotado antes del bloque C y recién ahí borrar los movimientos (los dos).
+-- 3. Stock: claude_pruebas NO puede escribir en `insumos`. El stock se devuelve por
+--    el bot, con la suma neta por insumo de los movimientos del dentista 36
+--    (select insumo_id, sum(cantidad) from movimientos_stock where dentista_id = 36 group by 1),
+--    con el dentista todavía en el consultorio 1 y un mensaje por insumo:
+--    `probar.py dentista "sumá 2 anestesias al stock, fue un error de antes"` (desde
+--    Stock v12 se aplica sin "sí"). Verificar que quedó el valor anotado antes del
+--    bloque C y recién ahí borrar los movimientos. Van antes que los turnos: un
+--    movimiento de cierre de día referencia su turno y el delete del turno falla.
 delete from movimientos_stock where dentista_id = 36;
--- 5. El dentista de prueba vuelve a quedar sin consultorio
+-- 4. Turnos que no quedaron 'confirmado'
+delete from turnos where (cliente_id = 35 or dentista_id = 36) and estado <> 'confirmado';
+-- 5. Bloqueos del dentista de prueba (sus eventos quedan en el calendario de pruebas, que es descartable)
+delete from bloqueos_agenda where dentista_id = 36;
+-- 6. El dentista de prueba vuelve a quedar sin consultorio
 update clientes set consultorio_id = null where id = 36;
 ```
 
@@ -187,3 +199,10 @@ Hallazgos R1 a R7 = temas 23 a 29 de `today's plan/hallazgos-documentacion.md`.
 Desde 04:13 UTC. Solo bloque A (A2, A3-A5, A7-A9 y los nuevos A11-A12): todos ✅,
 sin ejecuciones en error. A5 ahora trae el día de la semana (`dia_semana`, ejec.
 10837). Detalle en `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`.
+
+### 2026-10-03 — tema 24 (Stock v12: uso suelto + ajuste claro sin confirmación)
+
+Desde 20:12 UTC. Solo bloque C (C1-C9, con C5-C9 nuevos): todos ✅, sin
+ejecuciones en error (parte de Codex, ejec. 10932-11089). C3 ya no falla. La
+limpieza del stock salió con 6 ajustes por el bot, todos sin "sí". Detalle en
+`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`.
