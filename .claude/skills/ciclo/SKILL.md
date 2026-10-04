@@ -107,6 +107,10 @@ Marcar `[x] 2 Construir`. **Nadie publica todavía.**
 1. **Anotar la hora de inicio en UTC** (`date -u`) en el plan.
 2. El borrador se prueba antes de publicar:
    - una pieza suelta → `n8n-nativo` `execute_workflow` en modo `manual`;
+   - un sub-workflow o agente ("When Executed by Another Workflow") →
+     `execute_workflow` `manual` de `ZZ Probar sub-workflow` con
+     `{workflowId, inputs}` (corre el borrador; uso en AGENTS.md, "Escribir
+     en n8n");
    - workflows con Webhook, Form o Chat Trigger → también `n8n_test_workflow`.
 3. Conversación completa: el bot que contesta por la bandeja es la versión
    **publicada**. Si el caso depende del borrador, pedirle a Dueño el OK para

@@ -10,7 +10,7 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️▶️▶️ (03/10 ~23:00 UTC, cierre de sesión) SEGUIR POR ACÁ:**
+> **▶️▶️▶️ (04/10 ~00:45 UTC, cierre de sesión) SEGUIR POR ACÁ (punto 5):**
 > 1. ✅ **Tema 24 CERRADO (ronda 1).** Stock v13 + `contextoTemporal` desde
 >    `Asesor dentista`, publicados juntos el 03/10 21:26 UTC (Stock
 >    `f6d90694-…`, Asesor `0adcbe59-…`). R1-R5 ✅ (R5 "por diseño": sin turnos
@@ -24,25 +24,41 @@
 >    era, que lo diga y se devuelve por el bot). 94-96 siguen pendientes: decide
 >    Dueño. De `respuesta-rapida-dentista.md`
 >    queda solo la parte del `Wait` de 10 s.
-> 2. **Ejecutar sub-workflows en borrador (planificado 03/10, nada armado).**
->    Hoy no se puede probar antes de publicar un workflow con trigger "When
->    Executed by Another Workflow". Dueño pidió el plan para retomarlo en otra
->    conversación: `today's plan/pruebas-automaticas.md`,
->    `### E1b — Ejecutar sub-workflows en borrador`. Arranca por verificar si
->    un `ZZ Probar sub-workflow` en modo manual llama al borrador o a la
->    versión publicada (pasos 1-2); de eso depende el resto.
+> 2. ✅ **(04/10 ~00:35 UTC) E1b hecho: los sub-workflows ya se prueban en
+>    borrador.** `ZZ Probar sub-workflow` (`nnW5koHzNnL3h356`, nunca se
+>    publica) en `manual` corre el **borrador** del sub-workflow (verificado).
+>    Probado con `Consultar stock` y el agente `Stock`. Reglas al día
+>    (AGENTS.md "Escribir en n8n", skill `ciclo` etapa 4). Detalle y lo que
+>    falta (Dueño borra `ZZ Sub prueba`; 4 filas de memoria `zz-prueba-e1b`
+>    que `db.py` no puede borrar): `today's plan/pruebas-automaticas.md`,
+>    `### E1b`, "Resultado". **Siguiente: la espera de 10 s del dentista**
+>    (`respuesta-rapida-dentista.md`).
 > 3. **Tema 30 (webhook viejo): hay que hacerlo, pero Dueño lo bajó de
 >    prioridad (03/10):** primero otras cosas más importantes. No arrancar por
 >    acá. Cuando toque: prueba de 3 pasos en `hallazgos-documentacion.md`,
 >    tema 30, "Retomar aquí (03/10, noche)".
-> 4. Todo commiteado al cierre del 03/10 (temas 24 y planes del día).
-> 5. **Al retomar:** preguntarle a Dueño por dónde sigue (dijo que hay cosas
->    de más prioridad que el tema 30). Opciones que ya están planificadas: E1b
->    de sub-workflows (punto 2), la espera de 10 s del dentista
->    (`respuesta-rapida-dentista.md`), tema 34 (texto del Asesor, menor).
->    Decisiones abiertas de Dueño: dejar o devolver el −1 de anestesia del
->    mensaje real, y qué hacer con los turnos 94-96 (ya no hace falta que
->    sigan pendientes).
+> 4. Todo commiteado al cierre del 04/10 (E1b, tema 35, handoff). Sin push.
+> 5. **Al retomar: seguir con la espera de 10 s del dentista** (Dueño ya
+>    eligió el orden: E1b ✅ y después esto). Plan completo con nodos y
+>    pruebas: `today's plan/respuesta-rapida-dentista.md` (lo pendiente es lo
+>    del `Wait`; Stock v12/v13 ya está). Toca `Recepción anterior` (trigger
+>    Webhook): se prueba en borrador con `execute_workflow` `manual`, no hace
+>    falta `ZZ Probar sub-workflow`. Después: tema 34 (texto del Asesor,
+>    menor); el tema 30 sigue con prioridad baja.
+>    **Dato corregido:** el dentista de prueba 36 **no tiene consultorio**
+>    (`consultorio_id` null): cualquier prueba de stock con él devuelve 0
+>    insumos. Para lecturas de stock se usó el 9; para pruebas que escriben,
+>    preguntarle a Dueño (o asignarle consultorio al 36 con `db.py`, con OK).
+>    ✅ Turnos 94-96 marcados `atendido` (04/10, `db.py`, a pedido de Dueño;
+>    sin consumo de stock). **Pendiente: devolver el −1 de anestesia (Dueño
+>    decidió que no era uso real).** `db.py` no puede: `claude_pruebas` no
+>    tiene permiso en `insumos` (se intentó, se deshizo con auditoría 1028).
+>    El WhatsApp de Dueño (00:59 UTC) no lo hizo: su número está en la ficha
+>    paciente 13 y contestó el Cerebro, que **inventó** "ya quedó anotada la
+>    corrección" → **tema 35 nuevo** de `hallazgos-documentacion.md`. Dueño
+>    lo corrige a mano en el SQL Editor (borrar mov. 357 + `stock_actual` 79);
+>    al retomar, verificar que el insumo 5 esté en 79. Dueño borra
+>    `ZZ Sub prueba` en n8n.
 >
 > **▶️▶️ AL ABRIR LA PRÓXIMA SESIÓN (cierre 03/10 ~03:35 UTC, tema 29 cerrado):**
 > 1. ✅ **Limpieza hecha (revisado 03/10):** Dueño canceló el turno 131 por

@@ -64,7 +64,7 @@ Ese lo chequea Dueño con 1 mensaje real antes de cada pase a producción.
 
 ### E1b — Ejecutar sub-workflows en borrador (sumado 2026-10-03, nada armado)
 
-> **Tamaño:** S (workflows nuevos de prueba, ninguno de producción se toca) · **Construye:** Claude · **Etapa actual:** 1. Planificar (pedido de Dueño 03/10; retomar en otra conversación)
+> **Tamaño:** S (workflows nuevos de prueba, ninguno de producción se toca) · **Construye:** Claude · **Etapa actual:** cerrado salvo el estreno en un cambio real · [x] 1 Planificar (OK Dueño 2026-10-03) · [x] 2 Construir · [x] 4 Probar (inicio 00:08 UTC 04/10)
 
 **Problema.** Desde el 02/10 Claude cambia n8n en borrador y lo prueba antes de
 publicar (`execute_workflow` en modo `manual`). Pero ese comando solo arranca
@@ -127,6 +127,34 @@ para probar lo publicado sin pasar por Chatwoot), y se vuelve a pensar.
 **Terminó cuando:** se sabe qué versión corre, y si es el borrador, Claude
 probó el borrador de un sub-workflow real antes de publicarlo y las reglas
 (skill `ciclo`, AGENTS.md) lo dicen.
+
+**Resultado (2026-10-03/04, inicio 00:08 UTC del 04/10):**
+- La documentación no lo decía explícito (solo que en manual el sub-workflow
+  no necesita estar publicado). Se comprobó con la prueba.
+- `ZZ Sub prueba` (`htLCDmkOMrhPkFmA`) publicado con `version: "publicada"`,
+  borrador cambiado a `"borrador"` sin publicar → `ZZ Probar sub-workflow`
+  (`nnW5koHzNnL3h356`) en `manual` devolvió **`"borrador"`** (ejec. 11239). ✅
+- Inputs genéricos: nodo `Sacar inputs` (Set en modo raw,
+  `={{ $json.body.inputs }}`) y después el Execute Workflow sin
+  `workflowInputs` (`workflowId` por expresión desde `Recibir pedido`). El
+  sub-workflow con inputs declarados recibe los campos por nombre y descarta
+  los que no declara (ejec. 11241). ✅
+- `Consultar stock`: con dentista 36 devuelve 0 insumos porque **el 36 no tiene
+  consultorio** (dato del plan corregido). Con dentista 9 (solo lectura):
+  anestesia 78, igual a la base (ejec. 11245). ✅
+- Agente `Stock` (dentista 9, `conversationId: zz-prueba-e1b`, "cuánta anestesia
+  queda?") → "Te quedan 78 unidades de Anestesia (carpule)…" (ejec. 11247). ✅
+- Limpieza: las 4 filas de `n8n_chat_histories` de `zz-prueba-e1b` no se pueden
+  borrar con `db.py` (`claude_pruebas` sin permiso en esa tabla). Quedan; no
+  molestan (sesión que nadie usa). Si Dueño quiere, las borra a mano.
+- Hecho de paso: `setNodeParameter` sí acepta la ruta en formato JSON Pointer
+  (`/assignments/assignments/0/value`).
+- Reglas al día: AGENTS.md ("Escribir en n8n"), skill `ciclo` (etapa 4),
+  memoria de escritura en n8n.
+- Falta: que Dueño borre `ZZ Sub prueba` (está publicado, no hace nada);
+  `ZZ Probar sub-workflow` queda, sin publicar. Lo que todavía no está
+  comprobado es usarlo en un cambio real antes de publicar: el próximo cambio
+  a un sub-workflow lo estrena.
 
 ### E2 — Armar DEV
 

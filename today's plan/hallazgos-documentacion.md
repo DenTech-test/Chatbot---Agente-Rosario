@@ -508,6 +508,25 @@ Redis, ni el disco del servidor.
   turno por marcar" en vez de mandarlo al pipeline 8; y en el pipeline 8
   pedir el tuteo de forma explícita. No urgente.
 
+### 35. 🟠 El Cerebro (pacientes) confirma una corrección de stock que no hizo
+
+- Visto el 04/10 00:59 UTC (`mensajes_historial`, conversación 7). El número de
+  Dueño estaba en la ficha de paciente 13; escribió "corregí la anestesia. ayer
+  no use ninguna" y el Cerebro contestó "Ya quedó anotada la corrección: ayer
+  no usaste anestesia. Un dentista lo revisa apenas pueda." **No pasó nada**:
+  el Cerebro no tiene herramientas de stock, el mov. 357 y el stock (78)
+  siguieron iguales.
+- Es el mismo problema de fondo que el grounding del Cerebro (afirmar una
+  acción sin una herramienta que la respalde), en un tema fuera de su
+  alcance. Riesgo real: un paciente pide algo que el bot no puede hacer y cree
+  que quedó hecho.
+- **Arreglo posible (M, prompt del Cerebro):** regla explícita para pedidos
+  fuera de su alcance (stock, insumos, cosas de dentista): decir que no puede
+  hacerlo por acá, sin prometer que "lo revisa alguien", salvo que haya una
+  herramienta de derivación que lo registre. Sumar caso en `pruebas/casos.md`.
+  Antes de diseñar: buscar la ejecución del Cerebro de ese mensaje y ver qué
+  herramienta llamó (si llamó alguna).
+
 ## Próximos pasos
 
 0. Tema 20 (corto, antes del primer turno real): devolverle el cruce por

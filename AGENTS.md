@@ -196,12 +196,22 @@ Cada problema que encuentra entra a la etapa 6 como un bug más.
     nombre y no tocás credenciales.
   - Terminás corriendo `n8n_validate_workflow` sobre cada workflow tocado.
 - **Rutas con números:** `setNodeParameter` de `n8n-nativo` no acepta
-  `assignments.assignments.0.value`. Usar `updateNodeParameters` con todos
-  los parámetros del nodo, cambiando solo el valor pedido.
+  `assignments.assignments.0.value`. Sí acepta el formato JSON Pointer
+  (`/assignments/assignments/0/value`, probado 03/10); si no, usar
+  `updateNodeParameters` con todos los parámetros del nodo, cambiando solo
+  el valor pedido.
 - **Borrador:** lo que escribe el constructor queda en el borrador; la
   versión publicada no cambia (probado 02/10). Claude lo prueba con
   `execute_workflow` en modo `manual` y lo publica con `publish_workflow`
   solo con el OK de Dueño. Codex no publica ni ejecuta.
+- **Sub-workflows y agentes en borrador** (trigger "When Executed by Another
+  Workflow", que `execute_workflow` no arranca): se prueban con
+  `ZZ Probar sub-workflow` (`nnW5koHzNnL3h356`, **nunca se publica**).
+  `execute_workflow` `manual`, `triggerNodeName: "Recibir pedido"`, body
+  `{workflowId, inputs}`: corre el **borrador** del sub-workflow (probado
+  03/10) y le pasa `inputs` por nombre (los campos que no declara se
+  descartan). Agentes: `conversationId` propio de prueba; su memoria en
+  `n8n_chat_histories` no se puede borrar con `db.py` (sin permiso).
 - **Lanzar a Codex:** la línea completa (modelo, esfuerzo y sandbox por etapa)
   está en `encargos.md` de la skill, "Cómo se lanza a Codex". Sin el
   `< /dev/null` se queda esperando entrada y nunca arranca.
