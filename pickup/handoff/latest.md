@@ -25,6 +25,13 @@
 >    turno (dentista)` (`2LPXRyLlHfLdU4lH`), `Reagendar turno`
 >    (`ffX2QZ5G98mx0J4U`), `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`).
 >    Base limpia.
+>    **Consumo (05/10):** el monitor de Codex gastó ~77 mil tokens (medido,
+>    en su log). Para documentar se estimó ~100-200 mil de Codex (leyendo
+>    solo el nodo `Revalidar slot libre` de cada flujo, no el flujo entero) y
+>    ~10-20 mil de Claude (revisar `git diff` + `check_datos.py`); hacerlo
+>    Claude costaría ~60-100 mil de Claude. Por eso documenta Codex. Al
+>    terminar, **anotar en el plan los tokens reales** que reporta Codex
+>    (`tokens used` al final del log) para tener la medida.
 > 2. **Credencial de Google Calendar:** el 04/10 estaba desconectada ("needs
 >    to be reconnected"): nadie podía agendar ni mover turnos. Dueño la
 >    reconectó ~19:10 UTC y anduvo bien después. Es la OAuth en modo Testing
