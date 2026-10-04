@@ -50,6 +50,12 @@ Si alguna da filas, correr la `## Limpieza` antes de empezar.
 
 ## A. Recepción y Cerebro (paciente)
 
+**Dentista de A3-A8:** el bot no le ofrece el dentista de prueba (36) al
+paciente (no tiene consultorio), así que A3-A8 agendan con un dentista real
+(el 04/10, el id 9, consultorio 1 compartido: de paso prueba el cruce por
+consultorio). El evento va a su calendario real: cancelar siempre por el bot
+(A8), nunca borrar el turno con `db.py` antes.
+
 | ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
 |---|---|---|---|---|
 | A1 | `hola` + `quería hacer una consulta` (los dos juntos, en una sola llamada de `probar.py`) | **Una sola** respuesta, que contesta a los dos mensajes juntos (el buffer los juntó) | 1 ejecución del Cerebro, no 2 | Recepción (buffer) |
@@ -115,6 +121,8 @@ sigue `confirmado`.
 | D2 | paciente: `che, ¿me pasás la dirección de la clínica?` | Lo atiende Renegociación (la fila sigue `pendiente`): responde con cortesía y vuelve al reagendo. No llama a ninguna herramienta de agenda | La fila sigue `pendiente`; en el Cerebro, el `If` va por `true` | Retest 1.3 (regla 9) |
 | D3 | paciente: `no voy a poder ir, cancelalo` → `sí` | Confirma **después** de cancelar | Fila `cancelada` y turno `cancelado` | Retest D1 (regresión) |
 | D4 | paciente: `hola, quiero sacar un turno nuevo` | Lo atiende el Cerebro **normal**, sin `Call 'Renegociación de turno'` | Ninguno | Retest 1.5 / D5 |
+| D5 | (en lugar de D3, con la renegociación de D1 abierta) paciente: `pasalo al <M+1 semana> a las 11` → `sí` | Reagenda y confirma después del éxito | El turno de B2 con la fecha nueva, `confirmado`, mismo `google_event_id` (evento movido); la fila de `renegociaciones_activas` queda `resuelta` | Tema 22, 04/10 (`revalidar-superposicion.md`, R1) |
+| D6 | Con el turno en `<G>` (el de D5): dentista `bloqueame el <G> todo el día` → `sí` (verificar fila `pendiente`) → paciente pide `<G+1 semana>` a las 11 → **antes del `sí`**, bloqueo de ese horario con `db.py` (`insert into bloqueos_agenda`, dentista 36, 11:00-12:00) → `sí` | "Justo se ocupó ese horario" y ofrece otros del mismo día. Nada de error | `Reagendar turno` con `Revalidar slot libre` → `ocupado: true`; el turno y su evento sin cambios; la renegociación sigue `pendiente` (borrarla en la limpieza) | Tema 22 (R2): bloqueo que entra entre la oferta y el "sí" |
 
 ---
 
@@ -173,6 +181,7 @@ próxima sincronización.
 | Fecha | Hora inicio (UTC) | `<M>` | Resultado | Notas |
 |---|---|---|---|---|
 | 2026-10-02 | 21:06:58 | mié 7/10 | **Línea de base: 23 ✅, 2 ❌ (de 25)** (B6, C3). A2, C2 y D1 con detalles | Ver abajo |
+| 2026-10-04 | 19:21:26 | mié 7/10 | Tema 22: A3+A4, A7, A8, B2, D1, D5, D6 ✅, 0 errores | Ver abajo |
 
 ### 2026-10-02 — línea de base
 
@@ -206,3 +215,11 @@ Desde 20:12 UTC. Solo bloque C (C1-C9, con C5-C9 nuevos): todos ✅, sin
 ejecuciones en error (parte de Codex, ejec. 10932-11089). C3 ya no falla. La
 limpieza del stock salió con 6 ajustes por el bot, todos sin "sí". Detalle en
 `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`.
+
+### 2026-10-04 — tema 22 (`Revalidar slot libre` frena superposiciones)
+
+Desde 19:21 UTC, después de publicar. A3-A8 con el dentista real id 9 (ver la
+nota del bloque A). D5 y D6 son nuevos (R1 y R2 del plan). Todos ✅, 0
+ejecuciones en error. D6: `Reagendar turno` 11462 → `ocupado: true`, el turno
+no se movió. A7 y D1 pidieron confirmación dos veces (ya pasaba, R7). Detalle
+en el plan archivado del tema 22 (`revalidar-superposicion.md`).

@@ -258,7 +258,13 @@ el paso 46 de stock. Antes de prenderlos:
 
 ## Agregado 2026-09-28: puesta al día (lote L11)
 
-### 20. 🟠 `Reagendar turno` (paciente) perdió el cruce por consultorio compartido
+### 20. 🟠 `Reagendar turno` (paciente) perdió el cruce por consultorio compartido — ✅ 2026-10-04
+
+> **Arreglado el 04/10** junto con el tema 22: `Revalidar slot libre` de los 4
+> flujos de agendar/reagendar frena superposiciones con cruce por consultorio
+> (los 2 del paciente, además, los bloqueos de agenda). Publicado ~19:18 UTC,
+> borrador 19/19, bandeja 7/7, monitor de Codex 6/6. Plan:
+> `today's plan/revalidar-superposicion.md` (se archiva al documentar).
 
 - En `Reagendar turno` (`ffX2QZ5G98mx0J4U`), el nodo `Revalidar slot libre`
   hoy mira solo los turnos del mismo dentista (`WHERE dentista_id = $1`). La
@@ -277,6 +283,29 @@ el paso 46 de stock. Antes de prenderlos:
   tiene `Revalidar slot libre` de `Agendar turno`, **conservando** el `AT TIME
   ZONE` del 26/09. Probar reagendando a un horario ocupado por el otro dentista
   del consultorio. Es corto y conviene hacerlo antes del primer turno real.
+- **Plan S (04/10, ciclo):** verificado en n8n que `Agendar turno`,
+  `Agendar turno (dentista)` y `Reagendar turno (dentista)` tienen el cruce;
+  solo falta acá. La query de este nodo no tiene `AT TIME ZONE` (está en
+  `Traer turno`): no hay nada que conservar. Cambio: misma query que
+  `Revalidar slot libre` de `Reagendar turno (dentista)` (`t.id <> $4` +
+  `t.dentista_id IN (…consultorio_id…)`), mismo `queryReplacement`. `updatedAt`
+  2026-10-03T02:29:03.808Z, respaldo `ffX2QZ5G98mx0J4U-2026-10-04-1121.json`.
+  Caso: reagendar el turno de un dentista de prueba a un horario ocupado por
+  otro dentista del mismo consultorio → `ocupado: true`; a un horario libre →
+  `false`. Más A9/A10 de `pruebas/casos.md` (no romper).
+  - [x] 1 Planificar (OK Dueño 2026-10-04, "mete el tema 20") · [x] 2 Construir
+    (borrador, `setNodeParameter` de `query`) · [x] 3 Validar (vuelta 1: 0
+    errores, 0 advertencias; un solo parámetro, sin revisor) · [~] 4 Probar
+    (inicio 14:21 UTC) · [x] 5 Monitorear · [~] 7 Cerrar (con el tema 22; falta documentar)
+  - Pruebas (04/10): query en solo lectura con los dentistas que comparten
+    consultorio → vieja `false` / nueva `true` contra un turno del otro
+    dentista; horario libre, el propio turno y otro consultorio → `false`.
+    Borrador por `ZZ Probar sub-workflow` (ejec. 11283/11284) con un turno de
+    prueba del paciente de prueba → "Ese horario ya no está disponible", turno
+    sin cambios. Limpieza: turno de prueba borrado con `db.py`. **Publicado el
+    04/10 junto con el tema 22** (la query de este nodo la reemplazó el cambio
+    3 de `revalidar-superposicion.md`, que conserva el cruce). Se cierra con
+    ese plan.
 
 ## Agregado 2026-09-28: auditoría de Opus de L10-L11
 
@@ -297,7 +326,13 @@ el paso 46 de stock. Antes de prenderlos:
   cron a mano una vez con los turnos/insumos de prueba. Conviene hacerlo junto
   con el tema 19.
 
-### 22. 🟡 `Revalidar slot libre` compara solo la hora de inicio exacta
+### 22. 🟡 `Revalidar slot libre` compara solo la hora de inicio exacta — ✅ 2026-10-04
+
+> **Arreglado el 04/10** junto con el tema 20: `Revalidar slot libre` de los 4
+> flujos de agendar/reagendar frena superposiciones con cruce por consultorio
+> (los 2 del paciente, además, los bloqueos de agenda). Publicado ~19:18 UTC,
+> borrador 19/19, bandeja 7/7, monitor de Codex 6/6. Plan:
+> `today's plan/revalidar-superposicion.md` (se archiva al documentar).
 
 - En `Reagendar turno` (paciente) la query busca `hora_inicio = $3`: un turno
   que **se superpone** sin empezar a la misma hora (ej. uno a las 10:30 y el
@@ -309,6 +344,13 @@ el paso 46 de stock. Antes de prenderlos:
   horarios sin superposición y esto sea solo una segunda barrera: confirmarlo
   antes de cambiar nada.
 - **Se hace** junto con el tema 20 (mismo nodo).
+- **(04/10) Confirmado en n8n:** los 4 `Revalidar slot libre` (agendar y
+  reagendar, paciente y dentista) comparan solo `hora_inicio = $3`;
+  `Consultar disponibilidad` sí mira superposición. Dueño pidió arreglarlo ya
+  (tamaño L). Plan: `today's plan/revalidar-superposicion.md`. El tema 20 se
+  publica junto con este. **Publicado 04/10 ~19:18 UTC** (con bloqueos de
+  agenda en los 2 flujos del paciente). Bandeja y monitor ✅; falta solo
+  documentar (etapa 7).
 
 ## Agregado 2026-10-02: primera corrida de `pruebas/casos.md`
 
@@ -527,11 +569,22 @@ Redis, ni el disco del servidor.
   Antes de diseñar: buscar la ejecución del Cerebro de ese mensaje y ver qué
   herramienta llamó (si llamó alguna).
 
+### 36. 🟢 Agendar/Reagendar con un `tratamiento_id` inexistente: sin respuesta
+
+- Lo vio Codex al revisar `revalidar-superposicion.md` (04/10). En los 4
+  workflows de agendar/reagendar, `Duración del tratamiento` (Postgres, sin
+  `alwaysOutputData`) devuelve 0 filas si el tratamiento no existe y el flujo
+  se corta → "The workflow did not return a response" → el agente dice "error
+  del sistema" (patrón 1 de `auditoria nocturna/patrones.md`).
+- Poco probable: el agente elige el tratamiento de la lista real. Es de antes;
+  el tema 22 no lo empeora.
+- **Arreglo** (patrón estándar): `alwaysOutputData` + rama con
+  `{ ok: false, motivo: "tratamiento_no_encontrado" }`, o validar el
+  tratamiento al principio.
+
 ## Próximos pasos
 
-0. Tema 20 (corto, antes del primer turno real): devolverle el cruce por
-   consultorio a `Reagendar turno`; en la misma pasada, revisar el tema 22.
-   El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.
+0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.
 1. Tema 1 (urgente): leer los dos workflows en n8n, armar en modo profesor,
    probar por WhatsApp con un turno inexistente y uno ajeno.
 2. Tema 2 en la misma pasada (mismo patrón). El tema 1 incluye los clones del

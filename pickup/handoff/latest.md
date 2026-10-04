@@ -10,7 +10,34 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️▶️▶️ (04/10 ~00:45 UTC, cierre de sesión) SEGUIR POR ACÁ (punto 5):**
+> **▶️▶️▶️▶️ (05/10, sesión corta) SEGUIR POR ACÁ:**
+> 1. **Temas 20 + 22: falta SOLO documentar** (etapa 7, paso "Documentar" de
+>    la skill `ciclo`, con Codex; Dueño pidió frenarlo ahí el 05/10). Después
+>    de documentar, archivar `today's plan/revalidar-superposicion.md` (+
+>    `-proceso.md` si hay) en `Archivo/<flujo>/planes/2026-10-04.md` y poner
+>    la ruta archivada en los temas 20 y 22 de `hallazgos-documentacion.md`.
+>    Hecho el 05/10: monitor de Codex 6/6 ✅, 0 errores, sin uso real
+>    ("Parte de monitoreo" del plan); "Decisión intencional" en
+>    `auditoria nocturna/patrones.md`; R1/R2 → casos **D5/D6** de
+>    `pruebas/casos.md` + nota de A3-A8 con el dentista real id 9 + corrida
+>    del 04/10; temas 20 y 22 ✅ en hallazgos. Encabezado del plan al día.
+>    Workflows del encargo: `Agendar turno` (`mzjO31ZGj9opz0d4`), `Agendar
+>    turno (dentista)` (`2LPXRyLlHfLdU4lH`), `Reagendar turno`
+>    (`ffX2QZ5G98mx0J4U`), `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`).
+>    Base limpia.
+> 2. **Credencial de Google Calendar:** el 04/10 estaba desconectada ("needs
+>    to be reconnected"): nadie podía agendar ni mover turnos. Dueño la
+>    reconectó ~19:10 UTC y anduvo bien después. Es la OAuth en modo Testing
+>    (vence sola); el arreglo de fondo va con el pase a producción.
+> 3. **Tema 36 nuevo** (menor) en `hallazgos-documentacion.md`: tratamiento
+>    inexistente → `Duración del tratamiento` sin filas → "error del sistema".
+> 4. Después de documentar 20/22: la espera del dentista (punto 5 del bloque de
+>    abajo, `respuesta-rapida-dentista.md`), tema 21 antes de prender crons,
+>    tema 34. Verificado 04/10: anestesia (insumo 5) volvió a 79 ✅.
+>    `ZZ Sub prueba` sigue en n8n (lo borra Dueño).
+> 5. Todo commiteado el 05/10 (sin push).
+>
+> **▶️▶️▶️ (04/10 ~00:45 UTC, cierre de sesión) bloque anterior (punto 5):**
 > 1. ✅ **Tema 24 CERRADO (ronda 1).** Stock v13 + `contextoTemporal` desde
 >    `Asesor dentista`, publicados juntos el 03/10 21:26 UTC (Stock
 >    `f6d90694-…`, Asesor `0adcbe59-…`). R1-R5 ✅ (R5 "por diseño": sin turnos
@@ -39,7 +66,10 @@
 >    tema 30, "Retomar aquí (03/10, noche)".
 > 4. Todo commiteado al cierre del 04/10 (E1b, tema 35, handoff). Sin push.
 > 5. **Al retomar: seguir con la espera de 10 s del dentista** (Dueño ya
->    eligió el orden: E1b ✅ y después esto). Plan completo con nodos y
+>    eligió el orden: E1b ✅ y después esto). **(04/10) Decisión cambiada:
+>    el dentista espera 6 s (no 0), el paciente 10 s; un solo `Wait` con
+>    duración calculada, sin `If`.** Siguiente: paso 1 (verificar teléfono y
+>    `$json`) y construir (M, Codex). Plan completo con nodos y
 >    pruebas: `today's plan/respuesta-rapida-dentista.md` (lo pendiente es lo
 >    del `Wait`; Stock v12/v13 ya está). Toca `Recepción anterior` (trigger
 >    Webhook): se prueba en borrador con `execute_workflow` `manual`, no hace

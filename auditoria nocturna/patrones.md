@@ -154,3 +154,10 @@ un bug, sumarla a "Decisiones intencionales".
   conocido (tema 3), con decisión pendiente del dueño.
 - **El agente Stock devuelve `NO_RESPONDER`** al Asesor en algunos casos; el
   filtro de cierre lo ataja.
+- **`Revalidar slot libre` mira los bloqueos de agenda solo en los flujos del
+  paciente** (`Agendar turno` y `Reagendar turno`), no en los dos del dentista
+  (decidido con el dueño el 04/10, tema 22). No es el patrón 12: el dentista
+  puede agendar dentro de su propio bloqueo a propósito. La parte de turnos
+  (superposición + cruce por consultorio) sí es igual en los cuatro, y la
+  comparación de hora exacta (`hora_inicio = …`) se conserva como red a
+  propósito, aunque la superposición ya la cubra.

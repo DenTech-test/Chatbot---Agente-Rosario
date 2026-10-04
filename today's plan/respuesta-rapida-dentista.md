@@ -19,12 +19,18 @@ el ida y vuelta dentista ↔ agente es lento. Hay dos motivos:
 Objetivo: que al dentista le conteste lo más rápido posible, sin perder
 seguridad donde un error es difícil de deshacer.
 
+**Estado (04/10):** el motivo 2 ya está resuelto (Stock v12/v13, 03/10). Con
+eso, un ajuste típico pasó de 2 mensajes del dentista (20 s de espera) a 1
+mensaje (10 s). Queda el motivo 1, con la espera bajada a 6 s para el dentista
+(decisiones 1 y 2, cambiadas el 04/10).
+
 ## Alcance
 
 **Incluido:**
-- Saltear el `Wait` de 10 s cuando quien escribe tiene `rol = 'dentista'`.
+- Bajar el `Wait` a 6 s cuando quien escribe tiene `rol = 'dentista'`. El
+  paciente sigue en 10 s.
 - Prompt de Stock v12: el pipeline 2 (Ajustar stock) aplica directo cuando el
-  caso es claro y avisa después.
+  caso es claro y avisa después. ✅ Hecho (03/10).
 
 **Explícitamente fuera:**
 - Pipeline 8 (Agregar insumo): **mantiene** la confirmación. No hay
@@ -40,25 +46,67 @@ seguridad donde un error es difícil de deshacer.
 
 ## Decisiones (con el porqué)
 
-### 1. El dentista no espera; el paciente sí
+### 1. El dentista espera 6 s; el paciente, 10 s
 
-Se averigua el rol antes del `Wait`. Si es dentista, el mensaje va directo a
-leer el buffer.
+Se averigua el rol antes del `Wait` y el `Wait` usa 6 s si es dentista y 10 s
+si no.
 
-**Por qué**: el dentista manda avisos de un mensaje y necesita respuesta
-rápida. La espera le cuesta 10 s en cada mensaje y casi nunca le junta nada:
-con audios no sirve, y a lo sumo le ahorraría el caso "Hola" + consulta.
+**Por qué**: el dentista sabe que habla con una máquina, así que manda
+mensajes cortos, de interacción rápida. Si se equivoca y se corrige
+("perdón, 3"), el segundo mensaje también es corto. No necesita 10 s para
+escribirlo. La espera le cuesta tiempo en cada mensaje.
 
-### 2. Saltear la espera, no acortarla
+### 2. 6 s: ni 0 ni 3
 
-Para el dentista no hay espera, ni siquiera una de 3 s.
+**Antecedente:** la primera versión de este plan decía 0 s (saltear la
+espera). Dueño la cambió a 6 s el 04/10, por lo que sigue.
 
-**Por qué**: 3 s solo juntan textos escritos muy rápido, cosa que con un
-dentista pasa poco, y siguen sumando demora en cada mensaje. El costo de no
-esperar (dos mensajes seguidos dan dos respuestas) se resuelve con la
-decisión 3.
+**Contra 0 s: la memoria no cubre los mensajes casi juntos.** El agente lee
+la memoria al arrancar, piensa, contesta y **recién al final** guarda el par
+"mensaje + respuesta". Mientras piensa, ese mensaje todavía no está en la
+memoria. Ejemplo con 0 s, si el agente tarda 8 s: el dentista escribe
+"usé 2" y a los 3 s "anestesias".
+
+| Segundo | Ejecución 1 ("usé 2") | Ejecución 2 ("anestesias") |
+|---|---|---|
+| 0 | arranca, lee la memoria | — |
+| 3 | sigue pensando | arranca, lee la memoria: "usé 2" todavía no está |
+| 8 | contesta "¿2 de qué?" y guarda | sigue pensando |
+| 11 | — | contesta sin entender "anestesias" y guarda |
+
+La primera nunca puede arreglarse con la memoria, porque el segundo mensaje
+todavía no existía. La segunda solo vería la primera si arrancara después de
+que esta terminó.
+
+**Con 6 s quedan tres zonas** (con el mismo ejemplo de 8 s de agente):
+- **Segundo mensaje antes de los 6 s:** se juntan, una sola respuesta.
+- **Entre los 6 s y la primera respuesta (~14 s):** franja ciega, dos
+  ejecuciones en paralelo como con 0 s. La cubre la decisión 3.
+- **Después de la respuesta:** la memoria ya tiene todo. Es la conversación
+  normal.
+
+Con 0 s, la franja ciega empieza en el primer segundo. Con 6 s es angosta y
+poco probable para mensajes cortos.
+
+**Contra 3 s:** no alcanza para leer lo que uno mandó, darse cuenta y tipear
+una corrección corta (eso lleva unos 4 a 8 s).
+
+**La ventana se reinicia con cada mensaje:** son 6 s entre un mensaje y el
+siguiente, no 6 s para todo.
+
+**Audios:** 6 s no juntan dos audios (grabar lleva más). Está bien: cada audio
+tiene su respuesta y cada ajuste claro se aplica solo (decisión 3).
+
+**El 6 es una estimación.** Con uso real, mirar en `mensajes_historial` cuánto
+tarda el dentista entre un mensaje y su corrección. Si las correcciones llegan
+a los 7-8 s, subirlo. Es cambiar un solo número.
+
+**Tiempo ganado** (ejemplo con agente de 8 s): hoy ~18 s por respuesta, con
+6 s ~14 s.
 
 ### 3. En ajustes claros se aplica directo y se avisa después
+
+✅ Aplicado en Stock v12/v13 (03/10).
 
 El pipeline 2 deja de preguntar "¿te resto…?" cuando el caso es claro. Aplica
 y responde con el `mensaje` de la herramienta, más "si no era así, decime y
@@ -67,18 +115,15 @@ lo corrijo". Sigue preguntando antes cuando:
 - falta la cantidad o es dudosa ("se me rompieron unos guantes");
 - el cambio es raro: dejaría el stock en negativo, o el valor final queda muy
   lejos del actual. Ejemplo: "me quedan 2" con 80 en stock serían −78, y
-  probablemente sea un audio mal transcrito. El umbral exacto se define al
-  escribir la v12, con un ejemplo en números.
+  probablemente sea un audio mal transcrito.
 
-**Por qué**: sin espera, dos mensajes seguidos del dentista ("usé 2
-anestesias" y, 4 s después, "y un par de guantes") corren en paralelo y
-ninguno ve al otro. La memoria (Postgres Chat Memory) guarda el par
-mensaje + respuesta recién cuando el agente termina. Si cada uno pregunta
-"¿te resto…?", el "sí" posterior queda ambiguo: casi siempre aplica las dos,
-pero el agente tiene que adivinarlo. Si cada ajuste claro se aplica solo, son
-dos acciones independientes con dos avisos y no queda nada que adivinar.
-Además, cada confirmación que se saca ahorra una vuelta completa de tokens.
-Un ajuste mal hecho se corrige con otro ajuste, así que es reversible.
+**Por qué**: dos mensajes seguidos del dentista que caen en la franja ciega
+(decisión 2) corren en paralelo y ninguno ve al otro. Si cada uno preguntara
+"¿te resto…?", el "sí" posterior quedaría ambiguo. Si cada ajuste claro se
+aplica solo, son dos acciones independientes con dos avisos y no queda nada
+que adivinar. Además, cada confirmación que se saca ahorra una vuelta completa
+de tokens y una espera más. Un ajuste mal hecho se corrige con otro ajuste,
+así que es reversible.
 
 ### 4. Número desconocido = paciente
 
@@ -90,14 +135,15 @@ la duda, la opción segura es el comportamiento de hoy.
 
 ## Nodos, parámetros, credenciales y servicios definidos
 
-Workflow **"Recepción anterior"** (`v0AU0ExcDt4flZK9`). Lo arma Dueño en la UI
-de n8n; no se edita `flows/*.json`.
+Workflow **"Recepción anterior"** (`v0AU0ExcDt4flZK9`). Se edita en n8n por
+`n8n-nativo`, en borrador; no se edita `flows/*.json`.
 
 Recableado:
 - Hoy: `Guardar en buffer` → `Wait` → `Leef buffer`
-- Nuevo: `Guardar en buffer` → `Buscar rol` → `If: ¿es dentista?`
-  - true → `Leef buffer` (saltea el `Wait`)
-  - false → `Wait` → `Leef buffer`
+- Nuevo: `Guardar en buffer` → `Buscar rol` → `Wait` (6 o 10 s) →
+  `Leef buffer`
+
+No hace falta un `If`: el mismo `Wait` calcula su duración.
 
 **Antes de armar (paso 1 de Próximos pasos):** verificar contra n8n, en modo
 liviano, dos cosas:
@@ -107,13 +153,13 @@ liviano, dos cosas:
   `Número de teléfono` de `Edit Fields`, o nunca va a encontrar al dentista.
 - **Las referencias a `$json`.** `Leef buffer` usa
   `{{ $json.conversation_id }}`. Después del cambio, su entrada es la salida
-  de `Buscar rol` o del `Wait`, que ya no traen `conversation_id`. Hay que
+  del `Wait`, que trae lo de `Buscar rol` y no el `conversation_id`. Hay que
   cambiarlo a `{{ $('Edit Fields').item.json.conversation_id }}`. Revisar si
   algún otro nodo posterior usa `$json` de la misma forma.
 
 ### Nodo: Buscar rol (`n8n-nodes-base.postgres`, executeQuery)
 
-Averigua si quien escribe es dentista, antes de decidir si espera. Es una
+Averigua si quien escribe es dentista, antes de decidir cuánto espera. Es una
 consulta a la base: no gasta tokens y tarda milisegundos.
 
 **Ubicación en n8n:** Parameters
@@ -123,28 +169,29 @@ consulta a la base: no gasta tokens y tarda milisegundos.
 | Operation | Execute Query |
 | Query | `SELECT rol FROM clientes WHERE numero = $1 LIMIT 1` |
 | Query Parameters | `{{ $('Edit Fields').item.json['Número de teléfono'] }}` (con la normalización del nodo 21, si la hay) |
-| Settings → Always Output Data | activado (número desconocido → `{}` → cae como paciente) |
+| Settings → Always Output Data | activado (número desconocido → `{}` → espera 10 s) |
 
 **Credencial/servicio:** `Postgres account`
-**Conecta a:** `If: ¿es dentista?`
+**Conecta a:** `Wait`
 
-### Nodo: If: ¿es dentista? (`n8n-nodes-base.if`)
-
-Separa la rama sin espera (dentista) de la rama con espera (todos los demás).
+### Nodo: Wait (existente, nodo 09) — solo cambia la duración
 
 | Campo (caja en n8n) | Valor |
 |---|---|
-| Condición | `{{ $json.rol }}` (String) **is equal to** `dentista` |
+| Amount | `{{ $json.rol === 'dentista' ? 6 : 10 }}` |
+| Unit | Seconds (sin cambio) |
 
 **Credencial/servicio:** ninguna
-**Conecta a:** true → `Leef buffer`; false → `Wait`
+**Conecta a:** `Leef buffer` (sin cambio)
 
-`Verificar debounce` (nodo 11) no cambia. Sin espera, el mensaje del dentista
-siempre es el primero del buffer (por el LPUSH de `Guardar en buffer`, que
-**no** se toca), así que pasa la comparación y sigue.
+`Verificar debounce` (nodo 11) no cambia, y el LPUSH de `Guardar en buffer`
+**no** se toca. Con 6 s funciona igual que con 10: si llegó otro mensaje del
+dentista dentro de la ventana, la ejecución del primero se corta y la del
+último junta los dos.
 
 ### Prompt de Stock v12 (`prompt de agentes/stock/prompt-stock.md`)
 
+✅ Hecho (03/10, Stock v12/v13). Se deja como referencia:
 - `### 2. Ajustar stock`: el paso 3 ("Confirmá con el dentista antes de
   aplicar") pasa a ser condicional, según la decisión 3. El paso 4 ("Recién
   con la confirmación…") se ajusta para que valga en los dos caminos.
@@ -158,16 +205,21 @@ siempre es el primero del buffer (por el LPUSH de `Guardar en buffer`, que
 1. Claude verifica en n8n (modo liviano) el formato del teléfono del nodo 21
    y las referencias `$json` de `Leef buffer` y los nodos siguientes. Ajusta
    esta sección si algo cambia.
-2. Dueño arma los 2 nodos y el recableado en n8n. Claude explica los nodos
-   juntos, sin JSON.
+2. Construir en borrador por `n8n-nativo`: 1 nodo nuevo (`Buscar rol`), la
+   duración del `Wait` y el recableado. Cambia conexiones, así que es tamaño
+   **M**: construye Codex según el ciclo (skill `ciclo`). Se prueba con
+   `execute_workflow` `manual` (trigger Webhook, no hace falta
+   `ZZ Probar sub-workflow`) y se publica con OK de Dueño.
 3. ✅ (03/10) Prompt de Stock v12 escrito, publicado y probado, junto con el
    tema 24 (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`). Casos 1, 2
    y 4 de la Verificación cubiertos ahí (el 3, dos insumos con el mismo
-   nombre, no se pudo correr). **Queda de este plan solo la parte del
-   `Wait`** (pasos 1, 2, 4 y 5, sin el prompt).
-4. Pruebas (ver Verificación).
-5. Documentación: notas nuevas en `nodos/1-Entrada/Recepción anterior/` para
-   los 2 nodos, notas 08, 09 y 10 actualizadas,
+   nombre, no se pudo correr).
+4. Pruebas (ver Verificación). **Antes de las que escriben stock:** hace falta
+   un dentista de prueba con consultorio. El 36 tiene `consultorio_id` null
+   (devuelve 0 insumos). Asignarle uno con `db.py`, con OK de Dueño, o usar
+   otro dentista que indique Dueño.
+5. Documentación: nota nueva en `nodos/1-Entrada/Recepción anterior/` para
+   `Buscar rol`, notas 08, 09 y 10 actualizadas,
    `index/1-Entrada/Recepción anterior.md`, `updatedAt` en
    `project status/node-list-sistema.md`, y el lado dentista de
    `resultados esperados/Comportamiento esperado del bot.md`. Después,
@@ -176,17 +228,21 @@ siempre es el primero del buffer (por el LPUSH de `Guardar en buffer`, que
 ## Verificación
 
 Como dentista (las pruebas por bandeja de `scripts/probar.py` necesitan un
-teléfono falso cargado en `clientes` con `rol = 'dentista'`):
-1. "usé 2 anestesias" → contesta sin los 10 s de espera, aplica directo y avisa.
-2. "se me rompieron unos guantes" (sin cantidad) → pregunta cuántos.
+teléfono falso cargado en `clientes` con `rol = 'dentista'`). Los casos 1, 2 y
+4 ya se cubrieron con el tema 24 (03/10); el 3 queda pendiente.
+1. ✅ "usé 2 anestesias" → aplica directo y avisa.
+2. ✅ "se me rompieron unos guantes" (sin cantidad) → pregunta cuántos.
 3. Nombre que coincide con 2 insumos → pregunta cuál.
-4. "me quedan 2" de un insumo con 80 → pregunta antes de aplicar.
-5. "usé 2 anestesias" y, a los ~4 s, "y un par de guantes" → dos avisos, y
-   cada ajuste aplicado una sola vez (revisar los movimientos en Supabase).
+4. ✅ "me quedan 2" de un insumo con 80 → pregunta antes de aplicar.
+5. "usé 2" y, a los ~3 s, "anestesias" → una sola respuesta (se juntaron
+   dentro de los 6 s) y el ajuste aplicado una sola vez.
+   5b. "usé 2 anestesias" y, a los ~9 s, "y un par de guantes" (franja ciega)
+   → dos avisos, y cada ajuste aplicado una sola vez (revisar los movimientos
+   en Supabase). Es el comportamiento aceptado.
 6. Dos audios seguidos → dos respuestas correctas.
 7. "agregá implantes, tengo 3" → sigue confirmando (pipeline 8 sin cambios).
    Borrar el insumo de prueba después.
-8. De control, como paciente: 2 textos en 5 s → una sola respuesta (la
-   espera sigue igual).
-9. En `n8n_executions`: la rama del dentista no pasó por `Wait` y la del
-   paciente sí.
+8. De control, como paciente: 2 textos en 8 s → una sola respuesta (la
+   espera sigue en 10 s).
+9. En `n8n_executions`: el `Wait` del dentista esperó 6 s, el del paciente
+   10 s y el de un número desconocido 10 s.
