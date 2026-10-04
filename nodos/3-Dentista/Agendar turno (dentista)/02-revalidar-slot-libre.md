@@ -8,28 +8,33 @@
 - **Estado**: Productivo.
 
 - **Descripción**:
-  Vuelve a chequear en base de datos si el horario pedido por el dentista
-  sigue libre, justo antes de confirmar el turno.
+  Comprueba si el intervalo solicitado sigue libre antes de escribir el turno. Incluye turnos confirmados del dentista y de quienes comparten su consultorio.
 
 - **Rol en el sistema**:
-  Mismo rol que su equivalente en "Agendar turno" (paciente): evita
-  condiciones de carrera entre que se chequeó disponibilidad y este momento.
+  Revalida la disponibilidad por si se ocupó durante la conversación, antes de escribir el turno. La consulta y la escritura son operaciones separadas; esta barrera no garantiza una reserva atómica.
 
 - **Credenciales**:
   - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
 
 - **Entradas**:
-  - `{ dentista_id, fecha, hora_inicio }`. Viene de: `Agendar turno` (trigger).
+  - `dentista_id`, `fecha`, `hora_inicio`, `tratamiento_id`, del trigger `Agendar turno`.
 
 - **Parámetros técnicos**:
+  - Operation: `executeQuery` (Execute Query).
   - Query:
     ```sql
     SELECT EXISTS (
       SELECT 1
       FROM turnos t
-      WHERE t.fecha = $2
+      WHERE t.fecha = $2::date
         AND t.estado = 'confirmado'
-        AND t.hora_inicio = $3
+        AND (
+          t.hora_inicio = $3::time
+          OR (
+            t.hora_inicio < $3::time + make_interval(mins => (SELECT duracion_minutos FROM tratamientos WHERE id = $4))
+            AND t.hora_fin > $3::time
+          )
+        )
         AND t.dentista_id IN (
           SELECT id FROM clientes c2
           WHERE c2.id = $1
@@ -38,26 +43,40 @@
         )
     ) AS ocupado
     ```
-  - Query Replacement: `={{ $json.dentista_id }},{{ $json.fecha }},{{ $json.hora_inicio }}`.
+  - `options.queryReplacement`:
+    ```javascript
+    ={{ [$json.dentista_id, $json.fecha, $json.hora_inicio, $json.tratamiento_id] }}
+    ```
 
 - **Expresiones clave**:
-  - `{{ $json.dentista_id }}`, `{{ $json.fecha }}`, `{{ $json.hora_inicio }}` → parámetros `$1`/`$2`/`$3`.
+  - El `queryReplacement` literal de arriba entrega una lista de parámetros posicionales.
+  - $1 = dentista_id; $2 = fecha; $3 = hora_inicio; $4 = tratamiento_id (del ítem actual).
 
-- **Comportamiento**: Devuelve `{ ocupado: boolean }`, cruzando también contra
-  turnos confirmados de otro dentista que comparta `consultorio_id`.
+- **Comportamiento**:
+  - Calcula el fin solicitado como `$3::time + make_interval(mins => (SELECT duracion_minutos FROM tratamientos WHERE id = $4))`.
+  - Busca turnos `confirmado` en `$2::date`, del dentista o de otro con el mismo `consultorio_id` no nulo. Hay conflicto si comienzan a la misma hora o si `t.hora_inicio < fin_nuevo AND t.hora_fin > $3::time`.
+  - No consulta `bloqueos_agenda`: esta diferencia respecto de los flujos del paciente es intencional.
+  - Devuelve `ocupado: true` si alguna búsqueda encuentra conflicto; `false` si no.
 
-- **Salidas**: `{ ocupado: boolean }`. Va a: `¿Slot libre?`.
+- **Salidas**:
+  - Una fila `{ ocupado: boolean }`.
+  - Va a `¿Slot libre?` (output 0).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Agendar turno` (trigger).
-  - Nodo(s) siguiente(s): `¿Slot libre?`.
+  - Nodo(s) anterior(es): `Agendar turno` (trigger, output 0).
+  - Nodo(s) siguiente(s): `¿Slot libre?` (output 0).
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+  N/A (comportamiento por defecto: un error detiene el workflow; sin reintentos ni continuación configurados).
 
 - **Notas / gotchas**:
-  - Idéntico en lógica al nodo homónimo de "Agendar turno" (paciente),
-    incluido el cruce por `consultorio_id` compartido (Dentista A/Dentista B).
+  - Las comparaciones estrictas permiten intervalos pegados: terminar justo al inicio del otro no cuenta como superposición.
+  - Si no existe el tratamiento o su duración es `NULL`, el cálculo de superposición no detecta cruces parciales. Se conserva la igualdad de hora de inicio como red.
+  - `time + interval` vuelve al inicio del día al cruzar medianoche; la consulta no modela correctamente esos intervalos.
+  - `ocupado = true` significa que el slot no está libre.
+  - `alwaysOutputData` no está configurado. Esta query con `SELECT EXISTS (...) AS ocupado` devuelve siempre una fila, aun sin coincidencias; el If siguiente recibe `ocupado: false`.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original "Agendar turno".
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-04: documentada la versión publicada (`c859501a-cf2c-415d-baa1-de091fd7e57c`; `updatedAt 2026-10-04T18:31:58.434Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22).

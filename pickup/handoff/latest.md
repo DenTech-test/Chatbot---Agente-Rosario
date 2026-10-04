@@ -10,12 +10,14 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️▶️▶️▶️ (05/10, sesión corta) SEGUIR POR ACÁ:**
-> 1. **Temas 20 + 22: falta SOLO documentar** (etapa 7, paso "Documentar" de
->    la skill `ciclo`, con Codex; Dueño pidió frenarlo ahí el 05/10). Después
->    de documentar, archivar `today's plan/revalidar-superposicion.md` (+
->    `-proceso.md` si hay) en `Archivo/<flujo>/planes/2026-10-04.md` y poner
->    la ruta archivada en los temas 20 y 22 de `hallazgos-documentacion.md`.
+> **▶️▶️▶️▶️ (05/10, sesión corta; actualizado al cerrar la 2ª sesión del 05/10) SEGUIR POR ACÁ:**
+> Próximo trabajo: **Dueño elige al abrir la sesión siguiente** (lo dijo el
+> 05/10). Candidato: la espera del dentista (punto 4).
+> 1. **Temas 20 + 22: ✅ CERRADOS (05/10).** Documentado (Codex, 80.599
+>    tokens reales) y plan archivado con OK de Dueño en
+>    `Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md`
+>    (ruta puesta en los temas 20 y 22 de `hallazgos-documentacion.md` y en
+>    `pruebas/casos.md`). No tenía `-proceso.md`.
 >    Hecho el 05/10: monitor de Codex 6/6 ✅, 0 errores, sin uso real
 >    ("Parte de monitoreo" del plan); "Decisión intencional" en
 >    `auditoria nocturna/patrones.md`; R1/R2 → casos **D5/D6** de
@@ -42,7 +44,8 @@
 >    abajo, `respuesta-rapida-dentista.md`), tema 21 antes de prender crons,
 >    tema 34. Verificado 04/10: anestesia (insumo 5) volvió a 79 ✅.
 >    `ZZ Sub prueba` sigue en n8n (lo borra Dueño).
-> 5. Todo commiteado el 05/10 (sin push).
+> 5. ✅ Commit hecho (05/10, OK de Dueño): documentación de 20/22, plan
+>    archivado y este handoff. Sin push.
 >
 > **▶️▶️▶️ (04/10 ~00:45 UTC, cierre de sesión) bloque anterior (punto 5):**
 > 1. ✅ **Tema 24 CERRADO (ronda 1).** Stock v13 + `contextoTemporal` desde

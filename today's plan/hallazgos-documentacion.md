@@ -264,7 +264,7 @@ el paso 46 de stock. Antes de prenderlos:
 > flujos de agendar/reagendar frena superposiciones con cruce por consultorio
 > (los 2 del paciente, además, los bloqueos de agenda). Publicado ~19:18 UTC,
 > borrador 19/19, bandeja 7/7, monitor de Codex 6/6. Plan:
-> `today's plan/revalidar-superposicion.md` (se archiva al documentar).
+> `Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md` (archivado 2026-10-04, documentación completa).
 
 - En `Reagendar turno` (`ffX2QZ5G98mx0J4U`), el nodo `Revalidar slot libre`
   hoy mira solo los turnos del mismo dentista (`WHERE dentista_id = $1`). La
@@ -304,7 +304,7 @@ el paso 46 de stock. Antes de prenderlos:
     prueba del paciente de prueba → "Ese horario ya no está disponible", turno
     sin cambios. Limpieza: turno de prueba borrado con `db.py`. **Publicado el
     04/10 junto con el tema 22** (la query de este nodo la reemplazó el cambio
-    3 de `revalidar-superposicion.md`, que conserva el cruce). Se cierra con
+    3 de `Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md`, que conserva el cruce). Se cierra con
     ese plan.
 
 ## Agregado 2026-09-28: auditoría de Opus de L10-L11
@@ -332,7 +332,7 @@ el paso 46 de stock. Antes de prenderlos:
 > flujos de agendar/reagendar frena superposiciones con cruce por consultorio
 > (los 2 del paciente, además, los bloqueos de agenda). Publicado ~19:18 UTC,
 > borrador 19/19, bandeja 7/7, monitor de Codex 6/6. Plan:
-> `today's plan/revalidar-superposicion.md` (se archiva al documentar).
+> `Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md` (archivado 2026-10-04, documentación completa).
 
 - En `Reagendar turno` (paciente) la query busca `hora_inicio = $3`: un turno
   que **se superpone** sin empezar a la misma hora (ej. uno a las 10:30 y el
@@ -347,10 +347,10 @@ el paso 46 de stock. Antes de prenderlos:
 - **(04/10) Confirmado en n8n:** los 4 `Revalidar slot libre` (agendar y
   reagendar, paciente y dentista) comparan solo `hora_inicio = $3`;
   `Consultar disponibilidad` sí mira superposición. Dueño pidió arreglarlo ya
-  (tamaño L). Plan: `today's plan/revalidar-superposicion.md`. El tema 20 se
+  (tamaño L). Plan (archivado): `Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md`. El tema 20 se
   publica junto con este. **Publicado 04/10 ~19:18 UTC** (con bloqueos de
-  agenda en los 2 flujos del paciente). Bandeja y monitor ✅; falta solo
-  documentar (etapa 7).
+  agenda en los 2 flujos del paciente). Bandeja y monitor ✅; documentado y
+  plan archivado (etapa 7 ✅).
 
 ## Agregado 2026-10-02: primera corrida de `pruebas/casos.md`
 

@@ -222,4 +222,4 @@ Desde 19:21 UTC, después de publicar. A3-A8 con el dentista real id 9 (ver la
 nota del bloque A). D5 y D6 son nuevos (R1 y R2 del plan). Todos ✅, 0
 ejecuciones en error. D6: `Reagendar turno` 11462 → `ocupado: true`, el turno
 no se movió. A7 y D1 pidieron confirmación dos veces (ya pasaba, R7). Detalle
-en el plan archivado del tema 22 (`revalidar-superposicion.md`).
+en el plan archivado del tema 22 (`Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md`).

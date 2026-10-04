@@ -44,8 +44,10 @@ compartido, y avisa al paciente.
 
 - **`Agendar turno` (trigger) → `Revalidar slot libre`**
   - **Razón**: antes de tocar nada, confirmar que el horario sigue libre.
-  - **Lógica**: consulta si existe un turno `confirmado` para ese dentista (o
-    para otro que comparta su `consultorio_id`) en esa fecha/hora exacta.
+  - **Lógica**: consulta si hay un turno `confirmado` del dentista (o de otro
+    que comparta su `consultorio_id`) que empiece a la misma hora o se
+    superponga con el intervalo solicitado, calculado con la duración del
+    tratamiento. No consulta bloqueos de agenda.
 
 - **`Revalidar slot libre` → `¿Slot libre?`**
   - **Razón**: separar la consulta de la decisión.

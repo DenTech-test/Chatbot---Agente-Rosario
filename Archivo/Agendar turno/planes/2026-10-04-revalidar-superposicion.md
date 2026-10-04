@@ -1,10 +1,10 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (inicio 2026-10-04T18:54:57Z) — borrador 19/19 ✅; **PUBLICADOS los 4 (04/10 ~19:18 UTC, OK Dueño)**; bandeja después de publicar ✅ (A3-A4, A7, A8, B2, R1, R2; ver "Resultados después de publicar"); base limpia. Sigue etapa 5 (monitor Codex) y 7
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** cerrado (7 ✅, 2026-10-05) — 4. Probar (inicio 2026-10-04T18:54:57Z) — borrador 19/19 ✅; **PUBLICADOS los 4 (04/10 ~19:18 UTC, OK Dueño)**; bandeja después de publicar ✅ (A3-A4, A7, A8, B2, R1, R2; ver "Resultados después de publicar"); base limpia. Sigue etapa 5 (monitor Codex) y 7
 > - Versiones activas nuevas: `Agendar turno` `6b7d0b29-…`, `Agendar turno (dentista)` `c859501a-…`, `Reagendar turno` `7aa264b1-…`, `Reagendar turno (dentista)` `30b18c98-…`. Para volver atrás: `restore_workflow_version` o los respaldos `<id>-2026-10-04-1529.json` (antes del cambio; el de `Reagendar turno` previo al tema 20 es `-1121.json`).
-> - **Retomar por:** etapa 7, **solo falta Documentar** (Codex, texto de `encargos.md`) y después archivar el plan. Monitor ✅ (6/6, 0 errores), patrones y casos ✅, temas 20 y 22 ✅ en hallazgos. Dueño pidió frenar antes de documentar (2026-10-05).
+> - **Cerrado:** plan archivado con OK de Dueño (2026-10-05) y ruta archivada puesta en los temas 20 y 22 de hallazgos. Documentar ✅ (Codex, 2026-10-05; ver "Documentación"). Monitor ✅ (6/6, 0 errores), patrones y casos ✅, temas 20 y 22 ✅ en hallazgos.
 > **Validar:** ✅ vuelta 1, revisor Sonnet "Coincide" (solo cambió `Revalidar slot libre`; patrones 12 y 20 ya reconocidos, 1 = tema 36).
 > - [x] 1 Planificar (OK Dueño 2026-10-04; 2 revisiones de Codex incorporadas)
 > - [x] 2 Construir · [x] 3 Validar · [x] 4 Probar (borrador 19/19 + bandeja 7/7) · [x] 5 Monitorear (Codex 6/6 ✅)
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 6 Corregir (no hizo falta, 0 rondas) · [x] 7 Cerrar y aprender
 > **Construir:** ✅ Codex 04/10 ~18:30 UTC, "Decisiones fuera del encargo: Ninguna"; validación igual a la línea de base (1/7/0/5). Respaldos antes `<id>-2026-10-04-1529.json`, después (borrador) `<id>-2026-10-04-1532.json`.
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-04):
 > - `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-10-02T21:00:03.333Z)
@@ -469,6 +469,16 @@ Errores sueltos: ninguno. Uso real posterior: ninguno (hasta 20:59:41Z).
 - R1 y R2 pasaron a `pruebas/casos.md` como **D5 y D6** (los nombres R1-R7
   ya se usan para los hallazgos de la línea de base), más la nota del bloque A
   sobre el dentista real de A3-A8 y la corrida del 04/10.
+
+## Documentación (etapa 7)
+
+Codex (`gpt-6.1-sol`, `medium`, `workspace-write`), 2026-10-05, leyendo solo
+el nodo `Revalidar slot libre` de cada flujo. **Tokens reales: 80.599**
+(estimado antes: 100-200 mil). Tocó las 4 notas `*-revalidar-slot-libre.md`,
+3 notas de `index/` (decían "hora exacta") y las 4 filas del node-list con
+el `updatedAt` nuevo. Claude revisó el `git diff` y corrió `check_datos.py`
+(sin datos reales) y marcó resuelta la pregunta del node-list sobre el cruce
+por consultorio perdido en `Reagendar turno` (era el tema 20).
 
 ## Fuera de alcance, anotado
 

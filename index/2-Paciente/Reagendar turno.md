@@ -72,7 +72,7 @@ tenía antes.
 
 - **`¿Turno es futuro?` → `Revalidar slot libre`** (rama true)
   - **Razón**: el horario nuevo pudo haberse ocupado entre que el cliente lo consultó y confirmó el cambio.
-  - **Lógica**: consulta si existe otro turno `confirmado` del mismo dentista en esa fecha y hora, excluyendo el propio turno. (No hay cruce por `consultorio_id`: ver `05-revalidar-slot-libre.md`.)
+  - **Lógica**: consulta si hay otro turno `confirmado` del dentista (o de otro que comparta su `consultorio_id`) que empiece a la misma hora o se superponga con el intervalo nuevo, calculado con la duración del tratamiento; excluye el propio turno. También revisa bloqueos de agenda del propio dentista.
 
 - **`Revalidar slot libre` → `If: ¿Slot libre?`**
   - **Razón**: separar la consulta de la decisión.

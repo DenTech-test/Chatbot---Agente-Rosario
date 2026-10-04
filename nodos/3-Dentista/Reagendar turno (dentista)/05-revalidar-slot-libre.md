@@ -8,34 +8,36 @@
 - **Estado**: Productivo.
 
 - **Descripción**:
-  Chequea, justo antes de escribir el cambio, si ya existe otro turno
-  confirmado del mismo dentista en la fecha/hora nueva pedida (excluyendo el
-  propio turno que se está moviendo).
+  Comprueba si el intervalo del nuevo horario sigue libre antes de escribir el turno. Incluye turnos confirmados del dentista y de quienes comparten su consultorio.
 
 - **Rol en el sistema**:
-  Es una segunda validación de disponibilidad, más estricta que la que ya
-  hizo el `AI Agent` vía `Call 'Consultar disponibilidad'` — cubre el caso
-  de que el horario se haya ocupado justo en el tiempo que duró la
-  conversación (misma idea de "revalidar antes de escribir" que ya usa
-  "Agendar turno").
+  Revalida la disponibilidad por si se ocupó durante la conversación, antes de escribir el turno. La consulta y la escritura son operaciones separadas; esta barrera no garantiza una reserva atómica.
 
 - **Credenciales**:
   - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
 
 - **Entradas**:
-  - `{ ..., dentista_id, tratamiento_id, google_event_id, google_calendar_id }` (de `Traer turno`, vía `If: ¿turno existe?` → `¿Turno es futuro?`).
-  - Viene de: `¿Turno es futuro?` (rama true).
+  - De `Traer turno`: `dentista_id`, `tratamiento_id`.
+  - Del trigger `Reagendar turno`: `nueva_fecha`, `nueva_hora_inicio`, `turno_id`.
+  - Recibe el ítem desde `¿Turno es futuro?` (output 0, rama true).
 
 - **Parámetros técnicos**:
+  - Operation: `executeQuery` (Execute Query).
   - Query:
     ```sql
     SELECT EXISTS (
       SELECT 1
       FROM turnos t
-      WHERE t.fecha = $2
+      WHERE t.fecha = $2::date
         AND t.estado = 'confirmado'
-        AND t.hora_inicio = $3
         AND t.id <> $4
+        AND (
+          t.hora_inicio = $3::time
+          OR (
+            t.hora_inicio < $3::time + make_interval(mins => (SELECT duracion_minutos FROM tratamientos WHERE id = $5))
+            AND t.hora_fin > $3::time
+          )
+        )
         AND t.dentista_id IN (
           SELECT id FROM clientes c2
           WHERE c2.id = $1
@@ -44,32 +46,39 @@
         )
     ) AS ocupado
     ```
-  - Query Replacement: `={{ [$('Traer turno').item.json.dentista_id, $('Reagendar turno').item.json.nueva_fecha, $('Reagendar turno').item.json.nueva_hora_inicio, $('Reagendar turno').item.json.turno_id] }}`.
+  - `options.queryReplacement`:
+    ```javascript
+    ={{ [$('Traer turno').item.json.dentista_id, $('Reagendar turno').item.json.nueva_fecha, $('Reagendar turno').item.json.nueva_hora_inicio, $('Reagendar turno').item.json.turno_id, $('Traer turno').item.json.tratamiento_id] }}
+    ```
 
 - **Expresiones clave**:
-  - `$('Traer turno').item.json.dentista_id` → el `dentista_id` real del
-    turno (no el parámetro de autorización, aunque en la práctica coinciden).
-  - `$('Reagendar turno').item.json...` → referencia directa al trigger para
-    `nueva_fecha`/`nueva_hora_inicio`/`turno_id`, no al ítem actual.
-  - `id <> $4` → excluye el propio turno de la búsqueda, para no chocar
-    contra sí mismo si la fecha/hora nueva coincide con la vieja.
-  - `t.dentista_id IN (...)` → cruza también contra turnos confirmados de
-    otro dentista que comparta `consultorio_id` (hoy: Dentista A/Dentista B).
+  - El `queryReplacement` literal de arriba entrega una lista de parámetros posicionales.
+  - $1 = dentista_id de `Traer turno`; $2 = nueva_fecha; $3 = nueva_hora_inicio; $4 = turno_id (los tres del trigger `Reagendar turno`); $5 = tratamiento_id de `Traer turno`.
 
-- **Comportamiento**: Devuelve `{ ocupado: true/false }`.
+- **Comportamiento**:
+  - Calcula el fin solicitado como `$3::time + make_interval(mins => (SELECT duracion_minutos FROM tratamientos WHERE id = $5))`.
+  - Busca turnos `confirmado` en `$2::date`, del dentista o de otro con el mismo `consultorio_id` no nulo. Hay conflicto si comienzan a la misma hora o si `t.hora_inicio < fin_nuevo AND t.hora_fin > $3::time`.
+  - Excluye el turno que se mueve con `t.id <> $4`, para no compararlo consigo mismo.
+  - No consulta `bloqueos_agenda`: esta diferencia respecto de los flujos del paciente es intencional.
+  - Devuelve `ocupado: true` si alguna búsqueda encuentra conflicto; `false` si no.
 
-- **Salidas**: `{ ocupado: boolean }`. Va a: `If: ¿Slot libre?`.
+- **Salidas**:
+  - Una fila `{ ocupado: boolean }`.
+  - Va a `If: ¿Slot libre?` (output 0).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `¿Turno es futuro?` (rama true).
-  - Nodo(s) siguiente(s): `If: ¿Slot libre?`.
+  - Nodo(s) anterior(es): `¿Turno es futuro?` (output 0, rama true).
+  - Nodo(s) siguiente(s): `If: ¿Slot libre?` (output 0).
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+  N/A (comportamiento por defecto: un error detiene el workflow; sin reintentos ni continuación configurados).
 
 - **Notas / gotchas**:
-  - Nombre del campo de salida es `ocupado`, pero el `If` siguiente se llama
-    "¿Slot libre?" — leer con cuidado: `ocupado = true` significa que el
-    slot **no** está libre.
+  - Las comparaciones estrictas permiten intervalos pegados: terminar justo al inicio del otro no cuenta como superposición.
+  - Si no existe el tratamiento o su duración es `NULL`, el cálculo de superposición no detecta cruces parciales. Se conserva la igualdad de hora de inicio como red.
+  - `time + interval` vuelve al inicio del día al cruzar medianoche; la consulta no modela correctamente esos intervalos.
+  - `ocupado = true` significa que el slot no está libre.
+  - `alwaysOutputData` no está configurado. Esta query con `SELECT EXISTS (...) AS ocupado` devuelve siempre una fila, aun sin coincidencias; el If siguiente recibe `ocupado: false`.
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original "Reagendar turno" (sin cambios de lógica).
@@ -80,3 +89,4 @@
     2026-09-16T22:54:36.622Z); renumerada de 25 a 05; corregido el nodo
     anterior real (`¿Turno es futuro?`, no `If: ¿turno existe?` directo).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-04: documentada la versión publicada (`30b18c98-6e1c-44ea-b627-efa1131a8f07`; `updatedAt 2026-10-04T18:31:59.151Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22).
