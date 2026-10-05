@@ -8,55 +8,57 @@ qué horarios están libres para un dentista, tratamiento y fecha dados.
 Compara el horario de atención de la clínica contra los turnos ya
 confirmados ese día (propios y de cualquier dentista que comparta
 consultorio) y contra los bloqueos de agenda, y devuelve la lista de slots
-disponibles. Es el único lugar del sistema donde se calcula disponibilidad
+disponibles del dentista principal. Con `hora_deseada` y
+`otros_dentistas_ids` comprueba esa hora con los demás en la misma llamada
+(`hora_deseada_en_otros`). Es el único lugar del sistema donde se calcula disponibilidad
 — ningún otro workflow duplica esta lógica.
 
 ## Nodos principales
 
 - `01-trigger.md` → recibe `dentista_id`, `tratamiento_id`, `fecha`,
-  `hora_deseada` y `excluir_turno_id` desde quien lo invoque.
+  `hora_deseada`, `excluir_turno_id` y `otros_dentistas_ids` desde quien lo invoque.
 - `02-turnos-ocupados-del-dia.md` → trae los turnos confirmados y los
-  bloqueos de agenda que ocupan la fecha pedida.
+  bloqueos de la fecha pedida, etiquetados por `para_dentista`.
 - `03-duracion-del-tratamiento.md` → trae la duración del tratamiento
   solicitado.
 - `04-merge.md` → sincroniza las dos consultas en paralelo antes de
   calcular.
 - `05-calcular-slots-libres.md` → calcula los horarios libres (código JS) y,
-  si se pidió, si una hora puntual está disponible.
+  si se pidió, si una hora está libre para el principal y los otros IDs.
 
 ## Conexiones y lógica
 
 ### Consulta en paralelo
 
-- **`Consultar disponibilidad` (trigger) → `Turnos ocupados del día` y `Duración del tratamiento`**
-  - **Razón**: ambas consultas son independientes entre sí (una mira turnos
-    ocupados, la otra la duración del tratamiento), así que corren en
-    paralelo para no encadenar tiempos de espera innecesarios.
-  - **Lógica**: la primera trae `hora_inicio`/`hora_fin` de turnos
-    `confirmado` de ese dentista/fecha (y de cualquier otro dentista que
-    comparta su `consultorio_id`) más los bloqueos de `bloqueos_agenda`
-    propios; la segunda trae `duracion_minutos` del tratamiento.
+- **`Consultar disponibilidad` → `Turnos ocupados del día`** (output `main` 0 → input 0)
+  - **Razón**: obtener ocupados para todos los IDs consultados.
+  - **Lógica**: recibe `dentista_id`, `fecha`, `excluir_turno_id` y el texto
+    opcional `otros_dentistas_ids`. Devuelve `para_dentista`, `hora_inicio`,
+    `hora_fin`; cruza turnos por consultorio para cada ID, pero no bloqueos.
 
-- **`Turnos ocupados del día` → `Merge` (input 0)** / **`Duración del tratamiento` → `Merge` (input 1)**
-  - **Razón**: `Calcular slots libres` necesita que ambas consultas hayan
-    terminado antes de correr.
-  - **Lógica**: `Merge` en modo Combine by Position actúa como barrera de
-    sincronización — el nodo de cálculo vuelve a leer los datos originales
-    por nombre de nodo, no depende del output combinado del Merge.
+- **`Consultar disponibilidad` → `Duración del tratamiento`** (output `main` 0 → input 0)
+  - **Razón**: consultar la duración en paralelo.
+  - **Lógica**: usa `tratamiento_id` para traer `duracion_minutos`.
+
+- **`Turnos ocupados del día` → `Merge`** (output `main` 0 → input 0)
+  - **Razón**: sincronizar ocupados y duración.
+  - **Lógica**: puede devolver 0 filas; no tiene `alwaysOutputData`.
+    `Merge` incluye ítems sin pareja (`includeUnpaired: true`).
+
+- **`Duración del tratamiento` → `Merge`** (output `main` 0 → input 1)
+  - **Razón**: completar la sincronización.
+  - **Lógica**: `combineByPosition`; el cálculo relee los nodos originales.
 
 ### Cálculo de disponibilidad
 
-- **`Merge` → `Calcular slots libres`**
-  - **Razón**: con ambas consultas resueltas, se puede calcular qué
-    horarios quedan libres y, si se pidió una hora puntual, si esa hora
-    está libre.
-  - **Lógica**: recorre el horario de atención (marcador `{{HORARIO}}`,
-    hardcodeado en el código — ver `05-calcular-slots-libres.md`) en pasos
-    de 15 minutos, generando slots de la duración del tratamiento y
-    descartando los que se solapan con turnos/bloqueos ocupados. Si el día
-    no tiene horario de atención definido, devuelve `slots: []`. Si se
-    mandó `hora_deseada`, además calcula `hora_deseada_disponible` en
-    código, sin que el modelo tenga que inferirlo mirando la lista.
+- **`Merge` → `Calcular slots libres`** (output `main` 0 → input 0)
+  - **Razón**: calcular una vez resueltas ambas consultas.
+  - **Lógica**: separa ocupados por `para_dentista` y genera slots solo del
+    principal, en pasos de 15 minutos dentro de `{{HORARIO}}`. Con hora
+    pedida calcula `hora_deseada_disponible`; con otros IDs, también
+    `hora_deseada_en_otros: [{ dentista_id, disponible }]`.
+    Sin hora o sin otros IDs conserva los cuatro campos originales.
+    Sin atención, slots vacíos y booleanos evaluados en `false`.
 
 ## Estado actual del flujo
 
@@ -87,3 +89,9 @@ disponibles. Es el único lugar del sistema donde se calcula disponibilidad
   2026-08-23T17:02:46.951Z). El borrador archivado describía el horario de
   atención como "9 a 18, lunes a viernes" — desactualizado, corregido y
   enmascarado como `{{HORARIO}}` (ver "Discrepancias" del node-list).
+
+- 2026-10-01 (18:34 UTC): input `otros_dentistas_ids`, query con
+  `para_dentista` y salida `hora_deseada_en_otros`. Documentado el
+  2026-10-05 contra la versión publicada `8317af12-b831-440e-aca1-a50003c58409`;
+  cinco conexiones sin cambios. `updatedAt` 2026-10-02T21:00:03.333Z
+  corresponde a MCP access, no a otro cambio de contenido.

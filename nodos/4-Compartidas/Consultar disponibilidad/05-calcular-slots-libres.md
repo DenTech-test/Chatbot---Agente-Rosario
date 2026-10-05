@@ -8,10 +8,9 @@
 - **Estado**: Productivo, probado el 2026-08-11 (ejecuciones `3041`-`3046`, `3061`-`3073`).
 
 - **Descripción**:
-  Calcula la lista de horarios libres del día (`slots`) y, si se manda el
-  input opcional `hora_deseada`, además calcula `hora_deseada_disponible`:
-  determina en código si esa hora puntual está libre, en vez de dejar que el
-  modelo lo infiera mirando la lista de `slots`.
+  Calcula `slots` y `hora_deseada_disponible` para el dentista principal.
+  Con hora pedida y otros IDs agrega `hora_deseada_en_otros`, un booleano
+  por dentista para resolver el chequeo cruzado en una llamada.
 
 - **Rol en el sistema**:
   Antes de este cálculo en código, el `AI Agent` tenía que comparar una hora
@@ -24,10 +23,12 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ hora_inicio, hora_fin }[]` (de `Turnos ocupados del día`,
-  vía `Merge`) + `{ duracion_minutos }` (de `Duración del tratamiento`, vía
-  `Merge`) + `{ fecha, hora_deseada? }` (del trigger, referenciado por
-  nombre de nodo dentro del código).
+- **Entradas**:
+  - `{ para_dentista, hora_inicio, hora_fin }` por intervalo de
+    `Turnos ocupados del día`, y `{ duracion_minutos }` de
+    `Duración del tratamiento`; `Merge` sincroniza ambas ramas.
+  - Del trigger, leído por nombre: `{ dentista_id, fecha, hora_deseada?,
+    otros_dentistas_ids? }`.
 
 - **Parámetros técnicos**:
   - Lenguaje: JavaScript.
@@ -37,15 +38,24 @@
   - Código completo:
     ```js
     const HORARIO_ATENCION = {
-      // 0 = Domingo ... 6 = Sábado
-      // días abiertos y horario real: ver {{HORARIO}}
+      // {{HORARIO}}: días y horas de atención en config/datos-clinica.local.md
     };
     const PASO_MINUTOS = 15;
 
-    const turnosOcupados = $('Turnos ocupados del día').all().map(item => item.json);
-    const duracion = $('Duración del tratamiento').first().json.duracion_minutos;
-    const fecha = $('Consultar disponibilidad').first().json.fecha;
-    const horaDeseada = $('Consultar disponibilidad').first().json.hora_deseada || null;
+    const entradaNodo = $('Consultar disponibilidad').first().json;
+    const dentistaId = Number(entradaNodo.dentista_id);
+    const fecha = entradaNodo.fecha;
+    const horaDeseada = entradaNodo.hora_deseada || null;
+    // "10,11,12" → [10, 11, 12], sin repetidos y sin el dentista original
+    const otrosIds = [...new Set(
+      String(entradaNodo.otros_dentistas_ids || '')
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(id => id && id !== dentistaId)
+    )];
+
+    const filasOcupadas = $('Turnos ocupados del día').all().map(item => item.json);
+    const duracionMin = $('Duración del tratamiento').first().json.duracion_minutos;
 
     function aMinutos(horaStr) {
       const [h, m] = horaStr.split(':').map(Number);
@@ -57,40 +67,47 @@
       return `${h}:${m}`;
     }
 
+    // Cada fila trae para_dentista: de quién es ese intervalo ocupado
+    function ocupadosDe(id) {
+      return filasOcupadas
+        .filter(t => Number(t.para_dentista) === id)
+        .map(t => ({ inicio: aMinutos(t.hora_inicio), fin: aMinutos(t.hora_fin) }));
+    }
+
     const diaSemana = new Date(fecha + 'T00:00:00').getDay();
     const horario = HORARIO_ATENCION[diaSemana];
 
-    if (!horario) {
-      return [{ json: { fecha, slots: [], hora_deseada: horaDeseada, hora_deseada_disponible: horaDeseada ? false : null } }];
+    function horaDeseadaLibre(ocupados) {
+      if (!horario) return false;
+      const inicioDeseado = aMinutos(horaDeseada);
+      const finDeseado = inicioDeseado + duracionMin;
+      const dentroDeAtencion = inicioDeseado >= aMinutos(horario.inicio) && finDeseado <= aMinutos(horario.fin);
+      return dentroDeAtencion && !ocupados.some(o => inicioDeseado < o.fin && finDeseado > o.inicio);
     }
 
-    const inicioAtencion = aMinutos(horario.inicio);
-    const finAtencion = aMinutos(horario.fin);
-
-    const ocupados = turnosOcupados.map(t => ({
-      inicio: aMinutos(t.hora_inicio),
-      fin: aMinutos(t.hora_fin),
-    }));
-
     const slotsLibres = [];
-    for (let inicio = inicioAtencion; inicio + duracion <= finAtencion; inicio += PASO_MINUTOS) {
-      const fin = inicio + duracion;
-      const seSolapa = ocupados.some(o => inicio < o.fin && fin > o.inicio);
-      if (!seSolapa) {
-        slotsLibres.push({ hora_inicio: aHoraStr(inicio), hora_fin: aHoraStr(fin) });
+    if (horario) {
+      const ocupados = ocupadosDe(dentistaId);
+      for (let inicio = aMinutos(horario.inicio); inicio + duracionMin <= aMinutos(horario.fin); inicio += PASO_MINUTOS) {
+        const fin = inicio + duracionMin;
+        if (!ocupados.some(o => inicio < o.fin && fin > o.inicio)) {
+          slotsLibres.push({ hora_inicio: aHoraStr(inicio), hora_fin: aHoraStr(fin) });
+        }
       }
     }
 
-    let horaDeseadaDisponible = null;
+    const respuesta = { fecha, hora_deseada: horaDeseada, hora_deseada_disponible: null, slots: slotsLibres };
     if (horaDeseada) {
-      const inicioDeseado = aMinutos(horaDeseada);
-      const finDeseado = inicioDeseado + duracion;
-      const dentroDeAtencion = inicioDeseado >= inicioAtencion && finDeseado <= finAtencion;
-      const seSolapaDeseado = ocupados.some(o => inicioDeseado < o.fin && finDeseado > o.inicio);
-      horaDeseadaDisponible = dentroDeAtencion && !seSolapaDeseado;
+      respuesta.hora_deseada_disponible = horaDeseadaLibre(ocupadosDe(dentistaId));
+      if (otrosIds.length) {
+        respuesta.hora_deseada_en_otros = otrosIds.map(id => ({
+          dentista_id: id,
+          disponible: horaDeseadaLibre(ocupadosDe(id)),
+        }));
+      }
     }
 
-    return [{ json: { fecha, hora_deseada: horaDeseada, hora_deseada_disponible: horaDeseadaDisponible, slots: slotsLibres } }];
+    return [{ json: respuesta }];
     ```
     (el mapa `HORARIO_ATENCION` real está en `config/datos-clinica.local.md`,
     fuera de git — ver "Notas / gotchas").
@@ -98,27 +115,32 @@
 - **Expresiones clave**: N/A (código JS, no expresiones `{{ }}`).
 
 - **Comportamiento**:
-  1. Lee `turnosOcupados`, `duracion`, `fecha` y `hora_deseada`.
-  2. Si el día de la semana no tiene horario de atención en
-     `HORARIO_ATENCION`, devuelve `slots: []` y `hora_deseada_disponible:
-     hora_deseada ? false : null`.
-  3. Si hay horario de atención, recorre el rango en pasos de 15 minutos,
-     arma `slotsLibres` descartando los que se solapan con algún intervalo
-     ocupado.
-  4. Si se mandó `hora_deseada`, calcula `hora_deseada_disponible` (boolean)
-     chequeando que el rango `[hora_deseada, hora_deseada + duración)` esté
-     dentro del horario de atención y no se solape con ningún ocupado.
-  Devuelve siempre los 4 campos: `fecha`, `hora_deseada` (eco del input, o
-  `null` si no se mandó), `hora_deseada_disponible` (`true`/`false`/`null`),
-  `slots`.
+  1. Lee la entrada y normaliza los IDs adicionales: separa por comas,
+     convierte a número, quita repetidos, valores falsy y el ID principal.
+  2. `ocupadosDe(id)` selecciona filas cuyo `para_dentista` coincide.
+  3. Genera `slots` únicamente del principal, en pasos de 15 minutos,
+     de la duración del tratamiento y sin solapamientos.
+  4. Con `hora_deseada` comprueba que el tratamiento entero entre en
+     atención y no se solape. La hora no necesita coincidir con la grilla.
+  5. Si además quedan otros IDs, agrega `hora_deseada_en_otros` con
+     `{ dentista_id, disponible }` por ID, en el orden normalizado.
+     No genera slots alternativos para esos otros dentistas.
+  Sin atención devuelve `slots: []` y, con hora pedida, los booleanos
+  evaluados son `false`. Sin hora pedida, `hora_deseada_disponible` es
+  `null` y no agrega `hora_deseada_en_otros`. Sin otros IDs tampoco agrega
+  ese campo: conserva los cuatro campos originales.
 
-- **Salidas**: `{ fecha, hora_deseada, hora_deseada_disponible, slots:
-  [{hora_inicio, hora_fin}, ...] }`. Nodo final del workflow — este objeto
-  es la respuesta que reciben las tools `Call 'Consultar disponibilidad'` de
-  todos los agentes que la invocan.
+- **Salidas**:
+  - Siempre: `{ fecha, hora_deseada, hora_deseada_disponible, slots }`;
+    hora es texto o `null`, disponibilidad es boolean o `null` y slots
+    es un array de `{ hora_inicio, hora_fin }`.
+  - Solo con hora pedida y otros IDs: `hora_deseada_en_otros`, array de
+    `{ dentista_id, disponible }` (boolean).
+  - Devuelve un ítem `{ json: respuesta }`. Nodo final: respuesta del
+    sub-workflow para quien lo invocó.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Merge`.
+  - Nodo(s) anterior(es): `Merge`, output `main` 0 → input 0.
   - Nodo(s) siguiente(s): `None` (nodo final).
 
 - **Manejo de errores (configuración)**: N/A. Si `Duración del tratamiento`
@@ -154,6 +176,11 @@
     documentado en `nodos/3-Dentista/Asesor dentista/` (L5).
 
 - **Historial de cambios**:
+  - 2026-10-01 (18:34 UTC): reescrito para separar ocupados por
+    `para_dentista` y calcular `hora_deseada_en_otros`. Documentado el
+    2026-10-05 contra la versión publicada
+    `8317af12-b831-440e-aca1-a50003c58409`, igual al borrador;
+    solo el mapa de atención se enmascara con `{{HORARIO}}`.
   - 2026-07-25 (aprox.): nodo creado con la lógica de `slots` original (sin
     `hora_deseada`).
   - 2026-08-11: agregados `hora_deseada`/`hora_deseada_disponible` (bug 3

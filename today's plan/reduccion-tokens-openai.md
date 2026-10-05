@@ -667,7 +667,7 @@ están en las tablas.
 versión activa de las 18:34 UTC, igual al diseño. La primera publicación
 (18:28) tenía 2 errores de pegado (la query empezaba con `ITH`, Query
 Parameters tenía `==`), corregidos antes de cualquier ejecución.
-**Pendiente (02/10):** documentar en `nodos/` (notas 01, 02 y 05 de
+**✅ Documentado (05/10, Codex `gpt-6.1-sol` medium, 124.444 tokens reales; Claude revisó el diff y `check_datos.py`):** notas 01, 02 y 05 de `Consultar disponibilidad`, nota 21 del Cerebro, los 2 `index/` y el node-list. La nota 15 no cambió (no describe esos pasos del prompt). Era: **Pendiente (02/10):** documentar en `nodos/` (notas 01, 02 y 05 de
 `4-Compartidas/Consultar disponibilidad`, `21-call-consultar-disponibilidad` y
 `15-ai-agent` del Cerebro, con prompt v32) y el `updatedAt` en
 `project status/node-list-sistema.md`. Ninguna nota menciona todavía

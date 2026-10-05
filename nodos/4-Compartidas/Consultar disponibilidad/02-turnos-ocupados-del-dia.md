@@ -8,10 +8,10 @@
 - **Estado**: Productivo, con un bug de draft/publish ya corregido (ver "Notas / gotchas").
 
 - **Descripción**:
-  Trae todos los intervalos ocupados de un dentista en una fecha dada:
-  turnos confirmados de pacientes (`turnos`) — del propio dentista **y de
-  cualquier otro que comparta su mismo `consultorio_id`** — más los bloqueos
-  de agenda del propio dentista (`bloqueos_agenda`).
+  Trae intervalos ocupados del dentista principal y de los IDs opcionales
+  de `otros_dentistas_ids` para la fecha pedida. Cada fila identifica con
+  `para_dentista` a quién bloquea: turnos confirmados propios o del consultorio
+  compartido, más bloqueos de agenda propios.
 
 - **Rol en el sistema**:
   Es el único lugar del sistema donde se calculan los horarios libres — si
@@ -24,61 +24,76 @@
 - **Credenciales**:
   - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
 
-- **Entradas**: `{ dentista_id, fecha, excluir_turno_id? }`. Viene de:
+- **Entradas**: `{ dentista_id, fecha, excluir_turno_id?, otros_dentistas_ids? }`. Viene de:
   `Consultar disponibilidad` (trigger).
 
 - **Parámetros técnicos**:
+  - Operation: Execute Query (`executeQuery`).
   - Query:
     ```sql
-    SELECT hora_inicio, hora_fin
-    FROM turnos t
-    WHERE t.fecha = $2
-      AND t.estado = 'confirmado'
-      AND ($3::int IS NULL OR t.id <> $3)
-      AND t.dentista_id IN (
-        SELECT id FROM clientes c2
-        WHERE c2.id = $1
-           OR (c2.consultorio_id IS NOT NULL
-               AND c2.consultorio_id = (SELECT consultorio_id FROM clientes WHERE id = $1))
-      )
+    WITH dentistas AS (
+      SELECT DISTINCT unnest(ARRAY[$1::int] || COALESCE(string_to_array(NULLIF($4, ''), ',')::int[], '{}')) AS id
+    )
+    SELECT d.id AS para_dentista, t.hora_inicio, t.hora_fin
+    FROM dentistas d
+    JOIN clientes c ON c.id = d.id
+    JOIN turnos t
+      ON t.fecha = $2
+     AND t.estado = 'confirmado'
+     AND ($3::int IS NULL OR t.id <> $3)
+     AND (t.dentista_id = d.id
+          OR (c.consultorio_id IS NOT NULL
+              AND t.dentista_id IN (SELECT id FROM clientes WHERE consultorio_id = c.consultorio_id)))
     UNION ALL
-    SELECT hora_inicio, hora_fin
-    FROM bloqueos_agenda
-    WHERE dentista_id = $1
-      AND fecha = $2
+    SELECT b.dentista_id, b.hora_inicio, b.hora_fin
+    FROM bloqueos_agenda b
+    WHERE b.dentista_id IN (SELECT id FROM dentistas)
+      AND b.fecha = $2
     ORDER BY hora_inicio
     ```
-  - Query Replacement: `={{ [$json.dentista_id, $json.fecha, $json.excluir_turno_id ?? null] }}`.
+  - Query Replacement:
+    ```js
+    ={{ [$json.dentista_id, $json.fecha, $json.excluir_turno_id ?? null, $json.otros_dentistas_ids || ''] }}
+    ```
 
 - **Expresiones clave**:
-  - `$json.dentista_id`, `$json.fecha`, `$json.excluir_turno_id` → parámetros
-    posicionales `$1`/`$2`/`$3` de la query.
+  - `$1`: `dentista_id`; `$2`: `fecha`; `$3`: `excluir_turno_id ?? null`;
+    `$4`: `otros_dentistas_ids || ''`.
+  - `NULLIF($4, '')` convierte la lista vacía en `NULL`; `COALESCE` usa un
+    array vacío. `DISTINCT unnest` elimina IDs repetidos, incluido el principal.
 
 - **Comportamiento**:
-  Filtra solo turnos `confirmado` — turnos cancelados no bloquean horarios.
-  El cruce por `consultorio_id` (subquery contra `clientes`) hace que un
-  turno confirmado de un dentista bloquee también la agenda de quien
-  comparte su consultorio (hoy: Dentista A/Dentista B); un dentista sin
-  `consultorio_id` asignado (`NULL`) solo se ve a sí mismo. El `UNION ALL`
-  con `bloqueos_agenda` sigue siendo solo por el propio dentista — un
-  bloqueo propio no reserva la sala para el compañero. Si se pasa
-  `excluir_turno_id`, ese turno puntual se excluye del cálculo (para que,
-  al revalidar disponibilidad durante un reagendamiento, el turno que se
-  está moviendo no cuente como "ocupado" contra sí mismo). Devuelve tantas
-  filas como turnos/bloqueos ocupados haya ese día (puede ser cero).
+  La CTE `dentistas` reúne el ID principal y la lista separada por comas.
+  Para cada ID, busca en `clientes` su consultorio y trae turnos de esa fecha
+  con estado `confirmado`: propios o de otro dentista del mismo consultorio.
+  Con `consultorio_id = NULL`, solo incluye turnos propios. Cada intervalo
+  se etiqueta con el ID cuya disponibilidad afecta (`para_dentista`), aunque
+  el turno sea de un compañero. `excluir_turno_id` excluye ese turno para
+  todos los IDs consultados durante un reagendamiento.
+  El `UNION ALL` agrega bloqueos propios de los IDs consultados: los bloqueos
+  no cruzan por consultorio. Ordena por `hora_inicio`. Sin lista adicional
+  (vacía o nula), conserva los intervalos del principal, ahora etiquetados
+  con `para_dentista`. Puede devolver cero filas.
 
-- **Salidas**: `{ hora_inicio, hora_fin }[]`. Va a: `Merge`.
+- **Salidas**:
+  - `{ para_dentista, hora_inicio, hora_fin }` por intervalo ocupado.
+  - Output `main` 0 → `Merge`, input 0.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Consultar disponibilidad` (trigger).
-  - Nodo(s) siguiente(s): `Merge`.
+  - Nodo(s) anterior(es): `Consultar disponibilidad`, output `main` 0 → input 0.
+  - Nodo(s) siguiente(s): output `main` 0 → `Merge`, input 0.
 
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
+  - `alwaysOutputData` no está configurado. Con 0 filas, este Postgres no
+    emite ítems; no hay un If posterior. `Merge` incluye ítems sin pareja
+    (`includeUnpaired: true`), ver `04-merge.md`.
+  - La query convierte la lista a `int[]`: texto no numérico puede fallar
+    en SQL. El filtrado del Code ocurre después de esta consulta.
   - `Calcular slots libres` (nodo siguiente en la cadena, después de
-    `Merge`) trata cualquier fila de este nodo como un intervalo ocupado
-    genérico, sin importar si viene de `turnos` o de `bloqueos_agenda`.
+    `Merge`) filtra las filas por `para_dentista` antes de
+    comparar intervalos, tanto de `turnos` como de `bloqueos_agenda`.
   - **Bug real encontrado el 2026-08-11**: el `UNION ALL` contra
     `bloqueos_agenda` ya estaba escrito y marcado ✅ desde una sesión
     anterior (2026-08-09), pero solo existía en el **draft** del workflow —
@@ -103,6 +118,9 @@
     `Archivo/Consultorios y calendarios/planes/consultorio-compartido-bloqueo-cruzado.md`.
 
 - **Historial de cambios**:
+  - 2026-10-01 (18:34 UTC): query multidentista con `$4` y `para_dentista`.
+    Documentada el 2026-10-05 contra la versión publicada
+    `8317af12-b831-440e-aca1-a50003c58409`, igual al borrador.
   - 2026-08-07: Documentación inicial en
     `Archivo/Consultar disponibilidad/nodes/02-turnos-ocupados-del-dia.md`
     (query solo contra `turnos`, sin `bloqueos_agenda` ni `consultorio_id`).

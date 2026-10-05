@@ -34,6 +34,11 @@
 >    Claude costaría ~60-100 mil de Claude. Por eso documenta Codex. Al
 >    terminar, **anotar en el plan los tokens reales** que reporta Codex
 >    (`tokens used` al final del log) para tener la medida.
+> 1b. ✅ (05/10) Escalón 5 de tokens (`Consultar disponibilidad` con
+>    `otros_dentistas_ids`, publicado 01/10) documentado por Codex (124.444
+>    tokens). Revisados los 41 workflows contra n8n: no queda nada más sin
+>    documentar. Sigue abierto el "Hallazgo aparte" de `armar-prompt.py`
+>    (escalón 5 de `reduccion-tokens-openai.md`).
 > 2. **Credencial de Google Calendar:** el 04/10 estaba desconectada ("needs
 >    to be reconnected"): nadie podía agendar ni mover turnos. Dueño la
 >    reconectó ~19:10 UTC y anduvo bien después. Es la OAuth en modo Testing

@@ -203,6 +203,16 @@ turnos'`, `Call 'Cancelar turno'`, `Call 'Consultar disponibilidad'`,
 nombre completo'`) → `ai_tool` (a los dos agentes, `AI Agent` y `AI
 Agent(reintento)`).
 
+Contrato de `Call 'Consultar disponibilidad'` (nota `21-call-consultar-disponibilidad.md`):
+pasa `dentista_id`, `tratamiento_id`, `fecha` y los opcionales `hora_deseada`,
+`excluir_turno_id`, `otros_dentistas_ids` mediante `$fromAI`.
+La lista es texto separado por comas (ejemplo `"10,11,12"`), con default vacío.
+La respuesta conserva slots del principal y agrega
+`hora_deseada_en_otros: [{ dentista_id, disponible }]` solo con hora y otros IDs.
+El chequeo cruzado usa ese campo en una llamada. Conexiones verificadas:
+output `ai_tool` 0 → `AI Agent`, input 0; output `ai_tool` 0 →
+`AI Agent(reintento)`, input 0. Sin recableado.
+
 ### Verificación de grounding (con reintento) — desconectada, código muerto
 
 **Ningún nodo del flujo alimenta a `Verificar grounding`** (confirmado
@@ -330,7 +340,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 | `Call 'Agendar turno'` (tool) | Agendar turno (`mzjO31ZGj9opz0d4`) | Agendar un turno nuevo |
 | `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente (cada uno con `dia_semana`; si no hay, `{ sin_turnos: true, mensaje }`) |
 | `Call 'Cancelar turno'` (tool) | Cancelar turno (`PG4C3sSwatVgIMjx`) | Cancelar un turno existente |
-| `Call 'Consultar disponibilidad'` (tool) | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | Traer horarios libres antes de agendar/reagendar |
+| `Call 'Consultar disponibilidad'` (tool) | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | Traer horarios libres antes de agendar/reagendar; `otros_dentistas_ids` comprueba la hora pedida con varios dentistas en una llamada |
 | `Call 'Reagendar turno'` (tool) | Reagendar turno (`ffX2QZ5G98mx0J4U`) | Reagendar un turno existente |
 | `Call 'Derivar a dentista'` (tool) | Derivar a dentista (`z976901fyjbuhaBy`) | Etiquetar la conversación cuando ninguna otra tool resuelve el pedido |
 | `Call 'Guardar nombre completo'` (tool) | Guardar nombre completo (`2aHYnB21hGXWIoKQ`) | Guardar el nombre completo de un paciente nuevo |
@@ -381,3 +391,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
   activa` (antes abreviada con `...`), verificada contra n8n modo
   `filtered`.
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `systemMessage` del `AI Agent` con la regla 5 nueva (`motivo: "turno_no_encontrado"`, v33) y excepción en la regla 4. Revisado contra n8n (`updatedAt` 2026-10-03T00:02:34.978Z): conexiones sin cambios. El prompt publicado sigue sin el pipeline 9 de la copia del repo (tema 7 de `today's plan/hallazgos-documentacion.md`).
+
+- 2026-10-01: contrato de `Call 'Consultar disponibilidad'` ampliado con
+  `otros_dentistas_ids` y `hora_deseada_en_otros`. Documentado el
+  2026-10-05 contra ese nodo publicado; no se releyeron los otros 39 nodos.

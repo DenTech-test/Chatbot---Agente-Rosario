@@ -45,7 +45,7 @@
 | `3-Dentista` | Agendar turno (dentista) | `2LPXRyLlHfLdU4lH` | 23 | Por nodo | ✅ | 2026-10-04T18:31:58.434Z | 2026-10-04 | 23/23 nodos · 23/23 conexiones | L6 + fecha-en-avisos + revalidar-superposicion (temas 20 y 22; solo nodo Revalidar slot libre) |
 | `3-Dentista` | Cancelar turno (dentista) | `dOYqA4iAM1OVenKT` | 14 | Por nodo | ✅ | 2026-10-03T02:28:25.753Z | 2026-10-03 | 14/14 nodos · 14/14 conexiones | L6 + turno-inexistente + fecha-en-avisos |
 | `3-Dentista` | Reagendar turno (dentista) | `lY33QUWMDnhzyZMX` | 22 | Por nodo | ✅ | 2026-10-04T18:31:59.151Z | 2026-10-04 | 22/22 nodos · 21/21 conexiones | L11 + turno-inexistente + fecha-en-avisos + tema 33 + revalidar-superposicion (temas 20 y 22; solo nodo Revalidar slot libre) |
-| `4-Compartidas` | Consultar disponibilidad | `O0HPAy2gzbT3uveh` | 5 | Por nodo | ✅ | 2026-08-23T17:02:46.951Z | 2026-09-24 | 5/5 nodos · 5/5 conexiones | L4 |
+| `4-Compartidas` | Consultar disponibilidad | `O0HPAy2gzbT3uveh` | 5 | Por nodo | ✅ | 2026-10-02T21:00:03.333Z | 2026-10-05 | 5/5 nodos revisados · 5/5 conexiones; contenido publicado 01/10 18:34 UTC, updatedAt del 02/10 solo MCP access | L4 + reducción tokens escalón 5 |
 | `4-Compartidas` | Derivar a dentista | `z976901fyjbuhaBy` | 4 | Por nodo | ✅ | 2026-09-06T20:01:03.695Z | 2026-09-24 | 4/4 nodos · 3/3 conexiones | L4 |
 | `6-Calendar` | Sincronizar turno con Calendar | `EiYAShjmkhLNSSpj` | 17 | Por nodo | ✅ | 2026-09-06T20:49:08.954Z | 2026-09-24 | 17/17 nodos · 17/17 conexiones | L4 |
 | `5-Renegociación` | Detectar turnos afectados | `QQNHlE4sFH5Lt74l` | 8 | Por nodo | ✅ | 2026-09-08T13:19:57.372Z | 2026-09-24 | 8/8 nodos · 8/8 conexiones | L7 |
@@ -242,3 +242,12 @@
 
 
 - 2026-10-03: stock-uso-suelto (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`) — 1 workflow. `Stock`: `systemMessage` del `AI Agent` en v12 (uso sin turnos pendientes → ajuste suelto; ajuste claro sin confirmación previa) y `description` de `Call 'Ajustar stock'` (remite al paso 3 del pipeline 2). Conexiones y nodos sin cambios.
+
+- 2026-10-05: documentación del escalón 5 de reducción de tokens.
+  `Consultar disponibilidad`: notas 01, 02 y 05 e índice actualizados
+  contra la versión publicada `8317af12-b831-440e-aca1-a50003c58409`, igual
+  al borrador; 03/04 y cinco conexiones sin cambios. `updatedAt` de
+  `n8n_list_workflows`: 2026-10-02T21:00:03.333Z (MCP access; contenido
+  publicado el 01/10 18:34 UTC). `Cerebro del agente`: solo nota 21 e índice
+  por el contrato multidentista; nota 15 remite al prompt v34 y no describe
+  los pasos cambiados de v32. Su fecha documentada no cambia.
