@@ -83,3 +83,7 @@ consulta de bloqueos.
 Se decidió (2026-09-10) anotarlo acá y **no** frenar el retest de ruteo. Cuando
 se retome, va junto con el wire de `dias_atencion` de arriba — mismo Code node.
 
+
+## Actualización 2026-10-05 — parte del panel central
+
+Es un ejemplo del eslabón 4 del panel central: los datos de la clínica tienen que vivir en la base y no escritos dentro de un nodo, para que el alta por cuestionario y el panel funcionen. Ver `panel-central.md`, secciones 3 y 8.

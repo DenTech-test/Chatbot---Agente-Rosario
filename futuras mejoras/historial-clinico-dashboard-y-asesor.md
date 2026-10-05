@@ -155,3 +155,7 @@ Encaja como fase nueva del plan maestro del Asesor Dentista (ver
 `project_plan_maestro_asesor_dentista` en memoria / `today's plan/
 asesor-dentista.md`), después de la Fase 3 (reprogramación masiva) y la
 derivación diferida. No bloquea nada de lo que ya está en curso.
+
+## Actualización 2026-10-05 — parte del panel central
+
+El historial clínico pasa a ser un módulo del panel central. Un mismo relato del dentista carga el historial y el cobro; quién ve qué depende de si la clínica es compartida o independiente. La regla "panel y n8n independientes" tiene una excepción a decidir: el arrastre de la agenda usa los sub-workflows de n8n. Ver `panel-central.md`, secciones 5.4, 6 y 7.

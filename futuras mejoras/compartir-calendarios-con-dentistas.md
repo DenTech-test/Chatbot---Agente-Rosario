@@ -58,3 +58,7 @@ por `numero`.
 dentista le escribe al bot por WhatsApp, y el bot lo identifica vía
 "Buscar cliente por teléfono" — eso requiere que `numero` sea su número real,
 no el placeholder.
+
+## Actualización 2026-10-05 — parte del panel central
+
+En el panel central, quién ve la agenda de quién pasa a ser un ajuste de cada clínica (compartida o independiente); Google Calendar queda como espejo y el panel dibuja su propia agenda desde la base. Ver `panel-central.md`, sección 5.

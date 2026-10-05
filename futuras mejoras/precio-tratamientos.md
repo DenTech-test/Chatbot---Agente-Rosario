@@ -29,3 +29,7 @@ documentado (no en el prompt ni en Supabase) hasta que se resuelva.
 4. Definir si el precio se menciona proactivamente al ofrecer un turno o
    solo cuando el paciente pregunta explícitamente (decisión de tono/negocio
    para Dueño, no técnica).
+
+## Actualización 2026-10-05 — parte del panel central
+
+El precio de los tratamientos es la base del **asistente de cobros** del panel (sugiere cuánto cobrar a partir del arancel oficial, ajustado a la clínica y a la obra social). Ver `panel-central.md`, sección 6.
