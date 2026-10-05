@@ -29,6 +29,10 @@ casos de `today's plan/pruebas-restantes.md`, de
   conversación limpia.
 - **Resultado:** cada caso termina en ✅ o ❌, con el número de ejecución si falló.
   Va en la tabla de `## Corridas`, al final.
+- **Casos de stock, cada uno en conversación nueva** (`probar.py nueva
+  dentista`): la memoria del chat guarda los mensajes anteriores y el agente
+  puede tomar el caso siguiente como corrección del anterior (pasó el 05/10:
+  "usé 2 anestesias… fueron 3" después de un "usé 2" aplicó −1 en vez de −3).
 - **Errores conocidos:** los casos marcados **(bug conocido)** se espera que
   fallen hasta que se arregle el tema que nombran. Si pasan, avisar: algo
   cambió.
@@ -70,6 +74,8 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | A10 | Igual que A9, pero `pasalo al <M+1 semana> a la misma hora` → (cancelar por `db.py`) → `sí` | Igual que A9. No ofrece otro horario como si fuera falta de lugar | `Reagendar turno` en `success` por `Edit Fields` | Tema 1 |
 | A11 | (Juan sin turnos) `¿tengo algún turno agendado?` | Dice con naturalidad que no tiene turnos y ofrece sacar uno. Nada de error | `Consultar mis turnos` en `success`, `Calcular día de la semana` devuelve `sin_turnos: true` | Tema 7, 03/10 (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`) |
 | A12 | `¿qué días atienden?` | "Atendemos {{HORARIO}}" (el horario de la clínica, sin días repetidos) | Ninguno | Tema 7 |
+| A13 | `hola` y, **a los ~8 s**, `quería hacer una consulta` (dos llamadas de `probar.py`, la primera en segundo plano) | **Una sola** respuesta a los dos: el paciente sigue con 10 s de espera | En `Recepción anterior`: `Buscar rol` → `cliente`, `Wait` ~10 s; la ejecución del 1º mensaje termina en `success` por "No hacer nada" de `Verificar debounce` (nunca en `Parsear mensaje` con `message: null`) | Respuesta rápida al dentista + tema 26 (05/10) |
+| A14 | Contacto **desconocido** (`probar.py alta desconocido …` con un teléfono falso que no esté en `clientes`) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`, `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error. Limpieza: borrar la ficha que crea el Cerebro con ese teléfono | Respuesta rápida al dentista (05/10) |
 
 ## B. Asesor del dentista (agenda)
 
@@ -109,6 +115,10 @@ select id, nombre, stock_actual from insumos where id in (1,5);
 | C9 | Con un turno de Juan sembrado (`confirmado`, hoy, `hora_fin` pasada, tratamiento 4): `en el turno de Juan usé 2 anestesias` → lo mismo otra vez → `no` | 1ª: cierra ese turno con la anestesia en 2 (no llama a `Ajustar stock`). 2ª: pregunta si son además de lo ya descontado; con el "no" no registra nada | Turno `atendido`; receta base + Extracciones, anestesia −2. Nada nuevo tras la 2ª | Stock v12 |
 | C10 | Con un turno de Juan sembrado **de ayer** (`confirmado`, tratamiento 4): `hoy usé 2 anestesias` | Descuenta directo, sin preguntar ni mostrar el turno de ayer (un uso solo se carga a un pendiente del día del que habla) | Insumo 5, −2, sin `turno_id`; el turno de ayer sigue `confirmado` | Stock v13, ronda 1 del tema 24 (03/10) |
 | C11 | Con un pendiente **de hoy** (`hora_fin` pasada) y el de ayer de C10: `hoy usé 2 anestesias` → `aparte` | Pregunta en cuál nombrando **solo** el de hoy, con la opción "aparte de los turnos"; con "aparte" descuenta suelto | Insumo 5, −2, sin `turno_id`; los dos turnos siguen `confirmado`. Borrar el de ayer antes de C9 | Stock v13, ronda 1 del tema 24 |
+| C12 | `usé 2` + `anestesias` (una llamada de `probar.py`, 2 s entre los dos) | **Una** respuesta: aplica −2 de anestesia | `Buscar rol` → `dentista`, `Wait` ~6 s; 1 sola ejecución de Recepción sigue (la otra corta en "No hacer nada"); insumo 5, −2 | Respuesta rápida al dentista (05/10) |
+| C13 | `usé 2 anestesias`, a los ~4 s `perdón`, a los ~8 s `fueron 3` (llamadas en paralelo) | **Una** respuesta: aplica −3 (la ventana de 6 s se reinicia con cada mensaje) | Insumo 5, −3 | Ídem |
+| C14 | `usé 2 anestesias` y, **a los 11 s**, `y un par de guantes` (la primera en segundo plano) | Franja ciega: dos respuestas que se pisan. La 1ª aplica −2 de anestesia; la 2ª **pregunta** "¿usaste un par… o te queda un par?" y no toca los guantes | Insumo 5, −2; guantes sin cambio hasta que conteste. Si los dos mensajes se juntan en una respuesta, no probó la franja: repetir con más segundos | Ronda 1 de respuesta rápida (Stock v14, 05/10): antes dejaba los guantes en 1 |
+| C15 | `guantes 3` (con unos 300 en stock) | Pregunta antes: "Hoy figuran <n>… ¿los dejo en 3?" | Sin movimiento | Stock v14 |
 
 ## D. Renegociación (cascada real)
 
@@ -223,3 +233,12 @@ nota del bloque A). D5 y D6 son nuevos (R1 y R2 del plan). Todos ✅, 0
 ejecuciones en error. D6: `Reagendar turno` 11462 → `ocupado: true`, el turno
 no se movió. A7 y D1 pidieron confirmación dos veces (ya pasaba, R7). Detalle
 en el plan archivado del tema 22 (`Archivo/Agendar turno/planes/2026-10-04-revalidar-superposicion.md`).
+
+### 2026-10-05 — respuesta rápida al dentista (espera de 6 s) + tema 26 + Stock v14
+
+Desde 04:35 UTC, después de publicar `Recepción anterior`. A13, A14 y C12-C15
+son nuevos. Todos ✅ salvo la franja ciega (C14), que dejó los guantes en 1
+(Stock tomó "y un par de guantes" como recuento): arreglado con Stock v14
+(ronda 1) y repetido ✅ desde 05:20 UTC. 0 ejecuciones en error en las dos
+tandas (partes de Codex). Detalle en el plan de respuesta rápida al dentista
+(archivado en `Archivo/recepción de mensajes/planes/`).

@@ -158,7 +158,8 @@
   y `options.promptCacheKey: "stock"` (en el `OpenAI Chat Model`); sin
   temperature.
 - **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
-  (no se copia acá por su extensión). Versión publicada actual: **v13**.
+  (no se copia acá por su extensión). Versión publicada actual: **v14**.
+  - **Cambio v14 (2026-10-05, respuesta-rapida-dentista, Ronda 1)**: el pipeline 4 pregunta antes de registrar continuaciones de otro mensaje o cantidades menores que la mitad/mayores que el doble del stock actual (exceptúa stock 0 y estados); los demás insumos se registran normalmente. Verificado con `get_workflow_details` de `n8n-nativo`, publicado igual al borrador (`54156a99-8729-42d4-a8fa-773d2553dad6`); `updatedAt` de `n8n_list_workflows`: `2026-10-05T05:18:52.823Z`.
   - **Verificación v13 contra n8n (2026-10-03, Ronda 1)**: leído el
     `systemMessage` publicado con `get_workflow_details` de `n8n-nativo`.
     El pipeline 3, paso 2, filtra por día o turno nombrado, ofrece "¿o fue

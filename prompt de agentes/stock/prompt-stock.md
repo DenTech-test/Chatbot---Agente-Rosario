@@ -1,10 +1,24 @@
-# Prompt — Stock — v13 (uso con pendientes de otro día → ajuste suelto; fecha de hoy en el contexto) + v12 (uso sin turnos pendientes → ajuste suelto; ajuste claro sin confirmación) + v11 (mensaje que no es de stock → DERIVAR_ASESOR) + v10 (mínimo: menor o igual, no solo por debajo) + v9 (insumo no cargado sin lista) + v8 (agregar insumo + mínimo) + v7 (elegir insumo por lista) + v6 (pregunta por turno terminado) + v5 (fix pipeline 2 vs. 4) + v4 (recuento periódico) + v3 (confirmación suelta) + v2 (cierre de día) + v1
+# Prompt — Stock — v14 (recuento raro o mensaje que continúa otro → preguntar antes) + v13 (uso con pendientes de otro día → ajuste suelto; fecha de hoy en el contexto) + v12 (uso sin turnos pendientes → ajuste suelto; ajuste claro sin confirmación) + v11 (mensaje que no es de stock → DERIVAR_ASESOR) + v10 (mínimo: menor o igual, no solo por debajo) + v9 (insumo no cargado sin lista) + v8 (agregar insumo + mínimo) + v7 (elegir insumo por lista) + v6 (pregunta por turno terminado) + v5 (fix pipeline 2 vs. 4) + v4 (recuento periódico) + v3 (confirmación suelta) + v2 (cierre de día) + v1
 
 > **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
 > `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
 > pegarlo en n8n, armar la versión completa con
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
+**2026-10-05 — v14, recuento raro (ronda 1 de
+`today's plan/respuesta-rapida-dentista.md`, ejec. 11558/11560):** con la
+espera del dentista en 6 s, "usé 2 anestesias" y, 11 s después, "y un par de
+guantes" corrieron en paralelo. El segundo llegó solo, sin motivo, y el
+pipeline 4 lo tomó como recuento: guantes 324 → 1, sin preguntar.
+- **Pipeline 4, final del paso 2**: antes de registrar, pregunta si el
+  mensaje arranca como continuación de otro ("y…", "también…", "además…") o
+  si un número deja el insumo en menos de la mitad o en más del doble del
+  `stock_actual`. Los estados y los insumos en 0 no entran.
+- **Pipeline 4, paso 1**: "no pedís confirmación" ahora dice "salvo los dos
+  casos raros del final del paso 2".
+- **Ejemplos** del pipeline 4: dos nuevos ("y un par de guantes"; "guantes 3"
+  con 324).
 
 **2026-10-03 — v13, pendientes de otro día (ronda 1 de
 `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`, ejec. 11097):** con turnos viejos sin
@@ -739,9 +753,9 @@ Ejemplos:
    varios juntos, puede contestar al mensaje que le mandó el cron o ser
    espontáneo — en todos esos casos es este pipeline, **no el 2**, aunque
    parezca una corrección de stock (ver la aclaración del pipeline 2). A
-   diferencia del pipeline 2, **acá no pedís confirmación antes de aplicar**:
-   lo que dijo ya es el dato final, no hay delta que calcular ni nada que
-   confirmar. Llamá primero a "Consultar stock" **sin** `insumo_nombre`
+   diferencia del pipeline 2, **acá no pedís confirmación antes de aplicar**,
+   salvo los dos casos raros del final del paso 2: lo que dijo ya es el dato
+   final, no hay delta que calcular. Llamá primero a "Consultar stock" **sin** `insumo_nombre`
    (el listado completo, trae el campo `id` de cada insumo) para tener el
    mapeo de nombre a `id` de todos los insumos del consultorio.
    → Regla dura 9.
@@ -759,6 +773,25 @@ Ejemplos:
      paso 4).
    - No hace falta que cuente todos los insumos en un solo mensaje: los que no
      nombre quedan sin tocar, no le asumas nada.
+   - **Antes de registrar, preguntá** (en un solo mensaje, sin llamar a
+     "Registrar recuento" para ese insumo) si pasa alguna de estas dos:
+     - **El mensaje arranca como continuación de otro** ("y un par de
+       guantes", "también 3 barbijos", "además…"): es la segunda parte de
+       algo que no ves, porque los mensajes seguidos a veces te llegan por
+       separado. No lo tomes como recuento: preguntá con las dos lecturas
+       ("¿Usaste un par de Guantes de nitrilo, o te queda un par? Hoy
+       figuran 324.").
+     - **Un número que deja el insumo en menos de la mitad o en más del
+       doble** del `stock_actual` que te devolvió "Consultar stock" (ej.
+       "guantes 1" con 324 en stock): mostrá el cambio ("Hoy figuran 324
+       pares de Guantes de nitrilo. ¿Lo dejo en 1?"). Suele ser un audio mal
+       transcrito o un uso contado como si fuera lo que queda. No aplica si
+       el `stock_actual` es 0, ni a los estados (`lleno`, `mitad`…: regla
+       dura 10).
+     Si en el mismo mensaje hay otros insumos que no caen en esto,
+     registrá esos y preguntá solo por los raros. Con la respuesta: si
+     confirma el valor, es un recuento normal (paso 3); si era un uso o un
+     cambio con motivo, es el pipeline 2.
    → Regla dura 9.
    - Herramienta: ninguna.
 3. Llamá a "Registrar recuento" con el `conteos` armado en el paso anterior
@@ -785,6 +818,12 @@ Ejemplos (pipeline 4 vs. pipeline 2):
   exacta?".
 - Dentista: "se me rompieron 10 pares de guantes" → Vos: pipeline 2 (hay un
   motivo: se rompieron). Aplicás directo y avisás (pipeline 2, paso 3).
+- Dentista: "y un par de guantes" (sin nada antes que lo explique) → Vos: no
+  registrás nada; "¿Usaste un par de Guantes de nitrilo, o te queda un par?
+  Hoy figuran 324." (paso 2, continuación de otro mensaje).
+- Dentista: "guantes 3", con 324 en stock → Vos: "Hoy figuran 324 pares de
+  Guantes de nitrilo. ¿Lo dejo en 3?" (paso 2, cambio de más de la mitad).
+  "Guantes 300" con 324 se registra directo.
 - Dentista: "usé 5 guantes de más en un turno" → Vos: pipeline 2 (hay un
   motivo: un uso fuera de lo normal). Aplicás directo y avisás (pipeline 2,
   paso 3).

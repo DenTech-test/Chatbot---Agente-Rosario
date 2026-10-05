@@ -29,7 +29,7 @@
 ## Workflows
 | Grupo | Workflow | ID | Nodos | Tipo de doc | Estado | `updatedAt` documentado | Fecha | Chequeo | Lote |
 |---|---|---|---|---|---|---|---|---|---|
-| `1-Entrada` | Recepción anterior | `v0AU0ExcDt4flZK9` | 37 | Por nodo | ✅ | 2026-09-29T17:47:46.865Z | 2026-10-01 | 34/34 nodos · 34/34 conexiones | L12 |
+| `1-Entrada` | Recepción anterior | `v0AU0ExcDt4flZK9` | 38 | Por nodo | ✅ | 2026-10-05T04:34:22.488Z | 2026-10-05 | 35/35 nodos · 35/35 conexiones · respuesta-rapida-dentista: Buscar rol, espera 6/10 s, clave del buffer y debounce body.id; mantenimiento de nodos cambiados contra publicado | L12 + respuesta-rapida-dentista |
 | `2-Paciente` | Cerebro del agente | `5ap95dap1xBGUVTw` | 40 | Por nodo | ✅ | 2026-10-03T04:07:41.441Z | 2026-10-03 | 39/39 nodos · 35/35 conexiones main (+17 IA) | L12 + turno-inexistente + consultar-mis-turnos (prompt v34) |
 | `2-Paciente` | Agendar turno | `mzjO31ZGj9opz0d4` | 17 | Por nodo | ✅ | 2026-10-04T18:31:48.382Z | 2026-10-04 | 17/17 nodos · 17/17 conexiones | L3 + revalidar-superposicion (temas 20 y 22; solo nodo Revalidar slot libre) |
 | `2-Paciente` | Reagendar turno | `ffX2QZ5G98mx0J4U` | 18 | Por nodo | ✅ | 2026-10-04T18:31:58.782Z | 2026-10-04 | 18/18 nodos · 17/17 conexiones | L11 + turno-inexistente + fecha-en-avisos + revalidar-superposicion (temas 20 y 22; solo nodo Revalidar slot libre) |
@@ -55,7 +55,7 @@
 | `8-Programados` | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | 8 | Por nodo | ✅ | 2026-09-29T17:23:04.070Z | 2026-10-01 | 8/8 nodos · 8/8 conexiones | L12 |
 | `8-Programados` | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | 6 | Por nodo | ✅ | 2026-08-29T15:13:21.797Z | 2026-09-25 | 6/6 nodos · 6/6 conexiones | L8 |
 | `8-Programados` | Notificación de error | `GauPCQRT2vpzfG9C` | 2 | Por nodo | ✅ | 2026-07-25T03:34:49.029Z | 2026-09-25 | 2/2 nodos · 1/1 conexión | L8 |
-| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-10-03T21:16:53.065Z | 2026-10-03 | 10/10 nodos · 9/9 conexiones · notas 01 y 02: input contextoTemporal y prompt v13; nota 06 conserva description de Ajustar stock; publicado `f6d90694-de7a-4860-8e5b-b02c04d9ea6b` | L12 + stock-uso-suelto Ronda 1 |
+| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-10-05T05:18:52.823Z | 2026-10-05 | 10/10 nodos · 9/9 conexiones · respuesta-rapida-dentista Ronda 1: nota 02, prompt v14 pregunta ante recuentos raros; publicado `54156a99-8729-42d4-a8fa-773d2553dad6` | L12 + stock-uso-suelto Ronda 1 + respuesta-rapida-dentista |
 | `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:36:21.306Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
 | `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 8 | Por nodo | ✅ | 2026-09-23T19:10:36.396Z | 2026-09-28 | 8/8 nodos · 7/7 conexiones | L10a |
 | `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:31:31.750Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |

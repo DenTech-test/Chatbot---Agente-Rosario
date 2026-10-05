@@ -3,7 +3,7 @@
 - **ID del workflow**: `v0AU0ExcDt4flZK9`
 - **Grupo**: `1-Entrada`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-08-17T16:28:05.740Z
+- **`updatedAt` documentado**: 2026-10-05T04:34:22.488Z (mantenimiento de los nodos cambiados; resto según revisión anterior)
 
 ## Visión global
 
@@ -28,7 +28,8 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error` (`G
 **Normalización y buffer de Redis (debounce)**
 - `07-edit-fields.md` → aplana el body de Chatwoot a campos planos.
 - `08-guardar-en-buffer.md` → empuja el mensaje a la lista Redis de la conversación (LPUSH intencional).
-- `09-wait.md` → espera 10s a que lleguen mensajes adicionales.
+- `08b-buscar-rol.md` → consulta el rol del remitente por teléfono.
+- `09-wait.md` → espera 6 s para dentista y 10 s para el resto.
 - `10-leef-buffer.md` → lee la lista completa acumulada.
 - `11-verificar-debounce.md` → decide si esta ejecución es la "ganadora" que procesa el lote.
 - `12-borrar-buffer.md` → borra la lista de Redis una vez confirmada la ejecución ganadora.
@@ -116,21 +117,25 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error` (`G
   - **Razón**: aplanar el body de Chatwoot a campos simples antes de serializarlo al buffer.
   - **Lógica**: mapeo directo (`Contenido`, `account_id`, `conversation_id`, teléfono, `created_at`, nombre, `source_id`, `file_type`/adjunto si existe).
 
-- **`Guardar en buffer` → `Wait`**
+- **`Guardar en buffer` → `Buscar rol`** (salida 0 → entrada 0, `main`)
   - **Razón**: acumular todos los mensajes que el cliente mande en una ventana corta antes de procesarlos como uno solo.
   - **Lógica**: `LPUSH {conversation_id}_buffer` con el JSON serializado del mensaje (LPUSH intencional, ver gotcha del proyecto en `08-guardar-en-buffer.md`).
 
-- **`Wait` → `Leef buffer`**
-  - **Razón**: dar tiempo (10s) a que lleguen mensajes adicionales antes de leer el buffer.
-  - **Lógica**: pausa fija, sin condición.
+- **`Buscar rol` → `Wait`** (salida 0 → entrada 0, `main`)
+  - **Razón**: ajustar la espera según quien escribe.
+  - **Lógica**: consulta `SELECT rol FROM clientes WHERE numero = $1 LIMIT 1` con el teléfono de `Edit Fields.first()`. Con 0 filas emite un item vacío (`alwaysOutputData: true`); con error continúa por salida regular.
 
-- **`Leef buffer` → `Verificar debounce`**
+- **`Wait` → `Leef buffer`** (salida 0 → entrada 0, `main`)
+  - **Razón**: dar tiempo a que lleguen mensajes adicionales antes de leer el buffer.
+  - **Lógica**: `={{ $json.rol === 'dentista' ? 6 : 10 }}` segundos; rol ausente u otro valor mantiene 10 s.
+
+- **`Leef buffer` → `Verificar debounce`** (salida 0 → entrada 0, `main`)
   - **Razón**: cada mensaje dispara su propia ejecución completa del workflow (con su propio `Wait`); hace falta decidir cuál de todas esas ejecuciones procesa el lote.
-  - **Lógica**: `GET {conversation_id}_buffer` → array de mensajes acumulados.
+  - **Lógica**: `GET` con clave `={{ $('Edit Fields').first().json.conversation_id }}_buffer` → array de mensajes acumulados; no depende del item de `Buscar rol`.
 
-- **`Verificar debounce` → `Borrar buffer`** (rama `Seguir`)
+- **`Verificar debounce` → `Borrar buffer`** (salida 0, `Seguir` → entrada 0, `main`)
   - **Razón**: solo la ejecución cuyo mensaje coincide con el más reciente del buffer es la "ganadora"; las demás mueren silenciosamente.
-  - **Lógica**: `source_id` del primer elemento del buffer (más reciente, por el `LPUSH`) == `source_id` de esta ejecución → sigue (con guarda: si `message` no existe, compara contra string vacío). Si no coincide → fallback sin conectar.
+  - **Lógica**: `body.id` del primer elemento del buffer (más reciente, por `LPUSH`) == `body.id` de `Edit Fields.first()`, ambos convertidos a texto (tema 26). La guarda usa string vacío si falta `message` o el id del buffer. Si no coincide → salida 1, `No hacer nada`, sin conectar.
 
 ### Procesamiento del lote acumulado
 
@@ -243,7 +248,7 @@ Ver `index/2-Paciente/Cerebro del agente.md` (se escribe en el L2) para lo que h
 
 ## Estado actual del flujo
 
-- **Implementados**: todos los bloques descritos arriba (filtros iniciales, handoff bot-humano, buffer de Redis, normalización texto/audio, persistencia de historial, salida hacia el cerebro) — 34 nodos funcionales documentados en `nodos/1-Entrada/Recepción anterior/` (más 3 Sticky Notes en el canvas, resumidas arriba). Incluye el tope de 40 respuestas por hora (escalón 2, 2026-09-29).
+- **Implementados**: todos los bloques descritos arriba (filtros iniciales, handoff bot-humano, buffer de Redis, normalización texto/audio, persistencia de historial, salida hacia el cerebro) — 35 nodos funcionales documentados en `nodos/1-Entrada/Recepción anterior/` (más 3 Sticky Notes en el canvas, resumidas arriba). Incluye el tope de 40 respuestas por hora (escalón 2, 2026-09-29).
 - **En desarrollo**: N/A.
 - **Pendientes**: el guardado real del mensaje del usuario en `mensajes_historial` no ocurre en este flujo — pasa en `Cerebro del agente` (nodo `Guardar mensaje del usuario`, se documenta en el L2). Si eso cambiara, revisar este índice.
 
@@ -252,3 +257,5 @@ Ver `index/2-Paciente/Cerebro del agente.md` (se escribe en el L2) para lo que h
 - 2026-07-24: Reescrito desde cero siguiendo la plantilla de `guías de escritura/2. index/readme-index.md`, reemplazando el índice viejo (desactualizado). Fuente de verdad: `Recepción anterior(1).json` (nombre del flujo activo elegido por Dueño, no "Recepción de mensajes", que está archivado en n8n).
 - 2026-09-24 (L1, operación `documentacion-flujos.md`): índice reescrito en `index/1-Entrada/` con el formato nuevo agrupado por función. Verificado nodo por nodo contra `n8n_get_workflow` (updatedAt 2026-08-17T16:28:05.740Z): estructura, conexiones y 29 nodos funcionales sin cambios respecto a la versión anterior de este índice. Se agregó la referencia a `settings.errorWorkflow` (Notificación de error) y se detalló la guarda ternaria de `Verificar debounce` (ver `11-verificar-debounce.md` y "Discrepancias" en `project status/node-list-sistema.md`).
 - 2026-10-01: revisado contra n8n (updatedAt 2026-09-29T17:47:46.865Z). Escalón 2 del plan de tokens: 5 nodos nuevos entre `Borrar buffer` y `Split Out` (notas 30-34); escalón 0: credencial `OpenAI Agente rosario` en `OpenAI` (Whisper). 37 nodos en n8n (34 funcionales + 3 Sticky Notes); 34 conexiones.
+
+- 2026-10-05: respuesta-rapida-dentista: cadena `Guardar en buffer → Buscar rol → Wait`, espera 6/10 s, clave de lectura desde `Edit Fields.first()` y debounce por `body.id`. Verificados los nodos cambiados y sus conexiones en la versión publicada `509ac926-1672-4249-b45d-ad4127cf264f`, igual al borrador; 38 nodos (35 funcionales + 3 Sticky Notes), 35 conexiones. Llamadas entre workflows sin cambios en este trabajo.

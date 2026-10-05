@@ -60,6 +60,8 @@ contra la que se contrasta antes y después de cada prueba.
   conversación en consecuencia.
 - En general, el bot debería funcionar como una **secretaria**: tiene los
   datos de la clínica, responde preguntas y además agenda turnos.
+- Si el paciente manda varios mensajes seguidos (con menos de ~10 s entre
+  uno y otro), el bot los junta y contesta **una sola vez**, a todos juntos.
 
 ## 2. Responder preguntas frecuentes (FAQ)
 
@@ -124,6 +126,13 @@ contra la que se contrasta antes y después de cada prueba.
 ---
 
 # Lado del dentista
+
+Al dentista el bot le contesta más rápido que al paciente: espera ~6 s (no
+10) por si manda otro mensaje. Mensajes con menos de ~6 s entre uno y otro
+se contestan juntos, una sola vez. Si un segundo mensaje llega mientras el
+bot todavía piensa el primero, cada uno tiene su respuesta, y un fragmento
+que no se entiende solo ("y un par de guantes") se pregunta: nunca pisa el
+stock.
 
 ## 1. Consultar su agenda (turnos futuros)
 

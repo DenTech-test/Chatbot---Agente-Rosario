@@ -10,6 +10,49 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **▶️▶️▶️▶️▶️▶️ (05/10, 4ª sesión, ~05:40 UTC) SEGUIR POR ACÁ: caso 8 (audios por WhatsApp) y cerrar el plan.**
+> Plan: `today's plan/respuesta-rapida-dentista.md`, encabezado de estado
+> (etapa 7) y fila **8** de la tabla de `## Verificación`.
+> 1. **Primero, apenas se abra la sesión:** Dueño manda por WhatsApp, como
+>    dentista, **dos audios seguidos** y anota la hora de llegada de cada
+>    uno. Claude mira las ejecuciones de `Recepción anterior`
+>    (`v0AU0ExcDt4flZK9`): `Buscar rol` → `dentista`, `Wait` ~6 s en cada una;
+>    si llegaron a más de 6 s, dos respuestas correctas; si a menos, una sola
+>    que responde a los dos. Ojo: el número de Dueño hoy está en la ficha
+>    **paciente** 13; para esta prueba tiene que estar en una ficha dentista
+>    (preguntarle en cuál antes).
+> 2. Después: ✅ documentación de Codex (88.509 tokens) ya revisada por
+>    Claude (`git diff` + `check_datos.py` OK, 05/10): nota nueva `08b-buscar-rol.md`,
+>    notas 08-11 de `Recepción anterior`, `02-ai-agent.md` de Stock, índice y
+>    node-list. Falta archivar el plan en
+>    `Archivo/recepción de mensajes/planes/2026-10-05.md` (no tiene
+>    `-proceso.md`); commit con OK de Dueño.
+> **Hecho el 05/10 (4ª sesión):** `Recepción anterior` publicado (`Buscar
+> rol` + `Wait` 6/10 s + tema 26 ✅); falla en la franja ciega ("y un par de
+> guantes" dejó los guantes en 1) → ronda 1: **Stock v14** publicado
+> (pregunta antes de un recuento raro o de un fragmento "y…"), R1-R5 ✅.
+> Monitoreo de Codex sin errores en las dos tandas. Casos nuevos A13-A14 y
+> C12-C15 en `pruebas/casos.md`; tema 26 ✅ en `hallazgos-documentacion.md`;
+> lado dentista en `Comportamiento esperado del bot.md`. Base limpia.
+> **Pendiente de Dueño:** se imprimió por error en la sesión la cadena de
+> conexión de `claude_pruebas` (con contraseña); conviene cambiarla en
+> Supabase y en `config/pruebas.local.json`.
+> ✅ Commit de lo del 05/10 (4ª sesión) hecho con OK de Dueño, sin push. El
+> plan sigue en `today's plan/` hasta el caso 8.
+>
+> **(Anterior) ▶️▶️▶️▶️▶️ (05/10, 3ª sesión) SEGUIR POR ACÁ: espera del dentista + tema 26.**
+> Plan: `today's plan/respuesta-rapida-dentista.md`. El encabezado de estado
+> dice la etapa: **1 Planificar ✅ (OK de Dueño), sigue 2 Construir** (Codex,
+> M), con la skill `ciclo`. Encargo de 4 cambios en `Recepción anterior`
+> (`v0AU0ExcDt4flZK9`, updatedAt 2026-10-02T21:00:22Z): `Buscar rol`, `Wait`
+> 6/10 s, clave de `Leef buffer` y **tema 26** (`Verificar debounce` compara
+> `body.id`: en la bandeja `source_id` llega `null` y el debounce no frenaba
+> a nadie; ejec. 10127). Revisión de Codex del plan ya incorporada. Dueño
+> dijo que me deja trabajando en el plan: seguir solo hasta donde haga falta
+> su OK (**publicar**, que es necesario para los casos por bandeja; pedírselo
+> después de probar el borrador con el caso 0). Commit de lo del 05/10 hecho
+> (`7447ed8`); el plan y este handoff, sin commitear.
+>
 > **▶️▶️▶️▶️ (05/10, sesión corta; actualizado al cerrar la 2ª sesión del 05/10) SEGUIR POR ACÁ:**
 > Próximo trabajo: **Dueño elige al abrir la sesión siguiente** (lo dijo el
 > 05/10). Candidato: la espera del dentista (punto 4).

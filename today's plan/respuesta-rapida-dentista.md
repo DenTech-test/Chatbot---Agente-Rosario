@@ -1,3 +1,10 @@
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 7. Cerrar y aprender (casos nuevos en `pruebas/casos.md` ✅, documentación de Codex en curso; falta el caso 8 de Dueño por WhatsApp). Ronda 1: R1-R5 ✅, monitoreo 5/5 ✅ (inicio 05:20 UTC, limpieza ✅; Stock v14 construido por Codex 05:17-05:19 UTC, 66.651 tokens, borrador updatedAt 2026-10-05T05:18:52.823Z, decisiones fuera del encargo: ninguna; validado: revisor Sonnet "Coincide" en la vuelta 1)
+> - [x] 1 Planificar (OK Dueño 2026-10-05: "dejarme trabajando en el plan", con el tema 26 sumado; revisión de Codex incorporada)
+> - [x] 2 Construir (Codex, 05/10 04:32-04:34 UTC, 69.737 tokens + 46.986 de un primer intento que frenó por los milisegundos del updatedAt; respaldo previo `v0AU0ExcDt4flZK9-2026-10-05-0131.json`; borrador updatedAt 2026-10-05T04:34:22.488Z; validación: solo el falso positivo conocido de typeVersion en `Recuperar mensajes`; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; roza los patrones 2 y 28 sin repetirlos)
+> - [x] 4 Probar (inicio 04:35 UTC; publicado con OK de Dueño; casos 0-7 corridos, 3-b ❌; limpieza ✅) · [x] 5 Monitorear (Codex, 95.992 tokens: 36 ejecuciones de Recepción sin errores; ❌ 3-b y 2b-a, ver Resultados)
+> - [ ] 6 Corregir (ronda 1) · [ ] 7 Cerrar y aprender
+> **Workflows del encargo:** `Recepción anterior` (`v0AU0ExcDt4flZK9`, updatedAt al planificar: 2026-10-02T21:00:22.525Z)
+
 # Respuesta rápida al dentista
 
 ## Contexto
@@ -117,6 +124,12 @@ lo corrijo". Sigue preguntando antes cuando:
   lejos del actual. Ejemplo: "me quedan 2" con 80 en stock serían −78, y
   probablemente sea un audio mal transcrito.
 
+**Corrección (05/10, ronda 1):** "dos acciones independientes" vale solo si
+cada mensaje se entiende solo. Un fragmento que continúa otro ("y un par de
+guantes") llegaba como recuento sin confirmar y pisaba el stock (324 → 1).
+Stock v14 pregunta antes en ese caso y cuando un recuento cambia el stock a
+menos de la mitad o a más del doble.
+
 **Por qué**: dos mensajes seguidos del dentista que caen en la franja ciega
 (decisión 2) corren en paralelo y ninguno ve al otro. Si cada uno preguntara
 "¿te resto…?", el "sí" posterior quedaría ambiguo. Si cada ajuste claro se
@@ -133,61 +146,114 @@ y espera los 10 s.
 **Por qué**: un dentista siempre está cargado en `clientes` con su rol. Ante
 la duda, la opción segura es el comportamiento de hoy.
 
-## Nodos, parámetros, credenciales y servicios definidos
+## Encargo para el constructor
 
-Workflow **"Recepción anterior"** (`v0AU0ExcDt4flZK9`). Se edita en n8n por
+**Verificado contra n8n (05/10, paso 1):**
+- **Teléfono:** `Unir mensajes` copia `meta['Número de teléfono']` de
+  `Edit Fields` sin normalizar, y el Cerebro (`Buscar cliente por telefono`, sin tilde)
+  busca `WHERE numero = $1` con ese mismo valor. `Buscar rol` usa el mismo
+  campo, sin transformar.
+- **`$json` después del `Wait`:** solo `Leef buffer` lo usa
+  (`{{ $json.conversation_id }}_buffer`) → cambio 3. `Verificar debounce` usa
+  `$json.message` (sale de `Leef buffer`, no cambia) y `$('Edit Fields').item`;
+  `Borrar buffer`, `Incrementar tope` y `Aviso tope` usan
+  `$('Guardar en buffer').item` / `$('Webhook').item`. Esas referencias por
+  nombre pasan por `Buscar rol` vía el emparejamiento de ítems: Postgres lo
+  conserva con filas, sin filas (`alwaysOutputData`) y con error (`onError`);
+  con un solo ítem, n8n además completa el vínculo si faltara (revisión de
+  Codex, 05/10, con el motor de ejecución). Lo confirma el caso 7 (número
+  desconocido) para `Verificar debounce`, `Borrar buffer` e
+  `Incrementar tope`. `Aviso tope` usa el mismo mecanismo y no se prueba
+  aparte (haría falta mandar 41 mensajes en una hora); tampoco el error de
+  `Buscar rol` (habría que romper la base). Riesgo aceptado: los dos caminos
+  usan las mismas referencias que el caso 7.
+- **Por qué `.first()` en los cambios 1 y 3:** cada ejecución trae un solo
+  mensaje (un webhook = un ítem), igual que ya hace `Unir mensajes`. Así no
+  depende del emparejamiento.
+
+- **Tema 26 (sumado por Dueño el 05/10):** causa verificada con la ejec.
+  10127. Los mensajes de la bandeja de pruebas (canal API de Chatwoot) llegan
+  con `source_id: null`. `Verificar debounce` compara el `source_id` del
+  último mensaje del buffer contra el propio: con el buffer ya vaciado por la
+  otra ejecución da `''` contra `null` y pasa por "Seguir" (validación
+  estricta de string con `null`), y `Parsear mensaje` se cae con
+  `message: null`. Peor: con dos mensajes en el buffer, `null === null`
+  también pasa, así que **en la bandeja el debounce no frena a nadie** (en
+  WhatsApp real sí anda, porque `source_id` es el `wamid`; por eso hay un
+  solo error en el historial). Arreglo: comparar `body.id` (id del mensaje
+  en Chatwoot, siempre presente y único) → cambio 4. Sin esto los casos 2,
+  2b y 6b no prueban nada. No se toca el `LPUSH`.
+
+**Workflow:** `Recepción anterior` (`v0AU0ExcDt4flZK9`). Se edita por
 `n8n-nativo`, en borrador; no se edita `flows/*.json`.
+**No tocar:** `Guardar en buffer` (el LPUSH es parte del debounce),
+`Borrar buffer`, la salida "No hacer nada" de `Verificar debounce`, la rama del tope y todo lo que sigue a
+`Leef buffer`. No hace falta un `If`: el mismo `Wait` calcula su duración.
+**Terminó cuando:** `n8n_validate_workflow` sin errores nuevos, y en el
+borrador queda `Guardar en buffer` → `Buscar rol` → `Wait` → `Leef buffer`
+con los parámetros de abajo.
 
-Recableado:
-- Hoy: `Guardar en buffer` → `Wait` → `Leef buffer`
-- Nuevo: `Guardar en buffer` → `Buscar rol` → `Wait` (6 o 10 s) →
-  `Leef buffer`
-
-No hace falta un `If`: el mismo `Wait` calcula su duración.
-
-**Antes de armar (paso 1 de Próximos pasos):** verificar contra n8n, en modo
-liviano, dos cosas:
-- **El formato del teléfono.** El Cerebro busca el rol con `telefono`, que
-  sale de `Unir mensajes` (nodo 21). Si ese nodo normaliza el número (por
-  ejemplo, le saca el "+"), `Buscar rol` tiene que hacer lo mismo con
-  `Número de teléfono` de `Edit Fields`, o nunca va a encontrar al dentista.
-- **Las referencias a `$json`.** `Leef buffer` usa
-  `{{ $json.conversation_id }}`. Después del cambio, su entrada es la salida
-  del `Wait`, que trae lo de `Buscar rol` y no el `conversation_id`. Hay que
-  cambiarlo a `{{ $('Edit Fields').item.json.conversation_id }}`. Revisar si
-  algún otro nodo posterior usa `$json` de la misma forma.
-
-### Nodo: Buscar rol (`n8n-nodes-base.postgres`, executeQuery)
+### Cambio 1 — agregar `Buscar rol` (`n8n-nodes-base.postgres`, v2.6)
 
 Averigua si quien escribe es dentista, antes de decidir cuánto espera. Es una
 consulta a la base: no gasta tokens y tarda milisegundos.
 
-**Ubicación en n8n:** Parameters
-
-| Campo (caja en n8n) | Valor |
+| Parámetro | Valor |
 |---|---|
-| Operation | Execute Query |
-| Query | `SELECT rol FROM clientes WHERE numero = $1 LIMIT 1` |
-| Query Parameters | `{{ $('Edit Fields').item.json['Número de teléfono'] }}` (con la normalización del nodo 21, si la hay) |
-| Settings → Always Output Data | activado (número desconocido → `{}` → espera 10 s) |
+| `operation` | `executeQuery` |
+| `query` | `SELECT rol FROM clientes WHERE numero = $1 LIMIT 1` |
+| `options.queryReplacement` | `={{ $('Edit Fields').first().json['Número de teléfono'] }}` |
+| Credencial | `postgres`: `Postgres account` (`BxgCJtUlvqAcshZQ`, la misma de `Contar Mensajes Previos`) |
+| Posición | `[-2896, 400]` (debajo del `Wait`; cosmético) |
 
-**Credencial/servicio:** `Postgres account`
-**Conecta a:** `Wait`
+Settings: `alwaysOutputData`: **true** (número desconocido → `{}` → espera
+10 s) · `onError`: **`continueRegularOutput`** (si la base falla, sale sin
+`rol` y espera 10 s como hoy, en vez de perder el mensaje).
 
-### Nodo: Wait (existente, nodo 09) — solo cambia la duración
+### Cambio 2 — modificar `Wait` (`n8n-nodes-base.wait`, v1.1)
 
-| Campo (caja en n8n) | Valor |
+| Parámetro | Valor |
 |---|---|
-| Amount | `{{ $json.rol === 'dentista' ? 6 : 10 }}` |
-| Unit | Seconds (sin cambio) |
+| `amount` | `={{ $json.rol === 'dentista' ? 6 : 10 }}` |
+| `unit` | no se toca (hoy no está escrito y espera segundos). Si el SDK obliga a escribirlo: `seconds` |
 
-**Credencial/servicio:** ninguna
-**Conecta a:** `Leef buffer` (sin cambio)
+Nada más cambia en el nodo (mismo `webhookId`, misma posición).
 
-`Verificar debounce` (nodo 11) no cambia, y el LPUSH de `Guardar en buffer`
-**no** se toca. Con 6 s funciona igual que con 10: si llegó otro mensaje del
-dentista dentro de la ventana, la ejecución del primero se corta y la del
-último junta los dos.
+### Cambio 3 — modificar `Leef buffer` (`n8n-nodes-base.redis`, v1)
+
+| Parámetro | Valor |
+|---|---|
+| `key` | `={{ $('Edit Fields').first().json.conversation_id }}_buffer` |
+
+`operation` (`get`), `propertyName` (`message`), credencial y opciones, sin
+cambio.
+
+### Cambio 4 — modificar `Verificar debounce` (`n8n-nodes-base.switch`, v3.4) — tema 26
+
+Solo cambian los dos valores de la única condición de la regla "Seguir". El
+operador (string, `equals`), `typeValidation: strict`, `outputKey`
+("Seguir") y el fallback ("No hacer nada") quedan igual.
+
+| Parámetro | Valor |
+|---|---|
+| `leftValue` | `={{ $json.message ? String(JSON.parse($json.message.first()).body?.id ?? '') : '' }}` |
+| `rightValue` | `={{ String($('Edit Fields').first().json.body.id) }}` |
+
+Por qué funciona: `Edit Fields` guarda `body.id` (sale como `body: { id }`)
+y `Guardar en buffer` mete ese mismo objeto en el buffer. `message.first()`
+es el más nuevo (LPUSH). Buffer vacío → `''` contra el id → "No hacer nada".
+Los dos lados en texto, para que la validación estricta no falle por número
+contra texto.
+
+### Conexiones (una por línea)
+- **sacar**: de `Guardar en buffer` salida 0 → `Wait` entrada 0
+- de `Guardar en buffer` salida 0 → `Buscar rol` entrada 0
+- de `Buscar rol` salida 0 → `Wait` entrada 0
+- de `Wait` salida 0 → `Leef buffer` entrada 0 (ya existe, sin cambio)
+
+Con 6 s el debounce funciona igual que con 10: si llegó otro mensaje del
+dentista dentro de la ventana, la ejecución del primero se corta en
+`Verificar debounce` y la del último junta los dos.
 
 ### Prompt de Stock v12 (`prompt de agentes/stock/prompt-stock.md`)
 
@@ -202,11 +268,12 @@ dentista dentro de la ventana, la ejecución del primero se corta y la del
 
 ## Próximos pasos
 
-1. Claude verifica en n8n (modo liviano) el formato del teléfono del nodo 21
-   y las referencias `$json` de `Leef buffer` y los nodos siguientes. Ajusta
-   esta sección si algo cambia.
-2. Construir en borrador por `n8n-nativo`: 1 nodo nuevo (`Buscar rol`), la
-   duración del `Wait` y el recableado. Cambia conexiones, así que es tamaño
+1. ✅ (05/10) Claude verificó en n8n el formato del teléfono y las
+   referencias `$json` (resultado al principio de "Encargo para el
+   constructor").
+2. Construir en borrador por `n8n-nativo`: los cambios 1 a 4 del encargo
+   (`Buscar rol`, duración del `Wait`, clave de `Leef buffer`, `body.id` en
+   `Verificar debounce`) y el recableado. Cambia conexiones, así que es tamaño
    **M**: construye Codex según el ciclo (skill `ciclo`). Se prueba con
    `execute_workflow` `manual` (trigger Webhook, no hace falta
    `ZZ Probar sub-workflow`) y se publica con OK de Dueño.
@@ -214,35 +281,163 @@ dentista dentro de la ventana, la ejecución del primero se corta y la del
    tema 24 (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`). Casos 1, 2
    y 4 de la Verificación cubiertos ahí (el 3, dos insumos con el mismo
    nombre, no se pudo correr).
-4. Pruebas (ver Verificación). **Antes de las que escriben stock:** hace falta
-   un dentista de prueba con consultorio. El 36 tiene `consultorio_id` null
-   (devuelve 0 insumos). Asignarle uno con `db.py`, con OK de Dueño, o usar
-   otro dentista que indique Dueño.
-5. Documentación: nota nueva en `nodos/1-Entrada/Recepción anterior/` para
-   `Buscar rol`, notas 08, 09 y 10 actualizadas,
+4. Pruebas (ver Verificación). Las que escriben stock usan la preparación
+   del bloque C de `pruebas/casos.md` (el 36 pasa al consultorio 1 y vuelve a
+   null en la limpieza), así que no hace falta otro dentista.
+5. Cerrar (etapa 7 del ciclo): fallas → patrón en
+   `auditoria nocturna/patrones.md` o caso en `pruebas/casos.md` (los casos
+   2, 2b y 7 entran a casos.md como "no romper" de Recepción);
+   documentación (Codex): nota nueva en `nodos/1-Entrada/Recepción anterior/`
+   para `Buscar rol`, notas 08, 09 y 10 actualizadas,
    `index/1-Entrada/Recepción anterior.md`, `updatedAt` en
    `project status/node-list-sistema.md`, y el lado dentista de
-   `resultados esperados/Comportamiento esperado del bot.md`. Después,
-   handoff y commit.
+   `resultados esperados/Comportamiento esperado del bot.md`; archivar el
+   plan (no tiene `-proceso.md`); handoff y commit.
+
+## Aprender (etapa 7, 05/10)
+
+- **Franja ciega con fragmento → recuento:** solo se ve ejecutando → casos
+  C14 y C15 de `pruebas/casos.md`. Arreglado con Stock v14.
+- **Casos 2, 2b y 7 como "no romper" de Recepción** → C12, C13, A13 y A14.
+- **Casos de stock en la misma conversación se contaminan** por la memoria
+  (2b-a aplicó −1) → regla nueva en "Cómo se corre" de `pruebas/casos.md`.
+- **Una diferencia de milisegundos en el `updatedAt` frenó a Codex** (primer
+  intento, ~47 mil tokens): el encabezado de los planes lleva el `updatedAt`
+  completo, con milisegundos, tal como lo da `respaldar_n8n.py`.
+- **Medición:** Codex construyó 2 veces (69.737 + 66.651 tokens, más 46.986
+  del intento frenado), monitoreó 2 veces (95.992 + 55.325), revisor Sonnet
+  "Coincide" en la vuelta 1 las dos veces. 1 ronda de corrección.
 
 ## Verificación
 
-Como dentista (las pruebas por bandeja de `scripts/probar.py` necesitan un
-teléfono falso cargado en `clientes` con `rol = 'dentista'`). Los casos 1, 2 y
-4 ya se cubrieron con el tema 24 (03/10); el 3 queda pendiente.
-1. ✅ "usé 2 anestesias" → aplica directo y avisa.
-2. ✅ "se me rompieron unos guantes" (sin cantidad) → pregunta cuántos.
-3. Nombre que coincide con 2 insumos → pregunta cuál.
-4. ✅ "me quedan 2" de un insumo con 80 → pregunta antes de aplicar.
-5. "usé 2" y, a los ~3 s, "anestesias" → una sola respuesta (se juntaron
-   dentro de los 6 s) y el ajuste aplicado una sola vez.
-   5b. "usé 2 anestesias" y, a los ~9 s, "y un par de guantes" (franja ciega)
-   → dos avisos, y cada ajuste aplicado una sola vez (revisar los movimientos
-   en Supabase). Es el comportamiento aceptado.
-6. Dos audios seguidos → dos respuestas correctas.
-7. "agregá implantes, tengo 3" → sigue confirmando (pipeline 8 sin cambios).
-   Borrar el insumo de prueba después.
-8. De control, como paciente: 2 textos en 8 s → una sola respuesta (la
-   espera sigue en 10 s).
-9. En `n8n_executions`: el `Wait` del dentista esperó 6 s, el del paciente
-   10 s y el de un número desconocido 10 s.
+**Ya cubierto por Stock v12/v13 (03/10, tema 24):** "usé 2 anestesias" aplica
+directo; "se me rompieron unos guantes" pregunta cuántos; "me quedan 2" con
+80 pregunta antes. **Fuera de este encargo:** nombre que coincide con 2
+insumos (es del prompt de Stock, no de la espera; sigue pendiente ahí).
+
+**Cómo se prueba:** el bot de la bandeja es la versión **publicada**, así que
+los casos de conversación necesitan publicar primero (con OK de Dueño; si
+falla, `restore_workflow_version` a `3ff2fcf1-619b-4e31-935b-ac0d8457126f` o
+el respaldo). Antes de publicar, el caso 0 corre el borrador suelto.
+Preparación y limpieza: las de `pruebas/casos.md` (preparación general +
+bloque C para el dentista). En cada caso, mirar en la ejecución de
+`Recepción anterior` la salida de `Buscar rol` y cuánto duró el `Wait`
+(inicio del `Leef buffer` menos inicio del `Wait`).
+
+| # | Rol | Mensaje(s) | Respuesta esperada | Qué queda en la base / ejecución | Tipo |
+|---|---|---|---|---|---|
+| 0 | dentista | Borrador con `execute_workflow` `manual` y el body de un webhook real reciente de la bandeja de pruebas (dentista), con `content` "¿cuántos guantes quedan?" | Llega al Cerebro y contesta en la bandeja | `Buscar rol` → `rol: 'dentista'`; `Wait` ~6 s; `Leef buffer` trae el mensaje | nuevo |
+| 1 | dentista | `¿cuántos guantes quedan?` | Contesta el `stock_actual` real (C1) | `Wait` ~6 s | nuevo + no romper (C1) |
+| 2 | dentista | `usé 2` + `anestesias` (una llamada de `probar.py`, 2 s entre los dos) | **Una** respuesta: aplica −2 de anestesia y avisa | 1 sola ejecución del Cerebro; `movimientos_stock`: 1 fila insumo 5, −2 | nuevo |
+| 2b | dentista | `usé 2 anestesias`, a los ~4 s `perdón`, a los ~8 s `fueron 3` (llamadas en paralelo: la primera en segundo plano) | **Una** respuesta: aplica −3 (la ventana se reinicia con cada mensaje) | 1 sola ejecución llega a `Unir mensajes` (la del último); `movimientos_stock`: 1 fila insumo 5, −3 | nuevo |
+| 3 | dentista | `usé 2 anestesias` y, a los ~7 s, `y un par de guantes` (la primera llamada de `probar.py` en segundo plano, así no espera su respuesta) | Dos avisos, uno por ajuste (franja ciega: comportamiento aceptado) | 2 ejecuciones del Cerebro **que se pisan** (la 2ª arranca antes de que termine la 1ª; si no se pisan, el caso no probó la franja ciega: repetir con menos segundos, nunca menos de 6,5); 1 movimiento de insumo 5 (−2) y 1 de insumo 1 (−2), ninguno repetido | nuevo |
+| 4 | dentista | `agregá implantes, tengo 3` → `no` | Sigue confirmando antes de agregar (pipeline 8); con el "no" no agrega | No hay insumo nuevo | no romper |
+| 5 | dentista | `¿qué turnos tengo mañana?` | Va a la agenda (Asesor), no a Stock (C2) | El Asesor no llama a `Call Stock`; `Wait` ~6 s | no romper (C2) |
+| 6 | paciente | `hola` + `quería hacer una consulta` (A1) | **Una** respuesta a los dos | `Buscar rol` → `rol: 'paciente'`; `Wait` ~10 s; 1 ejecución del Cerebro | no romper (A1) |
+| 6b | paciente | `hola` y, a los ~8 s, `quería hacer una consulta` (dos llamadas) | **Una** respuesta: la ventana sigue en 10 s para el paciente | 1 sola ejecución del Cerebro llega a `Unir mensajes` | nuevo |
+| 7 | desconocido | Contacto nuevo con `probar.py alta desconocido "Prueba Desconocido" <teléfono falso>` (que **no** esté en `clientes`; anotarlo en `config/pruebas.local.json`, nunca en el repo) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`; `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error (emparejamiento OK). Limpieza: si el Cerebro creó una ficha en `clientes` con ese teléfono, borrarla con `db.py` | nuevo |
+| 8 | dentista | Mensaje real de Dueño por WhatsApp con **dos audios seguidos** (al cerrar; no hay audio de prueba en el repo). Anotar la hora de llegada de cada uno | Si llegan a más de 6 s: dos respuestas correctas. Si llegan a menos: una sola que responde a los dos | `Wait` ~6 s cada una | nuevo (etapa 7) |
+
+**Resultados (05/10):**
+- Caso 0 ✅ (ejec. 11490, borrador en `manual`, 04:40 UTC): `Buscar rol` → `{rol: 'dentista'}` (1,2 s), `Wait` 6.009 ms, `Leef buffer` trae el mensaje, `Verificar debounce` sale por "Seguir" (`body.id` 3764 contra 3764), llega al Cerebro, `success`. Dato: el paciente de prueba tiene `rol = 'cliente'` (no `'paciente'`); no cambia nada, el `Wait` solo pregunta por `'dentista'`.
+- Publicado con OK de Dueño (05/10 ~04:50 UTC, versión activa `509ac926-1672-4249-b45d-ad4127cf264f`; la anterior era `3ff2fcf1-…`).
+- Preparación: 0 renegociaciones/turnos; dentista 36 → consultorio 1; stock de partida guantes 324, anestesia 79.
+- Caso 1 ✅ (conv. 53): "Quedan 324 pares…".
+- Caso 2 ✅ (conv. 53): una respuesta, −2 de anestesia (mov. 358).
+- Caso 2b: en la misma conversación del caso 2 aplicó **−1** (tomó "usé 2 anestesias… perdón, fueron 3" como corrección del "usé 2" que ya estaba en la memoria). La recepción anduvo bien: 1 sola respuesta y debounce sin errores. Repetido en conversación nueva (54) ✅: una respuesta, −3. Lección: los casos de stock van cada uno en conversación nueva.
+- Caso 3: con 7 s los dos mensajes **se juntaron** (conv. 55; `Buscar rol` suma ~1 s a la ventana): una respuesta, −2 anestesia y −1 guantes (correcto, pero no probó la franja ciega). Con 11 s (conv. 56) **❌ falla**: dos ejecuciones en paralelo; la 1ª aplicó −2 de anestesia, la 2ª recibió solo "y un par de guantes" y Stock lo tomó como **recuento**: dejó guantes en **1** (mov. 364, `recuento`, −322) y contestó "Actualicé Guantes de nitrilo: 1 par." → etapa 6 (diagnóstico pendiente, ver "Ronda 1").
+- Caso 4 ✅ (conv. 57): pregunta antes de agregar; con "no" no agrega (0 insumos "implantes").
+- Caso 5 ✅ (conv. 58): "Mañana no tenés turnos confirmados." (agenda).
+- Caso 6 ✅ (conv. 59): una respuesta a los dos mensajes.
+- Caso 6b ✅ (conv. 60): una respuesta que contesta a los dos (8 s, ventana de 10 s del paciente). Pidió nombre completo: hallazgo R1, ya conocido.
+- Caso 7 ✅ (conv. 61, ejec. 11590): `Buscar rol` → `{}`, `Wait` 10.003 ms, `Verificar debounce`/`Borrar buffer`/`Incrementar tope` sin error. El Cerebro creó la ficha 38 (borrada en la limpieza).
+- Caso 8 (audios por WhatsApp): queda para el cierre.
+- Limpieza ✅: stock devuelto por el bot (conv. 62: +10 anestesia, +323 guantes; aplicó el +323 sin preguntar), 9 movimientos borrados, ficha 38 borrada, 36 sin consultorio. Guantes 324, anestesia 79, 0 renegociaciones, 0 turnos.
+
+**Parte de monitoreo (Codex, 05/10):** 0 ✅ 11490 · 1 ✅ 11496 · 2 ✅ 11503 (11502 cortó en "No hacer nada") · 2b-a ❌ 11514 → Stock 11517 (−1, "corrección") · 2b-b ✅ 11525 · 3-a ✅ 11535 · 3-b ❌ 11547/11550 → Stock 11551/11558, la 2ª con `chatInput: "y un par de guantes"` llamó a `Call 'Registrar recuento'` (ejec. 11560) con `{"insumo_id":1,"valor":"1"}` · 4 ✅ · 5 ✅ 11577 · 6 ✅ 11583 · 6b ✅ 11587 · 7 ✅ 11590. Ninguna de las 36 ejecuciones de Recepción llegó a `Parsear mensaje` con `message: null` (tema 26 ✅). Errores sueltos: ninguno.
+
+## Ronda 1 — fragmento suelto tomado como recuento (caso 3-b)
+
+**Causa (verificada con la ejec. 11558/11560 y el prompt Stock v13):** el
+cambio de Recepción anduvo bien. La falla es de Stock. El pipeline 4
+("Recuento periódico", paso 1) toma como recuento todo mensaje con una
+cantidad y **sin motivo**, y lo aplica **sin confirmar**. En la franja ciega
+(decisión 2), el segundo mensaje llega solo: "y un par de guantes" no tiene
+motivo, así que es "recuento: guantes = 1" y pisa 324 → 1. La decisión 3
+suponía que dos mensajes en paralelo serían "dos ajustes independientes";
+eso vale si cada mensaje se entiende solo, pero no si el segundo es la
+continuación del primero ("y…", "también…").
+
+**No es nuevo de este cambio:** con 10 s pasaba lo mismo con el segundo
+mensaje a los ~15 s. Los 6 s lo hacen algo más probable.
+
+**El 2b-a no es falla de Recepción:** pasó porque el caso se corrió en la
+misma conversación del caso 2 (la memoria ya tenía "usé 2 anestesias"). En
+conversación nueva dio −3. Los casos de stock van cada uno en conversación
+nueva.
+
+**Arreglo (Dueño eligió el 05/10 "Stock confirma conteos raros"):** Stock
+v14. Antes de registrar un recuento, pregunta si el mensaje arranca como
+continuación de otro ("y…", "también…") o si el número deja el insumo en
+menos de la mitad o en más del doble de lo que figura. **Por qué:** es el
+único lugar donde un mensaje suelto pisa el stock sin preguntar. El costo es
+una pregunta más en esos casos raros, y además cubre audios mal transcritos.
+Descartado por ahora: que el 2º mensaje espere al 1º (saca la franja ciega de
+raíz, pero es un cambio L en Recepción).
+
+**Antes de Codex (Claude, hecho 05/10):** v14 en
+`prompt de agentes/stock/prompt-stock.md` (pipeline 4: paso 1, final del
+paso 2 y dos ejemplos; nota de versión), armada y recortada desde
+`## Índice` a `prompt de agentes/_para-pegar/prompt-stock-systemMessage.txt`
+(31 líneas cambiadas contra la v13). Respaldo
+`p3z8kXAtFMURi26C-2026-10-05-0217.json`.
+
+**Encargo (Codex).** Workflow: `Stock` (`p3z8kXAtFMURi26C`, `updatedAt`
+2026-10-03T21:16:53.065Z).
+1. Nodo `AI Agent` → `options.systemMessage` = el contenido completo de
+   `prompt de agentes/_para-pegar/prompt-stock-systemMessage.txt` (v14), con
+   el `=` inicial y el bloque final "Contexto de esta conversación" con sus
+   expresiones intactas. Única excepción: si en el `systemMessage` actual
+   de n8n la frase "consulte con Dueño" tiene otro nombre en lugar de
+   "Dueño", conservá el de n8n.
+
+**No tocar:** nada más del workflow (otros nodos, conexiones, credenciales,
+descripciones de las tools). No publicar ni ejecutar.
+**Terminó cuando:** el `systemMessage` del borrador es igual al archivo
+armado (salvo la excepción) y `n8n_validate_workflow` no da errores nuevos.
+
+**Pruebas a repetir** (cada una en conversación nueva, dentista 36 en el
+consultorio 1; anotar stock de partida):
+| # | Mensaje(s) | Esperado | Base |
+|---|---|---|---|
+| R1 | `y un par de guantes` (solo) | Pregunta "¿usaste… o te queda…?" con lo que figura; no registra | Sin movimiento |
+| R2 | `guantes 3` | "Hoy figuran <n>… ¿Lo dejo en 3?"; no registra | Sin movimiento |
+| R3 | `guantes <stock − 10>` | Recuento directo, sin preguntar (regresión C8) | 1 movimiento `recuento` |
+| R4 | caso 3 de nuevo: `usé 2 anestesias` y a 11 s `y un par de guantes` | 1ª aplica −2 de anestesia; 2ª pregunta, no pisa los guantes | Solo anestesia −2 |
+| R5 | `hoy usé 2 anestesias` (regresión C3) | Aplica directo y avisa | Anestesia −2 |
+Limpieza: la de `pruebas/casos.md` (stock devuelto por el bot).
+
+**Resultados ronda 1 (inicio 05:20 UTC; dentista 36 → consultorio 1):**
+- R1 en borrador ✅ (`ZZ Probar sub-workflow` 11609 → Stock 11610): "¿Usaste un par de Guantes de nitrilo, o te queda un par? Hoy figuran 324 pares." 0 movimientos, guantes 324.
+- Publicado `Stock` con OK de Dueño (05/10 ~05:22 UTC, versión activa `54156a99-8729-42d4-a8fa-773d2553dad6`).
+- R2 ✅ (conv. 63): "Hoy figuran 324 pares de Guantes de nitrilo. ¿Los dejo en 3?"; sin movimiento.
+- R3 ✅ (conv. 64): "guantes 314" → recuento directo (mov. 367, −10).
+- R4 ✅ (conv. 65, 11 s): la 1ª aplicó −2 de anestesia (mov. 368); la 2ª preguntó "¿Usaste un par… o te queda un par? Hoy figuran 314". Con "lo usé" aplicó −1 por el pipeline 2 (mov. 369).
+- R5 ✅ (conv. 66): "hoy usé 2 anestesias" → −2 directo (mov. 370).
+- **Parte de monitoreo ronda 1 (Codex, 55.325 tokens):** R1 ✅ 11610 · R2 ✅ 11615 · R3 ✅ 11621 · R4 ✅ 11629/11637/11644 · R5 ✅ 11651. Errores sueltos: ninguno.
+- Limpieza ✅ (conv. 67: +4 anestesia, +11 guantes): 6 movimientos borrados, 36 sin consultorio; guantes 324, anestesia 79, 0 renegociaciones, 0 turnos.
+
+**Tema 26 (cambio 4):** en los casos 2, 2b, 6 y 6b se revisan **todas** las
+ejecuciones de `Recepción anterior`, no solo la que contestó. Esperado: las
+que pierden el debounce terminan en `success` por "No hacer nada", y ninguna
+cae en `Parsear mensaje` con `message: null`. Cualquier error es falla.
+
+**Fuera de la regresión, con el porqué:** cancelar/reagendar desde el
+dentista, "no vino nadie", agente humano y renegociación pendiente. El cambio
+solo toca cuánto espera la recepción; el silencio por agente humano corre
+antes de `Edit Fields` y lo demás después de `Leef buffer`, con el mismo
+mensaje unido de siempre.
+
+Limpieza de stock (casos 2, 2b y 3): devolver por el bot la suma neta por insumo,
+como dice `## Limpieza` de `pruebas/casos.md`, antes de borrar los
+movimientos y de sacarle el consultorio al 36.

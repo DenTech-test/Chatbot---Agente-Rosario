@@ -399,7 +399,17 @@ nombran como R1 a R7. Nada aplicado.
   vuelve a preguntarlo". Mirar la regla del prompt que dispara la pregunta en
   el primer mensaje.
 
-### 26. (R2) 🟡 `Recepción anterior`: dos mensajes seguidos → una ejecución en error
+### 26. (R2) 🟡 `Recepción anterior`: dos mensajes seguidos → una ejecución en error — ✅ 2026-10-05
+
+> **Arreglado el 05/10** (cambio 4 del plan de la espera del dentista,
+> publicado ~04:50 UTC): `Verificar debounce` compara `body.id`. En las 36
+> ejecuciones de la prueba, las que perdían el debounce terminaron en
+> `success` por "No hacer nada" y ninguna llegó a `Parsear mensaje` con
+> `message: null`. Plan archivado en `Archivo/recepción de mensajes/planes/`.
+>
+> **05/10: sumado al plan de la espera del dentista** (`today's plan/respuesta-rapida-dentista.md`,
+> cambio 4). Causa verificada: en la bandeja de pruebas `source_id` llega en
+> `null` y `Verificar debounce` deja pasar todo; el arreglo compara `body.id`.
 
 - Caso A1 (2 mensajes a 2 s): la ejecución 10127 pasó `Verificar debounce`,
   encontró el buffer ya vaciado (`Split Out` → `message: null`) y se cayó en
