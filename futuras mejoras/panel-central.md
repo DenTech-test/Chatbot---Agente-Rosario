@@ -303,6 +303,13 @@ Relacionado: `precio-tratamientos.md` (hoy `tratamientos` no tiene precio) y
   copia a cada una.
 - **Sincronización opcional con el calendario personal del dentista**, para
   quien no quiera dejar el suyo.
+- **WordPress (anotado 2026-10-05).** Un compañero de Dueño armó su página web
+  con WordPress + Claude y lo recomienda. Pendiente: **agregar un conector de
+  WordPress** para que Claude pueda trabajar sobre el sitio. Dónde encaja, a
+  confirmar al retomar: sirve bien para la web pública (presentación, políticas
+  de privacidad, el cuestionario y el link para agendar la llamada, eslabones 1
+  y 2). Para el panel (login, agenda con arrastre, permisos por clínica)
+  probablemente no alcance y haga falta una aplicación propia sobre Supabase.
 
 ## 8. Qué respetar desde ya (antes del pase a producción del 15/10)
 
