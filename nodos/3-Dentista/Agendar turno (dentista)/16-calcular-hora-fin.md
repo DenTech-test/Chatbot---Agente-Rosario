@@ -16,7 +16,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ duracion_minutos }`. Viene de: `Duración del tratamiento`.
+- **Entradas**: `{ duracion_minutos }`. Viene de: `¿Tratamiento existe?` (Output 0, true).
 
 - **Parámetros técnicos**:
   - Lenguaje: JavaScript. Código completo (18 líneas):
@@ -46,7 +46,7 @@
 - **Salidas**: `{ hora_inicio: string, hora_fin: string }`. Va a: `Insertar turno`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Duración del tratamiento`.
+  - Nodo(s) anterior(es): `¿Tratamiento existe?` (Output 0, true).
   - Nodo(s) siguiente(s): `Insertar turno`.
 
 - **Manejo de errores (configuración)**: N/A.
@@ -58,3 +58,5 @@
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-06 (tanda 1): Solo recibe la rama true de `¿Tratamiento existe?`; cálculo sin cambios. Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).

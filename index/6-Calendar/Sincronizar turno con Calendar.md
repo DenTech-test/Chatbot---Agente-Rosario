@@ -10,7 +10,8 @@ borrar el evento (turno cancelado), actualizar el horario de un evento
 existente (turno reprogramado), o crear un evento nuevo (turno sin evento
 previo, o cuya actualización falló). Reemplazó a los bloques de nodos que
 "Agendar turno", "Reagendar turno" y "Cancelar turno" tenían antes para
-hablar directo con la API de Google Calendar.
+hablar directo con la API de Google Calendar. Con 0 filas devuelve
+`{ sync_exitosa: false, motivo: "turno_no_encontrado" }` sin llamar a Google.
 
 ## Nodos principales
 
@@ -38,83 +39,96 @@ hablar directo con la API de Google Calendar.
 - `16-marcar-sync-exitosa.md` → éxito, tras crear y guardar.
 - `17-marcar-sync-fallida.md` → error, la creación también falló.
 
+- `18-turno-encontrado-if.md` → Comprueba que el SELECT devolvió un `id` antes de elegir una operación de Calendar.
+- `19-marcar-turno-no-encontrado.md` → Devuelve una respuesta explícita cuando la consulta no encontró el turno.
+
 ## Conexiones y lógica
 
-### Entrada y lectura del turno
+### Entrada y existencia del turno
 
-- **`When Executed by Another Workflow` → `Traer turno completo`**
-  - **Razón**: el sub-workflow no confía en los datos que le mande el
-    llamador (solo `turno_id`) — vuelve a leer el turno completo desde
-    Supabase para evitar condiciones de carrera.
-  - **Lógica**: `JOIN` a `clientes` para traer también el
-    `google_calendar_id` del dentista dueño del turno.
+- **`When Executed by Another Workflow` → `Traer turno completo`** (Output 0, entrada 0)
+  - **Razón**: Lee el turno y el calendario del dentista con el `turno_id` recibido.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Traer turno completo` → `¿estado = 'cancelado'?`**
-  - **Razón**: primera bifurcación — decide entre la rama de borrado y la
-    rama de crear/actualizar.
-  - **Lógica**: compara `estado` contra `'cancelado'` (cualquier otro
-    valor, incluido `'error'`, cae en la rama de crear/actualizar).
+- **`Traer turno completo` → `¿Turno encontrado?`** (Output 0, entrada 0)
+  - **Razón**: `alwaysOutputData: true` entrega `{}` con 0 filas; la guarda usa `number exists` sobre `$json.id`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-### Rama de borrado (turno cancelado)
+- **`¿Turno encontrado?` → `¿estado = 'cancelado'?`** (Output 0, entrada 0)
+  - **Razón**: Solo llega un turno encontrado; compara `estado` con `cancelado`.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-- **`¿estado = 'cancelado'?` (true) → `¿tiene google_event_id?`**
-  - **Razón**: no tiene sentido intentar borrar un evento que nunca
-    existió.
-  - **Lógica**: chequea `google_event_id` no vacío.
+- **`¿Turno encontrado?` → `Marcar turno no encontrado`** (Output 1, entrada 0)
+  - **Razón**: Sin `id`: devuelve `{ sync_exitosa: false, motivo: "turno_no_encontrado" }` y no llama a Calendar.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-  | Rama / output | Condición | Nodo destino |
-  |---|---|---|
-  | true | `google_event_id` no vacío | `Borrar turno en Google Calendar` |
-  | false | `google_event_id` vacío | `Marcar sync exitosa2` (éxito trivial) |
+### Decisión por estado y borrado
 
-- **`Borrar turno en Google Calendar` → `Marcar sync exitosa3` / `Marcar borrado fallido`**
-  - **Razón**: el `DELETE` contra la API de Google puede fallar (evento ya
-    borrado del lado de Google, error de red, etc.) — se resuelve con
-    `onError: continueErrorOutput` en vez de tirar todo el sub-workflow.
-  - **Lógica**: éxito → `sync_exitosa: true`; error → `sync_exitosa: false`
-    + `motivo: " No se pudo borrar el evento del calendario"`.
+- **`¿estado = 'cancelado'?` → `¿tiene google_event_id?`** (Output 0, entrada 0)
+  - **Razón**: Turno cancelado: comprueba si hay un evento para borrar.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-### Rama de crear/actualizar (turno no cancelado)
+- **`¿estado = 'cancelado'?` → `¿tiene google_event_id? (confirmado)`** (Output 1, entrada 0)
+  - **Razón**: Turno no cancelado: comprueba si hay un evento previo para actualizar.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-- **`¿estado = 'cancelado'?` (false) → `¿tiene google_event_id? (confirmado)`**
-  - **Razón**: decide si hay un evento existente para actualizar, o si hay
-    que crear uno nuevo.
-  - **Lógica**: mismo chequeo que la rama de borrado, aplicado del lado
-    contrario.
+- **`¿tiene google_event_id?` → `Borrar turno en Google Calendar`** (Output 0, entrada 0)
+  - **Razón**: Con evento: DELETE; tiene reintentos y salida de error.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-  | Rama / output | Condición | Nodo destino |
-  |---|---|---|
-  | true | `google_event_id` no vacío | `Actualizar evento` |
-  | false | `google_event_id` vacío | `Buscar nombre del paciente` |
+- **`¿tiene google_event_id?` → `Marcar sync exitosa2`** (Output 1, entrada 0)
+  - **Razón**: Sin evento que borrar: devuelve `sync_exitosa: true`.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-- **`Actualizar evento` → `Marcar sync exitosa1` / `Buscar nombre del paciente`**
-  - **Razón**: si el `PATCH` del horario falla (por ejemplo, el evento ya
-    no existe del lado de Google), el sub-workflow no se rinde — cae a
-    crear un evento nuevo desde cero en vez de reintentar indefinidamente
-    el `PATCH`.
-  - **Lógica**: éxito → `sync_exitosa: true` (`Marcar sync exitosa1`);
-    error → converge en `Buscar nombre del paciente`, el mismo nodo al que
-    también llega la rama "sin evento previo".
+- **`Borrar turno en Google Calendar` → `Marcar sync exitosa3`** (Output 0, entrada 0)
+  - **Razón**: DELETE exitoso: devuelve `sync_exitosa: true`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Buscar nombre del paciente` → `Buscar tratamiento` → `Crear turno en Google Calendar1`**
-  - **Razón**: el evento nuevo necesita un `summary` armado con el nombre
-    del paciente y del tratamiento — dos consultas secuenciales antes del
-    `POST`.
-  - **Lógica**: cada una trae un `nombre` de una tabla distinta
-    (`clientes`, `tratamientos`).
+- **`Borrar turno en Google Calendar` → `Marcar borrado fallido`** (Output 1, entrada 0)
+  - **Razón**: Error del DELETE: devuelve `sync_exitosa: false` y `motivo: " No se pudo borrar el evento del calendario"`.
+  - **Lógica**: salida de error; pasa el ítem al destino indicado.
 
-- **`Crear turno en Google Calendar1` → `Guardar google_event_id` → `Marcar sync exitosa` / `Marcar sync fallida`**
-  - **Razón**: si el `POST` funciona, hay que guardar el `id` del evento
-    nuevo en `turnos.google_event_id` antes de responder éxito — si no se
-    guarda, la próxima sincronización de este turno lo trataría otra vez
-    como "sin evento" y crearía un duplicado.
-  - **Lógica**: éxito → `UPDATE turnos SET google_event_id = ...` →
-    `sync_exitosa: true`; error → `sync_exitosa: false` (sin `motivo`, a
-    diferencia de la rama de borrado — ver `17-marcar-sync-fallida.md`).
+### Actualización o creación
+
+- **`¿tiene google_event_id? (confirmado)` → `Actualizar evento`** (Output 0, entrada 0)
+  - **Razón**: Con evento previo: PATCH del horario; tiene reintentos y salida de error.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
+
+- **`¿tiene google_event_id? (confirmado)` → `Buscar nombre del paciente`** (Output 1, entrada 0)
+  - **Razón**: Sin evento previo o tras un PATCH fallido: consulta el nombre del paciente.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
+
+- **`Actualizar evento` → `Marcar sync exitosa1`** (Output 0, entrada 0)
+  - **Razón**: PATCH exitoso: devuelve `sync_exitosa: true`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+- **`Actualizar evento` → `Buscar nombre del paciente`** (Output 1, entrada 0)
+  - **Razón**: Sin evento previo o tras un PATCH fallido: consulta el nombre del paciente.
+  - **Lógica**: salida de error; pasa el ítem al destino indicado.
+
+- **`Buscar nombre del paciente` → `Buscar tratamiento`** (Output 0, entrada 0)
+  - **Razón**: Consulta el nombre del tratamiento para armar el título del evento.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+- **`Buscar tratamiento` → `Crear turno en Google Calendar1`** (Output 0, entrada 0)
+  - **Razón**: POST del evento con título, fecha y horas; tiene reintentos y salida de error.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+- **`Crear turno en Google Calendar1` → `Guardar google_event_id`** (Output 0, entrada 0)
+  - **Razón**: POST exitoso: guarda el ID del evento en el turno.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+- **`Crear turno en Google Calendar1` → `Marcar sync fallida`** (Output 1, entrada 0)
+  - **Razón**: Error del POST: devuelve `sync_exitosa: false`.
+  - **Lógica**: salida de error; pasa el ítem al destino indicado.
+
+- **`Guardar google_event_id` → `Marcar sync exitosa`** (Output 0, entrada 0)
+  - **Razón**: Después de guardar el ID: devuelve `sync_exitosa: true`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 17 nodos, activo y en producción en n8n (id
+- **Implementados**: los 19 nodos, activo y en producción en n8n (id
   `EiYAShjmkhLNSSpj`), invocado hoy por "Agendar turno", "Reagendar turno"
   y "Cancelar turno" (grupo `2-Paciente`, documentados en el L3).
 - **En desarrollo**: ninguno.
@@ -135,3 +149,6 @@ hablar directo con la API de Google Calendar.
   workflow en el repo (no estaba en `Archivo/`) — se documentó
   completamente desde cero, verificado contra n8n (updatedAt
   2026-09-06T20:49:08.954Z).
+- 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
+  publicada `34736c88-4847-4c4e-8d81-5c52860ab4d7` (updatedAt 2026-10-06T22:18:22.282Z);
+  nodos nuevos y respuestas para resultados vacíos documentados.

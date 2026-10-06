@@ -4,6 +4,7 @@
 
 Refresca la planilla de Google Sheets "Control de stock", que es la pantalla
 de stock de los dentistas (decisión 13 de `today's plan/control-de-stock.md`).
+Primero consulta la base; solo después vacía y reescribe Stock. Si el SELECT falla, Stock conserva sus datos. Sin insumos activos escribe una fila explícita y sigue al historial.
 Hace dos cosas en serie: reescribe la pestaña `Stock` (una fila por insumo,
 con estado de compra) y reescribe la pestaña del mes en curso
 `Movimientos <mes> <año>` (historial), creándola si no existe; el día 1 también
@@ -16,9 +17,9 @@ cada cambio de stock y un cron diario. Termina en `Escribir hoja del mes`.
 - `01-when-executed-by-another-workflow.md` → recibe `consultorio_id`.
 
 **Pestaña "Stock"**
-- `02-clear-sheet.md` → borra `Stock!B3:H`.
-- `03-consultar-stock-de-planilla.md` → calcula stock y estado de compra por
-  insumo.
+- `03-consultar-stock-de-planilla.md` → calcula stock y estado de compra antes de borrar.
+- `02-clear-sheet.md` → borra `Stock!B3:H` una sola vez.
+- `12-recuperar-filas-de-stock.md` → recupera las filas, o arma «Sin insumos activos».
 - `04-escribir-filas.md` → agrega las filas a la pestaña.
 
 **Historial "Movimientos <mes> <año>"**
@@ -32,71 +33,57 @@ cada cambio de stock y un cron diario. Termina en `Escribir hoja del mes`.
 
 ## Conexiones y lógica
 
-### Pestaña "Stock"
+### Pestaña Stock: consultar, borrar y recuperar
 
-- **`When Executed by Another Workflow` → `Clear sheet`** (Output 0)
-  - **Razón**: la pestaña se reescribe entera, así que primero se borra.
-  - **Lógica**: sin transformación; el `consultorio_id` viaja en el ítem.
+- **`When Executed by Another Workflow` → `Consultar stock de planilla`** (Output 0, entrada 0)
+  - **Razón**: SELECT antes de borrar Stock; `queryReplacement` lee `$('When Executed by Another Workflow').first().json.consultorio_id`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Clear sheet` → `Consultar stock de planilla`** (Output 0)
-  - **Razón**: con la pestaña vacía, se calcula lo que hay que mostrar.
-  - **Lógica**: consulta por `$json.consultorio_id`; una fila por insumo
-    activo, con `estado`.
+- **`Consultar stock de planilla` → `Clear sheet`** (Output 0, entrada 0)
+  - **Razón**: Borra `Stock!B3:H` una sola vez (`executeOnce: true`), incluso con muchas filas; el SELECT emite `{}` si no hay insumos.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Consultar stock de planilla` → `Escribir filas`** (Output 0)
-  - **Razón**: escribir el resultado.
-  - **Lógica**: una fila por ítem, mapeada por encabezado. Con 0 filas (sin
-    `alwaysOutputData`) el flujo se corta acá y no devuelve nada.
+- **`Clear sheet` → `Recuperar filas de stock`** (Output 0, entrada 0)
+  - **Razón**: Lee todos los resultados del SELECT por nombre y descarta `{}`. Sin filas válidas crea «Sin insumos activos».
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-### Elección de meses
+- **`Recuperar filas de stock` → `Escribir filas`** (Output 0, entrada 0)
+  - **Razón**: Escribe cada insumo o la fila de stock vacío, con el mapeo existente de siete columnas.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Escribir filas` → `Meses a sincronizar`** (Output 0)
-  - **Razón**: pasar de la pestaña `Stock` al historial.
-  - **Lógica**: un solo ítem por corrida, sin importar cuántas filas se
-    escribieron; devuelve 1 ítem (2 el día 1).
+### Historial mensual (sin cambios de conexiones)
 
-### Creación de la pestaña del mes
+- **`Escribir filas` → `Meses a sincronizar`** (Output 0, entrada 0)
+  - **Razón**: Elige el mes actual y, el día 1, también el anterior.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-`Meses a sincronizar` tiene dos conexiones desde el mismo Output 0:
-
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (conexión 1) | siempre | `Create sheet` (entrada 0) |
-| Output 0 (conexión 2) | siempre | `Esperar pestaña` (entrada 1, "Input 2") |
-
-- **`Meses a sincronizar` → `Create sheet`** (Output 0)
-  - **Razón**: la pestaña del mes tiene que existir antes de escribirla.
-  - **Lógica**: si ya existe, Google responde error y el nodo sigue
-    (`onError: continueRegularOutput` y `alwaysOutputData`).
-
-- **`Create sheet` → `Esperar pestaña`** (Output 0, entrada 0)
-  - **Razón**: avisar que terminó de crear.
-  - **Lógica**: lo que sale no se usa, solo sirve para desbloquear el Merge.
+- **`Meses a sincronizar` → `Create sheet`** (Output 0, entrada 0)
+  - **Razón**: Intenta crear la pestaña mensual; continúa si ya existe.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
 - **`Meses a sincronizar` → `Esperar pestaña`** (Output 0, entrada 1)
-  - **Razón**: el Merge devuelve los ítems de esta entrada (bien ligados a su
-    mes) y no la salida irregular de `Create sheet`.
-  - **Lógica**: `useDataOfInput: 2`.
+  - **Razón**: Merge espera ambas entradas y devuelve los meses de Input 2 (`useDataOfInput: 2`).
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-### Escritura del historial
+- **`Create sheet` → `Esperar pestaña`** (Output 0, entrada 0)
+  - **Razón**: Merge espera ambas entradas y devuelve los meses de Input 2 (`useDataOfInput: 2`).
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Esperar pestaña` → `Vaciar pestaña del mes`** (Output 0)
-  - **Razón**: la pestaña se reescribe entera.
-  - **Lógica**: por ítem, lee el nombre con `$('Meses a sincronizar').item`.
+- **`Esperar pestaña` → `Vaciar pestaña del mes`** (Output 0, entrada 0)
+  - **Razón**: Borra la pestaña del mes antes de escribir su historial; este orden mensual no cambió.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Vaciar pestaña del mes` → `Consultar movimientos del mes`** (Output 0)
-  - **Razón**: leer los movimientos con la pestaña ya vacía.
-  - **Lógica**: consulta con `$1` = consultorio y `$2` = mes; con
-    `alwaysOutputData`, un mes sin movimientos da un ítem `{}`.
+- **`Vaciar pestaña del mes` → `Consultar movimientos del mes`** (Output 0, entrada 0)
+  - **Razón**: SELECT de movimientos por consultorio y mes; `alwaysOutputData` permite meses vacíos.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Consultar movimientos del mes` → `Armar hoja del mes`** (Output 0)
-  - **Razón**: pasar de filas de base de datos a la tabla de la hoja.
-  - **Lógica**: ignora el ítem vacío, agrupa por día y arma títulos y
-    encabezados.
+- **`Consultar movimientos del mes` → `Armar hoja del mes`** (Output 0, entrada 0)
+  - **Razón**: Agrupa movimientos por día e ignora el ítem vacío.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Armar hoja del mes` → `Escribir hoja del mes`** (Output 0)
-  - **Razón**: escribir la tabla en una sola llamada.
-  - **Lógica**: `PUT` a la API de valores de Sheets, desde `A1`, con `RAW`.
+- **`Armar hoja del mes` → `Escribir hoja del mes`** (Output 0, entrada 0)
+  - **Razón**: PUT a Sheets desde A1 con RAW.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
 ## Notas del canvas
 
@@ -104,11 +91,9 @@ Sin sticky notes.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 11 nodos, workflow activo (id `Cycu3ROINJr965W0`).
+- **Implementados**: los 12 nodos, workflow activo (id `Cycu3ROINJr965W0`).
 - **En desarrollo**: ninguno.
-- **Pendientes**: `consultorio_id` fijo en 1 en los llamadores (decisión 24);
-  sin `alwaysOutputData` en `Consultar stock de planilla` (0 insumos activos
-  cortan el flujo sin respuesta); sin `errorWorkflow` en los ajustes del
+- **Pendientes**: `consultorio_id` fijo en 1 en los llamadores (decisión 24); sin `errorWorkflow` en los ajustes del
   workflow.
 
 ## Llamadas a otros workflows
@@ -132,3 +117,6 @@ Este workflow no llama a ningún otro. Quién lo llama:
 - 2026-09-26 (paso 47): regla del stock mínimo (`<=`).
 - 2026-09-28 (L10b): índice nuevo, escrito contra n8n (updatedAt
   2026-09-28T21:55:59.476Z).
+- 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
+  publicada `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z);
+  nodos nuevos y respuestas para resultados vacíos documentados.

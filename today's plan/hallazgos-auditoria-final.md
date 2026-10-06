@@ -34,7 +34,12 @@ La evidencia completa de cada tema está en la nota del nodo citada
 
 ## Temas, por urgencia
 
-### 9. 🔴 Cancelar y Reagendar (dentista) no responden si el turno no existe → va con el tema 1
+### 9. ✅ (03/10) ~~🔴 Cancelar y Reagendar (dentista) no responden si el turno no existe~~
+
+> **Arreglado el 2026-10-03 junto con el tema 1** de `hallazgos-documentacion.md`
+> (`alwaysOutputData` en `Traer turno` de los 4 workflows, incluidos los dos
+> del dentista). Plan: `Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`.
+> Casos B9 y B10 de `pruebas/casos.md`. Marcado el 06/10.
 
 "Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`) y "Reagendar turno (dentista)"
 (`lY33QUWMDnhzyZMX`) tienen el mismo bug que los del paciente: `Traer turno` no

@@ -37,19 +37,19 @@
   - Nodo(s) anterior(es): `Avisar al paciente (agendar dentista)`.
   - Nodo(s) siguiente(s): `None` (nodo final del workflow).
 
-- **Manejo de errores (configuración)**: `onError: continueRegularOutput`. Si falla el guardado en `mensajes_historial`, no se tira el sub-workflow a `error` ni se hace creer al agente que la acción falló cuando ya se aplicó.
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`; sin `retryOnFail` ni `alwaysOutputData`.
+  Una falla continúa por la salida regular: el aviso es secundario y el turno ya
+  está agendado y sincronizado. No se transforma la confirmación en error.
 
 - **Notas / gotchas**:
-  - Desde 2026-10-03 (fecha-en-avisos) `Preparar mensaje de agendado`,
-    `Avisar al paciente (agendar dentista)` y este nodo tienen
-    `onError: continueRegularOutput`: si falla cualquiera de los tres, el
-    sub-workflow ya no termina en `error` aunque `Responder éxito` (nodo 11)
-    haya corrido en paralelo con el turno agendado y sincronizado. Es el fix
-    del bug de `today's plan/aviso-al-paciente-no-rompe-respuesta.md`
-    (ejecuciones 8464/8465 en "Reagendar turno (dentista)"). Los nodos de
-    búsqueda (18-20) siguen sin `onError`.
+  - Los seis nodos del aviso (18-23) tienen `onError: continueRegularOutput`.
+    Las búsquedas también quedan protegidas; una falla del aviso no revierte el turno.
+  - Si el envío falló, el guardado igual se intenta: una fila de historial
+    no demuestra por sí sola que el mensaje llegó al paciente.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-03 (fecha-en-avisos): `onError: continueRegularOutput`, para que una falla del guardado no tire el sub-workflow. Verificado contra n8n (updatedAt 2026-10-03T02:28:37.899Z).
+  - 2026-10-06 (tanda 1): Cadena de aviso completa con `onError: continueRegularOutput` (nodos 18-23). Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).

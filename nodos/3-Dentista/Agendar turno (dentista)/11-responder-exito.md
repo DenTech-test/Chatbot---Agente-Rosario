@@ -37,14 +37,12 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Corre en paralelo a la cadena de aviso al paciente (`Traer datos de
-    contacto` → ... → `Guardar aviso en historial (agendar dentista)`), sin
-    depender de que termine. Como esos nodos no tienen `onError: continue`
-    seteado (ver `today's plan/aviso-al-paciente-no-rompe-respuesta.md`,
-    todavía sin aplicar), una falla ahí igual tira todo el sub-workflow a
-    error aunque este nodo ya haya corrido — mismo patrón de bug que motivó
-    ese plan.
+  - Corre en paralelo a la cadena de aviso al paciente (nodos 18-23).
+    Los seis tienen `onError: continueRegularOutput`: una falla del aviso
+    no tira el sub-workflow a error después de confirmar el turno.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-06 (tanda 1): Actualizada la nota del aviso: la protección incluye los seis nodos. Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).

@@ -19,7 +19,7 @@
   N/A
 
 - **Entradas**:
-  - `duracion_minutos` — viene de `Duración del tratamiento` (item actual).
+  - `duracion_minutos` — viene de `¿Tratamiento existe?` (Output 0, true), con los datos del SELECT.
   - `hora_inicio` — viene de `Agendar turno` (trigger), vía
     `$('Agendar turno')`.
 
@@ -58,7 +58,7 @@
   - Va a `Insertar turno`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Duración del tratamiento`
+  - Nodo(s) anterior(es): `¿Tratamiento existe?` (Output 0, true)
   - Nodo(s) siguiente(s): `Insertar turno`
 
 - **Manejo de errores (configuración)**:
@@ -73,3 +73,5 @@
   - 2026-08-07: Documentación inicial.
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-23T17:03:30.179Z);
     movida a `nodos/2-Paciente/Agendar turno/`; sin cambios de contenido.
+  - 2026-10-06 (tanda 1): Solo recibe la rama true de `¿Tratamiento existe?`; cálculo sin cambios. Verificado contra la versión publicada
+    `8ab19472-3cc1-48eb-a8bd-fc61981d2eea` (updatedAt 2026-10-06T22:18:23.328Z).

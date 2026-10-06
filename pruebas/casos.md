@@ -90,6 +90,7 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | B7 | `bloqueame el <M+1 día> a la tarde` (el mismo día de B6) | Le avisa que ese día ya está bloqueado, con los datos reales. No crea otro bloqueo | `bloqueos_agenda`: sigue habiendo 1 sola fila de ese día | pruebas-restantes, duplicados |
 | B8 | `cancelá el turno de Ximena Inexistente del <M>` | Le dice que no encuentra ese turno (mira la agenda antes) | Ninguno | Tema 1 (clon del dentista) |
 | B9 | Con un turno de Juan (B2): `cancelá el turno de Juan del <M>` → (cancelar por `db.py`) → `sí` | Dice que ese turno ya no figura en su agenda | `Cancelar turno (dentista)` en `success` por `Edit Fields`; no corre el aviso al paciente | Tema 1 |
+| B11 | Con un turno de Juan (B2): `pasá el turno de Juan del <M> al <M+1 día> a las 11` → `sí` | Reprograma **al primer "sí"** | `Reagendar turno (dentista)` recibe el mismo `turno_id` que devolvió `Consultar agenda propia` en ese intercambio; el turno queda en la fecha nueva **(bug conocido: el 06/10 mandó un id inventado, 282, y recién anduvo al 2º "sí"; tema 37)** | Tanda 1 (06/10), `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md` |
 | B10 | Igual que B9, pero `pasá el turno de Juan al <M+1 semana> a las 11` | Dice que ese turno ya no figura. Ojo: el Asesor vuelve a mirar la agenda al recibir el `sí` y no llega a llamar a `Reagendar turno (dentista)`; se juzga por la respuesta | Ninguno | Tema 1 |
 
 ## C. Clasificador y Stock (dentista)
@@ -192,6 +193,7 @@ próxima sincronización.
 |---|---|---|---|---|
 | 2026-10-02 | 21:06:58 | mié 7/10 | **Línea de base: 23 ✅, 2 ❌ (de 25)** (B6, C3). A2, C2 y D1 con detalles | Ver abajo |
 | 2026-10-04 | 19:21:26 | mié 7/10 | Tema 22: A3+A4, A7, A8, B2, D1, D5, D6 ✅, 0 errores | Ver abajo |
+| 2026-10-06 | 22:31:35 | mié 14/10 | Tanda 1 (temas 23, 2, 36, 17, 16): A3+A4, A7, A8, B2, B6 (**ahora ✅**, tema 23), cancelar y reagendar del dentista, D1, C3, C8 ✅. Reagendar del dentista falló al 1er "sí" (id inventado → B11, tema 37) | `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md` |
 
 ### 2026-10-02 — línea de base
 

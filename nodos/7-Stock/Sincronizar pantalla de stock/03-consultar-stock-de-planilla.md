@@ -20,10 +20,8 @@
 
 - **Credenciales**: "Postgres account" (id `BxgCJtUlvqAcshZQ`), Postgres.
 
-- **Entradas**: el ítem que sale de `Clear sheet`; el `queryReplacement` lee
-  `$json.consultorio_id` de ese ítem. ⚠️ a confirmar con Dueño: no se leyó
-  la salida de `Clear sheet` en una ejecución; el workflow funcionó en las
-  pruebas de los pasos 38/39 y 39c, así que el campo llega.
+- **Entradas**: `{ consultorio_id }` desde `When Executed by Another Workflow`.
+  El reemplazo SQL lee el primer ítem del trigger por nombre, sin depender de Sheets.
 
 - **Parámetros técnicos**:
   - Operación `executeQuery`:
@@ -89,7 +87,7 @@ ORDER BY CASE e.estado WHEN 'Comprar ya' THEN 1
                        ELSE 4 END,
          e.nombre
 ```
-  - `queryReplacement`: `={{ [$json.consultorio_id] }}`
+  - `queryReplacement`: `={{ [$('When Executed by Another Workflow').first().json.consultorio_id] }}`
 
 - **Expresiones clave**: la de `queryReplacement` (arriba).
 
@@ -102,22 +100,18 @@ ORDER BY CASE e.estado WHEN 'Comprar ya' THEN 1
   "Sumar a la próxima compra" (o "Comprar ya" si la compra ya está atrasada);
   si no, "—". Ordena por urgencia y después por nombre.
 
-- **Salidas**: un ítem por insumo `{ insumo, stock, dias_dura,
-  fecha_agotamiento, estado, proveedor, ultimo_movimiento }`, a `Escribir
-  filas`. Los tipos numéricos de las columnas de la planilla salen como texto
-  (`stock` es `concat`; `dias_dura` es `::int`).
+- **Salidas**: Un ítem por insumo `{ insumo, stock, dias_dura, fecha_agotamiento,
+  estado, proveedor, ultimo_movimiento }`, o `{}` con 0 filas.
+  Va a `Clear sheet` (Output 0); `Recuperar filas de stock` lee luego todos
+  los resultados del SELECT por nombre. `stock` es texto (`concat`), `dias_dura` es `::int`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Clear sheet`.
-  - Nodo(s) siguiente(s): `Escribir filas` (Output 0).
+  - Nodo(s) anterior(es): `When Executed by Another Workflow` (Output 0).
+  - Nodo(s) siguiente(s): `Clear sheet` (Output 0).
 
-- **Manejo de errores (configuración)**: sin `onError`, sin `retryOnFail`,
-  **sin `alwaysOutputData`**. Con 0 filas (consultorio inexistente o sin
-  insumos activos) el flujo se corta acá: `Escribir filas` no corre, tampoco
-  la parte de movimientos, y el workflow termina sin devolver ningún ítem al
-  que lo llamó (patrón "sub-workflow sin respuesta", sección 5 de
-  `today's plan/documentacion-flujos.md`; los 4 llamadores conversacionales
-  tienen `onError: continueRegularOutput`). Anotado en "A confirmar".
+- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
+  Con 0 filas emite `{}` y la recuperación arma una fila «Sin insumos activos».
+  Un error SQL detiene el workflow antes de borrar Stock.
 
 - **Notas / gotchas**:
   - **Zona horaria**: correcto. `hoy` y `ultimo_movimiento` usan
@@ -142,3 +136,5 @@ ORDER BY CASE e.estado WHEN 'Comprar ya' THEN 1
   - 2026-09-26 (paso 47): regla `stock_minimo` con `<=`.
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+  - 2026-10-06 (tanda 1): `queryReplacement` desde el trigger, `alwaysOutputData: true` y lectura antes del borrado; SQL sin cambios. Verificado contra la versión publicada
+    `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z).

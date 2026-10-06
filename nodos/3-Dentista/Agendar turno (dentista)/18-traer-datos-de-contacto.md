@@ -20,8 +20,8 @@
 - **Credenciales**:
   - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
 
-- **Entradas**: `{ disponible: true, mensaje: "..." }` (de `¿Sync exitosa?`,
-  rama true, en paralelo con `Responder éxito`).
+- **Entradas**: `{ sync_exitosa: true }`, de `¿Sync exitosa?` (Output 0),
+  en paralelo con `Responder éxito`. Los IDs se leen del trigger `Agendar turno`.
 
 - **Parámetros técnicos**:
   - Query:
@@ -47,13 +47,14 @@
   - Nodo(s) anterior(es): `¿Sync exitosa?` (rama true).
   - Nodo(s) siguiente(s): `Buscar contacto en Chatwoot (agendar dentista)`.
 
-- **Manejo de errores (configuración)**: N/A por defecto — sin
-  `onError: continue` (ver `today's plan/aviso-al-paciente-no-rompe-respuesta.md`,
-  todavía sin aplicar): si esta query fallara, tira todo el sub-workflow a
-  error pese a que `Responder éxito` ya corrió en paralelo.
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`; sin `retryOnFail` ni `alwaysOutputData`.
+  Una falla continúa por la salida regular: el aviso es secundario y el turno ya
+  está agendado y sincronizado. No se transforma la confirmación en error.
 
 - **Notas / gotchas**: N/A.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo creado (`today's plan/notificacion-acciones-dentista.md`, Función 1).
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-06 (tanda 1): Cadena de aviso completa con `onError: continueRegularOutput` (nodos 18-23). Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).

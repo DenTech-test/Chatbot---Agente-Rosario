@@ -35,20 +35,17 @@
     | Rama / output | Condición | Nodo destino |
     |---|---|---|
     | Output 0 (true) | `resultado == 'ok'` | `Insertar movimiento de ajuste` |
-    | Output 1 (false) | cualquier otro | **sin nodo conectado** |
+    | Output 1 (false) | cualquier otro | `Respuesta no encontrado` |
 
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - **Rama false sin nodo terminal.** Con `no_encontrado` el flujo termina
-    en este If y el `mensaje` que armó `Evaluar coincidencias` no pasa por
-    ningún nodo de respuesta. Es el mismo patrón que causó "The workflow did
-    not return a response" en `If: ¿deriva a stock?` de "Asesor dentista"
-    (ver `nodos/3-Dentista/Asesor dentista/16-if-deriva-a-stock.md`), pero
-    acá no se verificó cómo responde n8n: el prompt (pipeline 2, paso 5)
-    espera recibir `resultado: 'no_encontrado'` con `mensaje`.
-    ⚠️ a confirmar con Dueño (anotado en "A confirmar").
+  - La rama false (Output 1) termina en `Respuesta no encontrado`.
+    Conserva el mensaje de `Evaluar coincidencias` y devuelve
+    `{ resultado: "no_encontrado", mensaje }` sin registrar movimientos ni cambiar el saldo.
 
 - **Historial de cambios**:
   - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
     2026-09-23T19:10:36.396Z).
+  - 2026-10-06 (tanda 1): Conectada la rama false a `Respuesta no encontrado`. Verificado contra la versión publicada
+    `e05f410f-417f-40e6-8f8c-a6811badf131` (updatedAt 2026-10-06T22:18:24.161Z).

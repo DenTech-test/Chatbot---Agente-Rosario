@@ -27,22 +27,27 @@
 - **Expresiones clave**:
   - `$('Agendar turno').item.json.tratamiento_id` → referencia directa al trigger.
 
-- **Comportamiento**: Devuelve `{ duracion_minutos, nombre }` del tratamiento.
+- **Comportamiento**: Devuelve `{ duracion_minutos, nombre }`; con 0 filas emite `{}`
+  por `alwaysOutputData: true`. `¿Tratamiento existe?` comprueba la duración.
 
-- **Salidas**: `{ duracion_minutos: number, nombre: string }`. Va a: `Calcular hora_fin`.
+- **Salidas**: `{ duracion_minutos: number, nombre: string }` o `{}`.
+  Va a `¿Tratamiento existe?` (Output 0).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `¿existe turno error previo?` (rama false).
-  - Nodo(s) siguiente(s): `Calcular hora_fin`.
+  - Nodo(s) anterior(es): `¿existe turno error previo?` (Output 1, false).
+  - Nodo(s) siguiente(s): `¿Tratamiento existe?` (Output 0).
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
+  Con 0 filas el flujo continúa hacia la guarda; un error SQL detiene la ejecución.
 
-- **Notas / gotchas**: A diferencia de su equivalente en "Reagendar turno
-  (dentista)" (que solo trae `duracion_minutos`), este también trae `nombre`
-  del tratamiento — dato que en este flujo no se usa en ningún nodo
-  posterior (ni en el mensaje de aviso al paciente, que no menciona el
-  tratamiento).
+- **Notas / gotchas**:
+  - Un tratamiento inexistente termina en `Responder tratamiento no encontrado`,
+    con `disponible: false` y `motivo: "tratamiento_no_encontrado"`.
+  - En ese caso no se calcula `hora_fin`, no se inserta un turno y no se llama a Calendar.
+  - La guarda se aplica en la ruta de inserción; la reactivación de un turno previo usa su propia ruta.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-06 (tanda 1): `alwaysOutputData: true` y conexión a `¿Tratamiento existe?`; SQL sin cambios. Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).

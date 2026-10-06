@@ -30,94 +30,92 @@ con Calendar".
 - `16-calcular-hora-fin.md` → calcula `hora_fin` sumando duración a `hora_inicio`.
 - `17-insertar-turno.md` → inserta el turno nuevo en la tabla `turnos` (estado `confirmado`).
 
+- `18-tratamiento-existe-if.md` → Comprueba que el SELECT devolvió `duracion_minutos` antes de calcular el fin del turno.
+- `19-responder-tratamiento-no-encontrado.md` → Devuelve una respuesta de negocio para un ID de tratamiento inexistente.
+
 ## Conexiones y lógica
 
-### Validación de disponibilidad
+### Disponibilidad
 
-- **`Agendar turno` (trigger) → `Revalidar slot libre`**
-  - **Razón**: antes de tocar nada, hay que confirmar que el horario sigue libre.
-  - **Lógica**: consulta si hay un turno `confirmado` del dentista (o de otro que comparta su `consultorio_id`) que empiece a la misma hora o se superponga con el intervalo solicitado, calculado con la duración del tratamiento. También revisa bloqueos de agenda del propio dentista.
+- **`Agendar turno` → `Revalidar slot libre`** (Output 0, entrada 0)
+  - **Razón**: Consulta ocupación en la base antes de insertar o reactivar.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Revalidar slot libre` → `¿Slot libre?`**
-  - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa el booleano `ocupado`.
+- **`Revalidar slot libre` → `¿Slot libre?`** (Output 0, entrada 0)
+  - **Razón**: Evalúa `ocupado`; true significa ocupado, pese al nombre del nodo.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (true) | `ocupado == true` | `Responder no dispobible` |
-| Output 1 (false) | `ocupado == false` | `Buscar turno error existente` |
+- **`¿Slot libre?` → `Responder no dispobible`** (Output 0, entrada 0)
+  - **Razón**: Horario ocupado: devuelve la respuesta de no disponibilidad.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-- **`¿Slot libre?` → `Responder no dispobible`** (rama true)
-  - **Razón**: cortar el flujo temprano si el horario ya no está disponible.
-  - **Lógica**: arma una respuesta fija de error.
+- **`¿Slot libre?` → `Buscar turno error existente`** (Output 1, entrada 0)
+  - **Razón**: Horario libre: busca un turno `error` del mismo paciente, dentista, tratamiento, fecha y hora.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-### Deduplicación de reintentos
+### Deduplicación y tratamiento
 
-- **`¿Slot libre?` → `Buscar turno error existente`** (rama false)
-  - **Razón**: antes de insertar, chequear si ya existe un intento fallido con las mismas características (mismo cliente, dentista, tratamiento, fecha y hora) — evita duplicar filas cuando el paciente pide reintentar.
-  - **Lógica**: `SELECT id ... WHERE ... AND estado = 'error' ORDER BY created_at DESC LIMIT 1`.
+- **`Buscar turno error existente` → `¿existe turno error previo?`** (Output 0, entrada 0)
+  - **Razón**: La consulta tiene `alwaysOutputData: true`; decide si hay un ID reutilizable.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Buscar turno error existente` → `¿existe turno error previo?`**
-  - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `id` vino con valor.
+- **`¿existe turno error previo?` → `Reactiva turno existente`** (Output 0, entrada 0)
+  - **Razón**: Con ID previo: cambia estado a `confirmado` y devuelve el ID.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (true) | `id` no vacío | `Reactiva turno existente` |
-| Output 1 (false) | `id` vacío | `Duración del tratamiento` |
+- **`¿existe turno error previo?` → `Duración del tratamiento`** (Output 1, entrada 0)
+  - **Razón**: Sin turno error previo: trae `duracion_minutos` y `nombre` por `tratamiento_id`.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-- **`¿existe turno error previo?` → `Reactiva turno existente`** (rama true)
-  - **Razón**: reutilizar la fila existente en vez de crear una nueva.
-  - **Lógica**: `UPDATE turnos SET estado = 'confirmado' WHERE id = $1 RETURNING id`.
+- **`Reactiva turno existente` → `Preparar id para sync`** (Output 0, entrada 0)
+  - **Razón**: Normaliza el ID desde inserción o reactivación.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Reactiva turno existente` → `Preparar id para sync`**
-  - **Razón**: unificar el punto de referencia del `id` del turno, sin importar de qué rama viene.
-  - **Lógica**: `Set` que normaliza el campo `id`.
+- **`Duración del tratamiento` → `¿Tratamiento existe?`** (Output 0, entrada 0)
+  - **Razón**: `alwaysOutputData: true` entrega `{}` con 0 filas; `number exists` comprueba `$json.duracion_minutos` con validación loose.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-### Cálculo y persistencia del turno (ruta sin turno error previo)
+- **`¿Tratamiento existe?` → `Calcular hora_fin`** (Output 0, entrada 0)
+  - **Razón**: Tratamiento encontrado: suma la duración a `hora_inicio`.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-- **`¿existe turno error previo?` → `Duración del tratamiento`** (rama false)
-  - **Razón**: para calcular `hora_fin` hace falta saber cuánto dura el tratamiento.
-  - **Lógica**: trae `duracion_minutos` y `nombre` del tratamiento solicitado.
+- **`¿Tratamiento existe?` → `Responder tratamiento no encontrado`** (Output 1, entrada 0)
+  - **Razón**: Sin duración: devuelve `disponible: false`, `motivo: "tratamiento_no_encontrado"` y el mensaje de corrección del ID; no inserta ni sincroniza.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-- **`Duración del tratamiento` → `Calcular hora_fin`**
-  - **Razón**: el cálculo de horario de fin es lógica pura.
-  - **Lógica**: convierte `hora_inicio` a minutos, suma la duración, reconvierte a `HH:MM`.
+### Persistencia y sincronización
 
-- **`Calcular hora_fin` → `Insertar turno`**
-  - **Razón**: con `hora_inicio` y `hora_fin` calculados, ya se puede persistir el turno.
-  - **Lógica**: insert (sin matching de `id`, siempre crea fila nueva) con estado `confirmado`.
+- **`Calcular hora_fin` → `Insertar turno`** (Output 0, entrada 0)
+  - **Razón**: Persiste el turno nuevo con estado `confirmado`.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Insertar turno` → `Preparar id para sync`**
-  - **Razón**: converge con la ruta de reactivación en el mismo nodo de fusión.
-  - **Lógica**: mismo `Set` que normaliza `id`.
+- **`Insertar turno` → `Preparar id para sync`** (Output 0, entrada 0)
+  - **Razón**: Normaliza el ID desde inserción o reactivación.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-### Sincronización con Google Calendar
+- **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`** (Output 0, entrada 0)
+  - **Razón**: Pasa el ID como `turno_id` al sub-workflow compartido y espera el resultado.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`**
-  - **Razón**: delega la integración con Google Calendar al sub-workflow compartido (grupo `6-Calendar`).
-  - **Lógica**: pasa `turno_id` al sub-workflow y espera su respuesta.
+- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (Output 0, entrada 0)
+  - **Razón**: Evalúa `sync_exitosa` de Calendar.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`**
-  - **Razón**: separar la invocación de la decisión.
-  - **Lógica**: evalúa `sync_exitosa`.
+- **`¿Sync exitosa?` → `Responder éxito`** (Output 0, entrada 0)
+  - **Razón**: Sync true: devuelve `{ disponible: true, mensaje: "Turno agendado con éxito." }`.
+  - **Lógica**: rama true; pasa el ítem al destino indicado.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (true) | `sync_exitosa == true` | `Responder éxito` |
-| Output 1 (false) | `sync_exitosa == false` | `Marcar turno con error de sync` |
+- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (Output 1, entrada 0)
+  - **Razón**: Sync false: marca el turno como `error` para poder reutilizarlo.
+  - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-- **`¿Sync exitosa?` → `Responder éxito`** (rama true)
-  - **Razón**: cierre del flujo feliz.
-  - **Lógica**: arma la respuesta de éxito para el agente.
+- **`Marcar turno con error de sync` → `Responder error de sincronización`** (Output 0, entrada 0)
+  - **Razón**: Devuelve la respuesta de error al agente.
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (rama false)
-  - **Razón**: registrar que el turno quedó sin sincronizar, para que un reintento futuro lo detecte (ver deduplicación arriba).
-  - **Lógica**: `UPDATE turnos SET estado = 'error' WHERE id = $1`, referenciando `Preparar id para sync` (no `Insertar turno`, para funcionar en ambas rutas).
-
-- **`Marcar turno con error de sync` → `Responder error de sincronización`** y **→ `Send a text message`** (dos salidas en paralelo)
-  - **Razón**: el agente necesita el mensaje de error para el paciente, y Dueño necesita enterarse por Telegram.
-  - **Lógica**: `Responder error de sincronización` arma el mensaje al paciente; `Send a text message` avisa por Telegram (⚠️ referencia rota si la ejecución vino de la ruta de reactivación, ver nota del nodo 14).
+- **`Marcar turno con error de sync` → `Send a text message`** (Output 0, entrada 0)
+  - **Razón**: Avisa por Telegram; conserva la referencia a `Insertar turno` (pendiente en la ruta de reactivación).
+  - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
 ## Llamadas a otros workflows
 
@@ -127,7 +125,7 @@ con Calendar".
 
 ## Estado actual del flujo
 
-- **Implementados**: los 17 nodos, activo y en producción en n8n (id `mzjO31ZGj9opz0d4`).
+- **Implementados**: los 19 nodos, activo y en producción en n8n (id `mzjO31ZGj9opz0d4`).
 - **En desarrollo**: ninguno.
 - **Pendientes**: completar `modificado_por` en `Insertar turno` y `Marcar turno con error de sync` (`today's plan/historial-de-turnos.md`, paso 4). Corregir (o confirmar como aceptable) la referencia rota de `Send a text message` a `Insertar turno` cuando el turno viene de la ruta de reactivación.
 
@@ -140,3 +138,6 @@ con Calendar".
 - 2026-09-24: Índice reescrito desde cero contra el estado real de n8n (17
   nodos, `updatedAt` 2026-08-23T17:03:30.179Z) — la documentación archivada
   describía una estructura (bloque directo de Calendar) que ya no existe.
+- 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
+  publicada `8ab19472-3cc1-48eb-a8bd-fc61981d2eea` (updatedAt 2026-10-06T22:18:23.328Z);
+  nodos nuevos y respuestas para resultados vacíos documentados.

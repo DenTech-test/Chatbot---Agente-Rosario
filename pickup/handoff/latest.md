@@ -10,7 +10,47 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️▶️▶️▶️▶️▶️ (05/10, 4ª sesión, ~05:40 UTC) SEGUIR POR ACÁ: caso 8 (audios por WhatsApp) y cerrar el plan.**
+> **▶️▶️▶️▶️▶️▶️▶️ (06/10) SEGUIR POR ACÁ: resolver los hallazgos abiertos, por tandas.**
+> Dueño pidió (06/10) atacar los pendientes de `hallazgos-documentacion.md`
+> antes que el caso 8 de los audios (que queda para más tarde, ver el bloque
+> de abajo). Orden acordado, una tanda tras otra:
+> 1. ✅ **Tanda 1 CERRADA (06/10, ~23:00 UTC)** — temas 23, 2, 36 ✅; 16 y 17
+>    en parte (lo que falta va a la tanda 4). 6 workflows publicados con OK de
+>    Dueño; borrador 11/11 + bandeja 10/10; monitoreo de Codex sin errores;
+>    documentado y plan archivado en
+>    `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`.
+>    **Hallazgo nuevo, tema 37** (`hallazgos-documentacion.md`): el Asesor le
+>    pasó a `Reagendar turno (dentista)` un `turno_id` inventado (282 en vez
+>    de 150); va con la tanda 3, caso B11. Tema 27 confirmado (Sheets anda).
+>    Base limpia (anestesia 79, guantes 324). Mensaje real de Dueño ✅ (23:44 UTC, como
+>    paciente: agendó y canceló el turno 152, evento creado y borrado).
+>    ✅ Commit hecho con OK de Dueño (06/10), sin push.
+> 2. **▶️ SIGUE (próxima sesión): Tanda 2 — turnos reales:** tema 6
+>    (Reagendar puede tomar como "ya pasado" un turno de hoy; el arreglo ya
+>    está en `Archivo/Reagendar turno/planes/2026-09-28.md`, sección del nodo
+>    `Traer turno`) y tema 5 + parte del 18 (`modificado_por` en todos los
+>    flujos que escriben `turnos`; `today's plan/historial-de-turnos.md`,
+>    paso 4). Arrancar con la skill `ciclo`, etapa 1 (no hay plan todavía):
+>    leer los workflows reales, escribir `today's plan/tanda-2-turnos-reales.md`
+>    con el formato de la tanda 1 y pedir el OK. Publicar con **un OK por
+>    tanda** (decisión de Dueño 06/10). Datos de prueba: cliente 35 y
+>    dentista 36; el número de Dueño hoy está en la **ficha paciente 13**
+>    (antes de una prueba real, confirmarlo con Dueño).
+> 3. Tanda 3 — prompts: Cerebro (35 + 25) y Asesor (34 + 37; 28 primero
+>    mirar el envío partido).
+> 4. Tanda 4 — crons de Stock: 21 + 19 + resto del 18, 14, y la otra mitad
+>    del 17 (escritura en dos pasos).
+> Después, con el pase a otras clínicas: 15 y 32; el 4 va con el plan de
+> tokens; 30 sigue con prioridad baja; 8g fuera de la tanda 1.
+> **Decisiones de Dueño (06/10):** publicar con un OK **por tanda** (se
+> prueba todo en borrador, se muestran los resultados juntos y se publica
+> junto). Tema 3 (grounding): queda apagado hasta después del 15/10,
+> **pendiente de revisión** (`futuras mejoras/plan-verificar-grounding.md`,
+> "Estado al 2026-10-06"). Tema 8f: sin problema (única credencial de
+> Calendar). Tema 27: Dueño reconectó Google Sheets. Tema 9 de
+> `hallazgos-auditoria-final.md` marcado ✅ (era parte del tema 1).
+>
+> **(Anterior) ▶️▶️▶️▶️▶️▶️ (05/10, 4ª sesión, ~05:40 UTC) caso 8 (audios por WhatsApp) y cerrar el plan — POSPUESTO por Dueño el 06/10.**
 > Plan: `today's plan/respuesta-rapida-dentista.md`, encabezado de estado
 > (etapa 7) y fila **8** de la tabla de `## Verificación`.
 > 1. **Primero, apenas se abra la sesión:** Dueño manda por WhatsApp, como

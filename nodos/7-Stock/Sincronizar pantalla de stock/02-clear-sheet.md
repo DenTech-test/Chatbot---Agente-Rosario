@@ -18,8 +18,8 @@
 - **Credenciales**: "Google Sheets account - Agente Rosario" (id
   `yZzNAA4Kta6xCF1G`), Google Sheets OAuth2.
 
-- **Entradas**: ítem `{ consultorio_id }` de `When Executed by Another
-  Workflow` (no lo usa).
+- **Entradas**: Filas de `Consultar stock de planilla`, o `{}` cuando no hay insumos.
+  `executeOnce: true` usa solo el primer ítem y borra una vez por ejecución.
 
 - **Parámetros técnicos**:
   - `operation`: `clear`, `clear`: `specificRange`, `range`: `Stock!B3:H`.
@@ -33,25 +33,27 @@
   tope de fila). La fila 2 (encabezados) y lo que haya arriba o en la columna
   A no se toca.
 
-- **Salidas**: el ítem que sigue a `Consultar stock de planilla` (nota 03),
-  que de ahí lee `consultorio_id` (ver ⚠️ en esa nota).
+- **Salidas**: Salida regular del borrado a `Recuperar filas de stock` (Output 0).
+  Sus datos no se usan: las filas se recuperan por nombre desde el SELECT.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `When Executed by Another Workflow`.
-  - Nodo(s) siguiente(s): `Consultar stock de planilla` (Output 0).
+  - Nodo(s) anterior(es): `Consultar stock de planilla` (Output 0).
+  - Nodo(s) siguiente(s): `Recuperar filas de stock` (Output 0).
 
-- **Manejo de errores (configuración)**: sin `onError` (por defecto, si
-  falla, el workflow se detiene), sin `retryOnFail`, sin `alwaysOutputData`.
+- **Manejo de errores (configuración)**: `executeOnce: true`; sin `onError`, `retryOnFail` ni
+  `alwaysOutputData`. Si falla el borrado, se detiene el workflow.
 
 - **Notas / gotchas**:
-  - El diseño original del paso 39 usaba el rango `Stock!A2:G10000`; el nodo
-    real usa `Stock!B3:H` (datos desde la fila 3 y columna B). Ver
-    "Discrepancias" del node-list.
-  - Borra antes de leer la base: si `Consultar stock de planilla` falla
-    después, la pestaña queda vacía hasta la próxima sincronización.
+  - Conserva el rango `Stock!B3:H`, dejando los encabezados en la fila 2.
+  - El SELECT corre antes: si falla, no se borra la pestaña Stock.
+  - Un fallo posterior en la escritura todavía puede dejar Stock vacía;
+    el orden nuevo no hace atómica la actualización de Sheets.
+  - `executeOnce` evita repetir el borrado por cada insumo.
 
 - **Historial de cambios**:
   - 2026-09-22 (`today's plan/control-de-stock.md`, pasos 38/39): nodo
     creado con el workflow (en el diseño se llamaba `Vaciar planilla`).
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+  - 2026-10-06 (tanda 1): SELECT antes del borrado, `executeOnce: true` y recuperación de filas después. Verificado contra la versión publicada
+    `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z).

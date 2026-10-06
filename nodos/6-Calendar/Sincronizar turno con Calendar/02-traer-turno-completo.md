@@ -43,33 +43,26 @@
 - **Expresiones clave**:
   - `$json.turno_id` → parámetro posicional `$1`.
 
-- **Comportamiento**: devuelve una fila con el turno completo. Si
-  `turno_id` no existe, no devuelve filas (sin manejo explícito de ese
-  caso — ver "Notas / gotchas").
+- **Comportamiento**: Devuelve una fila con el turno completo. Con 0 filas, `alwaysOutputData: true`
+  emite `{}`; `¿Turno encontrado?` deriva a `Marcar turno no encontrado`.
 
-- **Salidas**: `{ id, estado, fecha, hora_inicio, hora_fin,
-  google_event_id, tratamiento_id, cliente_id, google_calendar_id }`. Va a:
-  `¿estado = 'cancelado'?`.
+- **Salidas**: `{ id, estado, fecha, hora_inicio, hora_fin, google_event_id,
+  tratamiento_id, cliente_id, google_calendar_id }`, o `{}` si no hay coincidencia.
+  Va a `¿Turno encontrado?` (Output 0).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `When Executed by Another Workflow`.
-  - Nodo(s) siguiente(s): `¿estado = 'cancelado'?`.
+  - Nodo(s) anterior(es): `When Executed by Another Workflow` (Output 0).
+  - Nodo(s) siguiente(s): `¿Turno encontrado?` (Output 0).
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
+  Un error SQL detiene el workflow; 0 filas activa la respuesta de turno no encontrado.
 
 - **Notas / gotchas**:
-  - `to_char(t.fecha, 'YYYY-MM-DD')` normaliza `fecha` a string antes de que
-    los nodos siguientes hagan `.slice(0,10)` sobre ella (`Actualizar
-    evento`, `Crear turno en Google Calendar1`) — evita depender del
-    formato que devuelva el driver de Postgres para una columna `date`.
-  - El `JOIN` a `clientes` asume que `dentista_id` siempre matchea una fila
-    de `clientes` con `google_calendar_id` cargado — si un dentista no
-    tiene calendario asignado, la fila del turno directamente no aparece
-    (INNER JOIN, no LEFT JOIN).
-  - Si `turno_id` no existe (0 filas), el nodo siguiente (`¿estado =
-    'cancelado'?`) evalúa `{{ $json.estado }}` sobre un ítem vacío — no hay
-    guarda explícita para ese caso (⚠️ a confirmar con Dueño, ver "A
-    confirmar" del node-list).
+  - `to_char(t.fecha, 'YYYY-MM-DD')` entrega la fecha como string para los nodos de Calendar.
+  - El INNER JOIN exige que exista la fila del dentista en `clientes`.
+    No filtra por `google_calendar_id`: un calendario NULL no elimina la fila.
+  - Con 0 filas no se llama a Google Calendar; la respuesta es
+    `{ sync_exitosa: false, motivo: "turno_no_encontrado" }`.
 
 - **Historial de cambios**:
   - Fecha exacta no registrada en el proyecto (workflow creado 2026-08-14):
@@ -77,3 +70,5 @@
   - 2026-09-24: nota creada por primera vez en
     `nodos/6-Calendar/Sincronizar turno con Calendar/` (L4), verificada
     contra n8n (updatedAt 2026-09-06T20:49:08.954Z).
+  - 2026-10-06 (tanda 1): Salida vacía protegida con `alwaysOutputData` y guarda `¿Turno encontrado?`. Verificado contra la versión publicada
+    `34736c88-4847-4c4e-8d81-5c52860ab4d7` (updatedAt 2026-10-06T22:18:22.282Z).

@@ -45,14 +45,16 @@
 - **Comportamiento**: Ejecuta "Detectar turnos afectados" con los 6 inputs
   mapeados, una vez por tramo (`mode: each`).
 
-- **Salidas**: `{ success: true }` por tramo (respuesta del sub-workflow). Va
-  a: `Responder resultado del bloqueo`.
+- **Salidas**: Salida del sub-workflow a `Responder resultado del bloqueo` (Output 0).
+  Si no devuelve ítems (por ejemplo, sin turnos afectados), `alwaysOutputData: true`
+  emite `{}` para que la respuesta del bloqueo se arme igualmente.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Guardar google_event_id en bloqueo`.
   - Nodo(s) siguiente(s): `Responder resultado del bloqueo`.
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
+  Una salida vacía continúa; una excepción del sub-workflow detiene la ejecución.
 
 - **Notas / gotchas**:
   - Corre una vez por cada tramo del bloqueo (`mode: each`), igual que los 3
@@ -71,3 +73,5 @@
     documentado explícitamente el parámetro `mode: each`, que la nota
     anterior no mencionaba (solo inferido en la descripción). Verificado
     contra n8n (updatedAt 2026-09-11T23:19:35.699Z).
+  - 2026-10-06 (tanda 1): `alwaysOutputData: true` evita quedar sin respuesta cuando no hay turnos afectados; `mode: each` y conexiones sin cambios. Verificado contra la versión publicada
+    `018529e4-f98d-4f68-9375-34c1a67deeeb` (updatedAt 2026-10-06T22:18:21.984Z).

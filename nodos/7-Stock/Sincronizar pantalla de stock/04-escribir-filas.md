@@ -18,9 +18,9 @@
 - **Credenciales**: "Google Sheets account - Agente Rosario" (id
   `yZzNAA4Kta6xCF1G`), Google Sheets OAuth2.
 
-- **Entradas**: un ítem por insumo `{ insumo, stock, dias_dura,
-  fecha_agotamiento, estado, proveedor, ultimo_movimiento }` de `Consultar
-  stock de planilla`.
+- **Entradas**: Filas `{ insumo, stock, dias_dura, fecha_agotamiento, estado,
+  proveedor, ultimo_movimiento }` de `Recuperar filas de stock`. Sin insumos activos,
+  recibe una fila con `insumo: "Sin insumos activos"` y el resto vacío (`dias_dura: null`).
 
 - **Parámetros técnicos**:
   - `operation`: `append`; `documentId` y `sheetName` iguales a los de
@@ -53,7 +53,7 @@
   corre en modo "una vez para todos los ítems", así que corre una sola vez.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Consultar stock de planilla`.
+  - Nodo(s) anterior(es): `Recuperar filas de stock` (Output 0).
   - Nodo(s) siguiente(s): `Meses a sincronizar` (Output 0).
 
 - **Manejo de errores (configuración)**: sin `onError`, sin `retryOnFail`,
@@ -71,3 +71,5 @@
   - 2026-09-23 (paso 40b): la columna `En alerta` pasó a `Estado`.
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+  - 2026-10-06 (tanda 1): Entrada desde la recuperación posterior al borrado; mapeo de columnas sin cambios. Verificado contra la versión publicada
+    `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z).

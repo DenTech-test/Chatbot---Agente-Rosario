@@ -42,11 +42,11 @@
   `Meses a sincronizar` lo vuelve a leer por nombre de nodo
   (`$('When Executed by Another Workflow').first().json.consultorio_id`).
 
-- **Salidas**: `{ consultorio_id }`, a `Clear sheet`.
+- **Salidas**: `{ consultorio_id }`, a `Consultar stock de planilla`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): None (nodo de inicio).
-  - Nodo(s) siguiente(s): `Clear sheet` (Output 0).
+  - Nodo(s) siguiente(s): `Consultar stock de planilla` (Output 0).
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -59,3 +59,5 @@
     un solo input `consultorio_id`.
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+  - 2026-10-06 (tanda 1): La primera conexión va al SELECT, antes de borrar Stock. Verificado contra la versión publicada
+    `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z).

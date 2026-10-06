@@ -19,7 +19,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ estado, ... }`. Viene de: `Traer turno completo`.
+- **Entradas**: `{ estado, ... }`. Viene de: `¿Turno encontrado?` (Output 0, true).
 
 - **Parámetros técnicos**:
   - Condición única: `{{ $json.estado }}` `equals` `cancelado` (string,
@@ -35,7 +35,7 @@
 - **Salidas**: sin transformar el ítem, solo enruta.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Traer turno completo`.
+  - Nodo(s) anterior(es): `¿Turno encontrado?` (Output 0, true).
   - Nodo(s) siguiente(s):
 
     | Rama / output | Condición | Nodo destino |
@@ -59,3 +59,5 @@
   - 2026-09-24: nota creada por primera vez en
     `nodos/6-Calendar/Sincronizar turno con Calendar/` (L4), verificada
     contra n8n (updatedAt 2026-09-06T20:49:08.954Z).
+  - 2026-10-06 (tanda 1): La entrada ahora viene de la rama true de `¿Turno encontrado?`. Verificado contra la versión publicada
+    `34736c88-4847-4c4e-8d81-5c52860ab4d7` (updatedAt 2026-10-06T22:18:22.282Z).

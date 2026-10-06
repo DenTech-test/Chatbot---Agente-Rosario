@@ -6,6 +6,19 @@ tiene que entregar una demo hoy (2026-08-17) y decidió no invertir tiempo en
 depurar esta cadena antes de esa entrega. Retomarlo cuando haya más tiempo,
 después de la demo.
 
+## Estado al 2026-10-06 — pendiente de revisión
+
+Dueño decidió (tema 3 de `today's plan/hallazgos-documentacion.md`): la
+cadena **sigue desconectada hasta después del pase a producción** (~15/10).
+Después, con más tiempo, se analiza **si el cambio hace falta**: desde el
+17/08 cambió el modelo del Cerebro (`gpt-5.6-terra`) y el prompt (v18 → v34),
+pero el bot todavía afirmó una acción que no hizo el 04/10 (tema 35). Mientras
+tanto, el tema 35 se ataca con una regla de prompt. No se borra nada.
+
+Al retomar, antes de los "Próximos pasos" de abajo: decidir si reconectar o
+alcanza con el prompt, mirando cuántas veces apareció el problema en uso real
+desde el 15/10.
+
 ## Contexto
 
 La cadena de verificación de grounding con reintento (`Verificar grounding`

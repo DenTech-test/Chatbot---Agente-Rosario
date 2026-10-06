@@ -59,7 +59,9 @@
 - **Evidencia**: auditoría del 2026-09-24; las notas 02/03 de los dos workflows
   describen hoy este comportamiento mal y se corrigen en el lote L5b.
 
-### 2. 🟠 Sincronizar turno con Calendar sin guarda si el turno no existe
+### 2. ✅ (06/10) ~~🟠 Sincronizar turno con Calendar sin guarda si el turno no existe~~
+
+> **Arreglado el 2026-10-06 (tanda 1):** `alwaysOutputData` en `Traer turno completo` + `¿Turno encontrado?` → `Marcar turno no encontrado` (`sync_exitosa: false`, `motivo: turno_no_encontrado`). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`.
 
 - **Qué pasa**: "Sincronizar turno con Calendar" (`EiYAShjmkhLNSSpj`), nodo
   `Traer turno completo` (`8d77a52f-b4d2-46ef-8f5e-a966a3a34d8f`): con 0 filas,
@@ -71,6 +73,12 @@
   manejar como "sync fallida").
 
 ### 3. 🟠 La verificación de grounding del Cerebro está apagada
+
+> **Decisión de Dueño (2026-10-06): queda apagada hasta después del pase a
+> producción (~15/10). PENDIENTE DE REVISIÓN:** con más tiempo se analiza si
+> hace falta reconectarla o alcanza con reglas de prompt (tema 35). No se
+> borra. Detalle en `futuras mejoras/plan-verificar-grounding.md`, "Estado
+> al 2026-10-06".
 
 - **Qué pasa**: confirmado leyendo n8n el 2026-09-24 (modo structure): en
   "Cerebro del agente" (`5ap95dap1xBGUVTw`), `AI Agent → Filtrar cierre`
@@ -153,7 +161,7 @@ L4 ya están respondidas y marcadas ✅.
 | c | Asesor / `Traer agenda del dentista` | Sin guarda si el dentista no se encuentra (no debería pasar): ¿blindar como el tema 2? |
 | d | Asesor / `Call 'Agendar turno (dentista)'` | Única tool sin descripción propia: ¿descuido? |
 | e | Buscar paciente por nombre | Le devuelve al agente el teléfono del paciente aunque no lo necesita: ¿sacarlo? |
-| f | Bloquear horario / `Crear evento bloque en google calendar` | Cambió de credencial de Google sin registro: ¿intencional? |
+| f | Bloquear horario / `Crear evento bloque en google calendar` | ✅ (06/10) Sin problema: usa "Google Calendar account - Agente {{CIUDAD}}", la única credencial de Calendar de la instancia, igual que los demás flujos. Dueño no cambió nada a mano (probablemente vino de la migración al nodo HTTP; no verificado) |
 | g | Bloquear horario / mismo nodo + `Guardar google_event_id en bloqueo` | Si falla crear el evento, el flujo sigue y guarda un id vacío: ¿se blinda? |
 | h | Cerebro / `AI Agent(reintento)` | Ver tema 3. |
 
@@ -195,7 +203,9 @@ encuentren.
 - **Se aplica en** el trabajo de multi-clínica (pase a producción del ~15/10):
   conviene revisarlo junto con el resto de los IDs "únicos" del sistema.
 
-### 16. 🟡 `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta
+### 16. 🟡 `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta — pestaña Stock ✅ (06/10), pestañas mensuales pendientes
+
+> **06/10 (tanda 1):** consulta antes de borrar (`Clear sheet` con `executeOnce`) y `Recuperar filas de stock` (con 0 insumos escribe "Sin insumos activos"). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. Queda la otra mitad para la tanda 4 (ver abajo).
 
 - `Clear sheet` borra la pestaña Stock **antes** de consultar la base: si la
   consulta falla, la planilla queda vacía hasta la próxima sincronización.
@@ -205,8 +215,14 @@ encuentren.
   respuesta"). Hoy no pasa porque siempre hay insumos.
 - Los que lo llaman tienen `On Error → Continue`, así que ninguno de los dos
   casos rompe la respuesta al dentista: solo la planilla queda mal.
+- **06/10:** la pestaña Stock se arregla en la tanda 1
+  (`Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`). Queda para la tanda 4: las
+  pestañas mensuales tienen el mismo orden (`Vaciar pestaña del mes` antes de
+  `Consultar movimientos del mes`).
 
-### 17. 🟡 `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos
+### 17. 🟡 `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos — rama ✅ (06/10), escritura en dos pasos pendiente
+
+> **06/10 (tanda 1):** `Respuesta no encontrado` en la salida false de `If: ¿insumo resuelto?`. Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. La escritura en dos pasos (sin transacción) y `confirmado` van con la tanda 4.
 
 - `If: ¿insumo resuelto?` → la salida false no tiene nada conectado: puede dar
   "The workflow did not return a response" y el agente contestaría "error del
@@ -358,7 +374,9 @@ Salieron de la línea de base del escalón 5 del ciclo de trabajo, corrida
 por la bandeja de pruebas. En la tabla de corridas de `pruebas/casos.md` se
 nombran como R1 a R7. Nada aplicado.
 
-### 23. (R4) 🟠 `Bloquear horario` sin turnos afectados → el bot dice "no se pudo"
+### 23. (R4) ✅ (06/10) ~~🟠 `Bloquear horario` sin turnos afectados → el bot dice "no se pudo"~~
+
+> **Arreglado el 2026-10-06 (tanda 1):** `alwaysOutputData` en `Call 'Detectar turnos afectados'`. B6 por la bandeja ✅ ("Quedó bloqueado el jueves 22/10…"). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`.
 
 - Caso B6: el bloqueo se guardó (fila 51) con su evento de Calendar, pero el
   Asesor le contestó al dentista "No se pudo registrar el bloqueo…".
@@ -420,7 +438,11 @@ nombran como R1 a R7. Nada aplicado.
   antes) que descarte los ítems con `message` nulo. No tocar el `LPUSH` del
   buffer (memoria del proyecto: rompe el debounce).
 
-### 27. (R6) 🟡 Credencial de Google Sheets desconectada
+### 27. (R6) 🟡 Credencial de Google Sheets desconectada — ✅ 2026-10-06
+
+> **06/10:** Dueño la reconectó. Se verifica con el caso 9 de
+> `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. El arreglo de fondo (OAuth en
+> modo Testing, vence sola) sigue en `futuras mejoras/google-oauth-produccion.md`.
 
 - `Sincronizar pantalla de stock`, ejec. 10270: "The credential 'Google Sheets
   account - Agente {{CIUDAD}}' needs to be reconnected". El ajuste de stock se
@@ -579,7 +601,9 @@ Redis, ni el disco del servidor.
   Antes de diseñar: buscar la ejecución del Cerebro de ese mensaje y ver qué
   herramienta llamó (si llamó alguna).
 
-### 36. 🟢 Agendar/Reagendar con un `tratamiento_id` inexistente: sin respuesta
+### 36. ✅ (06/10) ~~🟢 Agendar/Reagendar con un `tratamiento_id` inexistente: sin respuesta~~
+
+> **Arreglado el 2026-10-06 (tanda 1)** en `Agendar turno` y `Agendar turno (dentista)`: `alwaysOutputData` en `Duración del tratamiento` + `¿Tratamiento existe?` → `Responder tratamiento no encontrado` (`disponible: false`, `motivo: tratamiento_no_encontrado`, mensaje al agente). Reagendar no hace falta: el `tratamiento_id` sale del turno guardado (clave foránea). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`.
 
 - Lo vio Codex al revisar `revalidar-superposicion.md` (04/10). En los 4
   workflows de agendar/reagendar, `Duración del tratamiento` (Postgres, sin
@@ -591,6 +615,24 @@ Redis, ni el disco del servidor.
 - **Arreglo** (patrón estándar): `alwaysOutputData` + rama con
   `{ ok: false, motivo: "tratamiento_no_encontrado" }`, o validar el
   tratamiento al principio.
+
+### 37. 🟠 El Asesor le pasa a `Reagendar turno (dentista)` un `turno_id` inventado
+
+- Visto el 06/10 (pruebas de la tanda 1 por la bandeja, conv. 69). El dentista
+  pidió pasar el turno de Juan del 14 al 15/10. `Consultar agenda propia`
+  (ejec. 11841) le devolvió el turno con `id: "150"`, pero al confirmar el
+  Asesor llamó a `Reagendar turno (dentista)` con `turno_id: 282`, que no
+  existe (ejec. 11847). El flujo contestó bien `turno_no_encontrado` (tema 1)
+  y el bot dijo "No se pudo reprogramar… confirmame nuevamente". Al segundo
+  "sí" usó el 150 y anduvo.
+- Es del modelo, no del flujo: el mismo problema de fondo que el grounding
+  (tema 3), aplicado a un id. Riesgo real: con dos turnos parecidos podría
+  mover el equivocado si el id inventado existiera.
+- **Arreglo posible (M, prompt del Asesor, va con la tanda 3):** regla
+  explícita de copiar el `id` del turno tal cual lo devolvió la agenda en ese
+  mismo intercambio, nunca de memoria. Antes: ver de dónde salió el 282 (¿la
+  memoria del chat tiene un turno 282 de pruebas viejas?). Sumar caso en
+  `pruebas/casos.md`.
 
 ## Próximos pasos
 

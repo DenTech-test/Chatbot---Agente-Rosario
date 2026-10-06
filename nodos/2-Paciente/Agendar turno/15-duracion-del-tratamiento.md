@@ -29,25 +29,24 @@
   - `{{$('Agendar turno').item.json.tratamiento_id}}` → id del tratamiento,
     tomado del trigger original.
 
-- **Comportamiento**:
-  Devuelve un solo registro con `duracion_minutos` y `nombre` del
-  tratamiento.
+- **Comportamiento**: Devuelve `{ duracion_minutos, nombre }`; con 0 filas emite `{}`
+  por `alwaysOutputData: true`. `¿Tratamiento existe?` comprueba la duración.
 
-- **Salidas**:
-  - `{ duracion_minutos: number, nombre: string }`
-  - Va a `Calcular hora_fin`.
+- **Salidas**: `{ duracion_minutos: number, nombre: string }` o `{}`.
+  Va a `¿Tratamiento existe?` (Output 0).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `¿existe turno error previo?` (rama false)
-  - Nodo(s) siguiente(s): `Calcular hora_fin`
+  - Nodo(s) anterior(es): `¿existe turno error previo?` (Output 1, false).
+  - Nodo(s) siguiente(s): `¿Tratamiento existe?` (Output 0).
 
-- **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
+  Con 0 filas el flujo continúa hacia la guarda; un error SQL detiene la ejecución.
 
 - **Notas / gotchas**:
-  Si `tratamiento_id` no existe en la tabla `tratamientos`, la query no
-  devuelve filas y el nodo siguiente (`Calcular hora_fin`) fallaría al leer
-  `duracion_minutos` de un item vacío.
+  - Un tratamiento inexistente termina en `Responder tratamiento no encontrado`,
+    con `disponible: false` y `motivo: "tratamiento_no_encontrado"`.
+  - En ese caso no se calcula `hora_fin`, no se inserta un turno y no se llama a Calendar.
+  - La guarda se aplica en la ruta de inserción; la reactivación de un turno previo usa su propia ruta.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial (bajo el bloque directo, previo al
@@ -57,3 +56,5 @@
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-23T17:03:30.179Z);
     movida a `nodos/2-Paciente/Agendar turno/`; actualizada la conexión de
     entrada.
+  - 2026-10-06 (tanda 1): `alwaysOutputData: true` y conexión a `¿Tratamiento existe?`; SQL sin cambios. Verificado contra la versión publicada
+    `8ab19472-3cc1-48eb-a8bd-fc61981d2eea` (updatedAt 2026-10-06T22:18:23.328Z).

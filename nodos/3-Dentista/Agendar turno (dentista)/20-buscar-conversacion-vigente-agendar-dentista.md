@@ -37,7 +37,9 @@
   - Nodo(s) anterior(es): `Buscar contacto en Chatwoot (agendar dentista)`.
   - Nodo(s) siguiente(s): `Preparar mensaje de agendado`.
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**: `onError: continueRegularOutput`; sin `retryOnFail` ni `alwaysOutputData`.
+  Una falla continúa por la salida regular: el aviso es secundario y el turno ya
+  está agendado y sincronizado. No se transforma la confirmación en error.
 
 - **Notas / gotchas**: Mismo patrón que el nodo homónimo de "Vencer
   renegociaciones" y de "Cancelar turno (dentista)"/"Reagendar turno
@@ -46,3 +48,5 @@
 - **Historial de cambios**:
   - 2026-09-12: nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-06 (tanda 1): Cadena de aviso completa con `onError: continueRegularOutput` (nodos 18-23). Verificado contra la versión publicada
+    `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z).
