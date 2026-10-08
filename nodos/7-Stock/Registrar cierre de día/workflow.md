@@ -3,7 +3,7 @@
 - **ID del workflow**: `fsXcGxrDrZO6IbQS`
 - **Grupo**: `7-Stock`
 - **Estado**: Productivo (activo)
-- **`updatedAt` documentado**: 2026-09-22T16:45:26.095Z
+- **`updatedAt` documentado**: 2026-10-08T01:51:09.907Z
 
 ## Propósito
 Cierra los turnos terminados y sin marcar de un dentista: los pasa a
@@ -47,7 +47,7 @@ ausentes, ajustes ni `turno_ids` (verificado en el L10c).
   atendidos según `$2`; acotado por `turno_ids`/`ausentes` si vienen),
   calcula el consumo (receta más ajustes), inserta `movimientos_stock` de
   tipo `consumo`, actualiza `insumos.stock_actual` y devuelve un JSON con
-  conteos.
+  conteos. Completa `modificado_por` según la confirmación recibida.
 - **Parámetros / query / expresiones**:
 
 ```sql
@@ -59,6 +59,7 @@ cerrados AS (
   SET estado = CASE
         WHEN t.id IN (SELECT x::bigint FROM jsonb_array_elements_text($2::jsonb) x)
         THEN 'ausente' ELSE 'atendido' END,
+      modificado_por = CASE WHEN $4::boolean THEN 'dentista' ELSE 'sistema' END,
       updated_at = now()
   WHERE t.dentista_id = $1::bigint
     AND t.estado = 'confirmado'
@@ -182,9 +183,7 @@ Total: 3 conexiones. Sin ramas. (`Armar respuesta` tiene su salida sin destino: 
 (o `{ resultado: 'error', mensaje }`). Siempre 1 ítem.
 
 ## Notas / gotchas
-- **Escribe en `turnos` sin completar `modificado_por`** (`UPDATE turnos ...
-  SET estado, updated_at`): pendiente de `today's plan/historial-de-turnos.md`
-  (trigger `BEFORE` que escribe `turnos_eventos`).
+- `modificado_por = CASE WHEN $4::boolean THEN 'dentista' ELSE 'sistema' END`: la confirmación (`confirmado = true`) corresponde al dentista; el barrido (`false`) es una acción automática del sistema.
 - **Zona horaria**: usa `AT TIME ZONE 'America/Argentina/Buenos_Aires'` en
   las dos comparaciones de fecha/hora; `now()` solo en `updated_at`. Cumple
   la regla.
@@ -209,3 +208,4 @@ Total: 3 conexiones. Sin ramas. (`Armar respuesta` tiene su salida sin destino: 
 - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
   2026-09-22T16:45:26.095Z).
 - 2026-09-28 (L10c): agregado el llamador "Barrido de turnos sin confirmar" a "Quién lo llama".
+- 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

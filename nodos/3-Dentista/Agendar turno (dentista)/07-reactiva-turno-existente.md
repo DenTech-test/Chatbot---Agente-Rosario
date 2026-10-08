@@ -22,8 +22,18 @@
 - **Entradas**: `{ id }`. Viene de: `¿existe turno error previo?` (rama true).
 
 - **Parámetros técnicos**:
-  - Query: `UPDATE turnos SET estado = 'confirmado' WHERE id = $1 RETURNING id`.
-  - Query Replacement: `={{ $json.id }}`.
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos SET estado = 'confirmado', modificado_por = 'dentista' WHERE id = $1 RETURNING id
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ $json.id }}
+```
 
 - **Expresiones clave**:
   - `{{ $json.id }}` → id de la fila `error` encontrada por `Buscar turno
@@ -39,11 +49,11 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: Idéntico en lógica al nodo homónimo de "Agendar turno"
-  (paciente) — no recalcula `hora_fin` ni ningún otro campo, solo cambia
-  `estado`; el turno queda con los datos de fecha/hora que tenía cuando se
-  insertó en error.
+- **Notas / gotchas**:
+  - `modificado_por = 'undefined'`: atribuye el reintento de agendado a quien lo pidió (dentista).
+  No recalcula el horario: conserva la fecha/hora de la fila reutilizada.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

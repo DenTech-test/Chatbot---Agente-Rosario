@@ -21,9 +21,35 @@
   - `turno_id` — viene de `When Executed by Another Workflow` (trigger).
 
 - **Parámetros técnicos**:
-  - Operation: Update, tabla `turnos`, matching column `id`.
-  - Columnas asignadas: `id = {{ $('When Executed by Another
-    Workflow').item.json.turno_id }}`, `estado = "cancelado"`.
+  - `schema`: `public`; `table`: `turnos`; `operation`: `update`.
+  - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
+  - `columns.value` completo:
+
+```json
+{
+  "id": "={{ $('When Executed by Another Workflow').item.json.turno_id }}",
+  "estado": "cancelado",
+  "modificado_por": "={{ $('When Executed by Another Workflow').item.json.origen || 'paciente' }}"
+}
+```
+
+  - Entrada de `modificado_por` en `columns.schema`:
+
+```json
+{
+  "id": "modificado_por",
+  "displayName": "modificado_por",
+  "required": false,
+  "defaultMatch": false,
+  "display": true,
+  "type": "string",
+  "canBeUsedToMatch": true,
+  "removed": false
+}
+```
+
+  - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
   - `{{ $('When Executed by Another Workflow').item.json.turno_id }}` →
@@ -31,8 +57,7 @@
     este punto viene de `If`).
 
 - **Comportamiento**:
-  Update simple sobre una sola fila, sin tocar `google_event_id` ni otros
-  campos — el turno queda marcado como cancelado pero conserva el
+  Update de `estado` y `modificado_por` sobre una sola fila, sin tocar `google_event_id` — el turno queda marcado como cancelado pero conserva el
   `google_event_id` hasta que la sincronización con Calendar lo borre.
 
 - **Salidas**:
@@ -44,11 +69,10 @@
   - Nodo(s) siguiente(s): `Call 'Sincronizar turno con Calendar'`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n). **No completa `modificado_por`**
-  (pendiente de `today's plan/historial-de-turnos.md`, paso 4 — el valor
-  esperado para este workflow sería `paciente`).
+  N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - `modificado_por` toma `origen` del trigger y usa `paciente` cuando falta o está vacío. El Cerebro y Cancelar turno (renegociación) conservan ese valor por defecto; solo Vencer renegociaciones envía `sistema` para atribuir la cancelación automática.
   No borra ni actualiza `google_event_id` a `NULL` — si el turno se
   vuelve a reactivar en el futuro por algún proceso, quedaría con un
   `google_event_id` apuntando a un evento que "Sincronizar turno con
@@ -61,3 +85,4 @@
     de salida (antes iba directo a `Borrar turno en Google Calendar`, hoy
     va a `Call 'Sincronizar turno con Calendar'`); agregada nota de
     `modificado_por` pendiente.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

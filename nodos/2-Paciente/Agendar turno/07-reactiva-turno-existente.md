@@ -23,9 +23,18 @@
     viene de `Buscar turno error existente`).
 
 - **Parámetros técnicos**:
-  - Operation: Execute Query
-  - Query: `UPDATE turnos SET estado = 'confirmado' WHERE id = $1 RETURNING id`
-  - Query Replacement: `={{ $json.id }}`
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos SET estado = 'confirmado', modificado_por = 'paciente' WHERE id = $1 RETURNING id
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ $json.id }}
+```
 
 - **Expresiones clave**:
   - `{{ $json.id }}` → id de la fila `error` a reactivar.
@@ -46,10 +55,11 @@
   N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - `modificado_por = 'undefined'`: atribuye el reintento de agendado a quien lo pidió (dentista).
   El plan `today's plan/corrección de duplicados en db.md` nombra este
   nodo como `Reactivar turno existente` (con "r" final); el nombre real en
   n8n es `Reactiva turno existente` — se documenta el nombre real.
-  No toca `google_event_id` ni ninguna otra columna: la fila conserva
+  Solo cambia `estado` y `modificado_por`; no toca `google_event_id`: la fila conserva
   cualquier `google_event_id` que ya tuviera de un intento anterior (ver
   nota del sub-workflow "Sincronizar turno con Calendar", que decide
   `PATCH` vs `POST` según si ese campo ya viene cargado).
@@ -57,3 +67,4 @@
 - **Historial de cambios**:
   - 2026-08-23 (aprox.): nodo creado como parte del fix de duplicados.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

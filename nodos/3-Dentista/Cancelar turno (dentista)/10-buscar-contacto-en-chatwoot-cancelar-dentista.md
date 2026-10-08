@@ -38,7 +38,8 @@
   - Nodo(s) anterior(es): `Update rows in a table`.
   - Nodo(s) siguiente(s): `Buscar conversación vigente (cancelar dentista)`.
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**:
+  - `onError: continueRegularOutput`: si falla la búsqueda en Chatwoot, continúa por la salida regular para que el aviso no detenga el workflow después de cambiar el turno. Sin reintentos configurados.
 
 - **Notas / gotchas**: `account_id` fijo en `1` en la URL (decisión 4 de
   `notificacion-acciones-dentista.md`). Mismo patrón que el nodo homónimo de
@@ -47,3 +48,4 @@
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: publicado `onError: continueRegularOutput` para la búsqueda del aviso al paciente.

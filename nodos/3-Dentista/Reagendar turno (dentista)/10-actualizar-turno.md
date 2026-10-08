@@ -20,11 +20,37 @@
 - **Entradas**: `{ nueva_hora_inicio, nueva_hora_fin }`. Viene de: `Calcular nueva_hora_fin`.
 
 - **Parámetros técnicos**:
-  - `schema`: `public`, `table`: `turnos`, `operation`: `update`.
-  - Columnas mapeadas: `id = {{ $('Reagendar turno').item.json.turno_id }}`,
-    `hora_inicio = {{ $json.nueva_hora_inicio }}`, `fecha = {{
-    $('Reagendar turno').item.json.nueva_fecha }}`, `hora_fin = {{
-    $json.nueva_hora_fin }}` (matching column: `id`).
+  - `schema`: `public`; `table`: `turnos`; `operation`: `update`.
+  - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
+  - `columns.value` completo:
+
+```json
+{
+  "id": "={{ $('Reagendar turno').item.json.turno_id }}",
+  "hora_inicio": "={{ $json.nueva_hora_inicio }}",
+  "fecha": "={{ $('Reagendar turno').item.json.nueva_fecha }}",
+  "hora_fin": "={{ $json.nueva_hora_fin }}",
+  "modificado_por": "dentista"
+}
+```
+
+  - Entrada de `modificado_por` en `columns.schema`:
+
+```json
+{
+  "id": "modificado_por",
+  "displayName": "modificado_por",
+  "required": false,
+  "defaultMatch": false,
+  "display": true,
+  "type": "string",
+  "canBeUsedToMatch": true,
+  "removed": false
+}
+```
+
+  - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
   - `{{ $('Reagendar turno').item.json.turno_id }}` / `.nueva_fecha` →
@@ -32,7 +58,7 @@
   - `{{ $json.nueva_hora_inicio }}` / `.nueva_hora_fin` → del ítem actual
     (salida de `Calcular nueva_hora_fin`).
 
-- **Comportamiento**: Actualiza las 3 columnas de fecha/hora del turno, sin tocar el resto.
+- **Comportamiento**: Actualiza las 3 columnas de fecha/hora del turno y `modificado_por`.
 
 - **Salidas**: `{ success: true }`. Va a: `Call 'Sincronizar turno con Calendar'`.
 
@@ -43,9 +69,7 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
-    paso 4 — sigue sin aplicarse en este workflow; tema 5 de
-    `today's plan/hallazgos-documentacion.md`).
+  - `modificado_por = 'dentista'`: atribuye el reagendado a quien lo pidió (dentista).
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
@@ -55,3 +79,4 @@
     evento", que ya no existe — reemplazado por `Call 'Sincronizar turno con
     Calendar'`); agregado el gotcha de `modificado_por`.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

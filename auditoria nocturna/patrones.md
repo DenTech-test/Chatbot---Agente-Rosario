@@ -98,7 +98,14 @@ un bug, sumarla a "Decisiones intencionales".
     '36' is a number but was expecting a string" y corta el flujo. Arreglo
     estándar: `looseTypeValidation: true` ("Convert types where required").
     Visto en `If: ¿turno existe?` de `Reagendar turno (dentista)` (tema 33,
-    arreglado el 03/10).
+    arreglado el 03/10). 2ª vez (08/10, tanda 2, Ronda 1): `¿existe turno
+    error previo?` de los dos Agendar preguntaba "`$json.id` no vacío" con el
+    operador de tipo **booleano**; con un turno `error` previo llegaba
+    `"154"` y tiraba "is a string but was expecting a boolean" (sin turno
+    previo llega `{}` y pasaba, por eso nunca se vio). Se arregló con operador
+    `string` `notEmpty` sobre `{{ $json.id ? String($json.id) : '' }}`. Al
+    revisar, mirar también que el **tipo del operador** coincida con el dato,
+    no solo la validación estricta.
 29. **Función `SECURITY DEFINER` en `public` con `EXECUTE` para `PUBLIC`,
     `anon` o `authenticated`**: se puede llamar por la API de Supabase sin
     login. Arreglo estándar: `revoke … from anon, authenticated, public` y

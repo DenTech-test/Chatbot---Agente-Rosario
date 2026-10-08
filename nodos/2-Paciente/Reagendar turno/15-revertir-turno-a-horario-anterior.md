@@ -25,9 +25,20 @@
     `Traer turno` (los valores originales, leídos antes de actualizar).
 
 - **Parámetros técnicos**:
-  - Operation: Execute Query
-  - Query: `UPDATE turnos SET fecha = $1, hora_inicio = $2, hora_fin = $3 WHERE id = $4`
-  - Query Replacement: `={{ [$('Traer turno').item.json.fecha, $('Traer turno').item.json.hora_inicio, $('Traer turno').item.json.hora_fin, $('Traer turno').item.json.id] }}`
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos
+SET fecha = $1, hora_inicio = $2, hora_fin = $3, modificado_por = 'sistema'
+WHERE id = $4
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ [$('Traer turno').item.json.fecha, $('Traer turno').item.json.hora_inicio, $('Traer turno').item.json.hora_fin, $('Traer turno').item.json.id] }}
+```
 
 - **Expresiones clave**:
   - `$('Traer turno').item.json.fecha` / `.hora_inicio` / `.hora_fin` /
@@ -47,10 +58,10 @@
   - Nodo(s) siguiente(s): `Responder error de sincronización`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n). **No completa `modificado_por`**
-  (pendiente de `today's plan/historial-de-turnos.md`, paso 4).
+  N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - `modificado_por = 'sistema'`: deshacer un cambio tras fallar Calendar es una compensación automática; permite distinguirla de una reprogramación pedida por el paciente o el dentista.
   Depende de que `Traer turno` (nodo 02) haya traído `id`, `fecha`,
   `hora_inicio` y `hora_fin` del turno **antes** de tocarlo — si esos
   campos no vinieran cargados ahí, esta reversión no tendría a qué volver.
@@ -61,3 +72,4 @@
     archivada del flujo).
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

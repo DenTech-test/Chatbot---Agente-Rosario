@@ -88,17 +88,17 @@ arman la lista de compra.
 | Barrido de turnos sin confirmar → `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | Execute Workflow |
 | Recepción anterior (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Cerebro del agente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Vencer renegociaciones (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 
-**Nota sobre `errorWorkflow`**: solo se confirmó `settings.errorWorkflow` en 3
+**Nota sobre `errorWorkflow`**: el 2026-10-08 se confirmó en n8n-nativo la nueva relación `Vencer renegociaciones → Notificación de error` (`settings.errorWorkflow = GauPCQRT2vpzfG9C`, tanda 2). La revisión inicial solo confirmó `settings.errorWorkflow` en 3
 workflows de los ~25 ya documentados (Recepción anterior y Cerebro del agente
 sí lo tienen seteado; Agendar turno confirmó que no). El resto no se releyó
 solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 (fila del 2026-09-25, `Notificación de error / Error Trigger`). No se agregó
-ninguna fila más de `errorWorkflow` a la tabla de arriba porque no está
-confirmado en el resto.
+ninguna otra fila de `errorWorkflow` porque no está confirmado en el resto.
 
-**Conteo**: 49 llamadas por nodo (25 Execute Workflow + 24 toolWorkflow) + 2
-relaciones `errorWorkflow` confirmadas = 51 filas. Las 15 filas de `7-Stock`
+**Conteo**: 50 llamadas por nodo (25 Execute Workflow + 25 toolWorkflow) + 3
+relaciones `errorWorkflow` confirmadas = 53 filas. Las 15 filas de `7-Stock`
 (L10) salen de las tablas de `index/7-Stock/_grupo.md`: 6 tools de "Stock"
 (toolWorkflow), 5 llamadas a "Sincronizar pantalla de stock", 1 de
 "Generar lista de compra", 2 de los crons a "Consultar turnos pendientes de
@@ -120,3 +120,4 @@ tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
 - 2026-09-28 (L10c): agregadas las 15 llamadas de `7-Stock` (tools de "Stock", sincronización de la planilla, lista de compra y llamadas de los crons), leídas de los index y `workflow.md` de L10a/L10b y de los 4 crons de L10c; la fila del grupo `7-Stock` deja de estar pendiente. `Asesor dentista → Call 'Stock'` ya estaba (L5).
 - 2026-09-28 (L11): puesta al día de 6 workflows (Asesor dentista, Consultar agenda propia, Consultar bloqueos propios, Consultar mis turnos, Reagendar turno, Reagendar turno (dentista)); las llamadas entre workflows no cambiaron.
 - 2026-10-01: puesta al día de los escalones 0-4 del plan de tokens (Asesor dentista, Stock, Cerebro del agente, Renegociación de turno, Recepción anterior, Limpieza - Resumir y purgar mensajes_historial). Única llamada nueva entre workflows: `Asesor dentista → Call 'Stock'2`.
+- 2026-10-08: tanda 2 — Vencer renegociaciones incorpora Notificación de error como `errorWorkflow`, confirmado contra el workflow real publicado.

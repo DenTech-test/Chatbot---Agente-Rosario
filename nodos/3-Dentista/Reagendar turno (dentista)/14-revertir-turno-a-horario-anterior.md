@@ -23,8 +23,20 @@
 - **Entradas**: ítem de `¿Sync exitosa?` (rama false).
 
 - **Parámetros técnicos**:
-  - Query: `UPDATE turnos SET fecha = $1, hora_inicio = $2, hora_fin = $3 WHERE id = $4`.
-  - Query Replacement: `={{ [$('Traer turno').item.json.fecha, $('Traer turno').item.json.hora_inicio, $('Traer turno').item.json.hora_fin, $('Traer turno').item.json.id] }}`.
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos
+SET fecha = $1, hora_inicio = $2, hora_fin = $3, modificado_por = 'sistema'
+WHERE id = $4
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ [$('Traer turno').item.json.fecha, $('Traer turno').item.json.hora_inicio, $('Traer turno').item.json.hora_fin, $('Traer turno').item.json.id] }}
+```
 
 - **Expresiones clave**:
   - `$('Traer turno').item.json.fecha` / `.hora_inicio` / `.hora_fin` / `.id`
@@ -43,11 +55,7 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
-    paso 4 — sigue sin aplicarse). Además, esta reversión genera un segundo
-    evento en `turnos_eventos` (vía el trigger `BEFORE`) que registra un
-    "reprogramado" de vuelta al horario original, sin distinguir que es una
-    reversión automática y no un pedido real.
+  - `modificado_por = 'sistema'`: deshacer un cambio tras fallar Calendar es una compensación automática; permite distinguirla de una reprogramación pedida por el paciente o el dentista.
   - Como "Reagendar turno (dentista)" no invoca "Renegociación de turno"
     (decisión 2 de `notificacion-acciones-dentista.md`), a diferencia de
     "Reagendar turno" (paciente) tampoco tiene un paso de "cerrar
@@ -57,3 +65,4 @@
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

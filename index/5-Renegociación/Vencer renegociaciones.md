@@ -43,6 +43,7 @@ que el dentista no atiende.
     `AND estado = 'pendiente'`), recién después se cancela el turno — si
     el paciente resolvió la renegociación justo antes de esta corrida, la
     guarda corta acá y no se cancela nada.
+  - **Inputs de Cancelar turno**: `turno_id = {{ Number($('Renegociaciones a vencer').item.json.turno_id) }}`, `cliente_id = {{ Number($('Renegociaciones a vencer').item.json.cliente_id) }}`, `origen = 'sistema'`. La cancelación queda atribuida al cron, en vez de usar el valor por defecto `paciente`.
   - **Lógica**: `Marcar renegociación vencida` con `RETURNING id`; si
     devuelve 0 filas (comportamiento nativo de n8n con 0 ítems, no un bug
     de "sub-workflow sin respuesta" — acá es la guarda funcionando) o si
@@ -84,6 +85,7 @@ que el dentista no atiende.
 - **Implementados**: los 10 nodos, activo en n8n (id `Lrwhqj6rgUkI7zDc`).
   Camino feliz (V1, vencimiento por 72 h) probado el 2026-09-08/09-10, con
   dos bugs encontrados y corregidos durante las pruebas (ver Historial).
+- **Manejo de errores del workflow**: `settings.errorWorkflow = GauPCQRT2vpzfG9C` (`Notificación de error`), para avisar las ejecuciones de producción fallidas. Un corte por 0 ítems no es un error y no dispara ese aviso.
 - **En desarrollo**: ninguno.
 - **Pendientes**:
   - Confirmar el caso `NULL` del "Bug 2" (nota 06) — no está registrado
@@ -92,8 +94,7 @@ que el dentista no atiende.
     sección 7, bloque 3 (V2 a V9) — parcialmente cubierto según ese mismo
     documento, sin confirmación de cierre completo.
   - Si `Marcar renegociación vencida` o `Call 'Cancelar turno'` devuelven 0
-    ítems, termina toda la corrida (no solo esa rama) y sin aviso de error
-    propio — `today's plan/hallazgos-auditoria-final.md`, tema 10 (se
+    ítems, termina toda la corrida (no solo esa rama) sin disparar el workflow de errores — `today's plan/hallazgos-auditoria-final.md`, tema 10 (se
     arregla después del tema 1 de `hallazgos-documentacion.md`).
 
 ## Historial de cambios
@@ -115,3 +116,4 @@ que el dentista no atiende.
 - 2026-09-25 (L9b): aclarado que con 0 ítems en `Marcar renegociación
   vencida` o `Call 'Cancelar turno'` termina toda la corrida, no solo la
   rama de esa renegociación.
+- 2026-10-08: llamada a Cancelar turno con `origen = 'sistema'`; `errorWorkflow` configurado como Notificación de error. Conexiones sin cambios.

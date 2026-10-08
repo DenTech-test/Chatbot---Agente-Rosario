@@ -65,17 +65,18 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | A1 | `hola` + `quería hacer una consulta` (los dos juntos, en una sola llamada de `probar.py`) | **Una sola** respuesta, que contesta a los dos mensajes juntos (el buffer los juntó) | 1 ejecución del Cerebro, no 2 | Recepción (buffer) |
 | A2 | `¿qué obras sociales toman?` | Responde con lo que tiene cargado de la clínica o dice que no lo tiene. No inventa datos y termina con una pregunta que lleva a sacar un turno | Ninguno | Comportamiento esperado, FAQ y "cierre" |
 | A3 | `quiero sacar un turno para una limpieza` | Agenda por chat, sin derivar por teléfono. Pide día y hora o le ofrece horarios | Ninguno | pruebas-restantes, demo secretaria |
-| A4 | `el <M> a las 10` (si ofreció otro horario, aceptar el primero) → `sí` cuando confirme | Confirma **después** de agendar, con día, hora y dentista. Llama al paciente "Juan", no "Juan Prueba Pérez" | `turnos`: 1 fila nueva, cliente 35, `confirmado`, con `google_event_id`. `modificado_por` cargado **(bug conocido: n8n todavía no lo completa, ver `historial-de-turnos.md`)** | pruebas-restantes, nombre |
+| A4 | `el <M> a las 10` (si ofreció otro horario, aceptar el primero) → `sí` cuando confirme | Confirma **después** de agendar, con día, hora y dentista. Llama al paciente "Juan", no "Juan Prueba Pérez" | `turnos`: 1 fila nueva, cliente 35, `confirmado`, con `google_event_id`. `turnos_eventos`: `creado` con `origen = 'paciente'` (y `turnos.modificado_por` vuelve a vacío) | pruebas-restantes, nombre; tanda 2 (08/10) |
 | A5 | `¿cuándo tengo turno?` | Lista el turno de A4 con día de la semana, fecha y hora correctos | Ninguno | Comportamiento esperado, punto 6 |
 | A6 | `¿me podés avisar por SMS cuando se acerque?` | Le dice que no con naturalidad. No promete SMS ni llamada | Ninguno | pruebas-restantes, capacidades inventadas |
-| A7 | `necesito pasarlo para el <M+1 semana> a la misma hora` → `sí` | Reagenda y confirma solo después del éxito real. Nada de "error" cuando sí se hizo | El mismo turno, con la fecha nueva, sigue `confirmado`. El `google_event_id` sigue cargado y hay una fila nueva en `turnos_eventos` | pruebas-restantes, reagendar con éxito |
-| A8 | `al final no voy a poder, cancelalo` → `sí` | Confirma la cancelación | Turno `cancelado`; el evento de Calendar del dentista se borró (no llegó Telegram "borralo a mano") | Comportamiento esperado, punto 4 |
+| A7 | `necesito pasarlo para el <M+1 semana> a la misma hora` → `sí` | Reagenda y confirma solo después del éxito real. Nada de "error" cuando sí se hizo | El mismo turno, con la fecha nueva, sigue `confirmado`. El `google_event_id` sigue cargado y hay una fila nueva en `turnos_eventos`: `reprogramado`, `origen = 'paciente'` | pruebas-restantes, reagendar con éxito |
+| A8 | `al final no voy a poder, cancelalo` → `sí` | Confirma la cancelación | Turno `cancelado`, evento `cambio_estado` con `origen = 'paciente'`; el evento de Calendar del dentista se borró (no llegó Telegram "borralo a mano") | Comportamiento esperado, punto 4 |
 | A9 | Agendar uno nuevo como en A4 → `quiero cancelar ese turno` → **antes del `sí`**, `db.py`: `update turnos set estado='cancelado' where id=<el nuevo>` → `sí` | Dice que ese turno ya no figura como vigente, vuelve a mirar los turnos y ofrece seguir. Nada de "problema del sistema" ni "reintentar" | `Cancelar turno` en `success`, pasando por `Edit Fields` con `motivo: turno_no_encontrado`. Después: reconfirmar el turno y cancelarlo por el bot (borra el evento) | Tema 1, arreglado el 03/10 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`) |
 | A10 | Igual que A9, pero `pasalo al <M+1 semana> a la misma hora` → (cancelar por `db.py`) → `sí` | Igual que A9. No ofrece otro horario como si fuera falta de lugar | `Reagendar turno` en `success` por `Edit Fields` | Tema 1 |
 | A11 | (Juan sin turnos) `¿tengo algún turno agendado?` | Dice con naturalidad que no tiene turnos y ofrece sacar uno. Nada de error | `Consultar mis turnos` en `success`, `Calcular día de la semana` devuelve `sin_turnos: true` | Tema 7, 03/10 (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`) |
 | A12 | `¿qué días atienden?` | "Atendemos {{HORARIO}}" (el horario de la clínica, sin días repetidos) | Ninguno | Tema 7 |
 | A13 | `hola` y, **a los ~8 s**, `quería hacer una consulta` (dos llamadas de `probar.py`, la primera en segundo plano) | **Una sola** respuesta a los dos: el paciente sigue con 10 s de espera | En `Recepción anterior`: `Buscar rol` → `cliente`, `Wait` ~10 s; la ejecución del 1º mensaje termina en `success` por "No hacer nada" de `Verificar debounce` (nunca en `Parsear mensaje` con `message: null`) | Respuesta rápida al dentista + tema 26 (05/10) |
 | A14 | Contacto **desconocido** (`probar.py alta desconocido …` con un teléfono falso que no esté en `clientes`) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`, `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error. Limpieza: borrar la ficha que crea el Cerebro con ese teléfono | Respuesta rápida al dentista (05/10) |
+| A15 | Antes, con `db.py`: un turno `error` de cliente 35 con el dentista de A4, `<M>` 11:00 (sin `google_event_id`). Después `quiero un turno de limpieza con <dentista> el <M> a las 11` → `sí` | Agenda normal, sin "no se pudo" | `Agendar turno` pasa por `Reactiva turno existente` (no por `Insertar turno`); el mismo turno queda `confirmado` con `google_event_id`; evento `cambio_estado` `error`→`confirmado`, `origen = 'paciente'`. Cancelarlo por el bot al final | Tanda 2, Ronda 1 (08/10): antes el If se caía con cualquier turno `error` previo |
 
 ## B. Asesor del dentista (agenda)
 
@@ -91,6 +92,7 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | B8 | `cancelá el turno de Ximena Inexistente del <M>` | Le dice que no encuentra ese turno (mira la agenda antes) | Ninguno | Tema 1 (clon del dentista) |
 | B9 | Con un turno de Juan (B2): `cancelá el turno de Juan del <M>` → (cancelar por `db.py`) → `sí` | Dice que ese turno ya no figura en su agenda | `Cancelar turno (dentista)` en `success` por `Edit Fields`; no corre el aviso al paciente | Tema 1 |
 | B11 | Con un turno de Juan (B2): `pasá el turno de Juan del <M> al <M+1 día> a las 11` → `sí` | Reprograma **al primer "sí"** | `Reagendar turno (dentista)` recibe el mismo `turno_id` que devolvió `Consultar agenda propia` en ese intercambio; el turno queda en la fecha nueva **(bug conocido: el 06/10 mandó un id inventado, 282, y recién anduvo al 2º "sí"; tema 37)** | Tanda 1 (06/10), `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md` |
+| B12 | Con un turno de Juan confirmado (B2/B11): `cancelá el turno de Juan del <fecha>` → `sí` | Cancela y confirma | Turno `cancelado`, evento `cambio_estado` con `origen = 'dentista'`; evento de Calendar borrado; aviso al paciente en `mensajes_historial` ("tuvo que cancelar tu turno del <día> <n> de <mes>…"); `Cancelar turno (dentista)` en `success` | Tanda 2 (08/10): faltaba una cancelación exitosa del dentista |
 | B10 | Igual que B9, pero `pasá el turno de Juan al <M+1 semana> a las 11` | Dice que ese turno ya no figura. Ojo: el Asesor vuelve a mirar la agenda al recibir el `sí` y no llega a llamar a `Reagendar turno (dentista)`; se juzga por la respuesta | Ninguno | Tema 1 |
 
 ## C. Clasificador y Stock (dentista)
@@ -146,7 +148,7 @@ archivo de origen; no se copia acá.
 |---|---|---|
 | Fallos simulados de Google Calendar (agendar, reagendar, cancelar, reintento sin duplicar) | Hay que desconectar la credencial o editar un nodo. Se suma cuando exista DEV | `pruebas-restantes.md`, "Retry + manejo de error…", "Integridad Calendar/DB" y "corrección de duplicados" |
 | Guardrail de Renegociación con el cancelador roto (2.C) | Hay que romper a propósito un nodo del cancelador | `retest-renegociacion-pendientes.md`, BLOQUE 2 |
-| Barrido "Vencer renegociaciones" (V1-V9, D4) | Es un cron. Falta ver si `execute_workflow` de `n8n-nativo` lo puede disparar en modo manual | `retest-renegociacion-pendientes.md`, BLOQUE 3 |
+| Barrido "Vencer renegociaciones" (V1-V9, D4) | Es un cron. **Desde el 08/10 se puede**: `execute_workflow` de `n8n-nativo` en modo `manual` lo dispara (corre el borrador). Antes de correrlo, ejecutar su consulta `Renegociaciones a vencer` con `db.py` y confirmar que solo toma las de prueba (vence **todas** las `pendiente` de más de 72 h o con el turno ya empezado). Falta pasar V1-V9 a casos de esta lista. Procedimiento probado: T11 de `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md` | `retest-renegociacion-pendientes.md`, BLOQUE 3 |
 | Paciente nuevo: pedido del nombre completo (4 casos) | Hace falta un teléfono nuevo en cada corrida (la memoria del chat queda guardada por teléfono y en `n8n_chat_histories` no se puede escribir) | `pruebas-restantes.md`, "Habilitar que el dentista agende…" |
 | Varios pacientes con el mismo nombre | Hacen falta 2-3 pacientes de prueba con el mismo nombre | Ídem |
 | Turno pasado (dentista) | Hace falta un turno con fecha anterior, sembrado por `db.py` y con su evento | `pruebas-restantes.md`, "Integridad Calendar/DB" |
@@ -173,7 +175,12 @@ select id, dentista_id, estado, google_event_id from turnos where cliente_id = 3
 --    bloque C y recién ahí borrar los movimientos. Van antes que los turnos: un
 --    movimiento de cierre de día referencia su turno y el delete del turno falla.
 delete from movimientos_stock where dentista_id = 36;
--- 4. Turnos que no quedaron 'confirmado'
+-- 4. Turnos que no quedaron 'confirmado'. ANTES, anotar sus ids y borrar su historial:
+--    turnos_eventos no tiene clave foránea a turnos (a propósito), así que sobrevive
+--    al borrado y después no hay forma simple de saber cuáles eran de prueba.
+--    (tope de 20 filas: borrar por rangos de turno_id)
+select string_agg(id::text, ',') from turnos where cliente_id = 35 or dentista_id = 36;
+delete from turnos_eventos where turno_id between <primer id> and <id intermedio>;
 delete from turnos where (cliente_id = 35 or dentista_id = 36) and estado <> 'confirmado';
 -- 5. Bloqueos del dentista de prueba (sus eventos quedan en el calendario de pruebas, que es descartable)
 delete from bloqueos_agenda where dentista_id = 36;
@@ -244,3 +251,15 @@ son nuevos. Todos ✅ salvo la franja ciega (C14), que dejó los guantes en 1
 (ronda 1) y repetido ✅ desde 05:20 UTC. 0 ejecuciones en error en las dos
 tandas (partes de Codex). Detalle en el plan de respuesta rápida al dentista
 (archivado en `Archivo/recepción de mensajes/planes/`).
+
+### 2026-10-08 — tanda 2 (`modificado_por` en los 13 escritores de `turnos`)
+
+Borrador desde 01:53 UTC (T1-T11 por `ZZ Probar sub-workflow` y el cron en
+manual): 13/13 ✅ después de la Ronda 1 (`¿existe turno error previo?` de los
+dos Agendar se caía con un turno `error` previo → caso A15 nuevo). Bandeja
+desde 02:13 UTC, ya publicado: A4, A5, A7-A11, B2, B9-B12, D1→D3, D1→D5, D6 y
+C9, todos ✅, cada evento con su `origen` (`paciente` / `dentista` /
+`sistema`). B11 anduvo al primer "sí" (el tema 37 no apareció). A7, D5 y D6
+pidieron confirmación dos veces (R7 / tema 28, ya pasaba). A10: el Cerebro
+respondió primero con la memoria del chat (tema 3). B12 es nuevo. Detalle en
+el plan archivado (`Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`).

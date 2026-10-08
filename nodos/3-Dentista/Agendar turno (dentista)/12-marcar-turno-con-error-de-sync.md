@@ -21,8 +21,18 @@
 - **Entradas**: ítem de `¿Sync exitosa?` (rama false). Viene de: `¿Sync exitosa?`.
 
 - **Parámetros técnicos**:
-  - Query: `UPDATE turnos SET estado = 'error' WHERE id = $1`.
-  - Query Replacement: `={{ [$('Preparar id para sync').item.json.id] }}`.
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos SET estado = 'error', modificado_por = 'sistema' WHERE id = $1
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ [$('Preparar id para sync').item.json.id] }}
+```
 
 - **Expresiones clave**:
   - `$('Preparar id para sync').item.json.id` → referencia al punto de
@@ -41,9 +51,9 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
-    paso 4 — sigue sin aplicarse en este workflow).
+  - `modificado_por = 'sistema'`: marcar el error tras fallar Calendar es una acción automática, aunque el agendado haya sido solicitado por una persona.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

@@ -23,12 +23,36 @@
   - `{ id }` o `{}` — viene de `Buscar turno error existente`.
 
 - **Parámetros técnicos**:
-  - Condición: `{{ $json.id }}` — operador `notEmpty` (string, single
-    value), case sensitive, type validation strict.
-  - Combinator: AND (una sola condición).
+  - `conditions` completo (una condición; combinador `and`):
+
+```json
+{
+  "options": {
+    "caseSensitive": true,
+    "leftValue": "",
+    "typeValidation": "strict",
+    "version": 3
+  },
+  "conditions": [
+    {
+      "id": "324cceef-8b87-4eb6-a206-757901f0febc",
+      "leftValue": "={{ $json.id ? String($json.id) : '' }}",
+      "rightValue": "",
+      "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+      }
+    }
+  ],
+  "combinator": "and"
+}
+```
+
+  - `options`: `{}`.
 
 - **Expresiones clave**:
-  - `{{ $json.id }}`
+  - `={{ $json.id ? String($json.id) : '' }}` → convierte el id a texto; si falta, produce una cadena vacía.
 
 - **Comportamiento**:
   Si `id` no está vacío (se encontró una fila `error` previa), reutiliza
@@ -51,6 +75,8 @@
   N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - La conversión a `String` y el operador `string/notEmpty` evitan el error de validación estricta cuando Postgres devuelve el id como texto (Ronda 1).
+
   El plan `today's plan/corrección de duplicados en db.md` nombra este
   nodo como `¿Existe turno error previo?` (con mayúscula inicial); el
   nombre real en n8n es `¿existe turno error previo?` (minúscula) — se
@@ -59,3 +85,4 @@
 - **Historial de cambios**:
   - 2026-08-23 (aprox.): nodo creado como parte del fix de duplicados.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: Ronda 1 publicada: id convertido a texto y operador `string/notEmpty`; conexiones sin cambios.

@@ -24,9 +24,18 @@
   - Viene de `¿Sync exitosa?` (rama false).
 
 - **Parámetros técnicos**:
-  - Operation: Execute Query
-  - Query: `UPDATE turnos SET estado = 'error' WHERE id = $1`
-  - Query Replacement: `={{ [$('Preparar id para sync').item.json.id] }}`
+  - `operation`: `executeQuery`.
+  - Query completa:
+
+```sql
+UPDATE turnos SET estado = 'error', modificado_por = 'sistema' WHERE id = $1
+```
+
+  - `options.queryReplacement`:
+
+```
+={{ [$('Preparar id para sync').item.json.id] }}
+```
 
 - **Expresiones clave**:
   - `$('Preparar id para sync').item.json.id` → id del turno, tomado del
@@ -51,13 +60,12 @@
   N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - `modificado_por = 'sistema'`: marcar el error tras fallar Calendar es una acción automática, aunque el agendado haya sido solicitado por una persona.
   Antes del fix de duplicados, la Query Replacement usaba
   `$('Insertar turno').item.json.id` directamente. Se cambió a
   `$('Preparar id para sync').item.json.id` (decisión 4 del plan) porque,
   si la ejecución venía por la rama de "fila reactivada", `Insertar turno`
-  nunca corría y esa referencia se rompía. **No completa `modificado_por`**
-  (pendiente de `today's plan/historial-de-turnos.md`, paso 4 — todavía
-  ningún workflow del proyecto lo completa).
+  nunca corría y esa referencia se rompía.
 
 - **Historial de cambios**:
   - Fecha exacta no registrada: nodo creado junto con la extracción de la
@@ -65,3 +73,4 @@
   - 2026-08-23 (aprox.): Query Replacement cambiada a `Preparar id para
     sync` como parte del fix de duplicados.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

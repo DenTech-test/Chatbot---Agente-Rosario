@@ -280,7 +280,14 @@ origen vacío. No se pierde el evento, solo el "quién".
    **Al hacer el corte a datos reales**: `DELETE FROM turnos_eventos;` junto con
    la purga de movimientos del plan de stock. Todos esos eventos son de prueba y
    contaminarían las estadísticas del panel.
-4. **Completar `modificado_por` en n8n** (Dueño, modo profesor), workflow por
+4. ✅ **(2026-10-08, tanda 2)** `modificado_por` completado en los 13 nodos
+   que escriben `turnos` (8 workflows, con la entrada `origen` de `Cancelar
+   turno` para el cron `Vencer renegociaciones`). Probado: cada camino deja
+   `paciente`, `dentista` o `sistema` en `turnos_eventos.origen` (de paso, el
+   paso 3 queda confirmado también para agendar/reprogramar/cancelar del
+   paciente). Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
+   Ojo, tema 38 de `hallazgos-documentacion.md`: el CHECK no frena valores mal
+   escritos. Texto original del paso: **Completar `modificado_por` en n8n** (Dueño, modo profesor), workflow por
    workflow. **Ninguno lo completa todavía**: el paso 34b se cerró el 09-22
    sin agregarlo a `Registrar cierre de día` (los 20 eventos de
    `atendido`/`ausente` tienen origen vacío), así que ese workflow entra en la

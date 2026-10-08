@@ -19,25 +19,22 @@
   - `Aviso de errores` (`telegramApi`, id `MPve2V985WcfShFv`)
 
 - **Entradas**:
-  - `id` (del turno, vía `Insertar turno`), `dentista_id`, `fecha`,
-    `hora_inicio` (vía `Agendar turno`, trigger) — viene de `Marcar turno
-    con error de sync`.
+  - Ítem de `Marcar turno con error de sync`; id tomado de `Preparar id para sync` y datos de fecha/hora/dentista del trigger `Agendar turno`.
 
 - **Parámetros técnicos**:
-  - `chatId`: `<TELEGRAM_CHAT_ID>` (expresión con un valor fijo)
-  - `text`: `= Falló la sincronización con Calendar. Turno {{
-    $('Insertar turno').item.json.id }}, dentista {{ $('Agendar
-    turno').item.json.dentista_id }}, {{ $('Agendar turno').item.json.fecha
-    }} {{ $('Agendar turno').item.json.hora_inicio }}`
-  - `additionalFields`: `{}` (sin opciones extra)
-  - `webhookId`: `e47fb513-5202-4428-a922-d51c0823b74c`
+  - `chatId`: `=<TELEGRAM_CHAT_ID>`.
+  - `text` completo (una sola línea):
+
+```
+= Falló la sincronización con Calendar. Turno {{ $('Preparar id para sync').item.json.id }}, dentista {{ $('Agendar turno').item.json.dentista_id }}, {{ $('Agendar turno').item.json.fecha }} {{ $('Agendar turno').item.json.hora_inicio }}
+```
+
+  - `additionalFields`: `{}`.
+  - `webhookId`: `e47fb513-5202-4428-a922-d51c0823b74c`.
 
 - **Expresiones clave**:
-  - `$('Insertar turno').item.json.id` → id del turno (⚠️ referencia al
-    nodo `Insertar turno`, que no corre si el turno vino de la rama de
-    reactivación — ver "Notas / gotchas").
-  - `$('Agendar turno').item.json.dentista_id` / `.fecha` / `.hora_inicio`
-    → datos del trigger original.
+  - `{{ $('Preparar id para sync').item.json.id }}` → id común a la inserción y la reactivación.
+  - `{{ $('Agendar turno').item.json.dentista_id }}`, `{{ $('Agendar turno').item.json.fecha }}`, `{{ $('Agendar turno').item.json.hora_inicio }}` → datos del trigger.
 
 - **Comportamiento**:
   Envía el mensaje de texto armado a un chat de Telegram fijo.
@@ -51,21 +48,13 @@
   - Nodo(s) siguiente(s): `None`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+  - `onError: continueRegularOutput`: una falla de Telegram continúa por la salida regular y no detiene el workflow; este nodo no tiene destino conectado. Sin reintentos configurados.
 
 - **Notas / gotchas**:
-  A diferencia de `Marcar turno con error de sync` (nodo 12, que sí se
-  corrigió para usar `Preparar id para sync`), este nodo sigue
-  referenciando `$('Insertar turno').item.json.id` directamente. Si el
-  turno que falló viene de la rama de reactivación (`Reactiva turno
-  existente`), `Insertar turno` no corrió en esa ejecución y esta
-  expresión queda vacía/rota — el mensaje de Telegram saldría con el id
-  del turno en blanco. **A confirmar con Dueño**: si esto es un descuido
-  del fix de duplicados (se corrigió la referencia en el nodo 12 pero no
-  acá) o si es aceptable porque es solo un aviso interno, no una respuesta
-  al paciente.
+  - El id se obtiene de `Preparar id para sync`, que corre en ambas rutas; el aviso ya no depende de que se haya ejecutado `Insertar turno`.
 
 - **Historial de cambios**:
   - Fecha exacta no registrada: nodo creado junto con la extracción de la
     sincronización a sub-workflow.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: publicado el id desde `Preparar id para sync` y `onError: continueRegularOutput`.

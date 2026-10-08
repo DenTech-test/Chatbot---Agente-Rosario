@@ -109,7 +109,9 @@
   duplica acá: al aplicar esa palanca, dejar el valor elegido en los dos
   modelos y actualizar `modelo-por-agente.md`.
 
-### 5. 🟡 Ningún flujo de turnos del paciente completa `modificado_por`
+### 5. ✅ (08/10) ~~🟡 Ningún flujo de turnos del paciente completa `modificado_por`~~
+
+> **Arreglado el 2026-10-08 (tanda 2)** en los 13 nodos que escriben `turnos` (8 workflows, paciente y dentista, más `Registrar cierre de día` y la entrada `origen` de `Cancelar turno` para el cron). Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`. Nuevo relacionado: tema 38.
 
 - Nodos que escriben `turnos` sin completar `modificado_por` (encontrados en el
   L3): `Insertar turno`, `Marcar turno con error de sync` (Agendar turno),
@@ -119,7 +121,9 @@
   `modificado_por`), antes del primer turno real. Los flujos "(dentista)" se
   suman cuando los documente el L6.
 
-### 6. 🟡 Reagendar puede tomar como "ya pasado" un turno de hoy
+### 6. ✅ (ya estaba) ~~🟡 Reagendar puede tomar como "ya pasado" un turno de hoy~~
+
+> **Verificado el 2026-10-07** al planificar la tanda 2: los dos `Traer turno` (paciente y dentista) ya comparan con `now() AT TIME ZONE 'America/Argentina/Buenos_Aires'`. Probablemente entró con el tema 20 (04/10). El hallazgo había quedado viejo.
 
 - La comparación con "ahora" no pasa a hora de la clínica: un turno de hoy puede
   darse por pasado hasta 3 h antes.
@@ -234,8 +238,9 @@ encuentren.
 
 ### 18. 🟢 Detalles menores
 
-- `Registrar cierre de día`: el `UPDATE turnos` no completa `modificado_por`
-  (mismo tema 5; sumarlo en `historial-de-turnos.md`).
+- ✅ (08/10, tanda 2) ~~`Registrar cierre de día`: el `UPDATE turnos` no completa `modificado_por`
+  (mismo tema 5; sumarlo en `historial-de-turnos.md`).~~ Ahora `dentista` si
+  `confirmado`, `sistema` si es el barrido.
 - `Consultar stock` y `Buscar insumo` (Ajustar stock): el `SELECT` no usa
   `::int` / `::float8` (regla de tipos del paso 32 de stock); el agente puede
   recibir números como texto. Funciona hoy, pero es la regla del proyecto.
@@ -633,6 +638,52 @@ Redis, ni el disco del servidor.
   mismo intercambio, nunca de memoria. Antes: ver de dónde salió el 282 (¿la
   memoria del chat tiene un turno 282 de pruebas viejas?). Sumar caso en
   `pruebas/casos.md`.
+
+## Agregado 2026-10-08: tanda 2 (turnos reales)
+
+Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
+
+### 38. 🟡 El CHECK de `turnos.modificado_por` no frena nada
+
+- Visto el 07/10 al planificar la tanda 2 (con `db.py`, lectura).
+  `turnos_modificado_por_chk` solo admite `paciente`, `dentista`, `sistema` y
+  `panel`, pero el trigger `turnos_registrar_evento` es `BEFORE` y vacía la
+  columna (`NEW.modificado_por := NULL`) **antes** de que Postgres revise el
+  CHECK. Por eso `turnos_eventos.origen` ya tiene valores como
+  `claude_pruebas`, `prueba` o `claude-demo`, de pruebas manuales.
+- Riesgo: una falta de ortografía en un workflow o en el panel futuro
+  (`Paciente`, `dentsta`) se guarda en silencio y rompe las estadísticas por
+  origen.
+- **Arreglo** (cambio de estructura, SQL que corre Dueño): validar dentro del
+  trigger o poner un CHECK en `turnos_eventos.origen`. Antes hay que decidir
+  qué pasa con un valor mal escrito: rechazar el cambio de turno (más seguro
+  para los datos, pero un typo rompe el agendado) o guardarlo con origen
+  vacío y un aviso (no rompe nada, pero se pierde el "quién"). Limpiar los
+  orígenes de prueba con el corte a datos reales (`historial-de-turnos.md`,
+  paso 3).
+
+### 39. 🟠 `Vencer renegociaciones`: si falla la cancelación, el turno queda vivo para siempre
+
+- Lo vio Codex al revisar el plan de la tanda 2 (07/10). El cron primero
+  marca la renegociación `vencida` y después llama a `Cancelar turno`. Si la
+  cancelación falla, el turno sigue `confirmado` y la próxima corrida ya no
+  lo toma (solo busca `pendiente`): nadie lo reintenta (patrones 6 y 20).
+  Además, si la guarda de carrera devuelve 0 filas, puede cortar los ítems
+  siguientes del lote.
+- Desde la tanda 2 el cron tiene `errorWorkflow`, así que una falla avisa por
+  Telegram, pero no se corrige sola.
+- **Arreglo (M, rediseño del cron):** marcar `vencida` recién después de
+  cancelar bien, o un estado intermedio que la corrida siguiente reintente;
+  `alwaysOutputData` y `onError` por ítem.
+
+### 40. 🟢 Aviso de `Vencer renegociaciones` al paciente con la fecha cruda
+
+- Visto el 08/10 en la prueba T11 de la tanda 2: "no llegamos a coordinar un
+  nuevo horario para tu turno del 2026-10-14 a las 10:00:00".
+- Mismo problema que el tema 29 (ya arreglado en otro aviso) y patrón 27.
+- **Arreglo (S):** formatear fecha y hora como en el aviso del tema 29
+  ("el miércoles 14 de octubre a las 10:00"). También lo tiene el Telegram de
+  `Send a text message` de los dos Agendar (aviso interno, menor).
 
 ## Próximos pasos
 

@@ -24,11 +24,42 @@
     `Agendar turno` (trigger).
 
 - **Parámetros técnicos**:
-  - Operation: Insert/Update (upsert), tabla `turnos`, matching column
-    `id`.
-  - Columnas asignadas: `cliente_id`, `tratamiento_id`, `dentista_id`,
-    `fecha`, `hora_inicio`, `hora_fin`, `estado = "confirmado"`,
-    `recordatorio_24h_enviado = false`, `recordatorio_2h_enviado = false`.
+  - `schema`: `public`; `table`: `turnos`; `operation`: `insert (valor por defecto; no aparece explícito)`.
+  - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
+  - `columns.value` completo:
+
+```json
+{
+  "recordatorio_24h_enviado": false,
+  "recordatorio_2h_enviado": false,
+  "cliente_id": "={{$('Agendar turno').item.json.cliente_id}}",
+  "tratamiento_id": "={{$('Agendar turno').item.json.tratamiento_id}}",
+  "dentista_id": "={{$('Agendar turno').item.json.dentista_id}}",
+  "fecha": "={{$('Agendar turno').item.json.fecha}}",
+  "hora_inicio": "={{$json.hora_inicio}}",
+  "hora_fin": "={{$json.hora_fin}}",
+  "estado": "confirmado",
+  "modificado_por": "paciente"
+}
+```
+
+  - Entrada de `modificado_por` en `columns.schema`:
+
+```json
+{
+  "id": "modificado_por",
+  "displayName": "modificado_por",
+  "required": false,
+  "defaultMatch": false,
+  "display": true,
+  "type": "string",
+  "canBeUsedToMatch": true,
+  "removed": false
+}
+```
+
+  - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
   - `{{$('Agendar turno').item.json.cliente_id}}`, `.tratamiento_id`,
@@ -52,17 +83,15 @@
   - Nodo(s) siguiente(s): `Preparar id para sync`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n). **No completa `modificado_por`**
-  (pendiente de `today's plan/historial-de-turnos.md`, paso 4 — el valor
-  esperado para este workflow sería `paciente`).
+  N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - `modificado_por = 'paciente'`: atribuye el agendado a quien lo pidió (paciente).
   Entre `Revalidar slot libre` (nodo 02) y este insert hay una ventana de
   tiempo (varias queries en el medio) en la que otra ejecución concurrente
   podría reservar el mismo horario — no hay constraint único en base de
   datos que lo bloquee a nivel DB, la protección es solo a nivel
   aplicación.
-  No completa la columna `modificado_por` — ver "Manejo de errores" arriba.
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial.
@@ -70,3 +99,4 @@
     movida a `nodos/2-Paciente/Agendar turno/`; actualizada la conexión de
     salida (antes iba a `Buscar calendario del dentista`, hoy va a
     `Preparar id para sync`); agregada nota de `modificado_por` pendiente.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

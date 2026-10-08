@@ -18,21 +18,38 @@
   N/A
 
 - **Entradas**:
-  - `turno_id` (number)
-  - `cliente_id` (number)
+  - `turno_id` (number).
+  - `cliente_id` (number).
+  - `origen` (string): si falta o está vacío, `Update rows in a table` usa `paciente`. Solo `Vencer renegociaciones` lo envía como `sistema`.
 
 - **Parámetros técnicos**:
-  - `workflowInputs.values`: `turno_id` (number), `cliente_id` (number).
+  - `workflowInputs.values` completo:
+
+```json
+[
+  {
+    "name": "turno_id",
+    "type": "number"
+  },
+  {
+    "name": "cliente_id",
+    "type": "number"
+  },
+  {
+    "name": "origen",
+    "type": "string"
+  }
+]
+```
 
 - **Expresiones clave**:
   N/A
 
 - **Comportamiento**:
-  No aplica lógica propia — expone los 2 campos de entrada al resto del
-  workflow.
+  Expone los 3 campos al resto del workflow. El valor por defecto de `origen` se aplica en la escritura Postgres, no en el trigger; conserva la atribución al paciente para el Cerebro y Cancelar turno (renegociación).
 
 - **Salidas**:
-  - `{ turno_id: number, cliente_id: number }`
+  - `{ turno_id: number, cliente_id: number, origen: string }`
   - Va a `Traer turno`.
 
 - **Conexiones**:
@@ -53,3 +70,4 @@
     movida a `nodos/2-Paciente/Cancelar turno/`, renombrada de
     `01-trigger.md` a `01-when-executed-by-another-workflow.md`. Sin
     cambios de comportamiento.
+  - 2026-10-08: publicada la entrada `origen` (string); vacía = `paciente` en la escritura, cron = `sistema`.

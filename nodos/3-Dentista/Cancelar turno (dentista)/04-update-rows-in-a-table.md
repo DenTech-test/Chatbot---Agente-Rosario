@@ -24,15 +24,41 @@
   - Viene de: `If` (rama true).
 
 - **Parámetros técnicos**:
-  - `schema`: `public`, `table`: `turnos`, `operation`: `update`.
-  - Columnas mapeadas: `id = {{ $('When Executed by Another Workflow').item.json.turno_id }}`, `estado = "cancelado"` (matching column: `id`).
+  - `schema`: `public`; `table`: `turnos`; `operation`: `update`.
+  - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
+  - `columns.value` completo:
+
+```json
+{
+  "id": "={{ $('When Executed by Another Workflow').item.json.turno_id }}",
+  "estado": "cancelado",
+  "modificado_por": "dentista"
+}
+```
+
+  - Entrada de `modificado_por` en `columns.schema`:
+
+```json
+{
+  "id": "modificado_por",
+  "displayName": "modificado_por",
+  "required": false,
+  "defaultMatch": false,
+  "display": true,
+  "type": "string",
+  "canBeUsedToMatch": true,
+  "removed": false
+}
+```
+
+  - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
   - `{{ $('When Executed by Another Workflow').item.json.turno_id }}` →
     referencia directa al trigger.
 
-- **Comportamiento**: Actualiza solo `estado` de la fila con ese `id`, sin
-  tocar el resto de columnas.
+- **Comportamiento**: Actualiza `estado` y `modificado_por` de la fila con ese `id`.
 
 - **Salidas**: `{ success: true }`. Va a **dos ramas en paralelo**: `Call
   'Sincronizar turno con Calendar'` (borra el evento de Calendar) y `Buscar
@@ -47,9 +73,7 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
-    paso 4 — sigue sin aplicarse en este workflow; tema 5 de
-    `today's plan/hallazgos-documentacion.md`).
+  - `modificado_por = 'dentista'`: atribuye el cancelado a quien lo pidió (dentista).
   - A diferencia del nodo homónimo del "Cancelar turno" original (que
     conectaba directo a un único `Borrar turno en Google Calendar`, HTTP
     DELETE), este ahora dispara **dos ramas en paralelo**: la sincronización
@@ -68,3 +92,4 @@
     2026-09-16T22:57:50.479Z); renumerada de 18 a 04; reescrita la sección
     "Salidas"/"Conexiones" (la nota vieja decía que iba a "Borrar turno en
     Google Calendar", que ya no existe).
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.

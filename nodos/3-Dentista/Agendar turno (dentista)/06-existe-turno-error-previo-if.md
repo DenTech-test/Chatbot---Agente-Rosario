@@ -19,12 +19,36 @@
 - **Entradas**: `{ id }` o `{}`. Viene de: `Buscar turno error existente`.
 
 - **Parámetros técnicos**:
-  - Una condición, combinador `and`:
-    - Campo: `{{ $json.id }}`
-    - Operador: `notEmpty` (single value)
+  - `conditions` completo (una condición; combinador `and`):
+
+```json
+{
+  "options": {
+    "caseSensitive": true,
+    "leftValue": "",
+    "typeValidation": "strict",
+    "version": 3
+  },
+  "conditions": [
+    {
+      "id": "324cceef-8b87-4eb6-a206-757901f0febc",
+      "leftValue": "={{ $json.id ? String($json.id) : '' }}",
+      "rightValue": "",
+      "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+      }
+    }
+  ],
+  "combinator": "and"
+}
+```
+
+  - `options`: `{}`.
 
 - **Expresiones clave**:
-  - `{{ $json.id }}` → vacío si no hay fila `error` reutilizable.
+  - `={{ $json.id ? String($json.id) : '' }}` → convierte el id a texto; si falta, produce una cadena vacía.
 
 - **Comportamiento**:
   - `true` (hay fila `error`) → `Reactiva turno existente`.
@@ -38,14 +62,17 @@
 
     | Rama / output | Condición | Nodo destino |
     |---|---|---|
-    | true | `id` no vacío | `Reactiva turno existente` |
-    | false | `id` vacío | `Duración del tratamiento` |
+    | Output 0 (true) | `id` no vacío | `Reactiva turno existente` |
+    | Output 1 (false) | `id` vacío | `Duración del tratamiento` |
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: Idéntico en lógica al nodo homónimo de "Agendar turno"
+- **Notas / gotchas**:
+  - La conversión a `String` y el operador `string/notEmpty` evitan el error de validación estricta cuando Postgres devuelve el id como texto (Ronda 1).
+ Idéntico en lógica al nodo homónimo de "Agendar turno"
   (paciente), incluido el nombre en minúscula.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: Ronda 1 publicada: id convertido a texto y operador `string/notEmpty`; conexiones sin cambios.

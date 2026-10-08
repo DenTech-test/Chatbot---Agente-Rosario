@@ -10,7 +10,7 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **▶️▶️▶️▶️▶️▶️▶️ (06/10) SEGUIR POR ACÁ: resolver los hallazgos abiertos, por tandas.**
+> **▶️▶️▶️▶️▶️▶️▶️ (06/10, actualizado 08/10) SEGUIR POR ACÁ: resolver los hallazgos abiertos, por tandas. Tandas 1 y 2 ✅; sigue la 3.**
 > Dueño pidió (06/10) atacar los pendientes de `hallazgos-documentacion.md`
 > antes que el caso 8 de los audios (que queda para más tarde, ver el bloque
 > de abajo). Orden acordado, una tanda tras otra:
@@ -25,19 +25,37 @@
 >    Base limpia (anestesia 79, guantes 324). Mensaje real de Dueño ✅ (23:44 UTC, como
 >    paciente: agendó y canceló el turno 152, evento creado y borrado).
 >    ✅ Commit hecho con OK de Dueño (06/10), sin push.
-> 2. **▶️ SIGUE (próxima sesión): Tanda 2 — turnos reales:** tema 6
->    (Reagendar puede tomar como "ya pasado" un turno de hoy; el arreglo ya
->    está en `Archivo/Reagendar turno/planes/2026-09-28.md`, sección del nodo
->    `Traer turno`) y tema 5 + parte del 18 (`modificado_por` en todos los
->    flujos que escriben `turnos`; `today's plan/historial-de-turnos.md`,
->    paso 4). Arrancar con la skill `ciclo`, etapa 1 (no hay plan todavía):
->    leer los workflows reales, escribir `today's plan/tanda-2-turnos-reales.md`
->    con el formato de la tanda 1 y pedir el OK. Publicar con **un OK por
->    tanda** (decisión de Dueño 06/10). Datos de prueba: cliente 35 y
->    dentista 36; el número de Dueño hoy está en la **ficha paciente 13**
->    (antes de una prueba real, confirmarlo con Dueño).
-> 3. Tanda 3 — prompts: Cerebro (35 + 25) y Asesor (34 + 37; 28 primero
->    mirar el envío partido).
+> 2. ✅ **Tanda 2 CERRADA (08/10, ~03:30 UTC)** — `modificado_por` en los 13
+>    nodos que escriben `turnos` (8 workflows publicados con OK de Dueño);
+>    tema 6 ya estaba arreglado; Ronda 1: el If `¿existe turno error previo?`
+>    de los dos Agendar se caía con un turno `error` previo (preexistente,
+>    arreglado). Borrador 13/13 + bandeja 16/16, monitoreo de Codex sin
+>    errores, documentado, plan archivado en
+>    `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
+>    Temas nuevos **38** (CHECK de `modificado_por` no frena nada; decisión
+>    de Dueño + SQL), **39** (cron `Vencer renegociaciones` sin reintento) y
+>    **40** (aviso del cron con fecha cruda) en `hallazgos-documentacion.md`.
+>    Base limpia, stock igual al de partida. ✅ Commit hecho con OK de Dueño
+>    (08/10), sin push.
+>    **▶️ PRIMERO en la próxima sesión (pendiente de Dueño, lo pospuso el
+>    08/10): mensaje real por WhatsApp** como paciente: sacar un turno y
+>    cancelarlo. Claude verifica con `db.py` (lectura):
+>    `SELECT turno_id, tipo, estado_nuevo, origen FROM turnos_eventos WHERE created_at > now() - interval '30 minutes' ORDER BY created_at`
+>    → `creado` y `cambio_estado`→`cancelado`, los dos con `origen = 'paciente'`,
+>    y `turnos.modificado_por` vacío. Si da bien, anotarlo en el plan archivado
+>    (encabezado de estado) y en `pruebas/casos.md` (corrida del 08/10). Si da
+>    mal, entra por la etapa 6 del ciclo como bug.
+>    De paso: el cron `Vencer renegociaciones` ya se puede probar con
+>    `execute_workflow` manual (`pruebas/casos.md`, "Fuera de la corrida
+>    automática"). Permisos: `mcp__n8n-nativo` permitido entero en
+>    `.claude/settings.local.json`; solo `restore_workflow_version` pregunta.
+> 3. **▶️ SIGUE: Tanda 3 — prompts:** Cerebro (35 + 25) y Asesor (34 + 37;
+>    28 primero mirar el envío partido). Visto en la tanda 2: la doble
+>    confirmación (28) también pasa en el Cerebro (A7) y el grounding (tema 3)
+>    apareció en A10. Arrancar con la skill `ciclo`, etapa 1, plan nuevo en
+>    `today's plan/tanda-3-prompts.md` con el formato de la tanda 2. Datos de
+>    prueba: cliente 35 y dentista 36; el número de Dueño está en la **ficha
+>    paciente 13**.
 > 4. Tanda 4 — crons de Stock: 21 + 19 + resto del 18, 14, y la otra mitad
 >    del 17 (escritura en dos pasos).
 > Después, con el pase a otras clínicas: 15 y 32; el 4 va con el plan de

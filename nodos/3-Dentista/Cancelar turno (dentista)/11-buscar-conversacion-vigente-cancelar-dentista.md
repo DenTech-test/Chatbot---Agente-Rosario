@@ -35,10 +35,12 @@
   - Nodo(s) anterior(es): `Buscar contacto en Chatwoot (cancelar dentista)`.
   - Nodo(s) siguiente(s): `Preparar mensaje de cancelación`.
 
-- **Manejo de errores (configuración)**: N/A por defecto (sin `onError: continue`).
+- **Manejo de errores (configuración)**:
+  - `onError: continueRegularOutput`: si falla la búsqueda en Chatwoot, continúa por la salida regular para que el aviso no detenga el workflow después de cambiar el turno. Sin reintentos configurados.
 
 - **Notas / gotchas**: N/A.
 
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: publicado `onError: continueRegularOutput` para la búsqueda del aviso al paciente.

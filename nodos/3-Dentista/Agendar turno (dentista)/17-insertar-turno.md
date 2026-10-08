@@ -21,15 +21,42 @@
   `cliente_id`/`dentista_id`/`tratamiento_id`/`fecha` del trigger.
 
 - **Parámetros técnicos**:
-  - `schema`: `public`, `table`: `turnos`, `operation`: insert (por
-    `matchingColumns: ["id"]` sin dato de `id` mapeado, n8n inserta).
-  - Columnas mapeadas: `cliente_id = {{$('Agendar turno').item.json.cliente_id}}`,
-    `tratamiento_id = {{$('Agendar turno').item.json.tratamiento_id}}`,
-    `dentista_id = {{$('Agendar turno').item.json.dentista_id}}`,
-    `fecha = {{$('Agendar turno').item.json.fecha}}`,
-    `hora_inicio = {{$json.hora_inicio}}`, `hora_fin = {{$json.hora_fin}}`,
-    `estado = "confirmado"`, `recordatorio_24h_enviado = false`,
-    `recordatorio_2h_enviado = false`.
+  - `schema`: `public`; `table`: `turnos`; `operation`: `insert (valor por defecto; no aparece explícito)`.
+  - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
+  - `columns.value` completo:
+
+```json
+{
+  "recordatorio_24h_enviado": false,
+  "recordatorio_2h_enviado": false,
+  "cliente_id": "={{$('Agendar turno').item.json.cliente_id}}",
+  "tratamiento_id": "={{$('Agendar turno').item.json.tratamiento_id}}",
+  "dentista_id": "={{$('Agendar turno').item.json.dentista_id}}",
+  "fecha": "={{$('Agendar turno').item.json.fecha}}",
+  "hora_inicio": "={{$json.hora_inicio}}",
+  "hora_fin": "={{$json.hora_fin}}",
+  "estado": "confirmado",
+  "modificado_por": "dentista"
+}
+```
+
+  - Entrada de `modificado_por` en `columns.schema`:
+
+```json
+{
+  "id": "modificado_por",
+  "displayName": "modificado_por",
+  "required": false,
+  "defaultMatch": false,
+  "display": true,
+  "type": "string",
+  "canBeUsedToMatch": true,
+  "removed": false
+}
+```
+
+  - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
   - `$('Agendar turno').item.json.<campo>` → datos del trigger.
@@ -46,9 +73,9 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - No completa `modificado_por` (`today's plan/historial-de-turnos.md`,
-    paso 4 — sigue sin aplicarse en este workflow).
+  - `modificado_por = 'dentista'`: atribuye el agendado a quien lo pidió (dentista).
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
