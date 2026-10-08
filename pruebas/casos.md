@@ -263,3 +263,8 @@ C9, todos ✅, cada evento con su `origen` (`paciente` / `dentista` /
 pidieron confirmación dos veces (R7 / tema 28, ya pasaba). A10: el Cerebro
 respondió primero con la memoria del chat (tema 3). B12 es nuevo. Detalle en
 el plan archivado (`Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`).
+
+Mensaje real de Dueño por WhatsApp (22:06-22:10 UTC, ficha paciente 13):
+agendó y canceló el turno 169 (blanqueamiento). `turnos_eventos`: `creado` y
+`cambio_estado`→`cancelado`, los dos con `origen = 'paciente'`;
+`modificado_por` vacío. Las 26 ejecuciones de la ventana en `success`. ✅

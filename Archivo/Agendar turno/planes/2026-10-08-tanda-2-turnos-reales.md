@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** ✅ Cerrado (2026-10-08; falta solo el mensaje real de Dueño por WhatsApp, pospuesto por Dueño: está como primer paso en el handoff)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** ✅ Cerrado (2026-10-08; mensaje real de Dueño por WhatsApp ✅ 22:06-22:10 UTC: turno 169 agendado y cancelado, eventos `creado` y `cambio_estado`→`cancelado` con `origen = 'paciente'`, `modificado_por` vacío, ejecuciones en `success`)
 > - [x] 7 Cerrar y aprender (documentación de Codex, 153.952 tokens, 26 archivos, revisada por Claude con `git diff` + `check_datos.py` OK; temas 5, 6 y 18 (1ª viñeta) ✅ en hallazgos; plan archivado en `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`)
 > - [x] 5 Monitorear (Codex, 2º intento — el 1º lo cortó la PC sin batería —, 105.178 tokens: todo ✅ salvo 12017, el error esperado de T2 antes de la Ronda 1; errores sueltos: ninguno, tampoco en uso real después de 03:05Z)
 > - [x] 6 Corregir (Ronda 1: If de `¿existe turno error previo?`, preexistente)

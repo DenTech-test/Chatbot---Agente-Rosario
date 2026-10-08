@@ -463,6 +463,13 @@ nombran como R1 a R7. Nada aplicado.
   introducción al final).
 - Mirar el envío partido del Asesor (¿manda en paralelo, sin esperar entre un
   mensaje y otro?) antes de suponer que es el prompt.
+- **08/10, diagnóstico (tanda 3):** son dos causas. (1) Orden: en el Cerebro,
+  `Esperar 2 segundos` sale en paralelo a `Loop Over Items` y a `HTTP
+  Request`, y n8n corre primero el loop: los envíos salen al final y al revés
+  (ejec. 10279). Afecta también al paciente. (2) Doble confirmación: del
+  prompt, en el pipeline 3 del Asesor (bloqueo) y en el pipeline 4 del
+  Cerebro (A7, reagendo). Pasa también en Renegociación (D5, D6): queda fuera
+  de la tanda 3, se arregla con la próxima tanda que toque ese prompt.
 
 ### 29. (R5) 🟢 Aviso al paciente con la fecha cruda — ✅ 2026-10-03
 
@@ -605,6 +612,11 @@ Redis, ni el disco del servidor.
   herramienta de derivación que lo registre. Sumar caso en `pruebas/casos.md`.
   Antes de diseñar: buscar la ejecución del Cerebro de ese mensaje y ver qué
   herramienta llamó (si llamó alguna).
+- **08/10, diagnóstico (tanda 3):** sí llamó a una herramienta, `Derivar a
+  dentista` (ejec. 11251 → 11252). Lo que estuvo mal fue la respuesta: el
+  pipeline 5 dice "ya queda anotada la consulta", y el modelo lo convirtió en
+  "ya quedó anotada la corrección". De paso salió el tema 41 (la derivación
+  solo pone una etiqueta).
 
 ### 36. ✅ (06/10) ~~🟢 Agendar/Reagendar con un `tratamiento_id` inexistente: sin respuesta~~
 
@@ -638,6 +650,15 @@ Redis, ni el disco del servidor.
   mismo intercambio, nunca de memoria. Antes: ver de dónde salió el 282 (¿la
   memoria del chat tiene un turno 282 de pruebas viejas?). Sumar caso en
   `pruebas/casos.md`.
+- **08/10, diagnóstico (tanda 3):** el 282 no está en la memoria. En el
+  mensaje anterior al "sí" (ejec. 11840) el Asesor llamó a `Consultar agenda
+  propia` (11841, devolvió el 150) y después a `Consultar disponibilidad`.
+  Pero la memoria que cargó al "sí" (11846, `Postgres Chat Memory`) **solo
+  tiene la llamada a disponibilidad** de ese mensaje: la de la agenda se
+  perdió. Sin el id a la vista, el modelo inventó uno; recién después del
+  `turno_no_encontrado` volvió a consultar la agenda. En el pipeline 5 la
+  agenda siempre va antes que disponibilidad, así que su resultado se pierde
+  siempre: que B11 haya andado el 08/10 fue porque volvió a consultar.
 
 ## Agregado 2026-10-08: tanda 2 (turnos reales)
 
@@ -684,6 +705,28 @@ Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
 - **Arreglo (S):** formatear fecha y hora como en el aviso del tema 29
   ("el miércoles 14 de octubre a las 10:00"). También lo tiene el Telegram de
   `Send a text message` de los dos Agendar (aviso interno, menor).
+
+## Agregado 2026-10-08: planificación de la tanda 3 (prompts)
+
+Plan: `today's plan/tanda-3-prompts.md`. Al buscar las ejecuciones de los
+temas 25, 28, 34, 35 y 37 cambió el diagnóstico de dos: el 35 sí derivó (lo
+que estuvo mal fue la respuesta) y el 37 no había consultado la agenda. El 28
+tiene dos causas: el orden de los mensajes es del flujo (y también afecta al
+paciente), y la doble confirmación es del prompt, en los dos agentes. Detalle
+en la tabla "Contexto" del plan.
+
+### 41. 🟡 `Derivar a dentista` solo pone una etiqueta: el motivo se pierde y no se avisa a nadie
+
+- Visto el 08/10 al diagnosticar el tema 35 (ejec. 11252). El sub-workflow
+  (`z976901fyjbuhaBy`) tiene 4 nodos: trae las etiquetas de la conversación,
+  le agrega `necesita-dentista` y las guarda. El `motivo` que le pasa el
+  Cerebro no se usa, y no hay aviso por Telegram ni por WhatsApp.
+- El Cerebro le dice al paciente que "un dentista lo revisa apenas pueda".
+  Eso solo pasa si alguien mira las etiquetas de Chatwoot.
+- **Antes de arreglar:** decisión de Dueño (a quién se avisa y por dónde: el
+  dentista del paciente por WhatsApp, Telegram de la clínica, el panel
+  futuro). Después, cambio de flujo (M): guardar el motivo (nota privada en
+  la conversación o tabla) y avisar.
 
 ## Próximos pasos
 
