@@ -125,7 +125,7 @@ Si hay duda, se elige el tamaño más grande.
 | **2. Construir** | Codex en M y L; Claude en S | MCP propio de n8n (`n8n-nativo`, sobre el borrador; Codex no publica); skills `n8n-node-configuration`, `n8n-expression-syntax`, `n8n-code-javascript`, `n8n-mcp-tools-expert`; prompts con `scripts/armar-prompt.py`. **Antes**, Claude guarda el respaldo en `respaldos-n8n/` y re-lista `updatedAt` | Workflow cambiado + lista de "decisiones fuera del encargo" |
 | **3. Validar** (sin ejecutar) | `n8n_validate_workflow` + skill `n8n-validation-expert`. Después, un revisor que no construyó (si construyó Codex, subagente Sonnet 5.5; si construyó Claude, Codex; siempre solo lectura) compara contra el encargo nodo por nodo y conexión por conexión, y contra `auditoria nocturna/patrones.md`. Claude Opus clasifica cada diferencia | `patrones.md` | "Coincide" o lista de diferencias · máximo 2 vueltas al constructor; a la tercera, Claude lo revisa en persona |
 | **4. Probar** (ejecutando) | Claude | `n8n_test_workflow` (piezas), `scripts/probar.py` (conversación), `scripts/db.py` y Supabase en lectura (qué quedó guardado), `pruebas/casos.md` (casos del plan + regresión del agente tocado). Dueño: solo audios y 1 mensaje real por WhatsApp al cerrar | Casos corridos, con hora de inicio anotada |
-| **5. Monitorear** | Codex en segundo plano (si no está disponible, subagente Sonnet 5.5) | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); lo que quedó en la base lo verifica Claude | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
+| **5. Monitorear** | Codex en segundo plano (si no está disponible, subagente Haiku 5.5) | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); lo que quedó en la base lo verifica Claude | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
 | **6. Corregir** | Claude Opus | Pasos de "Diagnóstico", más abajo | "Ronda N" dentro del mismo plan · tope de 3 rondas por la misma falla; a la tercera vuelve a 1, porque es un problema de diseño |
 | **7. Cerrar y aprender** | Documentación: Codex (Claude revisa el diff). Lecciones: Claude Opus | Pasos de "Cierre", más abajo | Plan archivado y cada falla convertida en patrón o caso |
 
@@ -136,15 +136,21 @@ plan):
   con la cuota de ChatGPT y obliga a que el encargo esté completo. Modelo
   `gpt-6.1-sol`; el esfuerzo por etapa está en `encargos.md` de la skill.
 - **Sonnet** valida lo que construye Codex y lee lo largo en el diagnóstico.
-  Reemplaza a Codex si no está disponible.
+  Reemplaza a Codex si no está disponible, salvo en el monitoreo.
+- **Haiku 5.5** hace lo mecánico y sin juicio: reemplaza a Codex en el
+  monitoreo y hace el primer filtro de la revisión diaria. Cuesta ~20 veces
+  menos que Sonnet; nunca valida ni diagnostica, porque ahí se le escapa el
+  detalle sutil (evaluado el 2026-10-09).
 - **Quien construye nunca valida su propio trabajo.**
 
 **Monitoreo de producción** (desde el alta de la clínica real). Procedimiento
 en la decisión 8 del plan:
 - **Al instante:** avisos de Telegram del workflow `Notificación de error`.
-- **Una vez por día:** un subagente Sonnet revisa las ejecuciones fallidas y
+- **Una vez por día:** un subagente Haiku revisa las ejecuciones fallidas y
   las conversaciones con señales raras: el bot dijo "error del sistema",
-  alguien pidió un humano, la charla quedó trunca.
+  alguien pidió un humano, la charla quedó trunca. Separa cada caso en
+  "conocido" (coincide con un patrón de `auditoria nocturna/patrones.md`) o
+  "nuevo"; los nuevos los lee un subagente Sonnet antes de pasar a la etapa 6.
 
 Cada problema que encuentra entra a la etapa 6 como un bug más.
 
@@ -323,6 +329,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | Carpeta/archivo | Qué contiene | Cuándo leerlo |
 |---|---|---|
 | `CONTEXT.md` | Objetivo y alcance del proyecto | Tarea sobre el alcance/dirección del proyecto |
+| `plan-mods.md` | Plan de los mods de Claude Code para el flujo de trabajo de Dueño (`/seguir`, panel de ejecuciones, reloj del caché, `/cerrar`, candado entre sesiones): diagnóstico, diseño, estado y orden. En la raíz a pedido de Dueño; se archiva al terminar | Al trabajar en un mod de Claude Code, o cuando el handoff lo indique |
 | `estrategia-entornos-dev-prod.md` | Modelo de entornos DEV/PROD (dos instancias de n8n, promoción por "swap"), con el setup inicial, el ciclo de trabajo diario y el procedimiento de promoción | Antes de tocar n8n si hay una instancia DEV activa, y al promover cambios a PROD |
 | `resultados esperados/Acciones esperadas del agente.md` | Registro vivo (tabla con estado ✅/⬜) de qué acciones/herramientas debe tener el "cerebro del agente" (agendar/cambiar/cancelar turno, consultar disponibilidad, derivar a humano, etc.). Transversal — no se archiva junto con un flujo puntual | Antes de diseñar o construir una herramienta nueva del AI Agent, y para actualizar el estado cuando una queda probada en n8n |
 | `resultados esperados/Comportamiento esperado del bot.md` | Recorrido paso a paso del "debería ser" completo del bot: lado cliente, lado dentista, renegociación de turnos (tercer cerebro) y una sección transversal. **Sin estados** (no ✅/⬜) — es la foto de lo que el bot tiene que ser, no un registro de progreso. Complementa a `Acciones esperadas del agente.md` (ese es inventario de tools con estado; este es comportamiento end-to-end por rol) | Antes de probar una acción/feature (para saber qué comportamientos NO deberían romperse), después de probarla (verificar que sigan cumpliéndose), y al diseñar una feature nueva (que no contradiga lo listado) |
@@ -348,7 +355,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (etapa 1 del "Ciclo de trabajo") |
 | `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
 | `pickup/handoff/latest.md` | Bitácora de continuidad entre sesiones (Dueño + cualquier agente): qué está hecho, qué falta y por dónde seguir. **No contiene planes**: cada pendiente apunta al archivo y la sección del plan donde está el detalle (ver "Pickup/Handoff" abajo). Arranca con un bloque "RETOMAR AQUÍ"; debajo, las entradas de las últimas sesiones | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (escribir) sesión |
-| `pickup/handoff/archivo/` | Entradas viejas de `latest.md`, ya cerradas (hoy: `handoff-hasta-2026-09-19.md`, del 2026-07-26 al 2026-09-16, ~3800 líneas). Lo que valía de cada una ya vive en planes, notas de nodo, prompts y memoria | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Al escribir una entrada nueva, si `latest.md` pasa de ~500 líneas, mover las entradas más viejas a un archivo nuevo acá (nombre con la fecha de corte) |
+| `pickup/handoff/archivo/` | Entradas viejas de `latest.md`, ya cerradas (hoy: `handoff-hasta-2026-09-19.md`, del 2026-07-26 al 2026-09-16, ~3800 líneas). Lo que valía de cada una ya vive en planes, notas de nodo, prompts y memoria | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Lo superado de `latest.md` se mueve acá el mismo día (archivo con la fecha de corte; el último es `handoff-hasta-2026-10-08.md`). Tope de `latest.md`: ~150 líneas |
 | `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Ciclo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando la documentación del cierre (etapa 7) está 100% completa, y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` |
 | `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (etapa 7 del "Ciclo de trabajo") |
 | `today's plan/plan maestro de mejora/` | Los 4 documentos del "plan maestro de mejora" del bot. Los 3 primeros nacieron de cruzar `resultados esperados/Comportamiento esperado del bot.md` contra los 3 prompts: (1) `1-fixes-de-prompt.md` — fixes aplicables sin tocar n8n; (2) `2-revision-de-sistema.md` — índice de lo que necesita n8n, un plan separado por item; (3) `3-info-necesaria-del-dueno.md` — datos/definiciones que Claude necesita de Dueño o de los dentistas (incluye la lista de FAQ). (4) `4-cancelar-desde-renegociacion.md` — bug del 2026-09-08: el agente de Renegociación afirmaba cancelaciones que no ejecutaba; herramienta real de cancelación + wrapper + estado `cancelada` + guardrail de prompt. Desde el 2026-09-09 la carpeta también contiene `4-cancelar-desde-renegociacion-pruebas.md` (retest del doc 4, sacado aparte) y, co-ubicados ahí aunque se trabajan por separado, los planes `renegociacion-vencida.md` (item K del doc 2) y `ruteo-renegociacion-multiturno.md` (Opción B: el agente de Renegociación maneja la conversación completa, no solo el primer mensaje), cada uno con su `-proceso.md`. Ver `_LEEME.md` de la carpeta | Al retomar cualquier tramo de la mejora integral del bot, y al cerrar un documento para pasar al siguiente. Se trabajan de a uno |
@@ -472,6 +479,11 @@ handoff y sigamos"*. Dueño no va a nombrar el plan.
   - **Por dónde seguir**: el próximo paso concreto, o qué preguntarle a Dueño
     si hay más de un camino.
   - **Decisiones abiertas**, si las hay, también con su puntero al plan.
+- El bloque "SEGUIR POR ACÁ" se **reescribe**, no se apila: lo que quedó
+  superado se mueve a `pickup/handoff/archivo/` en la misma sesión, nunca se
+  deja marcado como "(Anterior)". Tope de `latest.md`: ~150 líneas. Por qué:
+  al 08/10 había llegado a 1.542 líneas (~30 mil tokens leídos al abrir cada
+  sesión) apilando bloques viejos; el recorte del 09/10 lo bajó a ~170.
 - Nunca escribir en el handoff "no hace falta leer nada más allá de este
   bloque": el handoff es el índice, el detalle está en el plan.
 

@@ -29,6 +29,12 @@ codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort="<esfu
   log es para cuando algo falla, y se lee con `tail`, nunca entero.
 - **Quien construye no valida:** si construyó Codex, valida el subagente
   Sonnet; si construyó Claude, valida Codex.
+- **Avance para el tablero de modelos (mod `tablero-modelos`):** al final de
+  cada texto agregar `Antes de empezar cada paso, escribí un mensaje corto que
+  empiece con PROGRESO k/N (k el paso que arrancás, N el total que estimaste).`
+  Escribirla así, con letras: si lleva números, el tablero la toma como
+  avance. El `-o` sigue llamándose `codex-<etapa>…`, porque de ahí sale la
+  tarea ("Validando", "Construyendo"…).
 
 ## Revisión del plan (Codex) — M y L, etapa 1
 

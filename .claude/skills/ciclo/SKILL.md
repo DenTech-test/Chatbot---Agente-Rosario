@@ -129,7 +129,8 @@ Marcar `[x] 2 Construir`. **Nadie publica todavía.**
 1. Lanzar a Codex (`medium`, `read-only`) con el texto de `encargos.md`,
    "Monitorear": recibe la hora de inicio, los IDs de los workflows tocados y
    la lista de casos. Si Codex no está disponible, el mismo texto va a un
-   subagente `Explore` con `model: "sonnet"`.
+   subagente `Explore` con `model: "haiku"` (tarea mecánica: no juzga, solo
+   reporta).
 2. Devuelve un parte de una línea por caso. Copiarlo al plan con la plantilla
    "Parte de monitoreo".
 3. Todo ✅ → etapa 7. Algún ❌ → etapa 6. Marcar `[x] 5 Monitorear`.
