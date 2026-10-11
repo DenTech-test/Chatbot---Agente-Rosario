@@ -682,6 +682,12 @@ Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
   vacío y un aviso (no rompe nada, pero se pierde el "quién"). Limpiar los
   orígenes de prueba con el corte a datos reales (`historial-de-turnos.md`,
   paso 3).
+- **Decisión de Dueño (11/10): baja a prioridad 2, se hace con el panel web.**
+  Probabilidad baja: en los 13 nodos el valor es fijo (no lo elige la IA) y
+  quedó probado en la tanda 2; los valores raros de hoy son de SQL manual. El
+  riesgo aparece solo al sumar un escritor nuevo (el panel, un flujo nuevo, la
+  copia para otra clínica). Cuando se haga: opción b, guardar el cambio sin el
+  "quién" y avisar por Telegram (lo accesorio no tira abajo lo principal).
 
 ### 39. 🟠 `Vencer renegociaciones`: si falla la cancelación, el turno queda vivo para siempre
 
@@ -727,6 +733,69 @@ en la tabla "Contexto" del plan.
   dentista del paciente por WhatsApp, Telegram de la clínica, el panel
   futuro). Después, cambio de flujo (M): guardar el motivo (nota privada en
   la conversación o tabla) y avisar.
+- **Decisión de Dueño (11/10): se avisa al dentista del paciente por
+  WhatsApp**, con el nombre del paciente y el motivo. El motivo también
+  queda guardado en la conversación.
+
+## Agregado 2026-10-09: Ronda 1 de la tanda 3 (P1, P2, P3, P5)
+
+Plan: `today's plan/tanda-3-prompts.md`, "## Ronda 1". Salieron dos temas
+nuevos, ninguno roto por la ronda.
+
+### 42. 🟡 `Consultar agenda propia` le pasa al Asesor todos los turnos futuros
+
+- Visto el 09/10 al planificar P2 (decisión R1-1). La consulta del
+  sub-workflow (`OiYh8KSPIoyxcnIX`) no tiene límite de fechas ni de filas: trae
+  todos los turnos `confirmado` del dentista desde ahora.
+- Hoy no se nota (el dentista de prueba tiene 1-3 turnos). Con una agenda
+  real son decenas o cientos de filas **en cada consulta**, también antes de
+  cada cancelar o reagendar (pipelines 4 y 5). Eso sube los tokens y le hace
+  más difícil al modelo encontrar el turno.
+- **Arreglo (M, con el plan de tokens, antes de la segunda clínica):**
+  parámetros `fecha_desde`/`fecha_hasta` en la herramienta, con un tope por
+  defecto (por ejemplo, 30 días). Hay que mirar qué rango necesitan los
+  pipelines 4 y 5 para encontrar un turno nombrado por fecha.
+
+### 43. 🟢 Un bloqueo de varios días bloquea también los días en que el dentista no atiende
+
+- Visto el 09/10 en R2b: "bloqueame del jueves 15 al martes 20" creó
+  bloqueos del viernes 16 al lunes 19 (bloqueos 81-84), y el dentista 36 no
+  atiende esos días. El pipeline 3 del Asesor dice que el rango se acota a los
+  días de atención, pero el dentista de prueba puede no tener esos días
+  cargados en su contexto. No hace daño: esos días igual no se ofrecen.
+- **Antes de arreglar:** mirar qué "Días y horario de atención" le llega al
+  Asesor para el dentista 36 y para uno real (ejec. 13308). Si al real le
+  llegan bien, es solo un tema de los datos de prueba.
+
+## Agregado 2026-10-11: revisión de la prueba por WhatsApp del 09/10
+
+Revisión con el `/revisa` del mod 2 (ejecuciones 13379-13526). Todo lo demás
+de la prueba salió bien; queda un tema nuevo.
+
+### 44. 🔴 El aviso de Renegociación al paciente sale sin fecha, hora ni motivo
+
+- Visto en la ejec. 13519 (09/10, bloqueo del martes 13 que afectó el turno
+  196 de Juan). El paciente recibió: "tuvimos que mover tu turno por un
+  inconveniente en la agenda. Qué día te queda mejor para reprogramarlo?". Un
+  paciente real no sabe de qué turno le hablan, y "mover" está mal: el turno
+  queda para reprogramar.
+- **Causa (confirmada contra el workflow publicado):** en "Detectar turnos
+  afectados" (`QQNHlE4sFH5Lt74l`), nodo `Call 'Renegociación de turno'`, el
+  campo `content` es
+  `="[SISTEMA] Se bloqueó tu turno del " + $('When Executed by Another\nWorkflow').item.json.fecha + ...`:
+  le faltan las `{{ }}`, así que n8n lo pasa como texto literal, y además los
+  nombres de nodo quedaron cortados en dos renglones. El agente de
+  Renegociación recibe la expresión sin evaluar y arranca sin datos (memoria
+  vacía).
+- **Arreglo (S):** reescribir `content` como expresión válida
+  (`={{ "[SISTEMA] Se bloqueó tu turno del " + ... }}` con los nombres de nodo
+  en una línea) y formatear fecha y hora para el paciente ("el martes 13 de
+  octubre a las 11:00", como en el tema 29 y el 40). Revisar que el prompt de
+  Renegociación no diga "mover". Va en la tanda de Renegociación (prioridad 1,
+  punto 3 del handoff). Prueba: bloquear un día con un turno y leer el aviso.
+- **Para aprender (cierre):** patrón para `auditoria nocturna/patrones.md`:
+  campo de texto que empieza con `="` sin `{{ }}` = expresión que nunca se
+  evalúa.
 
 ## Próximos pasos
 
