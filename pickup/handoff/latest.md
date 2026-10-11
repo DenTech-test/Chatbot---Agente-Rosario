@@ -34,7 +34,14 @@
 >    motivo, y guarda el motivo en la conversación. El **tema 38** bajó a
 >    prioridad 2 (decisión de Dueño, 11/10): se hace con el panel web, con la
 >    opción b (detalle en el tema 38 de `hallazgos-documentacion.md`).
-> 3. **Tanda de Renegociación:** temas 39 (= tema 10 de auditoría final), 40,
+> 3. **▶️ (11/10) EN CURSO: plan `today's plan/tanda-renegociacion.md`
+>    (L, con el tema 41 adentro), etapa 1 — revisión de Codex ✅
+>    incorporada (14 puntos; suma los clones del dentista, que no cerraban
+>    la renegociación); falta el OK de Dueño y arrancar Construir en una
+>    conversación nueva (pedido de Dueño).** Leer el encabezado del plan y
+>    `## Próximos pasos`. D5/D6 ya no tenían doble confirmación (ejec.
+>    12305-12341). Detalle de lo que entra:
+>    **Tanda de Renegociación:** temas 39 (= tema 10 de auditoría final), 40,
 >    11 (auditoría final) y la doble confirmación de Renegociación (D5, D6,
 >    nota del tema 28), más P4 de la tanda 3 (promete
 >    "te confirmo la dirección en un rato"), **más el tema 44 (🔴, nuevo
