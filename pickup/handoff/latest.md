@@ -35,11 +35,13 @@
 >    prioridad 2 (decisión de Dueño, 11/10): se hace con el panel web, con la
 >    opción b (detalle en el tema 38 de `hallazgos-documentacion.md`).
 > 3. **▶️ (11/10) EN CURSO: plan `today's plan/tanda-renegociacion.md`
->    (L, con el tema 41 adentro), etapa 1 — revisión de Codex ✅
->    incorporada (14 puntos; suma los clones del dentista, que no cerraban
->    la renegociación); falta el OK de Dueño y arrancar Construir en una
->    conversación nueva (pedido de Dueño).** Leer el encabezado del plan y
->    `## Próximos pasos`. D5/D6 ya no tenían doble confirmación (ejec.
+>    (L, con el tema 41 adentro), etapa 4 Probar: construido (Codex) y
+>    validado (Sonnet) el 11/10; T1-T8c ✅ en borrador (T5c no
+>    reproducible, anotado); el workflow nuevo `Avisar derivación a
+>    dentista` ya está publicado solo; los otros 7 siguen en borrador.
+>    Sigue T9-T11 → un OK para publicar los 7 → bandeja.** Leer el
+>    encabezado del plan, "Resultados en borrador" y `## Próximos pasos`
+>    (paso 4, con la preparación). D5/D6 ya no tenían doble confirmación (ejec.
 >    12305-12341). Detalle de lo que entra:
 >    **Tanda de Renegociación:** temas 39 (= tema 10 de auditoría final), 40,
 >    11 (auditoría final) y la doble confirmación de Renegociación (D5, D6,
@@ -84,9 +86,12 @@
 > - Caso 8 de los audios (`respuesta-rapida-dentista.md`, bloque de abajo).
 > - Dueño: cambiar la contraseña de `claude_pruebas` (Supabase +
 >   `config/pruebas.local.json`).
-> - **Mods de Claude Code (10/10):** 5 mods para el flujo de trabajo de Dueño;
->   1 y 2 en construcción, el reloj del caché (4a) en la conversación
->   siguiente. Todo en `plan-mods.md` (raíz), sección `## Próximos pasos`.
+> - **Mods de Claude Code (al 11/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
+>   (fila naranja "Claude Code:" con gasto, límite de 5 h en tiempo y reloj
+>   del caché de Claude con aviso a los 5 min) construido, **falta la prueba
+>   real tras reiniciar**; Dueño iba a mandar captura de un "caché: none" que
+>   ve en pantalla (no sale del mod ni de ccstatusline). Sigue el mod 5. Todo
+>   en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-9.
 >
 > **Después de la prioridad 1, lo que Dueño quiere encarar:** guía de
 > instalación (**sí o sí este fin de semana**, plan `today's plan/manual-instalacion.md`),

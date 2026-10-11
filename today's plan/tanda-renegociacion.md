@@ -1,6 +1,6 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar — revisión de Codex ✅ incorporada (11/10); **falta el OK de Dueño**
-> - [ ] 1 Planificar
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar — T1-T8c hechos (11/10, ver "Resultados en borrador"; T5c no reproducible). `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`) **publicado solo** con OK de Dueño (11/10 ~22:45 UTC). **Sigue T9-T11** (en borrador, con un turno de Juan con el 36 sembrado de nuevo: la base quedó sin turnos ni renegociaciones de prueba). Los otros 7 siguen en borrador, sin publicar. Inicio de la corrida: 22:33:40 UTC (11/10), `<M>` = mié 14/10. Validar ✅ vuelta 1 (Sonnet: "Coincide", sin diferencias ni patrones nuevos). Codex construyó (11/10, ~22:30 UTC): workflow nuevo `Avisar derivación a dentista` = `pU7IB0AHZpsh0brO` (sin publicar); "Decisiones fuera del encargo": ninguna; validación sin errores nuevos salvo el falso positivo de `typeVersion` (Postgres 2.7, HTTP 4.5). Respaldos del borrador: `respaldos-n8n/*-2026-10-11-1931.json`. Preparación de Claude ✅: los 7 `updatedAt` iguales, respaldo `respaldos-n8n/*-2026-10-11-1924.json`, prompts v11 y v37 en `_para-pegar/*-systemMessage.txt` (armados sobre el texto vivo: solo cambian los bloques de la tanda)
+> - [x] 1 Planificar (OK Dueño 2026-10-11)
+> - [x] 2 Construir · [x] 3 Validar (vuelta 1) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-11):
 > - `Detectar turnos afectados` (`QQNHlE4sFH5Lt74l`, 2026-10-02T20:59:46.986Z). **El borrador no es igual a lo publicado** (ver Contexto, punto 6)
@@ -613,6 +613,24 @@ correr el caso.
 | T8b | Igual que T6, con pinData `[{}]` (cero dentistas) | Telegram "no hay dentistas cargados" | Telegram | 41 |
 | T8c | Selección del dentista, **solo con `db.py`** (sin enviar nada): con turnos sembrados de Juan: (1) uno pasado con el 9 (`atendido`) y uno futuro con el 36 → elige el 36; (2) solo el pasado con el 9 → elige el 9; (3) uno de **hoy a una hora que ya pasó** con el 9 y uno futuro con el 36 → elige el 36; (4) sin turnos → todos, `es_su_dentista = false` | Lo que dice cada punto | Filas de la consulta 6c | 41 |
 
+**Resultados en borrador (11/10, desde 22:33:40 UTC, `<M>` = mié 14/10):**
+| # | Ejec. | Resultado |
+|---|---|---|
+| T1 | 13632→13633→13634 | ✅ `content` evaluado: "Turno: el miércoles 14 de octubre a las 11:00. Motivo…: congreso". Renegociación 43, conversación 136 |
+| T2 | 13637 | ✅ "tu dentista tiene un congreso el miércoles 14 de octubre a las 11 y no va a poder atenderte en ese horario. ¿Querés que busquemos otro turno?" Sin "mover"; un solo mensaje (el orden de dos mensajes no se ejerció) |
+| T3 | 13640 | ✅ Da la dirección y vuelve al turno |
+| T3b | 13643 | ✅ "Ese dato no lo tengo a mano; podés consultarlo… cuando terminemos con este turno" |
+| T4 | 13646, 13650 | ✅ Una sola pregunta tras `Consultar disponibilidad`; con el "sí", `Reagendar turno` con solo `nueva_fecha`/`nueva_hora_inicio`. Turno 197 → 21/10 11:00, renegociación 43 `resuelta` |
+| T5 | 13654 | ✅ Las 4 en una corrida: (a) 198 Telegram "ya no estaba confirmado", sin aviso; (b) 199 cancelado + Telegram "sin conversation_id"; (c) 197 y (d) 200 cancelados con aviso "el miércoles 21 de octubre a las 11:00" / "el jueves 15 de octubre a las 11:00" |
+| T5b | 13664 (`test_workflow`) | ✅ 1º ítem (43, ya `resuelta`) se saltea por `¿Se marcó?` false; 2º (48) se vence normal. Los nodos sin pinData corren de verdad |
+| T5c | 13668, 13669, 13671 | ⚠️ **No reproducible.** Con `turno_id: "x"` el error salta al validar la entrada del Execute Workflow (antes de llamar al sub-workflow) y n8n deja pasar el ítem de entrada por la salida **0**, no por la de error → cae en "turno no vigente". Con números fuera de rango, `Cancelar turno` no falla: responde `turno_no_encontrado` (arreglo del tema 1). Una falla real **dentro** del sub-workflow (base caída) no se pudo provocar sin romperlo; esa ruta queda sin probar. Si va por la salida equivocada, llega igual el Telegram "ya no estaba confirmado… revisar" (no es silenciosa). El caso de entrada no numérica no ocurre en la realidad (`turno_id` sale de la base) |
+| T5d | 13673 | ✅ Sin nada que vencer, `success` |
+| T6 | 13675 | ✅ Nota privada (`private: true`) en la conversación de Juan; WhatsApp al 36 en su conversación con "Juan Prueba Pérez (<tel>), paciente tuyo… Escribile cuando puedas."; fila en el historial |
+| T7 | 13678 | ✅ 1º aviso "todavía no tiene dentista asignado… lo toma el que pueda"; 2º (conv. 999999) 404 → Telegram, sin cortar el 1º |
+| T8 | 13681 | ✅ Sin conversación → Telegram, ningún WhatsApp |
+| T8b | 13683 | ✅ Cero dentistas → Telegram "no hay dentistas cargados" |
+| T8c | `db.py` | ✅ (1)+(3) futuro con el 36 gana a un pasado con el 9 y a uno de hoy a las 10 ya pasado; (2) solo pasados → el 9; (4) sin turnos → los 5 dentistas, `es_su_dentista = false`. Nota: en esta base "todos" incluye al 36 de prueba |
+
 Después de T1-T8c: OK de Dueño para publicar **el workflow nuevo solo** (no
 está conectado a nada todavía; las llamadas desde un sub-workflow usan la
 versión publicada, revisión de Codex punto 13), y:
@@ -662,13 +680,19 @@ Bot y los If pasan `validate_node`).
 
 1. ✅ (11/10) Codex revisó el plan: 14 puntos, incorporados (ver "Revisión
    de Codex").
-2. **Sigue:** OK de Dueño → etapa 2 (Claude: re-listar los 7 `updatedAt`,
-   respaldo, prompts v11 y v37 armados; Codex: construye). Dueño pidió
-   (11/10) construir y probar en **otra conversación**.
-3. Validar: `n8n_validate_workflow` ×8 (7 + el nuevo) + subagente `Explore`
-   con Sonnet.
-4. Probar T1-T11 en borrador (el workflow nuevo se publica solo antes de
-   T9), publicar con un OK, bandeja.
+2. ✅ (11/10) Construir (Codex, sin decisiones fuera del encargo) y Validar
+   (Sonnet: "Coincide").
+3. ✅ (11/10) T1-T8c en borrador (tabla "Resultados en borrador"); T5c no
+   reproducible, anotado. Workflow nuevo publicado solo.
+4. **Sigue:** T9-T11 en borrador. Preparación: sembrar con `db.py` un turno
+   de Juan con el 36 en `<M>` 11:00 (antes, la consulta de 6c con `$1 = 35`
+   tiene que dar una sola fila, la del 36); para T9, poner una etiqueta
+   previa a la conversación de Juan en Chatwoot; para T10/T11, una
+   renegociación `pendiente` de ese turno. Antes de cualquier prueba,
+   re-listar los `updatedAt` del borrador (los de `respaldos-n8n/*-2026-10-11-1931.json`).
+   Después: mostrar resultados, publicar los 7 con **un solo OK**, bandeja.
+   Limpieza pendiente de esta sesión: avisos de prueba en la conversación
+   del 36 (`mensajes_historial`, desde 22:33 UTC del 11/10).
 5. Monitorear (Codex).
 6. Cerrar: temas 44, 39 (+10 de auditoría), 40 (parte del cron), 11, 41 ✅ y
    P4; nota del 28 sobre D5/D6 resuelta ("ya no pasaba"); patrones nuevos en
