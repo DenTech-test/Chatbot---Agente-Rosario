@@ -30,7 +30,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 2 | `ejecuciones-n8n` (panel + `/revisa`) | "Ya mandé, revisá las ejecuciones" con los ids exactos | ✅ prueba real OK (10/10) |
 | 4a | Reloj del caché de OpenAI | Saber si conviene probar ya o esperar (el caché dura 30 min) | 🟡 en construcción (10/10) |
 | 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | ⬜ después |
-| 3 | `/cerrar` | Cierre de sesión en un comando | ⬜ después |
+| 3 | `cerrar-sesion` (`/cerrar`) | Cierre de sesión en un comando | ✅ prueba real OK (11/10) |
 | 5 | Candado entre sesiones + reglas fijas | Que dos sesiones no pisen el mismo archivo | ⬜ después |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
@@ -116,15 +116,15 @@ lo abarata.
 
 ## Próximos pasos
 
-1. 🟡 Mod 2 construido (10/10): `scripts/n8n_ejecuciones.py` probado contra
+1. ✅ Mod 2 construido (10/10): `scripts/n8n_ejecuciones.py` probado contra
    n8n (2 s); mod en `ejecuciones-n8n/` con `/ejecuciones` y `/revisa` (sin
-   tilde: los nombres de comando no llevan). Validación, 4 tests y tipos ✅.
-   Falta la prueba real. 10/10: `/revisa` con el mismo arreglo de envío que
-   `/seguir` (validación, tipos y 4 tests ✅). 10/10 noche: `/revisa` arreglado
-   (marca por sesión + tope 2 h + texto nuevo; 5 tests ✅).
-2. 🟡 Mod 1 rearmado (10/10, v0.2 sin Haiku, ver arriba): primera prueba real
-   falló (el mensaje no llegaba nunca); arreglado el envío. Validación, tipos
-   y 4 tests ✅. Falta repetir la prueba real.
+   tilde: los nombres de comando no llevan). 10/10: `/revisa` con el mismo
+   arreglo de envío que `/seguir`; 10/10 noche: marca por sesión + tope 2 h +
+   texto nuevo (5 tests ✅). Prueba real en el paso 4. Queda abierto lo de la
+   fecha y la zona horaria en la lista (ver "Mod 2" arriba).
+2. ✅ Mod 1 rearmado (10/10, v0.2 sin Haiku, ver arriba): la primera prueba
+   real falló (el mensaje no llegaba nunca); arreglado el envío. Prueba real
+   en el paso 4.
 3. ✅ (10/10) Los tres mods (`tablero-modelos` incluido) viven ahora en
    `~/.claude/mods/<mod>/` y cargan en cualquier sesión por
    `CLAUDE_CODE_PLUGIN_DIRS` en el `env` de `~/.claude/settings.json`
@@ -132,8 +132,7 @@ lo abarata.
    los tenía habilitados: al cerrarla se perdían. Probado con una sesión nueva
    en otro proceso: aparece la herramienta del tablero y ningún mod dio error de
    carga. **Desde ahora se editan en `~/.claude/mods/`.** Las copias viejas de
-   `~/.claude/dev-mods/` se borran después de reiniciar la terminal y confirmar
-   que no salen duplicados.
+   `~/.claude/dev-mods/` se borraron el 11/10.
 4. ✅ Prueba real (10/10): `/seguir` ✅, panel `/ejecuciones` ✅ y `/revisa` ✅
    (20:38: pasó solo 13579, 13580 y 13581, sin crons OK; los ids y los
    workflows coincidieron con n8n).
@@ -148,3 +147,24 @@ lo abarata.
    (Cerebro, Asesor, Stock) tiene su propio caché; un mensaje de paciente
    no renueva el del Asesor ni el de Stock. Falta la prueba real (reiniciar
    Claude Code, mandar un mensaje al bot, ver la fila en verde en ≤60 s).
+6. ✅ Mod 3 construido (11/10) en `~/.claude/mods/cerrar-sesion/`, sumado a
+   `CLAUDE_CODE_PLUGIN_DIRS`. Cómo funciona:
+   - Anota cada archivo que edito o escribo (Edit/Write) en la conversación.
+     Lo que cambio por Bash o en n8n/Supabase no queda anotado: el pedido me
+     recuerda sumarlo.
+   - `/cerrar [nota]`: corre `git status` y separa los archivos de esta
+     conversación de los de otras sesiones (que **no** van al commit: las
+     sesiones en paralelo comparten la carpeta). Me los pasa como contexto
+     oculto con los pasos (handoff según AGENTS.md, "Próximos pasos" del
+     plan, memoria, lista exacta del commit, OK de Dueño, `git add` archivo
+     por archivo) y manda un mensaje corto con el mismo envío que `/seguir`.
+   - `/clear` o `/exit` con archivos de esta conversación sin commitear: **el
+     primero se frena** y avisa cuáles son; otro dentro de 1 min pasa igual.
+     Si git falla, deja pasar (no traba nunca). Ctrl+C no se puede frenar.
+   - Cada `/clear` borra la lista de archivos anotados.
+   Validación, tipos y 5 tests ✅. Prueba real ✅ (11/10, hecha por Dueño):
+   el commit `6ca1617` llevó solo los 3 archivos de esa conversación y dejó
+   afuera `plan-mods.md`, que era de otra sesión; el handoff quedó como
+   índice que apunta al plan.
+7. Sigue: prueba real del mod 4a (paso 5) y revisar la fecha/zona horaria de
+   `/revisa` en la próxima prueba; después 4b y 5.
