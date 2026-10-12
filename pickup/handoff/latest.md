@@ -122,9 +122,10 @@
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
->   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"):
->      `today's plan/control-de-stock.md`, bloque 🔴 del 12/10 debajo de los
->      pasos 41-43.
+>   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"): **plan
+>      escrito (12/10)** en `today's plan/stock-lista-y-criticos.md` (L,
+>      etapa 1). Nada construido (pedido de Dueño). Sigue: Dueño lo lee →
+>      revisión de Codex → OK → construir. Ver `## Próximos pasos` del plan.
 >   2. Recordatorios configurables (cantidad y horario por parámetro):
 >      `futuras mejoras/recordatorios-configurables.md`.
 >   3. Precios: `futuras mejoras/precio-tratamientos.md`, "Decisión 2026-10-12".

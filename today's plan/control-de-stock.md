@@ -2347,6 +2347,10 @@ seguidas.
 > conversación nueva, para no mezclar contextos. Antes de diseñar el 42, leer
 > el bloque "Pendiente para el paso 42" (más abajo, en el diseño del paso 41)
 > y el tema 18 de `hallazgos-documentacion.md`.
+>
+> **(2026-10-12) Plan propio escrito:** `today's plan/stock-lista-y-criticos.md`
+> (tamaño L, etapa 1: falta revisión de Codex y OK de Dueño). Todo el diseño
+> de los pasos 42 y 43 vive ahí, no acá.
 
 ### Diseño — paso 40 (2026-09-22, sesión 14): vistas de consumo por tratamiento
 
