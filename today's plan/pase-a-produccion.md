@@ -519,9 +519,12 @@ de Supabase.
 6. **(12/10) Manual en dos guías + pieza 0.1:** el kit de la clínica ya es
    `guia-instalacion-cliente.md` (C1-C7) y `manual-instalacion.md` quedó como
    guía del técnico, con su línea de tiempo y el paso 2.0. `config/esquema-base.sql`
-   está en borrador (falta correrlo en un proyecto vacío). **Siguen:** las
-   piezas 0.2 (plantilla de credenciales) y 0.3 (exportador de workflows;
-   puede partir de `scripts/respaldar_n8n.py`), y lo que falta de la 0.7
+   está en borrador (falta correrlo en un proyecto vacío). La pieza 0.2
+   también (`config/credenciales-plantilla.json`, 9 credenciales, 12/10) y
+   salió la 0.2b (nodos de Google a cuenta de servicio, después de 1.6).
+   La 0.3 también (`scripts/exportar_workflows.py`, 42 workflows, probado
+   con una ficha de destino falsa; falta importarlo en el simulacro).
+   **Sigue:** lo que falta de la 0.7
    (cuestionario general y contrato de datos). Estado de cada pieza en
    `manual-instalacion.md`, `## Parte 0`.
 

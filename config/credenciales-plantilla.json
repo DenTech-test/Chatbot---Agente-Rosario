@@ -1,0 +1,96 @@
+[
+  {
+    "id": "BxgCJtUlvqAcshZQ",
+    "name": "Postgres account",
+    "type": "postgres",
+    "data": {
+      "host": "<SUPABASE_POOLER_HOST>",
+      "port": 5432,
+      "database": "postgres",
+      "user": "n8n_app.<SUPABASE_PROJECT_REF>",
+      "password": "<CLAVE_N8N_APP>",
+      "ssl": "<SSL_IGUAL_QUE_DEV>",
+      "allowUnauthorizedCerts": false,
+      "maxConnections": 100,
+      "sshTunnel": false
+    }
+  },
+  {
+    "id": "aXg4118Ge2gpTbDW",
+    "name": "Redis account",
+    "type": "redis",
+    "data": {
+      "host": "<REDIS_HOST>",
+      "port": 6379,
+      "user": "",
+      "password": "<CLAVE_REDIS>",
+      "database": "<REDIS_BASE_N>",
+      "ssl": false
+    }
+  },
+  {
+    "id": "nZcUK9PRsR8ZtkKf",
+    "name": "OpenAI Agente rosario",
+    "type": "openAiApi",
+    "data": {
+      "apiKey": "<OPENAI_API_KEY_CLINICA>",
+      "organizationId": "",
+      "url": "https://api.openai.com/v1",
+      "header": false
+    }
+  },
+  {
+    "id": "FYcxpI51skYx27JV",
+    "name": "Header Auth - Agent Bot (Recepción Anterior)",
+    "type": "httpHeaderAuth",
+    "data": {
+      "name": "api_access_token",
+      "value": "<CHATWOOT_TOKEN_AGENT_BOT>"
+    }
+  },
+  {
+    "id": "Go0HhtlskCjSC2sV",
+    "name": "Header Auth - Agente (chatwoot admin)",
+    "type": "httpHeaderAuth",
+    "data": {
+      "name": "api_access_token",
+      "value": "<CHATWOOT_TOKEN_ADMIN>"
+    }
+  },
+  {
+    "id": "D2cQn1QsIcdtU2RM",
+    "name": "Header Auth  (descargar audio)",
+    "type": "httpHeaderAuth",
+    "data": {
+      "name": "<HEADER_DESCARGA_AUDIO_IGUAL_QUE_DEV>",
+      "value": "<CHATWOOT_TOKEN_DESCARGA_AUDIO>"
+    }
+  },
+  {
+    "id": "MPve2V985WcfShFv",
+    "name": "Aviso de errores",
+    "type": "telegramApi",
+    "data": {
+      "accessToken": "<TELEGRAM_BOT_TOKEN>",
+      "baseUrl": "https://api.telegram.org"
+    }
+  },
+  {
+    "id": "eCXzXyJlThce1mKA",
+    "name": "Google Calendar account - Agente Rosario",
+    "type": "googleCalendarOAuth2Api",
+    "data": {
+      "clientId": "<GOOGLE_OAUTH_CLIENT_ID>",
+      "clientSecret": "<GOOGLE_OAUTH_CLIENT_SECRET>"
+    }
+  },
+  {
+    "id": "yZzNAA4Kta6xCF1G",
+    "name": "Google Sheets account - Agente Rosario",
+    "type": "googleSheetsOAuth2Api",
+    "data": {
+      "clientId": "<GOOGLE_OAUTH_CLIENT_ID>",
+      "clientSecret": "<GOOGLE_OAUTH_CLIENT_SECRET>"
+    }
+  }
+]

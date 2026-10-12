@@ -73,8 +73,9 @@ son pasos de instalación, pero sin ellas el manual no se puede seguir.
 | # | Pieza | Para qué | Cuándo tiene que estar |
 |---|---|---|---|
 | 0.1 | ✅ **Borrador 12/10** (sacado del catálogo de la base actual; sintaxis revisada con el analizador de Postgres y columnas comparadas contra la base actual, iguales; falta correrlo entero en un proyecto vacío, eso pasa en el simulacro o en DEV). Trae los 17 índices del tema 32 y `n8n_app`; `claude_pruebas` sigue en `pruebas-automaticas.md`, "Instalación", que ahora también tiene los permisos de sus funciones. `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes. **Requisito (03/10):** las funciones de trigger (`auditar_claude`, `tope_claude`, `registrar_evento_turno`) van sin `EXECUTE` para `anon`, `authenticated` ni `PUBLIC`, y con `EXECUTE` explícito para el rol de n8n y el de pruebas (SQL en `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`, cambio 1). Sumar los índices del tema 32 de `hallazgos-documentacion.md` | Antes del simulacro (semana 3) |
-| 0.2 | `config/credenciales-plantilla.json`: las credenciales de n8n con **los mismos IDs** que usan los workflows y los valores como marcadores | Que los workflows importados encuentren sus credenciales sin reapuntar nodos | Antes del simulacro |
-| 0.3 | `scripts/exportar_workflows.py` (o el comando de la CLI de n8n documentado acá): exporta de DEV todos los workflows, conservando los IDs | Tener el paquete de workflows para importar en cada instancia | Antes del simulacro |
+| 0.2 | ✅ **Borrador 12/10.** `config/credenciales-plantilla.json`: las credenciales de n8n con **los mismos IDs** que usan los workflows y los valores como marcadores. Son las 9 que usan los workflows activos y los crons de Stock (relevado contra n8n el 12/10); quedan afuera las de flujos viejos apagados (Gmail, Drive, Gemini, SerpApi, OpenRouter, `OpenAi account`, `Supabase account`/`2`) y `Header Auth - Agent Bot` (`hn2aBXV1fKJ9tcZt`), que no usa ningún workflow. Falta importarla en el simulacro ⚠ | Que los workflows importados encuentren sus credenciales sin reapuntar nodos | Antes del simulacro |
+| 0.2b | Pasar los nodos de Google a la **cuenta de servicio**: hoy usan OAuth (`Google Calendar account - Agente Rosario` en `Bloquear horario` ×1 y `Sincronizar turno con Calendar` ×3; `Google Sheets account - Agente Rosario` en `Sincronizar pantalla de stock` ×5, varios son `HTTP Request` con credencial predefinida). Una credencial `googleApi` con ID fijo nuevo (con "HTTP Request" activado y los scopes de Calendar y Sheets) y esos 9 nodos reapuntados; después, sacar las dos OAuth de la plantilla. Es cambio de workflows: tamaño M, va por el ciclo | Las credenciales OAuth no se pueden importar ya autorizadas (hay que entrar a Google a mano en cada clínica) y, en modo Testing, vencen solas | Después de 1.6 y antes del simulacro |
+| 0.3 | ✅ **Hecho 12/10, falta importarlo en el simulacro ⚠.** `scripts/exportar_workflows.py`: exporta de DEV todos los workflows, conservando los IDs. Los 42 de la tabla de `node-list-sistema.md` (flujos viejos y de prueba quedan afuera); de cada uno, la versión **publicada** (6 crons de Stock apagados no tienen: sale el borrador y el informe lo avisa); sin `pinData`, `staticData` ni tags. Con `--destino <ficha>` cambia los valores de esta clínica por los de la otra (los nombres de recursos tipo "Agente rosario" no se tocan). Deja `exportes-n8n/<fecha>/` (fuera de git) con un `_informe.md`: valores de esta clínica que quedan, workflows llamados que faltan en el paquete, credenciales que no están en la plantilla, cuenta de Chatwoot de las URLs | Tener el paquete de workflows para importar en cada instancia | Antes del simulacro |
 | 0.4 | Prueba de Chatwoot por bandeja: un mensaje a cada bandeja y comprobar que llega a la cuenta correcta | Puerta antes de la clínica 2 | Antes de la clínica 2 |
 | 0.5 | Script de publicación de DEV a todas las instancias, con canario y número de versión | Puerta antes de la clínica 3 | Antes de la clínica 3 |
 | 0.6 | Respuesta escrita de license@n8n.io | Puerta antes de la clínica 2 | Antes de la clínica 2 |
@@ -329,24 +330,57 @@ clínica (2.11) ni se activa nada (2.12).
 - [ ] **Qué**: cargar las credenciales con los **mismos IDs** que esperan los
   workflows.
 - **Cómo**:
-  1. Partir de `config/credenciales-plantilla.json` (pieza 0.2) y completar
-     los valores de esta clínica:
-     - Postgres → el Supabase de 2.2 con `n8n_app`;
-     - Redis → la base numerada de la ficha;
-     - OpenAI → la clave del proyecto de esta clínica;
-     - Chatwoot → los tokens de su cuenta (2.8);
-     - Google → la cuenta de servicio;
-     - Telegram.
+  1. Copiar `config/credenciales-plantilla.json` (pieza 0.2) **fuera del
+     repo** (nunca se completa dentro: tendría claves reales) y reemplazar
+     cada `<MARCADOR>` con los valores de esta clínica. No cambiar `id`,
+     `name` ni `type`: es lo que buscan los workflows.
+     - `Postgres account` → el Supabase de 2.2 con `n8n_app`: host del
+       pooler (Supabase → Connect), usuario `n8n_app.<SUPABASE_PROJECT_REF>`
+       y la clave del gestor. `ssl` y `port`: copiar los de la credencial de
+       DEV ⚠ (se fijan en la plantilla la primera vez).
+     - `Redis account` → el Redis de 1.4; `database` es el número de base de
+       la ficha, **sin comillas**.
+     - `OpenAI Agente rosario` → la clave del proyecto de OpenAI de esta
+       clínica.
+     - Las tres `Header Auth` → tokens de la cuenta de Chatwoot de esta
+       clínica (2.8): `Agent Bot` = el token del agent bot (manda los
+       mensajes); `chatwoot admin` = el token de un usuario administrador
+       (busca contactos y conversaciones); `descargar audio` = el header y el
+       token que use la de DEV ⚠ (se fija en la plantilla la primera vez).
+     - `Aviso de errores` → el token del bot de Telegram.
+     - Las dos de Google: mientras no esté la pieza 0.2b, son OAuth: el
+       client ID y secret van acá y, después de importar, hay que abrir
+       cada una en n8n y tocar "Sign in with Google". Con la 0.2b hecha,
+       va una sola `googleApi` con la llave de la cuenta de servicio (1.6).
   2. Importar con la CLI de n8n desde la terminal del contenedor ⚠
-     (`n8n import:credentials --input=<archivo>`).
+     (`n8n import:credentials --input=<archivo>`). Los valores van
+     sin encriptar y la CLI debería encriptarlos con la llave de esta
+     instancia al importar (se comprueba en el simulacro).
   3. **Borrar** el archivo con valores reales del contenedor y de la
      notebook.
-- **Verificar**: en n8n → Credentials, cada credencial pasa su "Test".
+- **Verificar**: en n8n → Credentials están las 9 (o 8 con la 0.2b) y cada
+  una pasa su "Test".
 
 ### 2.6 Workflows
 - [ ] **Qué**: importar el paquete de workflows de DEV (pieza 0.3),
   conservando los IDs.
-- **Cómo**: CLI de n8n, `n8n import:workflow --separate --input=<carpeta>` ⚠.
+- **Cómo**:
+  1. En la notebook, con la ficha de esta clínica completa (2.1):
+     `python scripts/exportar_workflows.py --destino <ficha de la clínica>`.
+  2. Leer el `_informe.md` de la carpeta que deja. Tiene que decir "Nada."
+     en "Llaman a workflows que no están en el paquete" y en "Credenciales
+     que no están en la plantilla". Lo de "Valores de esta clínica que
+     quedaron" se resuelve así: los prompts se pisan en 2.7; lo que quede se
+     completa en la ficha de destino y se vuelve a correr. La cuenta de
+     Chatwoot de las URLs (`/accounts/<n>/`) se cambia sola si las dos
+     fichas tienen la fila "Cuenta de Chatwoot (id)"; si no, el informe dice
+     qué número quedó.
+  3. Copiar la carpeta al contenedor e importar con la CLI de n8n:
+     `n8n import:workflow --separate --input=<carpeta>` ⚠. Entran todos
+     apagados.
+  4. Encender los que en DEV están encendidos (no los crons de Stock que
+     siguen apagados) y **borrar** la carpeta del contenedor y de la
+     notebook (tiene datos reales).
 - **Verificar**:
   - `n8n_list_workflows` contra esta instancia muestra los mismos IDs que DEV;
   - ningún nodo pide credencial ("credential not found").

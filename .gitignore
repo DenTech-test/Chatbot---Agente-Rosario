@@ -27,3 +27,6 @@ respaldos-n8n/
 
 # Caché de Python
 __pycache__/
+
+# Paquetes de workflows para instalar en otra instancia (tienen datos reales)
+exportes-n8n/

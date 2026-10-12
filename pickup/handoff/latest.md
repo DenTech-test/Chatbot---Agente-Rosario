@@ -100,7 +100,18 @@
 >   contra la base: iguales; con los 17 índices del tema 32; RLS prendido en
 >   `n8n_chat_histories`, que Dueño puede revertir). **Falta correrlo en un
 >   proyecto vacío** (DEV o simulacro; Docker Desktop estaba cerrado).
-> - **Sigue:** piezas 0.2 y 0.3, y lo que falta de la 0.7 →
+> - ✅ Pieza 0.2 en borrador: `config/credenciales-plantilla.json` (las 9
+>   credenciales que usan los workflows activos y los crons de Stock, con
+>   marcadores). Salió la **0.2b** (pasar 9 nodos de Google de OAuth a
+>   cuenta de servicio, tamaño M, después de 1.6). Dos valores ⚠ a copiar de
+>   DEV la primera vez (`ssl` de Postgres y el header de `descargar audio`).
+> - ✅ Pieza 0.3: `scripts/exportar_workflows.py` (42 workflows de
+>   `node-list-sistema.md`, versión publicada, `--destino <ficha>` cambia los
+>   valores de la clínica; paquete en `exportes-n8n/`, fuera de git).
+>   Probado con ficha falsa; falta importarlo en el simulacro. A la ficha
+>   local le falta la sección "Instancia" (la fila "Cuenta de Chatwoot (id)"
+>   hace que el script cambie `/accounts/<n>/` solo).
+> - **Sigue:** lo que falta de la 0.7 (charla con Dueño) →
 >   `today's plan/pase-a-produccion.md`, `## Próximos pasos`, punto 6, y la
 >   tabla de `manual-instalacion.md`, `## Parte 0`.
 > - Después: dashboard (panel web, memoria "panel central y estadísticas") y,
