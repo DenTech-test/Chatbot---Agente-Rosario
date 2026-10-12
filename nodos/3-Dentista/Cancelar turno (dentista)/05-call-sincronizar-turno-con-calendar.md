@@ -19,9 +19,7 @@
 
 - **Credenciales**: N/A directamente (las tiene el sub-workflow).
 
-- **Entradas**: ítem de `Traer turno` (vía `Update rows in a table`). Viene
-  de: `Update rows in a table` (en paralelo con `Buscar contacto en Chatwoot
-  (cancelar dentista)`).
+- **Entradas**: Recibe el resultado de `Cerrar renegociación (cancelar dentista)`, después de cancelar en `Update rows in a table`. El `turno_id` se lee del trigger; no usa el `$json` del cierre. Corre en paralelo con la búsqueda de contacto, ambas después del cierre.
 
 - **Parámetros técnicos**:
   - `workflowId`: `EiYAShjmkhLNSSpj` ("Sincronizar turno con Calendar").
@@ -44,8 +42,18 @@
 - **Output que devuelve**: `{ sync_exitosa: boolean, ... }`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Update rows in a table`.
-  - Nodo(s) siguiente(s): `¿Sync exitosa?`.
+  - Nodo(s) anterior(es):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Cerrar renegociación (cancelar dentista)` | `main` / 0 | `Call 'Sincronizar turno con Calendar'` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Call 'Sincronizar turno con Calendar'` | `main` / 0 | `¿Sync exitosa?` / 0 |
+
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -58,3 +66,5 @@
   - 2026-09-12/16 (aprox.): nodo creado, reemplazando el `HTTP Request`
     directo original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+
+- 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.

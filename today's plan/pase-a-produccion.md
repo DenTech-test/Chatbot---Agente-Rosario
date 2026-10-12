@@ -150,7 +150,10 @@ Por eso la respuesta escrita es la primera puerta.
   **plantillas aprobadas por Meta**: renegociación, cierre de día, recuento,
   aviso a dentistas y cualquier otro mensaje fuera de las 24 h desde el
   último mensaje de la persona. Hoy salen como texto libre, así que esto
-  obliga a cambiar n8n.
+  obliga a cambiar n8n. Desde el 12/10 se suma el **aviso de derivación**
+  (`Avisar derivación a dentista`, tema 41): "Hola <dentista>, <paciente>
+  (<teléfono>), paciente tuyo, escribió al bot algo que tiene que ver un
+  dentista: "<motivo>"…". Le llega al dentista sin que él haya escrito antes.
 - Con la API oficial el número no necesita un celular prendido. El chip solo
   recibe el SMS de verificación una vez: el alta se hace en una llamada con la
   clínica, con el chip a mano. **Hay que mantener la línea activa**: si la

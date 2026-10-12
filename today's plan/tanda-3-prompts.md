@@ -568,6 +568,9 @@ Los cuatro parecen de prompt.
 P5 es solo de documentación de pruebas. P1 y P2 tocan el mismo prompt (Asesor), P3 el del Cerebro: se pueden hacer
 juntos como una ronda chica (S/M), con su borrador y los casos B7, C2, A2 +
 los "no romper" del bloque B. P4 entra en la tanda de Renegociación.
+**P4 ✅ (12/10):** Renegociación v11 da la dirección y vuelve al turno, sin
+"en un rato" (T3, T3b y D2 de la tanda de Renegociación,
+`Archivo/Renegociación de turno/planes/2026-10-12.md`).
 
 
 ## Ronda 1 — pendientes de la bandeja: P1, P2, P3 y P5 (planificada 2026-10-09)

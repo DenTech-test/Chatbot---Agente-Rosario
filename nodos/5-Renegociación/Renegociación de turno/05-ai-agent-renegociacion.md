@@ -2,48 +2,66 @@
 
 - **ID en n8n**: `f3b0b931-ef52-4299-822c-db75cf6f72f8`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
-- **Tipo**: AI Agent (`@n8n/n8n-nodes-langchain.agent`, v3.1)
+- **Tipo**: `@n8n/n8n-nodes-langchain.agent`, v3.1.
 - **Nombre visible**: AI Agent
-- **Grupo funcional**: Agente de renegociación conversacional (Fase 3)
-- **Estado**: Productivo, probado en producción el 2026-08-11 (negociación completa hasta reagendar, ejecuciones `3411`/`3415`/`3419`).
+- **Grupo funcional**: 5-Renegociación — Renegociación de turno.
+- **Estado**: Productivo.
 
-- **Descripción**:
-  Genera la respuesta que negocia el nuevo horario con el paciente — tanto el mensaje que arranca la charla (`[SISTEMA]`) como cada respuesta suya durante la negociación, incluida la cancelación explícita del turno si el paciente la pide.
+- **Descripción**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
-- **Rol en el sistema**:
-  Es el agente dedicado de la Fase 3: alcance mucho más chico que "Cerebro del agente" (solo negocia un reagendo puntual de un turno ya identificado, o su cancelación, nunca agenda un turno nuevo ni deriva a la clínica).
+- **Rol en el sistema**: Decisiones 1 y 4: el turno aún no tiene horario nuevo; la apertura debe decir que el dentista no puede atenderlo. Los datos fijos de la clínica evitan promesas de averiguarlos después. Contexto, punto 7, y cambio 2: el envío debe terminar antes de avanzar al mensaje siguiente.
 
-- **Credenciales**: N/A directamente (usa `OpenAI Chat Model` y `Postgres Chat Memory` conectados).
+- **Credenciales**:
+  - N/A.
 
-- **Entradas**: `{ content, conversation_id, account_id, telefono, nombre, cliente_id, turno_id, es_inicio, dentista_id, tratamiento_id, contextoTemporal }`, de `Contexto temporal`.
+- **Entradas**: Ítem de Contexto temporal: `content`, `conversation_id`, `account_id`, `telefono`, `nombre`, `cliente_id`, `turno_id`, `es_inicio`, `dentista_id`, `tratamiento_id`, `contextoTemporal`; modelo, memoria y tres tools por puertos IA.
 
-- **Configuración de IA**:
-  - **Modelo**: `gpt-5.6-terra` (nota 04) — ver "Notas / gotchas", cambió desde el placeholder original.
-  - **Temperature / parámetros de generación**: por defecto (ver nota 04, `reasoningEffort: low`).
-  - **System prompt**: texto completo en `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md` (v10) — variables `{{ $json.nombre }}`, `{{ $json.contextoTemporal }}`, `{{ $json.content }}`. Comparado el `systemMessage` real del nodo contra ese archivo: **coincide carácter a carácter** con el cuerpo de la v10 (Identidad y rol, Seguridad, Tono, las 10 reglas, Resolución de fechas ambiguas, Contexto de esta conversación). Detecta el prefijo `[SISTEMA]` en `content` para distinguir "yo arranco la charla" de "el paciente me está respondiendo". 10 reglas: preguntar el día si falta; siempre llamar a "Consultar disponibilidad" antes de ofrecer horario (usando `hora_deseada_disponible` si el paciente pidió una hora puntual); confirmar antes de reagendar; no rendirse ante un rechazo (proponer alternativas propias); nunca inventar disponibilidad; pedir reformular si no entiende; **regla 7** — cierre de conversación (`NO_RESPONDER`, ver nota 09 "Filtrar cierre"); **regla 8** — cancelación explícita (confirmar una vez, llamar a `Call 'Cancelar turno (renegociación)'`, nunca afirmar sin la herramienta); **regla 9** — pedido fuera de este reagendo (reconocer con cortesía, no intentar resolverlo); **regla 10** — respuesta abierta sobre el día ("cualquier día") → elegir 2-3 fechas concretas y consultarlas, en vez de devolver la pregunta.
-  - **Tools adjuntas**: `Call 'Consultar disponibilidad'` (nota 06, horarios libres reales), `Call 'Reagendar turno'` (nota 07, confirma el reagendo) y `Call 'Cancelar turno (renegociación)'` (nota 08, cancela el turno si el paciente lo pide — sumada el 2026-09-09).
-  - **Memoria / contexto**: `Postgres Chat Memory` (nota 03), ventana de 25 mensajes por `conversation_id`.
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Parámetros técnicos**:
-  - `promptType: define`, `text: {{ $json.content }}`.
+```json
+{
+  "promptType": "define",
+  "text": "={{ $json.content }}",
+  "options": {
+    "systemMessage": "Referencia: prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v11)"
+  }
+}
+```
 
-- **Expresiones clave**:
-  - `{{ $json.content }}` → tanto el prompt de usuario como la variable `Mensaje actual` del systemMessage.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+={{ $json.content }}
+```
 
-- **Comportamiento**: A diferencia de lo que documentaba la versión anterior de esta nota, este workflow **sí** tiene la rama de cierre de conversación armada: la salida del `AI Agent` pasa primero por `Filtrar cierre` (nota 09, un `Filter` que corta el `main` cuando el modelo responde exactamente `NO_RESPONDER`) antes de llegar a `Sanitizar formato`/`Insertar mensaje assistant`. Con la regla 8 del prompt (v6+), también puede decidir llamar a `Call 'Cancelar turno (renegociación)'` en vez de `Call 'Reagendar turno'` si el paciente pide cancelar.
+- **Comportamiento**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
-- **Salidas**: `{ output: string }` → a `Filtrar cierre` (nota 09).
+- **Salidas**: `{ output: string }`, que puede contener `NO_RESPONDER`. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Contexto temporal` (main); `OpenAI Chat Model` (ai_languageModel); `Postgres Chat Memory` (ai_memory); `Call 'Consultar disponibilidad'`/`Call 'Reagendar turno'`/`Call 'Cancelar turno (renegociación)'` (ai_tool).
-  - Nodo(s) siguiente(s): `Filtrar cierre` (main).
+  - Nodo(s) anterior(es):
 
-- **Manejo de errores (configuración)**: N/A.
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `OpenAI Chat Model` | `ai_languageModel` / 0 | `AI Agent` / 0 |
+  | `Postgres Chat Memory` | `ai_memory` / 0 | `AI Agent` / 0 |
+  | `Call 'Reagendar turno'` | `ai_tool` / 0 | `AI Agent` / 0 |
+  | `Call 'Consultar disponibilidad'` | `ai_tool` / 0 | `AI Agent` / 0 |
+  | `Contexto temporal` | `main` / 0 | `AI Agent` / 0 |
+  | `Call 'Cancelar turno (renegociación)'` | `ai_tool` / 0 | `AI Agent` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `AI Agent` | `main` / 0 | `Filtrar cierre` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - N/A: comportamiento por defecto; un error detiene la ejecución.
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - A diferencia de "Asesor Dentista" (que devuelve texto y deja que "Cerebro del agente" lo sanitice/divida/mande), este `AI Agent` alimenta su **propia** cola de salida (decisión 5 del plan original) — no hay ningún "Cerebro del agente" en el medio cuando este agente arranca la charla.
-  - **Corrección de esta nota (2026-09-24)**: la versión anterior decía que este workflow "no incluye la regla de cierre de conversación... no tiene el nodo `Filter` correspondiente armado". Eso ya estaba desactualizado desde el 2026-08-11 mismo: el propio changelog de `prompt-renegociacion-turno.md` (entrada "regla 7, detección de cierre de conversación") registra que el `Filter` "Filtrar cierre" **ya estaba armado y cableado** en el workflow real ese mismo día — la nota nunca se corrigió hasta ahora. Confirmado de nuevo contra n8n en este lote: el nodo existe (ver nota 09) y está conectado.
-  - **Modelo cambiado sin registrar en `modelo-por-agente.md`**: ese plan (2026-09-06) dice "Renegociación de turno: `gpt-5.6-luna` ✅ aplicado, `reasoningEffort: high` ✅ aplicado". El nodo real hoy usa `gpt-5.6-terra` / `low` — pero esto **sí** está documentado, en el propio changelog v8 de `prompt-renegociacion-turno.md` (2026-09-16): "Dueño sube este agente de `gpt-5.6-luna` (effort high) a `gpt-5.6-terra` (effort low) — mismo modelo base que ya usa el Cerebro, para darle más margen de iniciativa". `modelo-por-agente.md` quedó desactualizado, no es una regresión.
+  - Regla 11: responde dirección y horario fijos (`{{DIRECCION}}`, `{{HORARIO}}`) y retoma el turno. Otros datos: decir que no los tiene a mano; sin prometer averiguarlos. La apertura no repite el motivo personal del dentista.
+  - N/A.
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado con systemMessage placeholder (paso 4 del plan).
@@ -59,3 +77,20 @@
   - 2026-09-16 (v9): se agrega `contextoTemporal` interpolado + sección "Resolución de fechas ambiguas".
   - 2026-09-16 (v10): cruce contra `prompt-cerebro.md`/`prompt-asesor-dentista.md` — se agrega `## Seguridad` (dato de disponibilidad no reusable de mensajes propios), ajuste de regla 10, ampliación de "Resolución de fechas ambiguas".
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 13 a 05; corregidas las conexiones (pasa por `Filtrar cierre`, nota 09), el modelo/reasoningEffort, las tools (se suma `Call 'Cancelar turno (renegociación)'`) y el resumen de reglas del prompt (6 → 10).
+  - 2026-10-12: tanda-renegociacion; Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato. Decisiones 1 y 4: el turno aún no tiene horario nuevo; la apertura debe decir que el dentista no puede atenderlo. Los datos fijos de la clínica evitan promesas de averiguarlos después. Contexto, punto 7, y cambio 2: el envío debe terminar antes de avanzar al mensaje siguiente. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:37.942Z`.
+
+## Configuración de IA
+
+- **Modelo**: `gpt-5.6-terra`, vía OpenAI Chat Model.
+- **Temperature / parámetros de generación**: `{"reasoningEffort": "low", "promptCacheKey": "renegociación"}`.
+- **System prompt**: `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v11)`. Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+- **Tools adjuntas**: `Call 'Reagendar turno'`, `Call 'Consultar disponibilidad'`, `Call 'Cancelar turno (renegociación)'`; consultar la nota de cada tool para su función y contrato.
+- **Memoria / contexto**: `Postgres Chat Memory`, configuración publicada:
+
+```json
+{
+  "sessionIdType": "customKey",
+  "sessionKey": "={{ $json.conversation_id }}",
+  "contextWindowLength": 25
+}
+```

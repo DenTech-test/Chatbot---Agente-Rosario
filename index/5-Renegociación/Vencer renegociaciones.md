@@ -2,100 +2,148 @@
 
 ## Visión global
 
-Barrido de mantenimiento (`Schedule Trigger` cada hora) que cierra las
-renegociaciones abandonadas: si una fila `pendiente` de
-`renegociaciones_activas` lleva más de 72 h creada, o el turno afectado ya
-pasó, la marca `vencida`, cancela el turno (reutilizando "Cancelar turno")
-y avisa al paciente por WhatsApp que el turno quedó cancelado y puede
-sacar uno nuevo. Sin este barrido, un paciente que nunca contesta la
-cascada de renegociación quedaría secuestrando sus propios mensajes en
-"Renegociación de turno" para siempre, con un turno `confirmado` en un día
-que el dentista no atiende.
+Cada hora procesa renegociaciones pendientes de más de 72 horas o con turno pasado. Marca con guarda, cancela y comprueba el resultado antes de avisar; un error de cancelación intenta devolver pendiente. Todas las ramas de procesamiento vuelven al loop.
+
+ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
 
-- `01-schedule-trigger.md` → dispara el barrido cada hora.
-- `02-renegociaciones-a-vencer.md` → detecta las renegociaciones vencidas.
-- `03-loop-over-items.md` → procesa cada una de a una.
-- `04-marcar-renegociacion-vencida.md` → cierra la fila a `vencida`.
-- `05-call-cancelar-turno.md` → cancela el turno afectado.
-- `06-tiene-conversacion.md` → decide WhatsApp o Telegram.
-- `07-preparar-mensaje-de-cierre.md` → arma el texto de cierre (una sola
-  vez).
-- `08-avisar-al-paciente.md` → envía el WhatsApp de cierre.
-- `09-guardar-aviso-en-el-historial.md` → guarda el aviso en
-  `mensajes_historial`.
-- `10-avisar-gap-por-telegram.md` → caso borde: sin `conversation_id`.
+- [01-schedule-trigger.md](<../../nodos/5-Renegociación/Vencer renegociaciones/01-schedule-trigger.md>) → Schedule Trigger.
+- [02-renegociaciones-a-vencer.md](<../../nodos/5-Renegociación/Vencer renegociaciones/02-renegociaciones-a-vencer.md>) → Renegociaciones a vencer.
+- [03-loop-over-items.md](<../../nodos/5-Renegociación/Vencer renegociaciones/03-loop-over-items.md>) → Loop Over Items.
+- [04-marcar-renegociacion-vencida.md](<../../nodos/5-Renegociación/Vencer renegociaciones/04-marcar-renegociacion-vencida.md>) → Marcar renegociación vencida.
+- [05-call-cancelar-turno.md](<../../nodos/5-Renegociación/Vencer renegociaciones/05-call-cancelar-turno.md>) → Call 'Cancelar turno'.
+- [06-tiene-conversacion.md](<../../nodos/5-Renegociación/Vencer renegociaciones/06-tiene-conversacion.md>) → ¿Tiene conversación?.
+- [07-preparar-mensaje-de-cierre.md](<../../nodos/5-Renegociación/Vencer renegociaciones/07-preparar-mensaje-de-cierre.md>) → Preparar mensaje de cierre.
+- [08-avisar-al-paciente.md](<../../nodos/5-Renegociación/Vencer renegociaciones/08-avisar-al-paciente.md>) → Avisar al paciente.
+- [09-guardar-aviso-en-el-historial.md](<../../nodos/5-Renegociación/Vencer renegociaciones/09-guardar-aviso-en-el-historial.md>) → Guardar aviso en el historial.
+- [10-avisar-gap-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/10-avisar-gap-por-telegram.md>) → Avisar gap por telegram.
+- [11-se-marco.md](<../../nodos/5-Renegociación/Vencer renegociaciones/11-se-marco.md>) → ¿Se marcó?.
+- [12-se-cancelo.md](<../../nodos/5-Renegociación/Vencer renegociaciones/12-se-cancelo.md>) → ¿Se canceló?.
+- [13-volver-a-pendiente.md](<../../nodos/5-Renegociación/Vencer renegociaciones/13-volver-a-pendiente.md>) → Volver a pendiente.
+- [14-avisar-falla-de-cancelacion-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/14-avisar-falla-de-cancelacion-por-telegram.md>) → Avisar falla de cancelación por telegram.
+- [15-avisar-turno-no-vigente-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/15-avisar-turno-no-vigente-por-telegram.md>) → Avisar turno no vigente por telegram.
+- [16-avisar-falla-de-aviso-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/16-avisar-falla-de-aviso-por-telegram.md>) → Avisar falla de aviso por telegram.
 
 ## Conexiones y lógica
 
-### Detección y cierre determinístico
+### Schedule Trigger
 
-- **`Schedule Trigger` → `Renegociaciones a vencer` → `Loop Over Items`**
-  - **Razón**: separar "detectar vencidas" de "procesarlas" — la query
-    corre una sola vez por hora, después cada fila se procesa de a una.
-  - **Lógica**: `Renegociaciones a vencer` filtra `estado = 'pendiente'` con
-    dos condiciones de vencimiento (72 h desde `created_at`, o el turno ya
-    pasó). Si no hay filas, el workflow termina ahí.
+- **`Schedule Trigger` → `Renegociaciones a vencer`** (`main`, output 0 → input 0).
+  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
+  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
-- **`Loop Over Items` → `Marcar renegociación vencida` → `Call 'Cancelar turno'`**
-  - **Razón**: primero se cierra la fila (con guarda de carrera
-    `AND estado = 'pendiente'`), recién después se cancela el turno — si
-    el paciente resolvió la renegociación justo antes de esta corrida, la
-    guarda corta acá y no se cancela nada.
-  - **Inputs de Cancelar turno**: `turno_id = {{ Number($('Renegociaciones a vencer').item.json.turno_id) }}`, `cliente_id = {{ Number($('Renegociaciones a vencer').item.json.cliente_id) }}`, `origen = 'sistema'`. La cancelación queda atribuida al cron, en vez de usar el valor por defecto `paciente`.
-  - **Lógica**: `Marcar renegociación vencida` con `RETURNING id`; si
-    devuelve 0 filas (comportamiento nativo de n8n con 0 ítems, no un bug
-    de "sub-workflow sin respuesta" — acá es la guarda funcionando) o si
-    `Call 'Cancelar turno'` no devuelve nada, no vuelve ningún ítem a
-    `Loop Over Items`: **termina toda la corrida**, no solo esa rama — las
-    renegociaciones siguientes de la lista quedan sin procesar hasta la
-    hora siguiente (`today's plan/hallazgos-auditoria-final.md`, tema 10).
+### Renegociaciones a vencer
 
-### Aviso al paciente (o caso borde)
+- **`Renegociaciones a vencer` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
-- **`Call 'Cancelar turno'` → `¿Tiene conversación?`**
+### Loop Over Items
 
-  | Rama / output | Condición | Nodo destino |
-  |---|---|---|
-  | true | `conversation_id` presente | `Preparar mensaje de cierre` |
-  | false | `conversation_id` ausente | `Avisar gap por telegram` |
+- **`Loop Over Items` → `Marcar renegociación vencida`** (`main`, output 1 → input 0).
+  - **Razón**: Salida loop (1): procesa el próximo ítem. La salida done (0) no tiene destino.
+  - **Lógica**: Procesa las renegociaciones una por una. Las ramas de guarda, cancelación, recuperación y aviso regresan al loop para continuar la tanda.
 
-  - **Razón**: el `conversation_id` puede faltar (fila vieja, o falló el
-    guardado no-bloqueante en "Detectar turnos afectados") — sin esta rama
-    de contención, el intento de avisar por WhatsApp fallaría en silencio.
-  - **Lógica**: ver nota 06 para el riesgo sin confirmar del "Bug 2"
-    (`Number(NULL)` evaluado con `notEmpty`).
+### Marcar renegociación vencida
 
-- **`Preparar mensaje de cierre` → `Avisar al paciente` → `Guardar aviso en el historial` → (vuelta a `Loop Over Items`)**
-  - **Razón**: arma el texto una sola vez para que el mensaje enviado y el
-    guardado en `mensajes_historial` sean idénticos.
-  - **Lógica**: `Preparar mensaje de cierre` calcula `mensajeCierre`;
-    `Avisar al paciente` lo manda por Chatwoot; `Guardar aviso en el
-    historial` lo inserta con `rol = 'assistant'`.
+- **`Marcar renegociación vencida` → `¿Se marcó?`** (`main`, output 0 → input 0).
+  - **Razón**: Comprueba Boolean($json.id). True cancela el turno; false vuelve al loop sin cancelar ni avisar.
+  - **Lógica**: Marca vencida solo si sigue pendiente y devuelve id. Con cero filas emite un ítem vacío para que ¿Se marcó? saltee solo esta renegociación.
 
-- **`Avisar gap por telegram` → (vuelta a `Loop Over Items`)**
-  - **Razón**: deja registro para que Dueño contacte al paciente a mano
-    cuando no se le pudo avisar por WhatsApp.
-  - **Lógica**: un mensaje de Telegram con los datos de la renegociación y
-    el turno.
+### ¿Se marcó?
+
+- **`¿Se marcó?` → `Call 'Cancelar turno'`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Se marcó?`.
+  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ Boolean($json.id) }}` / `boolean.true` / ``.
+- **`¿Se marcó?` → `Loop Over Items`** (`main`, output 1 → input 0).
+  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Se marcó?`.
+  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ Boolean($json.id) }}` / `boolean.true` / ``.
+
+### Call 'Cancelar turno'
+
+- **`Call 'Cancelar turno'` → `¿Se canceló?`** (`main`, output 0 → input 0).
+  - **Razón**: Solo continúa al aviso al paciente cuando cancelado === true. Si no, avisa por Telegram que el turno no estaba vigente y conserva vencida.
+  - **Lógica**: Cancela el turno con origen sistema. La salida regular comprueba cancelado; la salida de error intenta restaurar pendiente.
+- **`Call 'Cancelar turno'` → `Volver a pendiente`** (`main`, output 1 → input 0).
+  - **Razón**: Captura el error en el destino indicado para continuar sin perder la contención.
+  - **Lógica**: Cancela el turno con origen sistema. La salida regular comprueba cancelado; la salida de error intenta restaurar pendiente.
+
+### ¿Se canceló?
+
+- **`¿Se canceló?` → `¿Tiene conversación?`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Se canceló?`.
+  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.cancelado === true }}` / `boolean.true` / ``.
+- **`¿Se canceló?` → `Avisar turno no vigente por telegram`** (`main`, output 1 → input 0).
+  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Se canceló?`.
+  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.cancelado === true }}` / `boolean.true` / ``.
+
+### ¿Tiene conversación?
+
+- **`¿Tiene conversación?` → `Preparar mensaje de cierre`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Tiene conversación?`.
+  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ Number($('Renegociaciones a vencer').item.json.conversation_id) > 0 }}` / `boolean.true` / ``.
+- **`¿Tiene conversación?` → `Avisar gap por telegram`** (`main`, output 1 → input 0).
+  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Tiene conversación?`.
+  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ Number($('Renegociaciones a vencer').item.json.conversation_id) > 0 }}` / `boolean.true` / ``.
+
+### Preparar mensaje de cierre
+
+- **`Preparar mensaje de cierre` → `Avisar al paciente`** (`main`, output 0 → input 0).
+  - **Razón**: Envía el cierre por Chatwoot. Si falla va a Telegram; solo el envío exitoso se registra en el historial.
+  - **Lógica**: Arma una sola vez el mensaje de cancelación, con día de semana, día y mes en es-AR y hora HH:MM.
+
+### Avisar al paciente
+
+- **`Avisar al paciente` → `Guardar aviso en el historial`** (`main`, output 0 → input 0).
+  - **Razón**: Guarda el mismo mensaje enviado, con rol assistant, y vuelve al loop incluso si falla el registro.
+  - **Lógica**: Envía el cierre por Chatwoot. Si falla va a Telegram; solo el envío exitoso se registra en el historial.
+- **`Avisar al paciente` → `Avisar falla de aviso por telegram`** (`main`, output 1 → input 0).
+  - **Razón**: Captura el error en el destino indicado para continuar sin perder la contención.
+  - **Lógica**: Envía el cierre por Chatwoot. Si falla va a Telegram; solo el envío exitoso se registra en el historial.
+
+### Guardar aviso en el historial
+
+- **`Guardar aviso en el historial` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Guarda el mismo mensaje enviado, con rol assistant, y vuelve al loop incluso si falla el registro.
+
+### Avisar gap por telegram
+
+- **`Avisar gap por telegram` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Informa que se canceló el turno pero faltó conversation_id y hay que contactar al paciente a mano; su falla no corta el loop.
+
+### Avisar falla de aviso por telegram
+
+- **`Avisar falla de aviso por telegram` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Informa que el turno fue cancelado pero falló el aviso al paciente; vuelve al loop aun si Telegram falla.
+
+### Avisar turno no vigente por telegram
+
+- **`Avisar turno no vigente por telegram` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Informa que no se canceló porque el turno ya no estaba confirmado; pide revisar un posible aviso previo perdido y vuelve al loop.
+
+### Volver a pendiente
+
+- **`Volver a pendiente` → `Avisar falla de cancelación por telegram`** (`main`, output 0 → input 0).
+  - **Razón**: Informa si volvió a pendiente o si quedó vencida con el turno confirmado y requiere revisión manual; después vuelve al loop.
+  - **Lógica**: Revierte vencida a pendiente con guarda y RETURNING id, para que la corrida siguiente reintente. También continúa si falla esta escritura.
+
+### Avisar falla de cancelación por telegram
+
+- **`Avisar falla de cancelación por telegram` → `Loop Over Items`** (`main`, output 0 → input 0).
+  - **Razón**: Termina el procesamiento de este ítem y habilita el siguiente; no deja el loop sin retorno.
+  - **Lógica**: Informa si volvió a pendiente o si quedó vencida con el turno confirmado y requiere revisión manual; después vuelve al loop.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 10 nodos, activo en n8n (id `Lrwhqj6rgUkI7zDc`).
-  Camino feliz (V1, vencimiento por 72 h) probado el 2026-09-08/09-10, con
-  dos bugs encontrados y corregidos durante las pruebas (ver Historial).
-- **Manejo de errores del workflow**: `settings.errorWorkflow = GauPCQRT2vpzfG9C` (`Notificación de error`), para avisar las ejecuciones de producción fallidas. Un corte por 0 ítems no es un error y no dispara ese aviso.
-- **En desarrollo**: ninguno.
-- **Pendientes**:
-  - Confirmar el caso `NULL` del "Bug 2" (nota 06) — no está registrado
-    como corrido en `retest-renegociacion-pendientes.md`.
-  - El resto de la batería de pruebas de `retest-renegociacion-pendientes.md`
-    sección 7, bloque 3 (V2 a V9) — parcialmente cubierto según ese mismo
-    documento, sin confirmación de cierre completo.
-  - Si `Marcar renegociación vencida` o `Call 'Cancelar turno'` devuelven 0
-    ítems, termina toda la corrida (no solo esa rama) sin disparar el workflow de errores — `today's plan/hallazgos-auditoria-final.md`, tema 10 (se
-    arregla después del tema 1 de `hallazgos-documentacion.md`).
+- **Implementados**: 16 nodos publicados.
+- **En desarrollo**: N/A para esta tanda.
+- **Pendientes / límites**: riesgo de carrera con un reagendo en curso aceptado en el plan; recuperación de una falla real dentro de Cancelar turno no reproducida en T5c. No se presenta esa rama como probada.
+- **Manejo de errores del workflow**: `settings.errorWorkflow = GauPCQRT2vpzfG9C` (`Notificación de error`).
 
 ## Historial de cambios
 
@@ -117,3 +165,4 @@ que el dentista no atiende.
   vencida` o `Call 'Cancelar turno'` termina toda la corrida, no solo la
   rama de esa renegociación.
 - 2026-10-08: llamada a Cancelar turno con `origen = 'sistema'`; `errorWorkflow` configurado como Notificación de error. Conexiones sin cambios.
+- 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40).

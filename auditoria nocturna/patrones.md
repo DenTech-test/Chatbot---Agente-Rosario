@@ -60,6 +60,19 @@ un bug, sumarla a "Decisiones intencionales".
 13. **Cadena armada pero desconectada** (código muerto que parece activo).
 14. **Prompt o parámetro distinto de lo que dicen los planes o las notas**
     (`reasoningEffort`, versión del prompt, pipelines).
+32. **Campo que empieza con `="` sin `{{ }}`**: n8n no lo evalúa y lo manda
+    como texto literal, con los `$('…')` adentro. Si además el nombre de un
+    nodo quedó partido en dos renglones, la referencia no existe. Visto en
+    `content` de `Call 'Renegociación de turno'` (`Detectar turnos
+    afectados`): el paciente recibía el aviso sin fecha ni hora (tema 44,
+    arreglado el 11/10 en la tanda de Renegociación). Al revisar, buscar
+    `="` en parámetros de texto y confirmar que cada uno sea `={{ … }}`.
+33. **Envío de mensajes partidos con la espera en paralelo dentro de un
+    loop**: `Esperar N segundos` sale a la vez hacia `Loop Over Items` y hacia
+    `HTTP Request`, así que los mensajes llegan en cualquier orden. La espera
+    tiene que ir en serie (`HTTP Request` → espera → `Loop Over Items`). Visto
+    en el Cerebro (tema 28, tanda 3, 09/10) y en Renegociación (tanda de
+    Renegociación, 11/10).
 
 ### Fechas y horarios
 15. **SQL sin `AT TIME ZONE`.** n8n corre en hora de Nueva York y Supabase en

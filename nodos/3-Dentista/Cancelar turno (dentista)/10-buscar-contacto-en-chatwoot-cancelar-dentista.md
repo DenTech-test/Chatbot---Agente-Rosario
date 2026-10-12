@@ -35,8 +35,18 @@
 - **Salidas**: `{ payload: [{ id, ... }] }`. Va a: `Buscar conversación vigente (cancelar dentista)`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Update rows in a table`.
-  - Nodo(s) siguiente(s): `Buscar conversación vigente (cancelar dentista)`.
+  - Nodo(s) anterior(es):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Cerrar renegociación (cancelar dentista)` | `main` / 0 | `Buscar contacto en Chatwoot (cancelar dentista)` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Buscar contacto en Chatwoot (cancelar dentista)` | `main` / 0 | `Buscar conversación vigente (cancelar dentista)` / 0 |
+
 
 - **Manejo de errores (configuración)**:
   - `onError: continueRegularOutput`: si falla la búsqueda en Chatwoot, continúa por la salida regular para que el aviso no detenga el workflow después de cambiar el turno. Sin reintentos configurados.
@@ -49,3 +59,5 @@
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-08: publicado `onError: continueRegularOutput` para la búsqueda del aviso al paciente.
+
+- 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.

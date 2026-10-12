@@ -2,97 +2,123 @@
 
 - **ID en n8n**: `68d34db4-9a9c-4058-a445-0a650954941a`
 - **Workflow / archivo**: "Vencer renegociaciones" (`Lrwhqj6rgUkI7zDc`).
-- **Tipo**: Execute Workflow (`n8n-nodes-base.executeWorkflow`, v1.3)
+- **Tipo**: `n8n-nodes-base.executeWorkflow`, v1.3.
 - **Nombre visible**: Call 'Cancelar turno'
-- **Grupo funcional**: Barrido de mantenimiento (`renegociacion-vencida.md`, Parte A)
+- **Grupo funcional**: 5-Renegociación — Vencer renegociaciones.
 - **Estado**: Productivo.
 
-- **Sub-workflow invocado**:
-  - **Workflow invocado**: "Cancelar turno" (`PG4C3sSwatVgIMjx`), sin clonar — mismo workflow que usan el Cerebro, "Cancelar turno (renegociación)" y el lado dentista.
-  - **Tools que expone**: N/A (Execute Workflow, no toolWorkflow).
-  - **Input que espera**: `turno_id` (Number), `cliente_id` (Number), `origen` (String; este cron envía `sistema`).
-  - **Output que devuelve**: no se consume (se ignora la salida).
+- **Descripción**: Cancela el turno con origen sistema. La salida regular comprueba cancelado; la salida de error intenta restaurar pendiente.
 
-- **Descripción**:
-  Cancela el turno afectado por la renegociación que se acaba de vencer — reutiliza "Cancelar turno", que verifica que esté `confirmado`, lo pasa a `cancelado`, borra el evento de Google Calendar vía "Sincronizar turno con Calendar" y avisa por Telegram si ese borrado falla.
+- **Rol en el sistema**: Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40).
 
-- **Rol en el sistema**:
-  Sin este nodo, la fila pasaría a `vencida` pero el turno seguiría `confirmado` en un día bloqueado — ocupando el slot y apareciendo en "Consultar mis turnos"/"Consultar agenda propia" sin que nadie vaya a atenderlo.
+- **Credenciales**:
+  - N/A.
 
-- **Credenciales**: N/A directamente (las tiene el sub-workflow).
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Entradas**: `{ id }` o nada de `Marcar renegociación vencida`; lee `turno_id`/`cliente_id` de `Renegociaciones a vencer`.
-
-- **Parámetros técnicos**:
-  - Workflow: `Cancelar turno` (`PG4C3sSwatVgIMjx`), `mode: list`.
-  - `workflowInputs` completo:
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
 ```json
 {
-  "mappingMode": "defineBelow",
-  "value": {
-    "turno_id": "={{ Number($('Renegociaciones a vencer').item.json.turno_id) }}",
-    "cliente_id": "={{ Number($('Renegociaciones a vencer').item.json.cliente_id) }}",
-    "origen": "sistema"
+  "workflowId": {
+    "__rl": true,
+    "value": "PG4C3sSwatVgIMjx",
+    "mode": "list",
+    "cachedResultUrl": "/workflow/PG4C3sSwatVgIMjx",
+    "cachedResultName": "Cancelar turno"
   },
-  "matchingColumns": [],
-  "schema": [
-    {
-      "id": "turno_id",
-      "displayName": "turno_id",
-      "required": false,
-      "defaultMatch": false,
-      "display": true,
-      "canBeUsedToMatch": true,
-      "type": "number",
-      "removed": false
+  "workflowInputs": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "turno_id": "={{ Number($('Renegociaciones a vencer').item.json.turno_id) }}",
+      "cliente_id": "={{ Number($('Renegociaciones a vencer').item.json.cliente_id) }}",
+      "origen": "sistema"
     },
-    {
-      "id": "cliente_id",
-      "displayName": "cliente_id",
-      "required": false,
-      "defaultMatch": false,
-      "display": true,
-      "canBeUsedToMatch": true,
-      "type": "number",
-      "removed": false
-    },
-    {
-      "id": "origen",
-      "displayName": "origen",
-      "required": false,
-      "defaultMatch": false,
-      "display": true,
-      "canBeUsedToMatch": true,
-      "type": "string",
-      "removed": false
-    }
-  ],
-  "attemptToConvertTypes": false,
-  "convertFieldsToString": true
+    "matchingColumns": [],
+    "schema": [
+      {
+        "id": "turno_id",
+        "displayName": "turno_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "cliente_id",
+        "displayName": "cliente_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "origen",
+        "displayName": "origen",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      }
+    ],
+    "attemptToConvertTypes": false,
+    "convertFieldsToString": true
+  },
+  "options": {}
 }
 ```
 
-  - `options`: `{}`.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+={{ Number($('Renegociaciones a vencer').item.json.turno_id) }}
+```
+```text
+={{ Number($('Renegociaciones a vencer').item.json.cliente_id) }}
+```
 
-- **Expresiones clave**:
-  - `Number(...)` en ambos campos → fix del "Bug 1" (`retest-renegociacion-pendientes.md`, sección 2): el `SELECT` de `Renegociaciones a vencer` trae `turno_id`/`cliente_id` como **string** (columnas `bigint` de Postgres, n8n las trae como texto), y "Cancelar turno" los espera `number` con validación estricta — sin el cast, tiraba `Invalid input for 'turno_id': expects a number but we got '90'` (ejecuciones con error `7849`/`7850`). Confirmado en n8n que el fix ya está aplicado.
+- **Comportamiento**: Cancela el turno con origen sistema. La salida regular comprueba cancelado; la salida de error intenta restaurar pendiente.
 
-- **Comportamiento**: Cancela el turno correspondiente a la fila que se acaba de marcar `vencida`, pasando `origen = 'sistema'` para distinguir el vencimiento automático de una cancelación pedida por el paciente.
-
-- **Salidas**: la salida de "Cancelar turno" (no se consume) → `¿Tiene conversación?`.
+- **Salidas**: Resultado del sub-workflow invocado. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Marcar renegociación vencida`.
-  - Nodo(s) siguiente(s): `¿Tiene conversación?`.
+  - Nodo(s) anterior(es):
 
-- **Manejo de errores (configuración)**: sin `onError`, reintentos ni `alwaysOutputData` configurados. Si el sub-workflow devuelve 0 ítems, el If `¿Tiene conversación?` no corre y no retorna ningún ítem al loop: termina la corrida sin procesar el resto del lote.
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `¿Se marcó?` | `main` / 0 | `Call 'Cancelar turno'` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Call 'Cancelar turno'` | `main` / 0 | `¿Se canceló?` / 0 |
+  | `Call 'Cancelar turno'` | `main` / 1 | `Volver a pendiente` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - {"onError": "continueErrorOutput"}
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - El borrado del evento de Google Calendar puede fallar por el bug recurrente de la credencial OAuth2 (`futuras mejoras/google-oauth-produccion.md`) — no es un bug de este barrido: "Cancelar turno" lo maneja avisando por Telegram y el resto de la cadena sigue igual (fila `vencida`, turno `cancelado`, WhatsApp de cierre).
+  - Sin `alwaysOutputData`: si el sub-workflow devuelve 0 ítems, ¿Se canceló? no corre y no hay retorno al loop desde esta llamada. La contención de esta tanda no transforma 0 ítems de la llamada en un error.
+  - La guarda no elimina la carrera con un reagendo ya en curso; el plan acepta ese riesgo (un candado en la base queda fuera de alcance).
+  - T5c no pudo reproducir una falla dentro de Cancelar turno. Una entrada no numérica puede salir por la salida regular antes de invocar el sub-workflow; no se afirma que la recuperación haya quedado probada.
 
 - **Historial de cambios**:
   - 2026-09-08 (`renegociacion-vencida.md`, Parte A): nodo creado, inputs sin castear (bug 1 latente).
   - 2026-09-08/09 (Dueño, `retest-renegociacion-pendientes.md` bug 1): inputs casteados con `Number(...)`, confirmado en n8n.
   - 2026-09-24: primera documentación (L7).
   - 2026-10-08: publicada la entrada `origen: sistema` en el valor y el esquema de la llamada.
+  - 2026-10-12: tanda-renegociacion; Cancela el turno con origen sistema. La salida regular comprueba cancelado; la salida de error intenta restaurar pendiente. Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40). Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:38.564Z`.
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Cancelar turno` (`PG4C3sSwatVgIMjx`).
+- **Tools que expone**: N/A: esta nota describe la llamada, no un nuevo agente.
+- **Input que espera**: el esquema y el mapeo completos de `workflowInputs` figuran arriba, incluidos los `$fromAI` con todos sus argumentos.
+- **Output que devuelve**: Resultado del sub-workflow invocado.

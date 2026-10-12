@@ -28,22 +28,24 @@
 - **Expresiones clave**:
   - `{{ $json.sync_exitosa }}` → resultado del sub-workflow de Calendar.
 
-- **Comportamiento**:
-  - `true` → `Responder éxito` **y**, en paralelo, `Buscar contacto en
-    Chatwoot (reagendar dentista)` (arranca el aviso al paciente — decisión 3
-    de `notificacion-acciones-dentista.md`).
-  - `false` → `Revertir turno a horario anterior`.
+- **Comportamiento**: Output 0 (`sync_exitosa == true`) → `Cerrar renegociación si corresponde`; recién después se abren la respuesta y el aviso al paciente. Output 1 → `Revertir turno a horario anterior`.
 
 - **Salidas**: mismo ítem, sin transformar.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Call 'Sincronizar turno con Calendar'`.
+  - Nodo(s) anterior(es):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Call 'Sincronizar turno con Calendar'` | `main` / 0 | `¿Sync exitosa?` / 0 |
+
   - Nodo(s) siguiente(s):
 
-    | Rama / output | Condición | Nodo destino |
-    |---|---|---|
-    | true | `sync_exitosa == true` | `Responder éxito` **y** `Buscar contacto en Chatwoot (reagendar dentista)` |
-    | false | `sync_exitosa == false` | `Revertir turno a horario anterior` |
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `¿Sync exitosa?` | `main` / 0 | `Cerrar renegociación si corresponde` / 0 |
+  | `¿Sync exitosa?` | `main` / 1 | `Revertir turno a horario anterior` / 0 |
+
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -54,3 +56,5 @@
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+
+- 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:40.784Z). Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.

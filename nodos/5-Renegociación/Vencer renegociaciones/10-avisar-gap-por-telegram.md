@@ -2,44 +2,60 @@
 
 - **ID en n8n**: `63c23789-8aaf-47d1-8e4a-c70d912ba8ef`
 - **Workflow / archivo**: "Vencer renegociaciones" (`Lrwhqj6rgUkI7zDc`).
-- **Tipo**: Telegram (`n8n-nodes-base.telegram`, v1.2)
+- **Tipo**: `n8n-nodes-base.telegram`, v1.2.
 - **Nombre visible**: Avisar gap por telegram
-- **Grupo funcional**: Barrido de mantenimiento (`renegociacion-vencida.md`, Parte A)
+- **Grupo funcional**: 5-Renegociación — Vencer renegociaciones.
 - **Estado**: Productivo.
 
-- **Descripción**:
-  Avisa a Dueño por Telegram cuando una renegociación vencida no tiene `conversation_id` — la fila igual se marcó `vencida` y el turno igual se canceló, solo no se le pudo avisar al paciente por WhatsApp.
+- **Descripción**: Informa que se canceló el turno pero faltó conversation_id y hay que contactar al paciente a mano; su falla no corta el loop.
 
-- **Rol en el sistema**:
-  Caso borde de `¿Tiene conversación?` (nota 06, rama `false`): sin este aviso, el paciente quedaría con un turno cancelado sin ningún tipo de notificación y nadie se enteraría.
+- **Rol en el sistema**: Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40).
 
-- **Credenciales**: `Aviso de errores` (`telegramApi`, `MPve2V985WcfShFv`) — misma credencial que usa "Notificación de error" (grupo `8-Programados`).
+- **Credenciales**:
+  - `Aviso de errores` (id `MPve2V985WcfShFv`, tipo `telegramApi`).
 
-- **Entradas**: la fila actual (rama `false` de `¿Tiene conversación?`).
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos**:
-  - Chat ID: `<TELEGRAM_CHAT_ID>`.
-  - Text:
-    ```
-    =No pude avisar al paciente del vencimiento de la renegociación {{ $('Renegociaciones a vencer').item.json.renegociacion_id }} (turno {{ $('Renegociaciones a vencer').item.json.turno_id }}, {{ $('Renegociaciones a vencer').item.json.paciente_nombre }}): la fila no tiene conversation_id. El turno se canceló igual. Contactar al paciente a mano.
-    ```
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Expresiones clave**: N/A más allá de lo listado.
+```json
+{
+  "chatId": "<TELEGRAM_CHAT_ID>",
+  "text": "=No pude avisar al paciente del vencimiento de la renegociación {{ $('Renegociaciones a vencer').item.json.renegociacion_id }} (turno {{ $('Renegociaciones a vencer').item.json.turno_id }}, {{ $('Renegociaciones a vencer').item.json.paciente_nombre }}): la fila no tiene conversation_id. El turno se canceló igual. Contactar al paciente a mano.",
+  "additionalFields": {}
+}
+```
 
-- **Comportamiento**: Un mensaje de Telegram por cada renegociación vencida sin `conversation_id`.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+=No pude avisar al paciente del vencimiento de la renegociación {{ $('Renegociaciones a vencer').item.json.renegociacion_id }} (turno {{ $('Renegociaciones a vencer').item.json.turno_id }}, {{ $('Renegociaciones a vencer').item.json.paciente_nombre }}): la fila no tiene conversation_id. El turno se canceló igual. Contactar al paciente a mano.
+```
 
-- **Salidas**: no se consume → vuelta a `Loop Over Items`.
+- **Comportamiento**: Informa que se canceló el turno pero faltó conversation_id y hay que contactar al paciente a mano; su falla no corta el loop.
+
+- **Salidas**: Ítems según los parámetros técnicos. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `¿Tiene conversación?` (rama `false`).
-  - Nodo(s) siguiente(s): `Loop Over Items` (vuelta).
+  - Nodo(s) anterior(es):
 
-- **Manejo de errores (configuración)**: N/A.
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `¿Tiene conversación?` | `main` / 1 | `Avisar gap por telegram` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Avisar gap por telegram` | `main` / 0 | `Loop Over Items` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - {"onError": "continueRegularOutput"}
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - Cubre dos orígenes posibles de "sin `conversation_id`": filas viejas creadas antes de que existiera la columna (previas al 2026-09-08), y el modo de falla no-bloqueante de `Guardar conversation_id en renegociación` en "Detectar turnos afectados" (nota 07) — si ese `UPDATE` falla, la fila queda `pendiente` con `conversation_id` NULL, y termina acá cuando venza.
-  - Este nodo también es la ruta de salida del riesgo sin confirmar del bug 2 (ver nota 06): si `Number(NULL)` evaluara mal y mandara el ítem a la rama `true` en vez de acá, este aviso de Telegram nunca se dispararía para ese caso — parte de por qué el caso `NULL` sigue en "A confirmar con Dueño".
+  - La guarda no elimina la carrera con un reagendo ya en curso; el plan acepta ese riesgo (un candado en la base queda fuera de alcance).
 
 - **Historial de cambios**:
   - 2026-09-08 (`renegociacion-vencida.md`, Parte A): nodo creado.
   - 2026-09-24: primera documentación (L7).
+  - 2026-10-12: tanda-renegociacion; Informa que se canceló el turno pero faltó conversation_id y hay que contactar al paciente a mano; su falla no corta el loop. Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40). Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:38.564Z`.

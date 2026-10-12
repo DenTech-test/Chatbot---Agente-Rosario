@@ -2,54 +2,60 @@
 
 - **ID en n8n**: `799c4fe6-5667-4192-ab2d-046c1221a6a8`
 - **Workflow / archivo**: "Derivar a dentista" (`z976901fyjbuhaBy`).
-- **Tipo**: HTTP Request (`n8n-nodes-base.httpRequest`, v4.4)
+- **Tipo**: `n8n-nodes-base.httpRequest`, v4.4.
 - **Nombre visible**: Traer etiquetas actuales
-- **Grupo funcional**: Derivación mínima real a dentista
+- **Grupo funcional**: 4-Compartidas — Derivar a dentista.
 - **Estado**: Productivo.
 
-- **Descripción**:
-  Trae la lista actual de etiquetas de la conversación en Chatwoot, antes de
-  agregar `necesita-dentista`.
+- **Descripción**: Lee las etiquetas antes de combinarlas. Si falla, saltea la escritura de etiquetas y solicita el aviso al dentista.
 
-- **Rol en el sistema**:
-  Necesario porque la API de labels de Chatwoot **reemplaza** la lista
-  completa de etiquetas de una conversación, no la agrega (confirmado
-  contra la documentación oficial de Chatwoot,
-  `developers.chatwoot.com/api-reference/conversations/add-labels`). Sin
-  este GET previo, un `POST` directo con solo `['necesita-dentista']`
-  borraría cualquier otra etiqueta que la conversación ya tuviera.
+- **Rol en el sistema**: Decisión 3: el aviso corre aparte para que el paciente reciba una respuesta sin esperar su envío. Si falla la lectura de etiquetas, se evita sobrescribir las existentes; el aviso se solicita igualmente.
 
 - **Credenciales**:
-  - `Header Auth - Agent Bot (Recepción Anterior)` (id `FYcxpI51skYx27JV`) —
-    mismo credential que ya usa el `HTTP Request` real de "Cerebro del
-    agente" para hablar con Chatwoot.
+  - `Header Auth - Agent Bot (Recepción Anterior)` (id `FYcxpI51skYx27JV`, tipo `httpHeaderAuth`).
 
-- **Entradas**: `{ account_id, conversation_id, motivo? }`. Viene de: `When Executed by Another Workflow`.
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos**:
-  - Method: `GET` (implícito, default).
-  - URL: `=https://<CHATWOOT_HOST>/api/v1/accounts/{{ $json.account_id }}/conversations/{{ $json.conversation_id }}/labels`.
-  - Authentication: `Generic Credential Type` → `Header Auth`.
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Expresiones clave**:
-  - `{{ $json.account_id }}` / `{{ $json.conversation_id }}` → del trigger.
+```json
+{
+  "url": "=https://<CHATWOOT_HOST>/api/v1/accounts/{{ $json.account_id }}/conversations/{{ $json.conversation_id }}/labels",
+  "authentication": "genericCredentialType",
+  "genericAuthType": "httpHeaderAuth",
+  "options": {}
+}
+```
 
-- **Comportamiento**: Devuelve el array de etiquetas actuales de la conversación.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+=https://<CHATWOOT_HOST>/api/v1/accounts/{{ $json.account_id }}/conversations/{{ $json.conversation_id }}/labels
+```
 
-- **Salidas**: `{ payload: string[] }` (formato de respuesta de la API de
-  Chatwoot para labels). Va a: `Agregar etiqueta nueva`.
+- **Comportamiento**: Lee las etiquetas antes de combinarlas. Si falla, saltea la escritura de etiquetas y solicita el aviso al dentista.
+
+- **Salidas**: Respuesta de Chatwoot. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `When Executed by Another Workflow`.
-  - Nodo(s) siguiente(s): `Agregar etiqueta nueva`.
+  - Nodo(s) anterior(es):
 
-- **Manejo de errores (configuración)**: N/A.
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `When Executed by Another Workflow` | `main` / 0 | `Traer etiquetas actuales` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Traer etiquetas actuales` | `main` / 0 | `Agregar etiqueta nueva` / 0 |
+  | `Traer etiquetas actuales` | `main` / 1 | `Call 'Avisar derivación a dentista'` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - {"onError": "continueErrorOutput"}
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - Reusa el mismo host (`<CHATWOOT_HOST>`) y credencial que ya usaba el
-    proyecto para hablar con Chatwoot desde "Cerebro del agente"
-    (`nodos/2-Paciente/Cerebro del agente/39-http-request.md`) — no se
-    inventó un patrón nuevo.
+  - La respuesta fija se conserva aunque falle leer/guardar etiquetas o iniciar el aviso; `derivado: true` no demuestra que esos efectos se completaron.
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado.
@@ -59,3 +65,4 @@
     (`39-http-request.md` en la estructura nueva, antes citaba una ruta
     vieja). Revisada contra n8n (updatedAt 2026-09-06T20:01:03.695Z); sin
     cambios de comportamiento.
+  - 2026-10-12: tanda-renegociacion; Lee las etiquetas antes de combinarlas. Si falla, saltea la escritura de etiquetas y solicita el aviso al dentista. Decisión 3: el aviso corre aparte para que el paciente reciba una respuesta sin esperar su envío. Si falla la lectura de etiquetas, se evita sobrescribir las existentes; el aviso se solicita igualmente. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:39.120Z`.

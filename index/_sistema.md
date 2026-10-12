@@ -25,7 +25,7 @@ arman la lista de compra.
 | `1-Entrada` | Punto único de entrada de mensajes desde Chatwoot (WhatsApp): filtra, agrupa por debounce, normaliza texto/audio y entrega al Cerebro | `index/1-Entrada/_grupo.md` |
 | `2-Paciente` | Agente conversacional del paciente ("Cerebro del agente") y sus 5 tools (agendar, reagendar, cancelar, consultar turnos, guardar nombre) | `index/2-Paciente/_grupo.md` |
 | `3-Dentista` | Agente conversacional del dentista ("Asesor dentista"), sus tools de agenda/bloqueo, y los 3 clones "(dentista)" de agendar/cancelar/reagendar | `index/3-Dentista/_grupo.md` |
-| `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad` y `Derivar a dentista` | `index/4-Compartidas/_grupo.md` |
+| `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad`, `Derivar a dentista` y `Avisar derivación a dentista` | `index/4-Compartidas/_grupo.md` |
 | `5-Renegociación` | Fase 3 del plan maestro: negocia con el paciente afectado cuando un dentista bloquea una franja que pisa turnos confirmados | `index/5-Renegociación/_grupo.md` |
 | `6-Calendar` | Único punto que centraliza la integración con Google Calendar (`Sincronizar turno con Calendar`) | `index/6-Calendar/_grupo.md` |
 | `7-Stock` | Control de stock de insumos: agente Stock (lo deriva el Asesor dentista) con sus 6 tools, la planilla espejo de Google Sheets, la lista de compra y 6 crons (planilla, lista de compra, cierre de día, barrido, pregunta por turno terminado, recuento; hoy apagados a propósito hasta el paso 46) | `index/7-Stock/_grupo.md` |
@@ -47,6 +47,7 @@ arman la lista de compra.
 | Cerebro del agente → `Call 'Reagendar turno'` | Reagendar turno (`ffX2QZ5G98mx0J4U`) | toolWorkflow |
 | Cerebro del agente → `Call 'Derivar a dentista'` | Derivar a dentista (`z976901fyjbuhaBy`) | toolWorkflow |
 | Cerebro del agente → `Call 'Guardar nombre completo'` | Guardar nombre completo (`2aHYnB21hGXWIoKQ`) | toolWorkflow |
+| Derivar a dentista → `Call 'Avisar derivación a dentista'` | Avisar derivación a dentista (`pU7IB0AHZpsh0brO`) | Execute Workflow — `waitForSubWorkflow: false` |
 | Agendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
 | Reagendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
 | Cancelar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
@@ -89,16 +90,17 @@ arman la lista de compra.
 | Recepción anterior (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Cerebro del agente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Vencer renegociaciones (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Avisar derivación a dentista (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+
 
 **Nota sobre `errorWorkflow`**: el 2026-10-08 se confirmó en n8n-nativo la nueva relación `Vencer renegociaciones → Notificación de error` (`settings.errorWorkflow = GauPCQRT2vpzfG9C`, tanda 2). La revisión inicial solo confirmó `settings.errorWorkflow` en 3
-workflows de los ~25 ya documentados (Recepción anterior y Cerebro del agente
+workflows (antes de sumar el aviso asíncrono de esta tanda) de los ~25 ya documentados (Recepción anterior y Cerebro del agente
 sí lo tienen seteado; Agendar turno confirmó que no). El resto no se releyó
 solo para chequear este campo — ver "A confirmar con Dueño" del node-list
-(fila del 2026-09-25, `Notificación de error / Error Trigger`). No se agregó
-ninguna otra fila de `errorWorkflow` porque no está confirmado en el resto.
+(fila del 2026-09-25, `Notificación de error / Error Trigger`). El aviso asíncrono suma la cuarta relación confirmada; las demás no se releyeron.
 
-**Conteo**: 50 llamadas por nodo (25 Execute Workflow + 25 toolWorkflow) + 3
-relaciones `errorWorkflow` confirmadas = 53 filas. Las 15 filas de `7-Stock`
+**Conteo**: 52 llamadas por nodo (27 Execute Workflow + 25 toolWorkflow) + 4
+relaciones `errorWorkflow` confirmadas = 56 filas. Las 15 filas de `7-Stock`
 (L10) salen de las tablas de `index/7-Stock/_grupo.md`: 6 tools de "Stock"
 (toolWorkflow), 5 llamadas a "Sincronizar pantalla de stock", 1 de
 "Generar lista de compra", 2 de los crons a "Consultar turnos pendientes de
@@ -121,3 +123,5 @@ tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
 - 2026-09-28 (L11): puesta al día de 6 workflows (Asesor dentista, Consultar agenda propia, Consultar bloqueos propios, Consultar mis turnos, Reagendar turno, Reagendar turno (dentista)); las llamadas entre workflows no cambiaron.
 - 2026-10-01: puesta al día de los escalones 0-4 del plan de tokens (Asesor dentista, Stock, Cerebro del agente, Renegociación de turno, Recepción anterior, Limpieza - Resumir y purgar mensajes_historial). Única llamada nueva entre workflows: `Asesor dentista → Call 'Stock'2`.
 - 2026-10-08: tanda 2 — Vencer renegociaciones incorpora Notificación de error como `errorWorkflow`, confirmado contra el workflow real publicado.
+
+- 2026-10-12: tanda-renegociacion; Derivar llama sin esperar a Avisar derivación a dentista, que usa Notificación de error como errorWorkflow. Ambas relaciones verificadas contra la versión publicada.

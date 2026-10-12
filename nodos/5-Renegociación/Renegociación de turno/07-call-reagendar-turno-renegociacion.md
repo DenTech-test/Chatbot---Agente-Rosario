@@ -2,60 +2,123 @@
 
 - **ID en n8n**: `5f8ca314-7ba2-4ddc-8b7d-40949c628dcb`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
-- **Tipo**: Tool Workflow (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
+- **Tipo**: `@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2.
 - **Nombre visible**: Call 'Reagendar turno'
-- **Grupo funcional**: Agente de renegociación conversacional (Fase 3)
-- **Estado**: Productivo, probado en producción el 2026-08-11 (turno `38` movido a `2026-08-26 09:00`, ejecución `3420`).
+- **Grupo funcional**: 5-Renegociación — Renegociación de turno.
+- **Estado**: Productivo.
 
-- **Descripción**:
-  Tool del `AI Agent` que confirma el nuevo horario negociado, reusando el workflow "Reagendar turno" que ya usan los pacientes para reagendar por su cuenta.
+- **Descripción**: Mueve el turno fijo tras consultar disponibilidad y confirmar fecha y hora; el modelo solo propone nueva_fecha y nueva_hora_inicio, no ids.
 
-- **Rol en el sistema**:
-  Cierra la negociación escribiendo el cambio real en Supabase y Google Calendar. Al reusar exactamente el mismo sub-workflow que el reagendo normal, hereda gratis la revalidación de último momento (`Revalidar slot libre`) y, desde el paso 6 del plan, también dispara `Cerrar renegociación si corresponde` (nota 13 de "Reagendar turno") sin que este agente tenga que acordarse de nada más.
+- **Rol en el sistema**: Decisiones 1 y 4: el turno aún no tiene horario nuevo; la apertura debe decir que el dentista no puede atenderlo. Los datos fijos de la clínica evitan promesas de averiguarlos después. Contexto, punto 7, y cambio 2: el envío debe terminar antes de avanzar al mensaje siguiente.
 
-- **Sub-workflow invocado**:
-  - **Workflow invocado**: "Reagendar turno" (`ffX2QZ5G98mx0J4U`), patient-facing, sin clonar.
-  - **Tools que expone**: N/A.
-  - **Input que espera**: `turno_id`, `cliente_id`, `nueva_fecha` (YYYY-MM-DD), `nueva_hora_inicio` (HH:MM).
-  - **Output que devuelve**: turno actualizado (o aviso de que el horario ya no está disponible).
+- **Credenciales**:
+  - N/A.
 
-- **Credenciales**: N/A directamente.
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos**:
-  - `description` de la tool (literal):
-    ```
-    Reagenda (cambia fecha/hora de) un turno existente y actualiza el evento del calendario. Usar solo después de llamar a Consultar mis turnos y de que el paciente confirme cuál turno reagendar y a qué fecha/hora nueva. Si la nueva fecha/hora no fue chequeada antes, primero llamar a Consultar disponibilidad con el mismo dentista_id. Parámetros: turno_id (de Consultar mis turnos, nunca inventado), nueva_fecha (YYYY-MM-DD), nueva_hora_inicio (HH:MM).
-    ```
-  - Workflow Inputs (`mappingMode: defineBelow`):
-    - `turno_id`: `={{ $('When Executed by Another Workflow').item.json.turno_id }}` — **fijo**, no en modo IA.
-    - `cliente_id`: `={{ $('When Executed by Another Workflow').item.json.cliente_id }}` — **fijo**.
-    - `nueva_fecha` y `nueva_hora_inicio` (los dos `$fromAI`, literales):
-      ```
-      nueva_fecha: ={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_fecha', ``, 'string') }}
-      nueva_hora_inicio: ={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_hora_inicio', ``, 'string') }}
-      ```
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Expresiones clave**:
-  - `turno_id` fijo desde el trigger → a diferencia de cómo lo usa el `AI Agent` normal de pacientes (que primero llama "Consultar mis turnos" para que el modelo identifique cuál turno), acá ya se sabe de entrada cuál turno se está renegociando, no hace falta que el modelo lo adivine ni pregunte.
+```json
+{
+  "description": "Mueve el turno que estás reprogramando (ya viene dado: no hace falta pasar ningún id) a una fecha y hora nuevas, y actualiza el calendario. Usala solo cuando el paciente confirmó una fecha y una hora que ya chequeaste con Consultar disponibilidad. Parámetros: nueva_fecha (YYYY-MM-DD) y nueva_hora_inicio (HH:MM). Si responde que ese horario ya no está disponible, volvé a Consultar disponibilidad y ofrecé otro.",
+  "workflowId": {
+    "__rl": true,
+    "value": "ffX2QZ5G98mx0J4U",
+    "mode": "list",
+    "cachedResultUrl": "/workflow/ffX2QZ5G98mx0J4U",
+    "cachedResultName": "Reagendar turno"
+  },
+  "workflowInputs": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "turno_id": "={{ $('When Executed by Another Workflow').item.json.turno_id }}",
+      "cliente_id": "={{ $('When Executed by Another Workflow').item.json.cliente_id }}",
+      "nueva_fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_fecha', ``, 'string') }}",
+      "nueva_hora_inicio": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_hora_inicio', ``, 'string') }}"
+    },
+    "matchingColumns": [],
+    "schema": [
+      {
+        "id": "cliente_id",
+        "displayName": "cliente_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "turno_id",
+        "displayName": "turno_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "nueva_fecha",
+        "displayName": "nueva_fecha",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      },
+      {
+        "id": "nueva_hora_inicio",
+        "displayName": "nueva_hora_inicio",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      }
+    ],
+    "attemptToConvertTypes": false,
+    "convertFieldsToString": false
+  }
+}
+```
 
-- **Comportamiento**: El modelo la llama recién con la confirmación explícita del paciente sobre la fecha/hora nueva.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+={{ $('When Executed by Another Workflow').item.json.turno_id }}
+```
+```text
+={{ $('When Executed by Another Workflow').item.json.cliente_id }}
+```
+```text
+={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_fecha', ``, 'string') }}
+```
+```text
+={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nueva_hora_inicio', ``, 'string') }}
+```
 
-- **Salidas**: turno actualizado, o error de disponibilidad → al `AI Agent`.
+- **Comportamiento**: Mueve el turno fijo tras consultar disponibilidad y confirmar fecha y hora; el modelo solo propone nueva_fecha y nueva_hora_inicio, no ids.
+
+- **Salidas**: Resultado del sub-workflow invocado. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): N/A (tool, conexión `ai_tool`).
-  - Nodo(s) siguiente(s): `AI Agent` (vía `ai_tool`).
+  - Nodo(s) anterior(es):
+  - None.
 
-- **Manejo de errores (configuración)**: N/A.
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Call 'Reagendar turno'` | `ai_tool` / 0 | `AI Agent` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - N/A: comportamiento por defecto; un error detiene la ejecución.
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - **`description` heredado del Cerebro**: el texto le dice al modelo que la
-    use "solo después de llamar a Consultar mis turnos" y que saque el
-    `turno_id` de ahí, pero este agente (Renegociación) no tiene esa tool — el
-    `turno_id` ya viene fijo desde el trigger. El modelo se puede trabar
-    tratando de cumplir una instrucción que no puede ejecutar en vez de
-    confirmar el reagendado. Pendiente: un `description` propio para este
-    agente (`today's plan/hallazgos-auditoria-final.md`, tema 11).
+  - N/A.
 
 - **Historial de cambios**:
   - 2026-08-11: tool conectada (paso 4 del plan). Confirmada en producción moviendo un turno real (ejecución `3420`).
@@ -64,3 +127,11 @@
     gotcha de que manda a usar "Consultar mis turnos" (tool que este agente
     no tiene); los dos `$fromAI(...)` pasados a bloque de código con la
     expresión completa.
+  - 2026-10-12: tanda-renegociacion; Mueve el turno fijo tras consultar disponibilidad y confirmar fecha y hora; el modelo solo propone nueva_fecha y nueva_hora_inicio, no ids. Decisiones 1 y 4: el turno aún no tiene horario nuevo; la apertura debe decir que el dentista no puede atenderlo. Los datos fijos de la clínica evitan promesas de averiguarlos después. Contexto, punto 7, y cambio 2: el envío debe terminar antes de avanzar al mensaje siguiente. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:37.942Z`.
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Reagendar turno` (`ffX2QZ5G98mx0J4U`).
+- **Tools que expone**: N/A: esta nota describe la llamada, no un nuevo agente.
+- **Input que espera**: el esquema y el mapeo completos de `workflowInputs` figuran arriba, incluidos los `$fromAI` con todos sus argumentos.
+- **Output que devuelve**: Resultado del sub-workflow invocado.

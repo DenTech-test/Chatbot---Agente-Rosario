@@ -7,7 +7,7 @@
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
 **2026-10-11 — v37, tanda de Renegociación (tema 41,
-`today's plan/tanda-renegociacion.md`, cambio 8a):** pipeline 5: el motivo
+`Archivo/Renegociación de turno/planes/2026-10-12.md`, cambio 8a):** pipeline 5: el motivo
 pasa a ser una oración con lo que pidió el paciente, en sus palabras y sin
 diagnosticar (ahora le llega tal cual al dentista por WhatsApp); el paso 3
 dice que la consulta se le pasó a un dentista (la herramienta ahora avisa),

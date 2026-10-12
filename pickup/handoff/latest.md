@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — hallazgos por tandas (estado al 2026-10-09)
+# RETOMAR AQUÍ — hallazgos por tandas (estado al 2026-10-12)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -26,30 +26,24 @@
 >    publicados ~23:10 UTC con OK de Dueño; borrador 15/15, bandeja 16/16,
 >    monitoreo de Codex 32 ✅; prueba real de Dueño por WhatsApp ✅. **La
 >    documentación y el archivo del plan pasaron a prioridad 2 (pedido de
->    Dueño, 09/10).** Los cambios del repo de la tanda siguen **sin commit**
->    (commit con OK de Dueño). P4 va con el punto 3. Temas nuevos **42** y
->    **43** en `hallazgos-documentacion.md`.
-> 2. **Tema 41 — decidido (11/10), falta el arreglo (M):** `Derivar a
->    dentista` avisa al dentista del paciente por WhatsApp con nombre y
->    motivo, y guarda el motivo en la conversación. El **tema 38** bajó a
->    prioridad 2 (decisión de Dueño, 11/10): se hace con el panel web, con la
->    opción b (detalle en el tema 38 de `hallazgos-documentacion.md`).
-> 3. **▶️ (11/10) EN CURSO: plan `today's plan/tanda-renegociacion.md`
->    (L, con el tema 41 adentro), etapa 4 Probar: construido (Codex) y
->    validado (Sonnet) el 11/10; T1-T8c ✅ en borrador (T5c no
->    reproducible, anotado); el workflow nuevo `Avisar derivación a
->    dentista` ya está publicado solo; los otros 7 siguen en borrador.
->    Sigue T9-T11 → un OK para publicar los 7 → bandeja.** Leer el
->    encabezado del plan, "Resultados en borrador" y `## Próximos pasos`
->    (paso 4, con la preparación). D5/D6 ya no tenían doble confirmación (ejec.
->    12305-12341). Detalle de lo que entra:
->    **Tanda de Renegociación:** temas 39 (= tema 10 de auditoría final), 40,
->    11 (auditoría final) y la doble confirmación de Renegociación (D5, D6,
->    nota del tema 28), más P4 de la tanda 3 (promete
->    "te confirmo la dirección en un rato"), **más el tema 44 (🔴, nuevo
->    11/10): el aviso al paciente sale sin fecha ni hora porque el `content`
->    de `Call 'Renegociación de turno'` no es una expresión válida** (detalle
->    y arreglo en `hallazgos-documentacion.md`, tema 44).
+>    Dueño, 09/10).** Commit hecho (c3b4d90). P4 se cerró con el punto 3.
+>    Temas nuevos **42** y **43** en `hallazgos-documentacion.md`.
+> 2. ✅ **Tema 41** — hecho dentro del punto 3. El **tema 38** sigue en
+>    prioridad 2 (con el panel web, opción b).
+> 3. ✅ **(12/10) Tanda de Renegociación CERRADA** (temas 44, 39 = 10 de
+>    auditoría, 40 parte del cron, 11 de auditoría, 41 y P4): los 7 workflows
+>    publicados con OK de Dueño (~01:32 UTC) + `Avisar derivación a dentista`
+>    (11/10); borrador T1-T11 ✅ (T5c no reproducible), bandeja ✅, monitoreo
+>    de Codex 23/23 ✅, documentado (Codex, 54 archivos) y plan archivado en
+>    `Archivo/Renegociación de turno/planes/2026-10-12.md`. Base limpia.
+>    **Falta: mensaje real de Dueño por WhatsApp** (antes de derivar nada,
+>    un turno en su ficha 13 con el dentista 36; si no, el aviso les llega a
+>    los 4 dentistas reales) **y el commit** (con OK). Dueño: sacar las
+>    etiquetas `prueba` (en la conversación equivocada y en la 136) y
+>    `necesita-dentista` de la 136 en Chatwoot. **Tema nuevo 45** en
+>    `hallazgos-documentacion.md` (si falla `Detectar turnos afectados`, el
+>    bloqueo queda pero el dentista oye "no pude"; no es de la tanda, a
+>    decidir).
 > 4. **Dueño, antes del 15/10: subir el tope de gasto de OpenAI.** Hoy está en
 >    US$20/mes con alertas en 3, 11 y 20 (escalón 0 de
 >    `today's plan/reduccion-tokens-openai.md`, 29/09). Sirve para pruebas,
@@ -93,73 +87,16 @@
 >   ve en pantalla (no sale del mod ni de ccstatusline). Sigue el mod 5. Todo
 >   en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-9.
 >
-> **Después de la prioridad 1, lo que Dueño quiere encarar:** guía de
+> **▶️ SIGUE (12/10): la prioridad 1 de arreglos está cerrada** (salvo el
+> punto 4, que es de Dueño). **Después de la prioridad 1, lo que Dueño quiere encarar:** guía de
 > instalación (**sí o sí este fin de semana**, plan `today's plan/manual-instalacion.md`),
 > dashboard (panel web, memoria "panel central y estadísticas") y, por su
 > cuenta, el sistema ICM personal (fuera de este proyecto).
 >
-> **▶️▶️▶️▶️▶️▶️▶️ (06/10, actualizado 08/10 noche) SEGUIR POR ACÁ: resolver los hallazgos abiertos, por tandas. Tandas 1 y 2 ✅; la 3 está en Probar (cortada por el crédito).**
-> Dueño pidió (06/10) atacar los pendientes de `hallazgos-documentacion.md`
-> antes que el caso 8 de los audios (que queda para más tarde, ver el bloque
-> de abajo). Orden acordado, una tanda tras otra:
-> 1. ✅ **Tanda 1 CERRADA (06/10, ~23:00 UTC)** — temas 23, 2, 36 ✅; 16 y 17
->    en parte (lo que falta va a la tanda 4). 6 workflows publicados con OK de
->    Dueño; borrador 11/11 + bandeja 10/10; monitoreo de Codex sin errores;
->    documentado y plan archivado en
->    `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`.
->    **Hallazgo nuevo, tema 37** (`hallazgos-documentacion.md`): el Asesor le
->    pasó a `Reagendar turno (dentista)` un `turno_id` inventado (282 en vez
->    de 150); va con la tanda 3, caso B11. Tema 27 confirmado (Sheets anda).
->    Base limpia (anestesia 79, guantes 324). Mensaje real de Dueño ✅ (23:44 UTC, como
->    paciente: agendó y canceló el turno 152, evento creado y borrado).
->    ✅ Commit hecho con OK de Dueño (06/10), sin push.
-> 2. ✅ **Tanda 2 CERRADA (08/10, ~03:30 UTC)** — `modificado_por` en los 13
->    nodos que escriben `turnos` (8 workflows publicados con OK de Dueño);
->    tema 6 ya estaba arreglado; Ronda 1: el If `¿existe turno error previo?`
->    de los dos Agendar se caía con un turno `error` previo (preexistente,
->    arreglado). Borrador 13/13 + bandeja 16/16, monitoreo de Codex sin
->    errores, documentado, plan archivado en
->    `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
->    Temas nuevos **38** (CHECK de `modificado_por` no frena nada; decisión
->    de Dueño + SQL), **39** (cron `Vencer renegociaciones` sin reintento) y
->    **40** (aviso del cron con fecha cruda) en `hallazgos-documentacion.md`.
->    Base limpia, stock igual al de partida. ✅ Commit hecho con OK de Dueño
->    (08/10), sin push.
->    ✅ Mensaje real de Dueño por WhatsApp (08/10, 22:06-22:10 UTC): turno
->    169 agendado y cancelado; eventos `creado` y `cambio_estado`→`cancelado`
->    con `origen = 'paciente'`, `modificado_por` vacío, ejecuciones en
->    `success`. Anotado en el plan archivado y en `pruebas/casos.md`.
->    De paso: el cron `Vencer renegociaciones` ya se puede probar con
->    `execute_workflow` manual (`pruebas/casos.md`, "Fuera de la corrida
->    automática"). Permisos: `mcp__n8n-nativo` permitido entero en
->    `.claude/settings.local.json`; solo `restore_workflow_version` pregunta.
-> 3. **▶️ SIGUE: Tanda 3 — prompts. `today's plan/tanda-3-prompts.md`, etapa 4
->    (Probar). Borrador ✅ completo (08/10 + 09/10; T4e pasó 1 de 2, mensaje
->    ambiguo, anotado sin corregir). Cerebro v35 (+ envío en serie) y Asesor
->    v26 PUBLICADOS el 09/10 ~21:05 UTC con OK de Dueño.** Base limpia y stock
->    en 324/250/296/300; el dentista 36 quedó en el consultorio 1 para los
->    casos C. **Bandeja ✅ (09/10, base limpia, dentista 36 otra vez sin
->    consultorio). Falta:** monitoreo de Codex, prueba real de Dueño por WhatsApp, documentar
->    (próximo paso 6 del plan) y cerrar. Leer la
->    tabla "Contexto": al buscar las ejecuciones cambió el diagnóstico del 35
->    (sí derivó; lo que estuvo mal fue la respuesta), del 37 (la memoria del
->    chat perdió el resultado de la agenda) y del 28 (el orden de los mensajes
->    es del flujo del Cerebro y también afecta al paciente). Tema 41 nuevo en
->    hallazgos (`Derivar a dentista` solo pone una etiqueta; espera una
->    decisión de Dueño). Datos de prueba: cliente 35 y dentista 36; el número
->    de Dueño está en la **ficha paciente 13**.
-> 4. Tanda 4 — crons de Stock: 21 + 19 + resto del 18, 14, y la otra mitad
->    del 17 (escritura en dos pasos).
-> Después, con el pase a otras clínicas: 15 y 32; el 4 va con el plan de
-> tokens; 30 sigue con prioridad baja; 8g fuera de la tanda 1.
-> **Decisiones de Dueño (06/10):** publicar con un OK **por tanda** (se
-> prueba todo en borrador, se muestran los resultados juntos y se publica
-> junto). Tema 3 (grounding): queda apagado hasta después del 15/10,
-> **pendiente de revisión** (`futuras mejoras/plan-verificar-grounding.md`,
-> "Estado al 2026-10-06"). Tema 8f: sin problema (única credencial de
-> Calendar). Tema 27: Dueño reconectó Google Sheets. Tema 9 de
-> `hallazgos-auditoria-final.md` marcado ✅ (era parte del tema 1).
->
+> **Decisiones de Dueño vigentes (06/10):** publicar con un OK **por tanda**;
+> tema 3 (grounding) apagado hasta después del 15/10
+> (`futuras mejoras/plan-verificar-grounding.md`, "Estado al 2026-10-06").
+> Detalle de las tandas 1-3 en `archivo/handoff-hasta-2026-10-12.md`.
 > **Otros pendientes vivos (rescatados del historial el 09/10; el detalle de
 > cada uno está en el plan que se nombra, no acá):**
 >
@@ -197,8 +134,9 @@
 > **Cómo se mantiene este archivo (desde el 09/10):** el bloque "SEGUIR POR
 > ACÁ" se **reescribe**, no se apila. Lo que queda superado va a
 > `pickup/handoff/archivo/` el mismo día, no se deja marcado como
-> "(Anterior)". Tope: ~150 líneas. Historial completo hasta el 08/10 en
-> `archivo/handoff-hasta-2026-10-08.md` (no se lee por defecto).
+> "(Anterior)". Tope: ~150 líneas. Historial en
+> `archivo/handoff-hasta-2026-10-08.md` y `archivo/handoff-hasta-2026-10-12.md`
+> (no se leen por defecto).
 >
 > **Si hay varias conversaciones en paralelo:** cada una agrega su propio
 > bloque y vuelve a leer el archivo justo antes de editarlo. Nunca reescribir

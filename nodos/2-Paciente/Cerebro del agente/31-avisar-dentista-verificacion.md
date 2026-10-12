@@ -2,64 +2,123 @@
 
 - **ID en n8n**: `c41f34b2-ca57-4803-a1bb-72373db7016c`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
-- **Tipo**: Execute Workflow (`n8n-nodes-base.executeWorkflow`, v1.3)
+- **Tipo**: `n8n-nodes-base.executeWorkflow`, v1.3.
 - **Nombre visible**: Avisar dentista (verificación)
-- **Grupo funcional**: Verificación de grounding — aviso al dentista cuando la respuesta no se pudo respaldar
-- **Estado**: Pendiente de implementar — parte de la cadena de grounding
-  desconectada (nodos 25-31), nunca se ejecuta. Ver `25-verificar-grounding.md`.
+- **Grupo funcional**: 2-Paciente — Cerebro del agente.
+- **Estado**: Pendiente de implementar (grounding desconectado).
 
-- **Descripción**:
-  Etiqueta la conversación en Chatwoot (vía "Derivar a dentista") cuando el
-  agente no logró una respuesta respaldada por herramienta ni siquiera
-  después del reintento, para que un dentista la revise a mano.
+- **Descripción**: Pasa también cliente_id a Derivar a dentista en la cadena de grounding. Esa cadena permanece desconectada; no corre en el recorrido actual.
 
-- **Rol en el sistema**:
-  Cierra el ciclo de la cadena de verificación: el paciente recibe un
-  mensaje neutro (nodo 30) y, en paralelo, un dentista queda avisado de que
-  hay que revisar esa conversación puntual.
+- **Rol en el sistema**: Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte.
 
-- **Credenciales**: N/A directamente (las tiene el sub-workflow invocado).
+- **Credenciales**:
+  - N/A.
 
-- **Entradas**: `{ output, motivoInterno }` de `Armar mensaje de fallback`;
-  lee `accountId`/`conversationId` de `Edit Fields`. Viene de: `Armar
-  mensaje de fallback`.
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos**:
-  - Source: Database → workflow "Derivar a dentista" (`z976901fyjbuhaBy`).
-  - Workflow Inputs (`mappingMode: defineBelow`):
-    - `account_id`: `={{ $('Edit Fields').item.json.accountId }}`.
-    - `conversation_id`: `={{ $('Edit Fields').item.json.conversationId }}`.
-    - `motivo`: `={{ 'Respuesta del agente sin respaldo de herramienta (verificado por código, tras reintento): ' + ($json.motivoInterno || 'motivo noespecificado') }}`.
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Expresiones clave**:
-  - `{{ $('Edit Fields').item.json.accountId }}` / `.conversationId` →
-    mismo patrón de referencia segura que usa `Call 'Derivar a dentista'`
-    (nodo 23), tomado de `Edit Fields`, no del `AI Agent` ni de una
-    referencia cruzada dentro de sub-nodos.
-  - `'motivo noespecificado'` → typo real en el string (sin espacio entre
-    "no" y "especificado"), se cita literal tal cual está en n8n.
+```json
+{
+  "workflowId": {
+    "__rl": true,
+    "value": "z976901fyjbuhaBy",
+    "mode": "list",
+    "cachedResultUrl": "/workflow/z976901fyjbuhaBy",
+    "cachedResultName": "Derivar a dentista"
+  },
+  "workflowInputs": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "account_id": "={{ $('Edit Fields').item.json.accountId }}",
+      "conversation_id": "={{ $('Edit Fields').item.json.conversationId }}",
+      "motivo": "={{ 'Respuesta del agente sin respaldo de herramienta (verificado por código, tras reintento): ' + ($json.motivoInterno || 'motivo noespecificado') }}",
+      "cliente_id": "={{ $('Preparar entrada').item.json.clienteId }}"
+    },
+    "matchingColumns": [],
+    "schema": [
+      {
+        "id": "account_id",
+        "displayName": "account_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "conversation_id",
+        "displayName": "conversation_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "motivo",
+        "displayName": "motivo",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      },
+      {
+        "id": "cliente_id",
+        "displayName": "cliente_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      }
+    ],
+    "attemptToConvertTypes": false,
+    "convertFieldsToString": true
+  },
+  "options": {}
+}
+```
 
-- **Comportamiento**: Ejecuta "Derivar a dentista" con el motivo compuesto
-  por el `motivoInterno` que armó `Armar mensaje de fallback`.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+={{ $('Edit Fields').item.json.accountId }}
+```
+```text
+={{ $('Edit Fields').item.json.conversationId }}
+```
+```text
+={{ 'Respuesta del agente sin respaldo de herramienta (verificado por código, tras reintento): ' + ($json.motivoInterno || 'motivo noespecificado') }}
+```
+```text
+={{ $('Preparar entrada').item.json.clienteId }}
+```
 
-- **Salidas**: array de labels actualizado (respuesta de Chatwoot) — no se
-  consume, nodo terminal.
+- **Comportamiento**: Pasa también cliente_id a Derivar a dentista en la cadena de grounding. Esa cadena permanece desconectada; no corre en el recorrido actual.
+
+- **Salidas**: Resultado del sub-workflow invocado. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Armar mensaje de fallback`.
-  - Nodo(s) siguiente(s): ninguno — nodo terminal, a propósito.
+  - Nodo(s) anterior(es):
 
-- **Manejo de errores (configuración)**: N/A.
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Armar mensaje de fallback` | `main` / 0 | `Avisar dentista (verificación)` / 0 |
+
+  - Nodo(s) siguiente(s):
+  - None.
+
+- **Manejo de errores (configuración)**:
+  - N/A: comportamiento por defecto; un error detiene la ejecución.
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - **Typo cosmético confirmado en n8n**: `'motivo noespecificado'` sin
-    espacio — no rompe nada, solo se ve así en el label si `motivoInterno`
-    viene vacío.
-  - Es la segunda vía de `Execute Workflow` (no tool) hacia "Derivar a
-    dentista" en este mismo workflow, junto con `Call 'Derivar a dentista'`
-    (nodo 23, que sí es tool del `AI Agent`) — ambas llaman al mismo
-    sub-workflow con propósitos distintos: una es una acción que decide el
-    modelo, la otra es automática desde el código de verificación.
+  - Estado: Pendiente de implementar en el recorrido activo; grounding desconectado. La configuración actualiza el contrato para no divergir de la tool productiva.
 
 - **Historial de cambios**:
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
@@ -67,3 +126,11 @@
   - 2026-09-24 (L5b, corrección post-auditoría): corregido el Estado
     ("Pendiente de implementar", no "Productivo") — la cadena de grounding
     sigue desconectada, ver `25-verificar-grounding.md`.
+  - 2026-10-12: tanda-renegociacion; Pasa también cliente_id a Derivar a dentista en la cadena de grounding. Esa cadena permanece desconectada; no corre en el recorrido actual. Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:40.213Z`.
+
+## Sub-workflow invocado
+
+- **Workflow invocado**: `Derivar a dentista` (`z976901fyjbuhaBy`).
+- **Tools que expone**: N/A: esta nota describe la llamada, no un nuevo agente.
+- **Input que espera**: el esquema y el mapeo completos de `workflowInputs` figuran arriba, incluidos los `$fromAI` con todos sus argumentos.
+- **Output que devuelve**: Resultado del sub-workflow invocado.

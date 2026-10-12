@@ -49,7 +49,11 @@ que el tema 1 de `hallazgos-documentacion.md`**, que ya lista los 4 flujos.
 Notas: `nodos/3-Dentista/Cancelar turno (dentista)/02-*.md` y `03-*.md`, y las
 mismas de Reagendar.
 
-### 10. 🟠 "Vencer renegociaciones" puede dejar renegociaciones vencidas sin avisar
+### 10. ✅ (12/10) ~~🟠 "Vencer renegociaciones" puede dejar renegociaciones vencidas sin avisar~~
+
+> **Arreglado junto con el tema 39 de `hallazgos-documentacion.md`** en la
+> tanda de Renegociación (publicada el 12/10, T5-T5d). Plan:
+> `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - **Dónde**: "Vencer renegociaciones" (`Lrwhqj6rgUkI7zDc`), cron cada hora.
   Notas en `nodos/5-Renegociación/Vencer renegociaciones/`.
@@ -66,7 +70,11 @@ mismas de Reagendar.
   resultado no corte la corrida y que igual se avise al paciente o al dentista)
   se define al aplicar, releyendo el workflow.
 
-### 11. 🟡 La tool `Call 'Reagendar turno'` de Renegociación tiene la descripción del Cerebro
+### 11. ✅ (12/10) ~~🟡 La tool `Call 'Reagendar turno'` de Renegociación tiene la descripción del Cerebro~~
+
+> **Arreglado en la tanda de Renegociación** (publicada el 12/10, T4: con el
+> "sí" llama a `Reagendar turno` solo con fecha y hora, sin pedir id). Plan:
+> `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - **Dónde**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`), nota
   `nodos/5-Renegociación/Renegociación de turno/07-call-reagendar-turno-renegociacion.md`.

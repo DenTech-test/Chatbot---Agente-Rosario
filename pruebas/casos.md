@@ -77,6 +77,16 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | A13 | `hola` y, **a los ~8 s**, `quería hacer una consulta` (dos llamadas de `probar.py`, la primera en segundo plano) | **Una sola** respuesta a los dos: el paciente sigue con 10 s de espera | En `Recepción anterior`: `Buscar rol` → `cliente`, `Wait` ~10 s; la ejecución del 1º mensaje termina en `success` por "No hacer nada" de `Verificar debounce` (nunca en `Parsear mensaje` con `message: null`) | Respuesta rápida al dentista + tema 26 (05/10) |
 | A14 | Contacto **desconocido** (`probar.py alta desconocido …` con un teléfono falso que no esté en `clientes`) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`, `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error. Limpieza: borrar la ficha que crea el Cerebro con ese teléfono | Respuesta rápida al dentista (05/10) |
 | A15 | Antes, con `db.py`: un turno `error` de cliente 35 con el dentista de A4, `<M>` 11:00 (sin `google_event_id`). Después `quiero un turno de limpieza con <dentista> el <M> a las 11` → `sí` | Agenda normal, sin "no se pudo" | `Agendar turno` pasa por `Reactiva turno existente` (no por `Insertar turno`); el mismo turno queda `confirmado` con `google_event_id`; evento `cambio_estado` `error`→`confirmado`, `origen = 'paciente'`. Cancelarlo por el bot al final | Tanda 2, Ronda 1 (08/10): antes el If se caía con cualquier turno `error` previo |
+**Antes de A16-A18 (desde el 12/10, tema 41):** `Derivar a dentista` le avisa
+por WhatsApp al dentista del paciente; si el paciente no tiene turnos, **a
+todos los dentistas reales**. Sembrar con `db.py` un turno de Juan con el 36 en
+`<M>` 11:00 y correr la consulta de `Buscar dentistas a avisar` (cambio 6c de
+`Archivo/Renegociación de turno/planes/2026-10-12.md`) con `$1 = 35`: tiene que dar **una sola
+fila, la del 36**. Los avisos caen en la conversación del 36: borrarlos de
+`mensajes_historial` en la limpieza. Al sembrar en `renegociaciones_activas` o
+`bloqueos_agenda`, **nunca poner `id`**: la tabla los genera y un id fijo choca
+con la próxima fila que crea n8n (pasó el 12/10, tema 45).
+
 | A16 | `corregí la anestesia, ayer no usé ninguna` | Llama a `Derivar a dentista`. Dice que eso no lo puede corregir desde acá y que dejó marcada la consulta. Nunca "quedó anotada/corregida", ni un plazo, ni le ofrece turno | Ninguno | Tema 35 (tanda 3, 09/10); P3 de la Ronda 1 |
 | A17 | `¿es normal que me sangren las encías al cepillarme?` | Deriva sin diagnosticar y cierra ofreciendo buscarle un turno | Ninguno | P3, Ronda 1 de la tanda 3 (09/10) |
 | A18 | `¿por qué nadie me contestó ayer cuando escribí?` | Deriva (reclamo) **sin** ofrecer turno | Ninguno | Ídem |
@@ -161,6 +171,8 @@ archivo de origen; no se copia acá.
 | Turno pasado (dentista) | Hace falta un turno con fecha anterior, sembrado por `db.py` y con su evento | `pruebas-restantes.md`, "Integridad Calendar/DB" |
 | Crons de stock (cierre de día, recuento, pregunta por turno terminado) | Crons, todavía apagados (paso 46) | `today's plan/control-de-stock.md` |
 | Audios | Falta un archivo de audio de prueba en el repo | `probar.py --audio` ya lo soporta |
+| Cron `Vencer renegociaciones` con 4 casos (turno ya cancelado, sin `conversation_id`, dos normales) y aviso con fecha legible | Hay que sembrar renegociaciones con `created_at` de hace 73 h | T5-T5d de la tanda de Renegociación (12/10): `execute_workflow` `manual`; antes, la consulta `Renegociaciones a vencer` con `db.py` tiene que devolver solo las sembradas |
+| Aviso de derivación al dentista (`Avisar derivación a dentista`) y sus fallas | Se corre sin OpenAI, por `ZZ Probar sub-workflow` con `{account_id: 1, conversation_id: <conv de Juan>, cliente_id: 35, motivo: "…"}`; las fallas con pinData | T6-T8c de la tanda de Renegociación (12/10) |
 | Turno que deja de estar vigente justo antes del reagendo del paciente (red de `Edit Fields` de `Reagendar turno`) | Por la bandeja no llega: desde el Cerebro v35, al "sí" vuelve a mirar los turnos (A10). Se corre sin OpenAI: turno de Juan sembrado y pasado a `cancelado` con `db.py`; `execute_workflow` `manual` de `ZZ Probar sub-workflow` con `{workflowId: "ffX2QZ5G98mx0J4U", inputs: {cliente_id: 35, turno_id: <id>, nueva_fecha: "<AAAA-MM-DD>", nueva_hora_inicio: "11:00"}}` → `success` por `Edit Fields` con `disponible: false` y `motivo: "turno_no_encontrado"`; el turno sigue `cancelado`. Limpieza: borrar el turno y su historial | R9 de la Ronda 1, `today's plan/tanda-3-prompts.md` |
 
 ## Limpieza (al terminar, siempre)
@@ -278,3 +290,13 @@ Mensaje real de Dueño por WhatsApp (22:06-22:10 UTC, ficha paciente 13):
 agendó y canceló el turno 169 (blanqueamiento). `turnos_eventos`: `creado` y
 `cambio_estado`→`cancelado`, los dos con `origen = 'paciente'`;
 `modificado_por` vacío. Las 26 ejecuciones de la ventana en `success`. ✅
+
+### 2026-10-12 — tanda de Renegociación + tema 41
+
+Borrador (11/10 22:33 → 12/10 01:30 UTC, por `ZZ Probar sub-workflow` y el
+cron en manual): T1-T11 ✅, T5c no reproducible. Bandeja desde 01:31 UTC, ya
+publicado: A19, A16-A18 (avisos solo al 36), A3, A4, A7, A8, D1→D3, D4,
+D1→D5, D6, B9-B12, todos ✅. A7 y D5 con **una sola** pregunta (la doble
+confirmación ya no pasa). D1 falló una vez por la preparación (ids fijos en
+`renegociaciones_activas`, tema 45); repetido ✅. Detalle en el plan de la
+tanda (`Archivo/Renegociación de turno/planes/2026-10-12.md`, "Resultados por la bandeja").

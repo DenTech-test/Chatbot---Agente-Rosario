@@ -6,7 +6,7 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
-**2026-10-11 — v11, tanda de Renegociación (`today's plan/tanda-renegociacion.md`,
+**2026-10-11 — v11, tanda de Renegociación (`Archivo/Renegociación de turno/planes/2026-10-12.md`,
 decisiones 1 y 4):**
 1. **"## Identidad y rol"**: la apertura dice que el dentista no va a poder
    atender en el horario del turno y que hay que buscarle uno nuevo; nombra

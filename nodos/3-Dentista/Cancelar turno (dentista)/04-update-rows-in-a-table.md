@@ -60,15 +60,21 @@
 
 - **Comportamiento**: Actualiza `estado` y `modificado_por` de la fila con ese `id`.
 
-- **Salidas**: `{ success: true }`. Va a **dos ramas en paralelo**: `Call
-  'Sincronizar turno con Calendar'` (borra el evento de Calendar) y `Buscar
-  contacto en Chatwoot (cancelar dentista)` (arranca el aviso al paciente,
-  sin esperar el resultado de la sincronización — decisión 3 de
-  `notificacion-acciones-dentista.md`).
+- **Salidas**: `{ success: true }` → `Cerrar renegociación (cancelar dentista)`. Ese nodo precede las dos ramas: Calendar y búsqueda del contacto para avisar al paciente.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `If` (rama true).
-  - Nodo(s) siguiente(s): `Call 'Sincronizar turno con Calendar'`, `Buscar contacto en Chatwoot (cancelar dentista)`.
+  - Nodo(s) anterior(es):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `If` | `main` / 0 | `Update rows in a table` / 0 |
+
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Update rows in a table` | `main` / 0 | `Cerrar renegociación (cancelar dentista)` / 0 |
+
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -76,7 +82,7 @@
   - `modificado_por = 'dentista'`: atribuye el cancelado a quien lo pidió (dentista).
   - A diferencia del nodo homónimo del "Cancelar turno" original (que
     conectaba directo a un único `Borrar turno en Google Calendar`, HTTP
-    DELETE), este ahora dispara **dos ramas en paralelo**: la sincronización
+    DELETE), este ahora pasa primero por `Cerrar renegociación (cancelar dentista)`; después se abren **dos ramas en paralelo**: la sincronización
     con Calendar (vía sub-workflow compartido) y el aviso al paciente. El
     aviso **no espera** el resultado de la sincronización: al paciente
     siempre se le confirma la cancelación (ya es un hecho en base), aunque
@@ -93,3 +99,5 @@
     "Salidas"/"Conexiones" (la nota vieja decía que iba a "Borrar turno en
     Google Calendar", que ya no existe).
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
+
+- 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.

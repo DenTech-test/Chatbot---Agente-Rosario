@@ -1,72 +1,125 @@
-# Nodo 23: Call 'Derivar a dentista' (Cerebro del agente)
+# Nodo 23: Call 'Derivar a dentista'
 
 - **ID en n8n**: `efb36803-4e46-4437-8a50-b0b95e78613f`
 - **Workflow / archivo**: "Cerebro del agente" (`5ap95dap1xBGUVTw`).
-- **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
+- **Tipo**: `@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2.
 - **Nombre visible**: Call 'Derivar a dentista'
-- **Grupo funcional**: Tool del `AI Agent` de pacientes — regla 4 (derivar cuando ninguna herramienta resuelve el pedido)
-- **Estado**: Productivo, probado el 2026-08-10 (ejecución `2766`).
+- **Grupo funcional**: 2-Paciente — Cerebro del agente.
+- **Estado**: Productivo.
 
-- **Descripción**:
-  Le permite al `AI Agent` de pacientes etiquetar la conversación con
-  `necesita-dentista` cuando el pedido no lo puede resolver ninguna otra
-  herramienta (pregunta clínica, pedido de excepción, reclamo).
+- **Descripción**: Deriva pedidos que ninguna herramienta puede resolver y pasa cliente_id fijo desde Preparar entrada; el modelo escribe solo el motivo.
 
-- **Rol en el sistema**:
-  Reemplaza la respuesta anterior ("llamá a la clínica") por un mecanismo
-  real (decisión 8 de `asesor-dentista.md`) — Dueño señaló que decirle al
-  paciente que llame contradice el propósito del bot (ser la secretaria, no
-  reenviarle trabajo). Esta tool hace que lo que el bot promete ("ya queda
-  anotada tu consulta") sea cierto: un dentista la va a ver etiquetada en el
-  panel de Chatwoot.
+- **Rol en el sistema**: Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte.
 
-- **Credenciales**: N/A directamente (las tiene el sub-workflow).
+- **Credenciales**:
+  - N/A.
 
-- **Entradas**: `{ conversationId, accountId }` (del ítem actual, vía `Edit
-  Fields`) + `motivo` decidido por el modelo.
+- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos**:
-  - `description`: "Etiqueta la conversación para que un dentista la
-    revise, cuando el pedido no lo puede resolver ninguna herramienta
-    (pregunta clínica, pedido de excepción, reclamo, etc.). Parámetro
-    opcional: motivo."
-  - `workflowId`: `z976901fyjbuhaBy` ("Derivar a dentista").
-  - `workflowInputs` → `account_id`: `={{ $json.accountId }}` (fijo);
-    `conversation_id`: `={{ $json.conversationId }}` (fijo); `motivo`: modo
-    IA (`$fromAI`).
+- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
-- **Expresiones clave**:
-  - `{{ $json.accountId }}` / `{{ $json.conversationId }}` → del ítem
-    actual (poblado por `Edit Fields`, nodo 38), no de una referencia
-    cruzada a `'Llamada de recepción'` como decía el diseño original del
-    plan — cambio de diseño válido encontrado durante la verificación del
-    2026-08-10 (ver `38-edit-fields-cerebro.md`).
+```json
+{
+  "description": "Marca la conversación y le avisa por WhatsApp a un dentista (el del paciente, o a todos si no tiene) cuando el pedido no lo puede resolver ninguna herramienta: pregunta clínica, pedido de excepción, reclamo, etc. Parámetro: motivo (una oración con lo que pidió el paciente).",
+  "workflowId": {
+    "__rl": true,
+    "value": "z976901fyjbuhaBy",
+    "mode": "list",
+    "cachedResultUrl": "/workflow/z976901fyjbuhaBy",
+    "cachedResultName": "Derivar a dentista"
+  },
+  "workflowInputs": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "account_id": "={{ $json.accountId }}",
+      "motivo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('motivo', ``, 'string') }}",
+      "conversation_id": "={{ $json.conversationId }}",
+      "cliente_id": "={{ $('Preparar entrada').item.json.clienteId }}"
+    },
+    "matchingColumns": [],
+    "schema": [
+      {
+        "id": "account_id",
+        "displayName": "account_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "conversation_id",
+        "displayName": "conversation_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "motivo",
+        "displayName": "motivo",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      },
+      {
+        "id": "cliente_id",
+        "displayName": "cliente_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      }
+    ],
+    "attemptToConvertTypes": false,
+    "convertFieldsToString": false
+  }
+}
+```
 
-- **Comportamiento**: Se dispara en la regla 4 del `systemMessage` de
-  pacientes, cuando ninguna otra tool cubre el pedido.
+- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+```text
+={{ $json.accountId }}
+```
+```text
+={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('motivo', ``, 'string') }}
+```
+```text
+={{ $json.conversationId }}
+```
+```text
+={{ $('Preparar entrada').item.json.clienteId }}
+```
 
-- **Salidas**: array de labels actualizado (respuesta de Chatwoot) — no es
-  la respuesta final al paciente, el `AI Agent` arma esa respuesta en base a
-  la regla 4 ("ya queda anotada la consulta").
+- **Comportamiento**: Deriva pedidos que ninguna herramienta puede resolver y pasa cliente_id fijo desde Preparar entrada; el modelo escribe solo el motivo.
+
+- **Salidas**: Resultado del sub-workflow invocado. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): N/A (tool, `ai_tool`).
-  - Nodo(s) siguiente(s): `AI Agent` **y** `AI Agent(reintento)` (vía
-    `ai_tool`, a los dos) — las 7 tools de pacientes (18-24) están
-    conectadas a ambos agentes, para que el reintento del nodo 29 pueda
-    volver a llamar a cualquier herramienta.
+  - Nodo(s) anterior(es):
+  - None.
 
-- **Manejo de errores (configuración)**: N/A.
+  - Nodo(s) siguiente(s):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Call 'Derivar a dentista'` | `ai_tool` / 0 | `AI Agent` / 0 |
+  | `Call 'Derivar a dentista'` | `ai_tool` / 0 | `AI Agent(reintento)` / 0 |
+
+- **Manejo de errores (configuración)**:
+  - N/A: comportamiento por defecto; un error detiene la ejecución.
+  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
 
 - **Notas / gotchas**:
-  - El diseño original de `asesor-dentista.md` decía que este nodo mapearía
-    `account_id`/`conversation_id` fijos desde `$('Llamada de
-    recepción').item.json...` — la implementación real usa `$json.accountId`/
-    `$json.conversationId` en su lugar, gracias al nodo `Edit Fields`
-    agregado antes del `AI Agent` (ver nota 38). Es una solución válida al
-    mismo problema (evitar el bug de referencia cruzada frágil dentro de
-    sub-nodos del `AI Agent`), documentada recién en esta sesión de
-    documentación final.
+  - N/A.
 
 - **Historial de cambios**:
   - 2026-08-10: nodo creado (paso 8ter), probado y verificado en producción.
@@ -75,15 +128,11 @@
     va a `AI Agent(reintento)`, agregado después de esta nota) y se agregó
     el bloque "Sub-workflow invocado". Renumerada de 39 a 23 según el orden
     real del flujo.
-
----
+  - 2026-10-12: tanda-renegociacion; Deriva pedidos que ninguna herramienta puede resolver y pasa cliente_id fijo desde Preparar entrada; el modelo escribe solo el motivo. Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:40.213Z`.
 
 ## Sub-workflow invocado
 
 - **Workflow invocado**: `Derivar a dentista` (`z976901fyjbuhaBy`).
-- **Tools que expone**: N/A — sub-workflow simple, no actúa como un agente
-  con múltiples tools propias.
-- **Input que espera**: `{ account_id: number, conversation_id: number,
-  motivo: string }`.
-- **Output que devuelve**: array de labels actualizado de la conversación en
-  Chatwoot (no un `{ output: <texto> }` — es una tool intermedia).
+- **Tools que expone**: N/A: esta nota describe la llamada, no un nuevo agente.
+- **Input que espera**: el esquema y el mapeo completos de `workflowInputs` figuran arriba, incluidos los `$fromAI` con todos sus argumentos.
+- **Output que devuelve**: Resultado del sub-workflow invocado.

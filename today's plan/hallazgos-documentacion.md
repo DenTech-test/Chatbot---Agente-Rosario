@@ -470,6 +470,10 @@ nombran como R1 a R7. Nada aplicado.
   prompt, en el pipeline 3 del Asesor (bloqueo) y en el pipeline 4 del
   Cerebro (A7, reagendo). Pasa también en Renegociación (D5, D6): queda fuera
   de la tanda 3, se arregla con la próxima tanda que toque ese prompt.
+- **12/10 (tanda de Renegociación):** D5/D6 **ya no pedían doble
+  confirmación** (ejec. 12305-12341 del 08/10 y bandeja del 12/10, una sola
+  pregunta). El orden de los mensajes partidos de Renegociación se arregló en
+  esa tanda (envío en serie). Plan: `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 ### 29. (R5) 🟢 Aviso al paciente con la fecha cruda — ✅ 2026-10-03
 
@@ -689,7 +693,12 @@ Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
   copia para otra clínica). Cuando se haga: opción b, guardar el cambio sin el
   "quién" y avisar por Telegram (lo accesorio no tira abajo lo principal).
 
-### 39. 🟠 `Vencer renegociaciones`: si falla la cancelación, el turno queda vivo para siempre
+### 39. ✅ (12/10) ~~🟠 `Vencer renegociaciones`: si falla la cancelación, el turno queda vivo para siempre~~
+
+> **Arreglado en la tanda de Renegociación** (publicada el 12/10): marca
+> primero, saltea el ítem si la marca da 0 filas, vuelve a `pendiente` si
+> falla la cancelación (T5c no reproducible, anotado) y Telegram en cada
+> caso. Plan: `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - Lo vio Codex al revisar el plan de la tanda 2 (07/10). El cron primero
   marca la renegociación `vencida` y después llama a `Cancelar turno`. Si la
@@ -703,7 +712,12 @@ Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
   cancelar bien, o un estado intermedio que la corrida siguiente reintente;
   `alwaysOutputData` y `onError` por ítem.
 
-### 40. 🟢 Aviso de `Vencer renegociaciones` al paciente con la fecha cruda
+### 40. ✅ (12/10, parte del cron) 🟢 Aviso de `Vencer renegociaciones` al paciente con la fecha cruda
+
+> **El aviso del cron ya sale con la fecha legible** (tanda de Renegociación,
+> T5: "el miércoles 21 de octubre a las 11:00"). Queda abierto el resto: el
+> Telegram de `Send a text message` de los dos Agendar (aviso interno, menor).
+> Plan: `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - Visto el 08/10 en la prueba T11 de la tanda 2: "no llegamos a coordinar un
   nuevo horario para tu turno del 2026-10-14 a las 10:00:00".
@@ -721,7 +735,13 @@ tiene dos causas: el orden de los mensajes es del flujo (y también afecta al
 paciente), y la doble confirmación es del prompt, en los dos agentes. Detalle
 en la tabla "Contexto" del plan.
 
-### 41. 🟡 `Derivar a dentista` solo pone una etiqueta: el motivo se pierde y no se avisa a nadie
+### 41. ✅ (12/10) ~~🟡 `Derivar a dentista` solo pone una etiqueta: el motivo se pierde y no se avisa a nadie~~
+
+> **Arreglado en la tanda de Renegociación** (publicada el 12/10): workflow
+> nuevo `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`), llamado sin
+> esperar. Nota privada con el motivo en la conversación del paciente y
+> WhatsApp a su dentista (o a todos si no tiene); Telegram si falla. Conserva
+> las etiquetas previas. Plan: `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - Visto el 08/10 al diagnosticar el tema 35 (ejec. 11252). El sub-workflow
   (`z976901fyjbuhaBy`) tiene 4 nodos: trae las etiquetas de la conversación,
@@ -772,7 +792,13 @@ nuevos, ninguno roto por la ronda.
 Revisión con el `/revisa` del mod 2 (ejecuciones 13379-13526). Todo lo demás
 de la prueba salió bien; queda un tema nuevo.
 
-### 44. 🔴 El aviso de Renegociación al paciente sale sin fecha, hora ni motivo
+### 44. ✅ (12/10) ~~🔴 El aviso de Renegociación al paciente sale sin fecha, hora ni motivo~~
+
+> **Arreglado en la tanda de Renegociación** (publicada el 12/10): `content`
+> como expresión válida con la fecha formateada; prompt de Renegociación v11
+> sin "mover". Bandeja D1: "tu dentista no va a poder atenderte el miércoles
+> 14 de octubre a las 11". Patrón 32 en `auditoria nocturna/patrones.md`.
+> Plan: `Archivo/Renegociación de turno/planes/2026-10-12.md`.
 
 - Visto en la ejec. 13519 (09/10, bloqueo del martes 13 que afectó el turno
   196 de Juan). El paciente recibió: "tuvimos que mover tu turno por un
@@ -796,6 +822,28 @@ de la prueba salió bien; queda un tema nuevo.
 - **Para aprender (cierre):** patrón para `auditoria nocturna/patrones.md`:
   campo de texto que empieza con `="` sin `{{ }}` = expresión que nunca se
   evalúa.
+
+### 45. 🟡 Si falla `Detectar turnos afectados`, el bloqueo queda guardado pero el dentista escucha "no pude"
+
+- Visto el 12/10 en la bandeja de la tanda de Renegociación (ejec. 13780 →
+  13781 → 13782). La falla la provocó la preparación de la prueba:
+  renegociaciones sembradas con id fijo que chocaron con la secuencia. **No es
+  de la tanda.** Lo que sí quedó a la vista: el bloqueo 88 (con su evento de
+  Calendar) **quedó creado**, no se abrió ninguna renegociación, el paciente no
+  recibió aviso y el Asesor le dijo al dentista "No pude completar el bloqueo…
+  lo intento nuevamente". Si el dentista lo repite, el día ya figura como
+  bloqueado (B7) y el turno afectado queda sin avisar.
+- **Causa probable (sin leer el workflow todavía):** el workflow del bloqueo
+  (`pysarHA4RAN2DVit`) guarda el bloqueo y después llama a `Detectar turnos
+  afectados` esperando su resultado; el error del sub-workflow tira todo el
+  workflow a error.
+- **Arreglo posible (a decidir):** si `Detectar` falla, avisar por Telegram con
+  el bloqueo y los turnos afectados, y que el Asesor diga "quedó bloqueado,
+  pero no pude avisar a los pacientes; ya avisé para que lo revisen". Tamaño M.
+  Hoy solo pasa con una falla de base o de Chatwoot en ese momento.
+- **Para aprender:** sembrar con `db.py` **sin** `id` en tablas con identidad
+  (`renegociaciones_activas`, `bloqueos_agenda`): un id fijo choca con la
+  próxima fila que crea n8n. Va a `pruebas/casos.md`.
 
 ## Próximos pasos
 

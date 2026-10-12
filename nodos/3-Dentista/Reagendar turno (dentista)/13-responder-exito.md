@@ -17,7 +17,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: ítem de `¿Sync exitosa?` (rama true).
+- **Entradas**: ítem de `Cerrar renegociación si corresponde` (rama true).
 
 - **Parámetros técnicos**:
   - Assignments: `disponible` (boolean) = `true`; `mensaje` (string) =
@@ -31,8 +31,15 @@
   rama (corre en paralelo a la cadena de aviso al paciente).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `¿Sync exitosa?` (rama true).
-  - Nodo(s) siguiente(s): `None` (nodo final de esta rama).
+  - Nodo(s) anterior(es):
+
+  | Origen | Tipo / output | Destino / input |
+  |---|---|---|
+  | `Cerrar renegociación si corresponde` | `main` / 0 | `Responder éxito` / 0 |
+
+  - Nodo(s) siguiente(s):
+  - None.
+
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -44,3 +51,5 @@
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+
+- 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:40.784Z). Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
