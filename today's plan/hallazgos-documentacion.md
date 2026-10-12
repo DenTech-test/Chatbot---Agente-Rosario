@@ -851,6 +851,21 @@ de la prueba salió bien; queda un tema nuevo.
   (`renegociaciones_activas`, `bloqueos_agenda`): un id fijo choca con la
   próxima fila que crea n8n. Va a `pruebas/casos.md`.
 
+### 46. 🔴 El prompt de Renegociación se presenta como "Dentech" y no con el nombre de la clínica
+
+- Visto el 12/10 al revisar los datos que usa el sistema para el cuestionario
+  de la clínica. `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md`
+  dice "Sos la secretaria de Dentech" (línea ~248), y también su
+  `_para-pegar/prompt-renegociacion-turno-systemMessage.txt`. Dentech es el
+  nombre del producto, no el de la clínica: al paciente le llega un nombre que
+  no conoce. Ya estaba anotado como bloqueante en
+  `archivo/handoff-hasta-2026-09-19.md` y se perdió.
+- **Arreglo:** cambiar a `{{NOMBRE_CLINICA}}`, armar con
+  `scripts/armar-prompt.py` y publicar (tamaño S, va por el ciclo). Revisar
+  también el título y la línea ~142 del prompt (son notas, no van al bot) y
+  los otros prompts, por si queda algún "Dentech" escrito a mano.
+- **Bloquea la salida.**
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.

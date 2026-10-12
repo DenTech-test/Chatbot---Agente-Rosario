@@ -222,6 +222,16 @@ Drive.
    callado en esa charla, con la lógica que ya existe (`¿Es agente humano?`).
 4. Cuando el dentista toca **"Resolver"**, el bot retoma la charla.
 
+> 🟡 **(2026-10-12) Lo construido no cumple todavía los puntos 1 y 2.** El
+> aviso publicado el 11/10 (`Avisar derivación a dentista`) dice "Escribile
+> cuando puedas", trae el teléfono del paciente y no asigna la charla en
+> Chatwoot. Dueño reconfirmó el 12/10 que el dentista contesta **desde
+> Chatwoot**. Falta alinearlo: el texto del aviso tiene que decir "contestale
+> desde la app de Chatwoot", sin el teléfono del paciente, y la charla se
+> asigna al dentista. Plan aparte, en otra conversación (anotado en el
+> handoff). El cuestionario de la clínica ya lo explica así
+> (`cuestionario-clinica.md`, bloque D).
+
 Cada clínica tiene **su propia cuenta dentro de Chatwoot**. Dueño es
 administrador en todas.
 
@@ -524,8 +534,16 @@ de Supabase.
    salió la 0.2b (nodos de Google a cuenta de servicio, después de 1.6).
    La 0.3 también (`scripts/exportar_workflows.py`, 42 workflows, probado
    con una ficha de destino falsa; falta importarlo en el simulacro).
-   **Sigue:** lo que falta de la 0.7
-   (cuestionario general y contrato de datos). Estado de cada pieza en
+   **(12/10) Cuestionario general: contenido en borrador**
+   (`cuestionario-clinica.md`, reemplaza la sección 6 de
+   `3-info-necesaria-del-dueno.md`). De ahí salieron cinco planes a crear en
+   otras conversaciones, todos **antes de la salida** por el principio de
+   Dueño (lo que la clínica elige ya está construido; su respuesta solo
+   cambia valores): stock pasos 42 y 43 (primero), recordatorios
+   configurables, precios, horario por dentista desde la base y el aviso de
+   derivación por Chatwoot (decisión 5). Más el tema 46 (Renegociación dice
+   "Dentech"). **Sigue:** Dueño aprueba el cuestionario → herramienta del
+   formulario; contrato de datos. Estado de cada pieza en
    `manual-instalacion.md`, `## Parte 0`.
 
 ## Verificación

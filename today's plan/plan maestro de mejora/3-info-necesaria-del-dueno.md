@@ -348,6 +348,12 @@ acordado es que las preguntas se hagan todas juntas.
 
 ## 6. Versión final para mandar (2026-09-26) — reemplaza a las secciones 3 y 5
 
+> **⚠ (2026-10-12) Reemplazada por `today's plan/cuestionario-clinica.md`.**
+> Esta sección nunca se mandó y quedó atrasada frente a lo construido después
+> del 26/09. El cuestionario nuevo sirve para cualquier clínica, va precargado
+> para la actual y tiene una tabla de equivalencias con cada id de acá (S1-S14,
+> C1-C8, P1-P4). Lo de abajo queda como historial: **no mandar esto.**
+
 **Esto es lo que se manda.** Las secciones 3 ("Segunda vuelta") y 5 quedan
 como historial. Dueño la manda el 26 o el 27/09 para tener las respuestas la
 semana del 28/09 y, con ellas, pensar el pase a producción

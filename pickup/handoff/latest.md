@@ -111,9 +111,34 @@
 >   Probado con ficha falsa; falta importarlo en el simulacro. A la ficha
 >   local le falta la sección "Instancia" (la fila "Cuenta de Chatwoot (id)"
 >   hace que el script cambie `/accounts/<n>/` solo).
-> - **Sigue:** lo que falta de la 0.7 (charla con Dueño) →
->   `today's plan/pase-a-produccion.md`, `## Próximos pasos`, punto 6, y la
->   tabla de `manual-instalacion.md`, `## Parte 0`.
+> - ✅ (12/10) Pieza 0.7, **contenido del cuestionario** en borrador:
+>   `today's plan/cuestionario-clinica.md` (bloques A-F, precargado para la
+>   clínica actual; reemplaza la sección 6 de `3-info-necesaria-del-dueno.md`).
+>   Decisiones de Dueño: formulario (la herramienta se elige con el contenido
+>   cerrado), el dentista contesta derivaciones desde Chatwoot, el bot da
+>   precios, recordatorios configurables. **Principio nuevo:** lo que la
+>   clínica elige ya está construido con parámetros; su respuesta solo cambia
+>   valores (memoria `feedback_clinica_elige_valores`).
+> - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
+>   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
+>   Todos van antes de la salida. En orden:
+>   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"):
+>      `today's plan/control-de-stock.md`, bloque 🔴 del 12/10 debajo de los
+>      pasos 41-43.
+>   2. Recordatorios configurables (cantidad y horario por parámetro):
+>      `futuras mejoras/recordatorios-configurables.md`.
+>   3. Precios: `futuras mejoras/precio-tratamientos.md`, "Decisión 2026-10-12".
+>   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
+>      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
+>      2026-10-12".
+>   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
+>      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
+>      🟡 del 12/10.
+>   6. Tema **46** (Renegociación dice "Dentech", tamaño S, bloquea la
+>      salida): `today's plan/hallazgos-documentacion.md`.
+>   En paralelo, de Dueño: leer y aprobar `cuestionario-clinica.md`. Después:
+>   herramienta del formulario y contrato de datos
+>   (`pase-a-produccion.md`, `## Próximos pasos`, punto 6).
 > - Después: dashboard (panel web, memoria "panel central y estadísticas") y,
 >   por su cuenta, el sistema ICM personal (fuera de este proyecto).
 >
@@ -131,7 +156,7 @@
 > | Banco del Asesor `low` contra `high` (planificado, nada armado) y escalón 6 (banco de modelos baratos para el Cerebro; sumar Haiku 5.5 como candidato para Stock y Asesor) | `today's plan/modelo-por-agente.md`, `## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`; `reduccion-tokens-openai.md`, `#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)` |
 > | Auditoría nocturna: corrida real con Opus de día y registrar la tarea programada | `today's plan/auditoria-nocturna.md`, `## Estado (2026-10-02)` |
 > | Pase a producción: trámites, integrador (falta que Twilio confirme por escrito los cargos de Meta), lecciones de agentkit (BSUID primero), piezas previas del manual | `today's plan/pase-a-produccion.md` (`## Próximos pasos`); `integrador-whatsapp.md` (`## Próximos pasos`); `lecciones-agentkit.md` (`## Próximos pasos`); `manual-instalacion.md` (`## Parte 0 — Lo que tiene que existir antes de la primera instalación`) |
-> | Mensaje para los dentistas (hecho el 26/09; falta que Dueño lo mande) | `today's plan/plan maestro de mejora/3-info-necesaria-del-dueno.md`, `## 6. Versión final para mandar` |
+> | ~~Mensaje para los dentistas del 26/09~~: **no mandar**, lo reemplaza el cuestionario (12/10) | `today's plan/cuestionario-clinica.md` |
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |
 > | Skills del proyecto: sigue la etapa B (Dueño cuenta su flujo) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)` |
 > | Portugués: arrancar por el escalón 2b | `today's plan/idioma-portugues-switch.md`, `## Escalones` |

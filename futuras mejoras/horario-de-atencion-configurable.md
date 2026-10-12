@@ -84,6 +84,28 @@ Se decidió (2026-09-10) anotarlo acá y **no** frenar el retest de ruteo. Cuand
 se retome, va junto con el wire de `dias_atencion` de arriba — mismo Code node.
 
 
+## Actualización 2026-10-12 — antes de la salida (plan a crear)
+
+El cuestionario de la clínica pide el horario de cada dentista, con más de una
+franja por día si corta al mediodía o cambia según el día (pregunta B4 de
+`today's plan/cuestionario-clinica.md`). Por el principio de Dueño del 12/10
+(la respuesta de la clínica solo cambia valores), esto tiene que estar hecho
+**antes de la salida**. Hoy el horario está copiado en 5 lugares sin conexión
+entre sí:
+- el marcador `{{HORARIO}}` de los prompts;
+- la constante del Code `Calcular slots libres`
+  (`nodos/4-Compartidas/Consultar disponibilidad/05-calcular-slots-libres.md`);
+- texto escrito a mano en `prompt-cerebro.md` (líneas ~681-684);
+- texto escrito a mano en `prompt-asesor-dentista.md` (líneas ~668-671), y
+  la regla 11 de Renegociación;
+- las columnas `clientes.dias_atencion` y `hora_atencion_inicio/fin`, que
+  guardan una sola franja por dentista (hoy, el horario de Dentista A copiado
+  en los 4).
+
+El plan tiene que dejar una sola fuente (la base, por dentista y con varias
+franjas) y que los turnos libres del paciente la lean. Se crea en una
+conversación aparte.
+
 ## Actualización 2026-10-05 — parte del panel central
 
 Es un ejemplo del eslabón 4 del panel central: los datos de la clínica tienen que vivir en la base y no escritos dentro de un nodo, para que el alta por cuestionario y el panel funcionen. Ver `panel-central.md`, secciones 3 y 8.

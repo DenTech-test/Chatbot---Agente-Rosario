@@ -18,6 +18,9 @@ Historial:
 - 2026-10-12: primera versión (decisiones de Dueño: el conteo de stock lo hace
   la clínica, el aviso a pacientes lo publica la clínica con nuestro texto,
   los emails de los dentistas son de Google).
+- 2026-10-12: el paso 3 suma lo del cuestionario nuevo
+  (`cuestionario-clinica.md`): nombre en WhatsApp, sillones, precios y
+  recordatorios.
 -->
 
 # Cómo ponemos en marcha el asistente de WhatsApp en {{NOMBRE_CLINICA}}
@@ -89,14 +92,17 @@ Les mandamos un cuestionario. Pueden contestarlo de a partes y, si en algo la
 respuesta es "depende" o "no sé", pónganlo así: no pasa nada.
 
 - **Qué tienen que contestar**:
-  - **De cada dentista**: nombre, días y horarios en que atiende, a qué se
-    dedica y **un email de Google** (Gmail o de una cuenta de Google). Lo
-    usamos para mostrarle sus turnos en el Google Calendar del celular.
-  - **De la clínica**: dirección, el teléfono que el asistente da a los
-    pacientes, los tratamientos que hacen y cuánto dura cada uno, si trabajan
-    con obras sociales y cómo.
-  - **Preguntas frecuentes**: les mostramos lo que el asistente contestaría
-    hoy (precios, formas de pago, cómo llegar…) y ustedes lo corrigen.
+  - **De cada dentista**: nombre, WhatsApp, días y horarios en que atiende,
+    a qué se dedica, qué tratamientos hace y **un email de Google** (Gmail o
+    de una cuenta de Google). Lo usamos para mostrarle sus turnos en el
+    Google Calendar del celular.
+  - **De la clínica**: el nombre que ven los pacientes en WhatsApp, la
+    dirección, el teléfono que el asistente da a los pacientes, cuántos
+    sillones tienen y quién atiende en cada uno, los tratamientos con su
+    duración y su **precio**, y si trabajan con obras sociales y cómo.
+  - **Cómo atiende el asistente**: cuántos recordatorios le manda al paciente
+    antes del turno y cuándo, qué hace con una urgencia, y las preguntas
+    frecuentes (les mostramos lo que contestaría hoy y ustedes lo corrigen).
   - **Insumos**: la lista de lo que usan, dónde y cada cuánto compran y
     **cuánto tienen hoy de cada uno** (un conteo del día). Con ese conteo el
     asistente arranca sabiendo qué hay y les avisa cuando algo se termina.

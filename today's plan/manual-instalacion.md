@@ -79,7 +79,7 @@ son pasos de instalación, pero sin ellas el manual no se puede seguir.
 | 0.4 | Prueba de Chatwoot por bandeja: un mensaje a cada bandeja y comprobar que llega a la cuenta correcta | Puerta antes de la clínica 2 | Antes de la clínica 2 |
 | 0.5 | Script de publicación de DEV a todas las instancias, con canario y número de versión | Puerta antes de la clínica 3 | Antes de la clínica 3 |
 | 0.6 | Respuesta escrita de license@n8n.io | Puerta antes de la clínica 2 | Antes de la clínica 2 |
-| 0.7 | La guía del cliente (`guia-instalacion-cliente.md`, ✅ borrador 12/10), el **cuestionario general** de datos (sale del anexo de la sección 6 de `plan maestro de mejora/3-info-necesaria-del-dueno.md`, que es el de la clínica actual; el general suma el conteo de stock inicial y pide emails de Google), el **contrato de datos** y el **texto modelo** del aviso a pacientes (ya está en el paso C7) | Que la clínica sepa qué hacer sin que el técnico se lo explique cada vez | Antes de la primera clínica (la actual) |
+| 0.7 | La guía del cliente (`guia-instalacion-cliente.md`, ✅ borrador 12/10), el **cuestionario general** de datos (✅ **contenido en borrador 12/10**: `cuestionario-clinica.md`, bloques A-F + preguntas solo de la clínica actual, precargado; reemplaza la sección 6 de `plan maestro de mejora/3-info-necesaria-del-dueno.md`. Falta: que Dueño lo apruebe, elegir la herramienta (Google Forms o página propia) y construir antes lo que marca ⚙, ver su sección "Lo que falta construir"), el **contrato de datos** y el **texto modelo** del aviso a pacientes (ya está en el paso C7) | Que la clínica sepa qué hacer sin que el técnico se lo explique cada vez | Antes de la primera clínica (la actual) |
 
 ---
 

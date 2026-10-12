@@ -30,6 +30,19 @@ documentado (no en el prompt ni en Supabase) hasta que se resuelva.
    solo cuando el paciente pregunta explícitamente (decisión de tono/negocio
    para Dueño, no técnica).
 
+## Decisión 2026-10-12 — el bot da precios (plan a crear)
+
+Dueño decidió que **el bot da precios siempre**. La lista se pide en el
+cuestionario de la clínica (pregunta C2 de
+`today's plan/cuestionario-clinica.md`: precio por tratamiento, fijo o "desde",
+y si cambia según el dentista). Por el principio de Dueño del 12/10, lo de
+arriba (dónde se guarda y la regla del prompt) tiene que estar construido y
+probado **antes** de la salida, para que la respuesta de la clínica solo cargue
+valores. Si el precio cambia según el dentista, una columna en `tratamientos`
+no alcanza: diseñarlo por dentista. El punto 4 (si el bot lo menciona por su
+cuenta) sigue siendo decisión de Dueño. El plan se crea en una conversación
+aparte.
+
 ## Actualización 2026-10-05 — parte del panel central
 
 El precio de los tratamientos es la base del **asistente de cobros** del panel (sugiere cuánto cobrar a partir del arancel oficial, ajustado a la clínica y a la obra social). Ver `panel-central.md`, sección 6.

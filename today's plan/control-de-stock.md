@@ -2341,6 +2341,13 @@ seguidas.
     resto que ya está cargada.
 43. Alerta inmediata para insumos críticos fuera del día fijo (decisión 12).
 
+> 🔴 **(2026-10-12) Dueño: los pasos 42 y 43 se construyen YA**, apenas se
+> cierre el cuestionario de la clínica (`today's plan/cuestionario-clinica.md`,
+> bloque E, que les cuenta cómo funcionan). El plan propio se crea en una
+> conversación nueva, para no mezclar contextos. Antes de diseñar el 42, leer
+> el bloque "Pendiente para el paso 42" (más abajo, en el diseño del paso 41)
+> y el tema 18 de `hallazgos-documentacion.md`.
+
 ### Diseño — paso 40 (2026-09-22, sesión 14): vistas de consumo por tratamiento
 
 > Reemplaza un primer diseño de esta misma sesión (columna
