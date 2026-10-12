@@ -36,11 +36,12 @@
 >    (11/10); borrador T1-T11 ✅ (T5c no reproducible), bandeja ✅, monitoreo
 >    de Codex 23/23 ✅, documentado (Codex, 54 archivos) y plan archivado en
 >    `Archivo/Renegociación de turno/planes/2026-10-12.md`. Base limpia.
->    **Falta: mensaje real de Dueño por WhatsApp** (antes de derivar nada,
->    un turno en su ficha 13 con el dentista 36; si no, el aviso les llega a
->    los 4 dentistas reales) **y el commit** (con OK). Dueño: sacar las
->    etiquetas `prueba` (en la conversación equivocada y en la 136) y
->    `necesita-dentista` de la 136 en Chatwoot. **Tema nuevo 45** en
+>    Commit hecho (`3f865fe`). **Prueba real de Dueño ✅ (12/10, 05:07 UTC)**:
+>    dirección sin derivar, consulta y reclamo derivados con aviso solo al
+>    36 (resultado al final del plan archivado; limpieza hecha). Dueño:
+>    sacar en Chatwoot las etiquetas `prueba` (en la conversación equivocada
+>    y en la 136), `necesita-dentista` de la 136 y `necesita-dentista` de su
+>    conversación (la 7, la puso esta prueba). **Tema nuevo 45** en
 >    `hallazgos-documentacion.md` (si falla `Detectar turnos afectados`, el
 >    bloqueo queda pero el dentista oye "no pude"; no es de la tanda, a
 >    decidir).
