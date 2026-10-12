@@ -340,7 +340,19 @@ begin
       execute function public.tope_claude()', t);
   end loop;
 end $$;
+
+-- 6. Permisos de las funciones de trigger (plan
+--    Archivo/base de datos/planes/2026-10-03-permisos-funciones.md, cambio 1;
+--    sumado acá el 2026-10-12 al armar config/esquema-base.sql)
+grant  execute on function public.auditar_claude()         to n8n_app, claude_pruebas;
+grant  execute on function public.tope_claude()            to n8n_app, claude_pruebas;
+grant  execute on function public.registrar_evento_turno() to claude_pruebas;
+revoke execute on function public.auditar_claude()         from anon, authenticated, public;
+revoke execute on function public.tope_claude()            from anon, authenticated, public;
 ```
+
+En una clínica nueva, esto se corre **después** de `config/esquema-base.sql`
+(paso 2.2 de `manual-instalacion.md`), que crea las tablas y `n8n_app`.
 
 Notas:
 - Los triggers miran `session_user`, no `current_user`. Así también se

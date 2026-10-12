@@ -15,6 +15,13 @@
 > valores viven en `config/datos-clinica.local.md` (parte 2) y en el gestor
 > de contraseñas (claves).
 >
+> **Va en pareja con la guía del cliente**
+> (`today's plan/guia-instalacion-cliente.md`, pasos C1-C7): lo que tiene que
+> hacer la clínica está allá, escrito para ellos. Este manual es solo del
+> técnico. Cada paso de la parte 2 que depende de la clínica lleva una línea
+> **Espera al cliente** con el paso de esa guía. Si se cambia un paso de un
+> lado, se cambia del otro.
+>
 > **Estado**: borrador del 2026-10-03, todavía sin usar. Se valida dando de
 > alta la clínica actual (semana 3 de `pase-a-produccion.md`). Cada paso que
 > haya que improvisar se corrige acá mismo. Los pasos con ⚠ tienen algo a
@@ -65,12 +72,13 @@ son pasos de instalación, pero sin ellas el manual no se puede seguir.
 
 | # | Pieza | Para qué | Cuándo tiene que estar |
 |---|---|---|---|
-| 0.1 | `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes. **Requisito (03/10):** las funciones de trigger (`auditar_claude`, `tope_claude`, `registrar_evento_turno`) van sin `EXECUTE` para `anon`, `authenticated` ni `PUBLIC`, y con `EXECUTE` explícito para el rol de n8n y el de pruebas (SQL en `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`, cambio 1). Sumar los índices del tema 32 de `hallazgos-documentacion.md` | Antes del simulacro (semana 3) |
+| 0.1 | ✅ **Borrador 12/10** (sacado del catálogo de la base actual; sintaxis revisada con el analizador de Postgres y columnas comparadas contra la base actual, iguales; falta correrlo entero en un proyecto vacío, eso pasa en el simulacro o en DEV). Trae los 17 índices del tema 32 y `n8n_app`; `claude_pruebas` sigue en `pruebas-automaticas.md`, "Instalación", que ahora también tiene los permisos de sus funciones. `config/esquema-base.sql`: el esquema completo de la base (tablas, funciones, triggers, roles, permisos, RLS), sacado de la base actual (`pg_dump --schema-only`) y limpio de datos | Crear la base de cada clínica nueva igual a la actual. Hoy no existe: el esquema está repartido entre planes. **Requisito (03/10):** las funciones de trigger (`auditar_claude`, `tope_claude`, `registrar_evento_turno`) van sin `EXECUTE` para `anon`, `authenticated` ni `PUBLIC`, y con `EXECUTE` explícito para el rol de n8n y el de pruebas (SQL en `Archivo/base de datos/planes/2026-10-03-permisos-funciones.md`, cambio 1). Sumar los índices del tema 32 de `hallazgos-documentacion.md` | Antes del simulacro (semana 3) |
 | 0.2 | `config/credenciales-plantilla.json`: las credenciales de n8n con **los mismos IDs** que usan los workflows y los valores como marcadores | Que los workflows importados encuentren sus credenciales sin reapuntar nodos | Antes del simulacro |
 | 0.3 | `scripts/exportar_workflows.py` (o el comando de la CLI de n8n documentado acá): exporta de DEV todos los workflows, conservando los IDs | Tener el paquete de workflows para importar en cada instancia | Antes del simulacro |
 | 0.4 | Prueba de Chatwoot por bandeja: un mensaje a cada bandeja y comprobar que llega a la cuenta correcta | Puerta antes de la clínica 2 | Antes de la clínica 2 |
 | 0.5 | Script de publicación de DEV a todas las instancias, con canario y número de versión | Puerta antes de la clínica 3 | Antes de la clínica 3 |
 | 0.6 | Respuesta escrita de license@n8n.io | Puerta antes de la clínica 2 | Antes de la clínica 2 |
+| 0.7 | La guía del cliente (`guia-instalacion-cliente.md`, ✅ borrador 12/10), el **cuestionario general** de datos (sale del anexo de la sección 6 de `plan maestro de mejora/3-info-necesaria-del-dueno.md`, que es el de la clínica actual; el general suma el conteo de stock inicial y pide emails de Google), el **contrato de datos** y el **texto modelo** del aviso a pacientes (ya está en el paso C7) | Que la clínica sepa qué hacer sin que el técnico se lo explique cada vez | Antes de la primera clínica (la actual) |
 
 ---
 
@@ -229,18 +237,40 @@ decisión 1.
 
 ## Parte 2 — Alta de una clínica (se repite con cada una)
 
-Antes de empezar, la clínica ya entregó el **kit**
-(`pase-a-produccion.md`, "Entregables al ~15/10", punto 4):
-- la línea nueva;
-- la llamada de Meta hecha;
-- los emails de los dentistas;
-- horarios, tratamientos, insumos y obra social;
-- el contrato de datos firmado.
+Lo que hace la clínica está en la guía del cliente (C1-C7). Lo que tarda de
+su lado (línea, llamada, datos, contrato) arranca el día 1, en paralelo con
+lo técnico. Por eso el paso 2.0 se hace antes que todo.
+
+**Línea de tiempo del alta** (~2 semanas):
+
+| Día | Técnico | Cliente (guía del cliente) | Juntos |
+|---|---|---|---|
+| 0 | 2.0: mandar la guía y el cuestionario, abrir la ficha, agendar la llamada | recibe la guía | |
+| 1-2 | 2.1 (con lo que vaya llegando), 2.2-2.7 | C1 línea, C3 datos, C4 contrato | C2 llamada (2.9) |
+| 2-5 | 2.8, 2.10; seguir nombre y plantillas en Meta (2.9) | C3 termina; C5 acepta invitaciones e instala la app | |
+| ~6 | 2.11 y 2.12 (**solo con C4 firmado**) | | |
+| 7-10 | | | 2.13 días de prueba (C6) |
+| salida | | C7 avisa a los pacientes | |
+
+**Candado del contrato:** sin C4 firmado no se cargan datos reales de la
+clínica (2.11) ni se activa nada (2.12).
+
+### 2.0 Arrancar el alta
+- [ ] **Qué**:
+  - copiar `guia-instalacion-cliente.md`, completar sus marcadores
+    (`{{NOMBRE_CLINICA}}`, `{{CONTACTO_SOPORTE}}`, `{{FECHA_SALIDA}}`) y
+    mandarla junto con el cuestionario y el contrato (pieza 0.7);
+  - agendar la llamada de C2;
+  - copiar la ficha vacía (2.1) para ir completándola.
+- **Verificar**: la clínica confirmó que recibió la guía y hay fecha para la
+  llamada.
 
 ### 2.1 Ficha de la clínica
 - [ ] **Qué**: copiar `config/datos-clinica.example.md` a la ficha de esta
   clínica y completarla, incluida la sección "Instancia" (nombre corto,
   número de base de Redis, subdominio, zona horaria, idioma).
+- **Espera al cliente**: C3 (datos de la clínica y de cada dentista). Se
+  completa con lo que vaya llegando; no frena 2.2-2.7.
 - **Verificar**: no queda ningún valor vacío en la ficha.
 
 ### 2.2 Proyecto Supabase de la clínica
@@ -248,8 +278,12 @@ Antes de empezar, la clínica ya entregó el **kit**
 - **Dónde**: supabase.com → la organización → New project (São Paulo).
 - **Pasos**:
   1. Crear el proyecto y guardar la contraseña de la base en el gestor.
-  2. SQL Editor → correr `config/esquema-base.sql` (pieza 0.1).
-  3. Crear el rol `n8n_app` con su contraseña.
+  2. SQL Editor → correr `config/esquema-base.sql` (pieza 0.1), siguiendo
+     las instrucciones de su encabezado: antes, cambiar `CAMBIAR-ESTA-CLAVE`
+     por la contraseña de `n8n_app` (va al gestor) y, si la clínica no está en
+     Argentina, la zona horaria marcada con `⚠ ZONA`. Crea las tablas, las
+     vistas, el trigger del historial, RLS y el rol `n8n_app`.
+  3. Correr la verificación del final del archivo.
   4. Instalar `claude_pruebas` y el "modo producción"
      (`today's plan/pruebas-automaticas.md`, "Instalación" y "Modo
      producción").
@@ -334,6 +368,9 @@ Antes de empezar, la clínica ya entregó el **kit**
   - los dentistas como agentes de **esa** cuenta.
 - **Valores**: URL del webhook =
   `https://<clinica>.n8n.<DOMINIO>/webhook/<WEBHOOK_PATH>`.
+- **Espera al cliente**: C3 (emails de los dentistas, para invitarlos) y C5
+  (cada dentista acepta la invitación e instala la app). Al mandar las
+  invitaciones, avisarle a la clínica que siga con C5.
 - **Verificar**:
   - la prueba de Chatwoot por bandeja (pieza 0.4) da 100 %: cada mensaje cae
     en la cuenta correcta y en ninguna otra;
@@ -345,6 +382,8 @@ Antes de empezar, la clínica ya entregó el **kit**
   - nombre visible aprobado;
   - plantillas aprobadas por Meta.
 - **Dónde**: `integrador-whatsapp.md`.
+- **Espera al cliente**: C1 (la línea nueva) y C2 (la llamada, que es la
+  conexión del número). El nombre y las plantillas los seguimos nosotros.
 - **Verificar**: Meta muestra el nombre y las plantillas como aprobados.
 
 ### 2.10 Google: calendarios y planilla
@@ -354,6 +393,8 @@ Antes de empezar, la clínica ya entregó el **kit**
   - compartirlos con los emails de los dentistas.
 - **Valores**: los IDs van a la ficha (`<GCAL_ID_n>`, `<SHEET_ID_STOCK>`) y a
   la base (2.11).
+- **Espera al cliente**: C3 (un email de Google por dentista) y C5 (cada
+  dentista acepta el calendario compartido).
 - **Verificar**: un turno de prueba aparece en el calendario correcto.
 
 ### 2.11 Datos de la clínica en la base
@@ -362,7 +403,10 @@ Antes de empezar, la clínica ya entregó el **kit**
   - dentistas (teléfono, calendario);
   - horarios;
   - tratamientos;
-  - insumos y stock inicial.
+  - insumos y stock inicial (el conteo lo hace la clínica, decisión de
+    Dueño del 12/10).
+- **Espera al cliente**: C3 (datos y conteo de insumos) y **C4 firmado**
+  (candado: sin contrato no se carga nada real).
 - **Verificar**: "¿qué horarios hay el lunes?" por `probar.py` responde con
   los horarios reales.
 
@@ -372,6 +416,7 @@ Antes de empezar, la clínica ya entregó el **kit**
   2. Prender los crons.
   3. Sumar el `/healthz` al monitor (1.11).
   4. Fijar el `errorWorkflow`.
+- **Espera al cliente**: C4 firmado.
 - **Pruebas**:
   - `pruebas/casos.md` completo contra esta instancia;
   - 1 mensaje real por WhatsApp;
@@ -382,6 +427,9 @@ Antes de empezar, la clínica ya entregó el **kit**
 ### 2.13 Entrega
 - [ ] **Qué**: unos días de prueba con los dentistas (app de Chatwoot
   instalada, derivación probada) antes de avisarles a los pacientes.
+- **Espera al cliente**: C5 (app instalada), C6 (días de prueba) y, al final,
+  C7 (la clínica publica el aviso a los pacientes cuando quiere, con el texto
+  modelo de la guía).
 - **Verificar**: cada dentista contestó una derivación de prueba desde la
   app.
 
@@ -413,3 +461,9 @@ endurecida"):
 
 ## Historial de cambios
 - 2026-10-03: borrador inicial, todavía sin usar.
+- 2026-10-12: se separa en dos guías. Lo de la clínica pasa a
+  `guia-instalacion-cliente.md` (C1-C7). Acá se suman la pieza 0.7, la línea
+  de tiempo del alta, el paso 2.0, el candado del contrato y las líneas
+  "Espera al cliente". Decisiones de Dueño: el stock inicial lo cuenta la
+  clínica, el aviso a pacientes lo publica la clínica con nuestro texto y los
+  emails de los dentistas son de Google.

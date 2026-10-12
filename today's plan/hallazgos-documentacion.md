@@ -562,6 +562,12 @@ Redis, ni el disco del servidor.
 
 ### 32. 🟢 Índices faltantes en claves foráneas (para el esquema base)
 
+> **En el esquema base (12/10):** los 17 están en `config/esquema-base.sql`,
+> parte 3b. En `turnos.dentista_id` va `(dentista_id, fecha)`, que también
+> sirve para buscar la agenda. La base actual sigue sin ellos: con el volumen
+> de hoy no hace falta. Se cierra cuando el esquema se use en la primera
+> instalación.
+
 - Supabase marca 17 claves foráneas sin índice (`turnos.cliente_id`,
   `turnos.dentista_id`, `turnos.tratamiento_id`, `clientes.consultorio_id`,
   tablas de stock y renegociaciones…). Con el volumen de hoy no se nota;

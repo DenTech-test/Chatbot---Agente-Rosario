@@ -1,0 +1,496 @@
+-- =============================================================================
+-- Esquema base de la base de cada clínica (pieza 0.1 de manual-instalacion.md)
+-- =============================================================================
+-- Sacado de la base actual el 2026-10-12 (catálogo de Postgres por el MCP de
+-- Supabase, solo lectura). Sin datos: solo estructura.
+--
+-- Cómo se usa (paso 2.2 del manual):
+--   1. Proyecto nuevo de Supabase → SQL Editor (entra como `postgres`).
+--   2. Cambiar CAMBIAR-ESTA-CLAVE (parte 4) por una contraseña larga y
+--      guardarla en el gestor. Nunca se commitea con la clave puesta.
+--   3. Si la clínica no está en Argentina, cambiar la zona horaria de la vista
+--      `ritmo_tratamientos_esperado` (marcada con ⚠ ZONA).
+--   4. Correr el archivo entero de una vez.
+--   5. Después, el usuario de pruebas de Claude
+--      (`today's plan/pruebas-automaticas.md`, "Instalación"): crea
+--      `claude_pruebas`, `auditoria_claude`, `auditar_claude`, `tope_claude`,
+--      sus triggers y políticas. No está acá para no tener dos copias.
+--
+-- Diferencias a propósito con la base actual:
+--   - Los 17 índices de claves foráneas del tema 32 (parte 3).
+--   - RLS prendido también en `n8n_chat_histories` (en la actual está apagado,
+--     pendiente de Dueño). No cambia nada para n8n: `n8n_app` tiene BYPASSRLS.
+--   - `n8n_chat_histories` la crea este archivo (en la actual la creó el nodo
+--     de memoria de n8n, que ahora la encuentra hecha y no hace nada).
+--
+-- Si cambia la estructura de la base (tabla, columna, función, permiso), se
+-- actualiza este archivo en el mismo trabajo (manual, "Mantenimiento").
+-- =============================================================================
+
+begin;
+
+-- -----------------------------------------------------------------------------
+-- 1. Extensiones (las demás vienen con Supabase)
+-- -----------------------------------------------------------------------------
+create extension if not exists unaccent with schema public;
+
+-- -----------------------------------------------------------------------------
+-- 2. Tablas (en orden de dependencia)
+-- -----------------------------------------------------------------------------
+
+create table public.consultorios (
+    id serial primary key,
+    nombre text not null,
+    frecuencia_recuento text not null default 'mensual',
+    created_at timestamptz not null default now(),
+    hora_cierre_dia time,
+    dias_colchon_compra smallint not null default 7,
+    fecha_inicio_stock date,
+    proxima_compra date,
+    dias_entre_compras smallint,
+    constraint consultorios_frecuencia_chk check (frecuencia_recuento = any (array['mensual', 'semanal'])),
+    constraint consultorios_dias_entre_compras_chk check (dias_entre_compras > 0)
+);
+
+-- Pacientes y dentistas (rol). `numero` = teléfono de WhatsApp.
+create table public.clientes (
+    id bigserial primary key,
+    numero text not null,
+    nombre text,
+    rol text not null,
+    documento text,
+    google_calendar_id text,
+    nombre_completo text,
+    consultorio_id integer,
+    dias_atencion text,
+    hora_atencion_inicio time,
+    hora_atencion_fin time,
+    constraint clientes_numero_key unique (numero),
+    constraint clientes_rol_check check (rol = any (array['cliente', 'dentista'])),
+    constraint clientes_consultorio_fk foreign key (consultorio_id) references public.consultorios(id)
+);
+
+create table public.tratamientos (
+    id bigserial primary key,
+    nombre text not null,
+    duracion_minutos integer not null
+);
+
+create table public.proveedores (
+    id bigserial primary key,
+    consultorio_id integer not null references public.consultorios(id),
+    nombre text not null
+);
+
+create table public.insumos (
+    id bigserial primary key,
+    consultorio_id integer not null references public.consultorios(id),
+    nombre text not null,
+    unidad_consumo text not null,
+    unidad_compra text not null,
+    consumo_por_compra numeric not null,
+    proveedor_id bigint references public.proveedores(id),
+    es_critico boolean not null default false,
+    stock_actual numeric not null default 0,
+    consumo_diario_estimado numeric,
+    dias_alerta integer not null default 14,
+    activo boolean not null default true,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    stock_minimo numeric,
+    constraint insumos_consumo_por_compra_check check (consumo_por_compra > 0),
+    constraint insumos_stock_minimo_check check (stock_minimo >= 0)
+);
+
+-- `modificado_por` lo completa todo escritor de turnos; el trigger de la parte
+-- 5 lo pasa a turnos_eventos.origen y lo vuelve a NULL.
+create table public.turnos (
+    id bigserial primary key,
+    cliente_id bigint not null references public.clientes(id),
+    dentista_id bigint not null references public.clientes(id),
+    tratamiento_id bigint not null references public.tratamientos(id),
+    fecha date not null,
+    hora_inicio time not null,
+    hora_fin time not null,
+    estado text not null default 'confirmado',
+    google_event_id text,
+    recordatorio_24h_enviado boolean not null default false,
+    recordatorio_2h_enviado boolean not null default false,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    modificado_por text,
+    constraint turnos_estado_check check (estado = any (array['confirmado', 'cancelado', 'reagendado', 'error', 'atendido', 'ausente'])),
+    constraint turnos_modificado_por_chk check (modificado_por = any (array['paciente', 'dentista', 'sistema', 'panel']))
+);
+
+-- Historial de turnos. Sin clave foránea a turnos (igual que la base actual):
+-- el historial no se borra con el turno.
+create table public.turnos_eventos (
+    id bigserial primary key,
+    turno_id bigint not null,
+    tipo text not null,
+    estado_anterior text,
+    estado_nuevo text not null,
+    fecha_anterior date,
+    hora_inicio_anterior time,
+    fecha_nueva date not null,
+    hora_inicio_nueva time not null,
+    dentista_id bigint not null,
+    origen text,
+    created_at timestamptz not null default now(),
+    constraint turnos_eventos_tipo_chk check (tipo = any (array['creado', 'cambio_estado', 'reprogramado']))
+);
+
+create table public.bloqueos_agenda (
+    id bigint generated by default as identity primary key,
+    dentista_id bigint not null references public.clientes(id),
+    fecha date not null,
+    hora_inicio time not null,
+    hora_fin time not null,
+    motivo text,
+    created_at timestamptz not null default now(),
+    google_event_id text
+);
+
+create table public.listas_compra (
+    id bigserial primary key,
+    consultorio_id integer not null references public.consultorios(id),
+    proveedor_id bigint references public.proveedores(id),
+    estado text not null default 'pendiente',
+    motivo text not null,
+    confirmada_por bigint references public.clientes(id),
+    created_at timestamptz not null default now(),
+    confirmada_at timestamptz,
+    constraint listas_estado_chk check (estado = any (array['pendiente', 'comprada', 'vencida'])),
+    constraint listas_motivo_chk check (motivo = any (array['programada', 'critico']))
+);
+
+create table public.listas_compra_items (
+    id bigserial primary key,
+    lista_id bigint not null references public.listas_compra(id) on delete cascade,
+    insumo_id bigint not null references public.insumos(id),
+    cantidad_sugerida numeric not null,
+    cantidad_recibida numeric
+);
+
+create table public.movimientos_stock (
+    id bigserial primary key,
+    insumo_id bigint not null references public.insumos(id),
+    tipo text not null,
+    cantidad numeric not null,
+    turno_id bigint references public.turnos(id),
+    dentista_id bigint references public.clientes(id),
+    confirmado boolean not null default true,
+    nota text,
+    created_at timestamptz not null default now(),
+    constraint movimientos_tipo_chk check (tipo = any (array['consumo', 'compra', 'ajuste', 'recuento']))
+);
+
+-- Kit base (tratamiento_id NULL) y extras por tratamiento.
+create table public.recetas_consumo (
+    id bigserial primary key,
+    consultorio_id integer not null references public.consultorios(id),
+    tratamiento_id bigint references public.tratamientos(id),
+    insumo_id bigint not null references public.insumos(id),
+    cantidad numeric not null,
+    constraint recetas_consumo_cantidad_check check (cantidad > 0)
+);
+
+create table public.ritmo_tratamientos (
+    consultorio_id integer not null references public.consultorios(id),
+    tratamiento_id bigint not null references public.tratamientos(id),
+    por_semana numeric not null,
+    primary key (consultorio_id, tratamiento_id),
+    constraint ritmo_tratamientos_por_semana_check check (por_semana >= 0)
+);
+
+create table public.renegociaciones_activas (
+    id bigint generated by default as identity primary key,
+    turno_id bigint not null references public.turnos(id),
+    cliente_id bigint not null references public.clientes(id),
+    dentista_id bigint not null references public.clientes(id),
+    motivo text,
+    estado text not null default 'pendiente',
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    conversation_id bigint,
+    en_espera_primera_respuesta boolean not null default true,
+    constraint renegociaciones_activas_estado_check check (estado = any (array['pendiente', 'resuelta', 'vencida', 'cancelada']))
+);
+
+create table public.mensajes_historial (
+    id bigserial primary key,
+    conversation_id text not null,
+    telefono text not null,
+    odontologo text,
+    rol text not null,
+    contenido text not null,
+    created_at timestamptz not null default now(),
+    constraint mensajes_historial_rol_check check (rol = any (array['user', 'assistant', 'system']))
+);
+
+create table public.resumenes_conversaciones (
+    id bigserial primary key,
+    conversation_id text not null,
+    telefono text,
+    resumen text not null,
+    cantidad_mensajes_originales integer,
+    fecha_generado timestamptz not null default now()
+);
+
+-- Memoria de los agentes (nodo "Postgres Chat Memory" de n8n).
+create table public.n8n_chat_histories (
+    id serial primary key,
+    session_id varchar(255) not null,
+    message jsonb not null
+);
+
+-- -----------------------------------------------------------------------------
+-- 3. Índices
+-- -----------------------------------------------------------------------------
+
+-- 3a. Los de la base actual
+create index insumos_consultorio_idx on public.insumos (consultorio_id) where activo;
+create unique index listas_una_pendiente_uq on public.listas_compra (consultorio_id, proveedor_id) where (estado = 'pendiente');
+create index idx_mensajes_conversation on public.mensajes_historial (conversation_id);
+create index movimientos_insumo_fecha_idx on public.movimientos_stock (insumo_id, created_at desc);
+create unique index movimientos_turno_insumo_uq on public.movimientos_stock (turno_id, insumo_id) where ((tipo = 'consumo') and (turno_id is not null));
+create unique index recetas_kit_base_uq on public.recetas_consumo (consultorio_id, insumo_id) where (tratamiento_id is null);
+create unique index recetas_tratamiento_uq on public.recetas_consumo (consultorio_id, tratamiento_id, insumo_id) where (tratamiento_id is not null);
+create unique index renegociaciones_activas_turno_pendiente_uk on public.renegociaciones_activas (turno_id) where (estado = 'pendiente');
+create index idx_resumenes_conversation_id on public.resumenes_conversaciones (conversation_id);
+create index turnos_eventos_fecha_idx on public.turnos_eventos (created_at);
+create index turnos_eventos_turno_idx on public.turnos_eventos (turno_id, created_at);
+
+-- 3b. Claves foráneas sin índice (tema 32 de hallazgos-documentacion.md; las
+--     17 que marcaba el advisor de Supabase el 2026-10-12)
+create index bloqueos_agenda_dentista_idx on public.bloqueos_agenda (dentista_id, fecha);
+create index clientes_consultorio_idx on public.clientes (consultorio_id);
+create index insumos_proveedor_idx on public.insumos (proveedor_id);
+create index listas_compra_confirmada_por_idx on public.listas_compra (confirmada_por);
+create index listas_compra_proveedor_idx on public.listas_compra (proveedor_id);
+create index listas_compra_items_insumo_idx on public.listas_compra_items (insumo_id);
+create index listas_compra_items_lista_idx on public.listas_compra_items (lista_id);
+create index movimientos_stock_dentista_idx on public.movimientos_stock (dentista_id);
+create index proveedores_consultorio_idx on public.proveedores (consultorio_id);
+create index recetas_consumo_insumo_idx on public.recetas_consumo (insumo_id);
+create index recetas_consumo_tratamiento_idx on public.recetas_consumo (tratamiento_id);
+create index renegociaciones_activas_cliente_idx on public.renegociaciones_activas (cliente_id);
+create index renegociaciones_activas_dentista_idx on public.renegociaciones_activas (dentista_id);
+create index ritmo_tratamientos_tratamiento_idx on public.ritmo_tratamientos (tratamiento_id);
+create index turnos_cliente_idx on public.turnos (cliente_id);
+create index turnos_dentista_fecha_idx on public.turnos (dentista_id, fecha);  -- cubre la FK y la búsqueda de agenda
+create index turnos_tratamiento_idx on public.turnos (tratamiento_id);
+
+-- -----------------------------------------------------------------------------
+-- 4. Rol de n8n
+-- -----------------------------------------------------------------------------
+-- BYPASSRLS: n8n no pasa por las políticas (no hay ninguna para él).
+-- CREATE en el esquema: lo tiene en la base actual (el nodo de memoria crea
+-- su tabla si no existe).
+create role n8n_app login password 'CAMBIAR-ESTA-CLAVE'
+  nosuperuser nocreatedb nocreaterole bypassrls inherit;
+
+grant usage, create on schema public to n8n_app;
+grant select, insert, update, delete on all tables in schema public to n8n_app;
+grant all on public.n8n_chat_histories to n8n_app;
+grant usage, select on all sequences in schema public to n8n_app;
+grant update on sequence public.n8n_chat_histories_id_seq to n8n_app;
+
+-- Lo que se cree después en el esquema (por postgres) también le llega a n8n.
+alter default privileges for role postgres in schema public
+  grant select, insert, update, delete on tables to n8n_app;
+alter default privileges for role postgres in schema public
+  grant usage, select on sequences to n8n_app;
+
+-- -----------------------------------------------------------------------------
+-- 5. Funciones y triggers del sistema
+-- -----------------------------------------------------------------------------
+
+-- Historial de turnos: cada alta, cambio de estado o reprogramación deja una
+-- fila en turnos_eventos. Si falla, avisa y deja pasar el turno.
+create function public.registrar_evento_turno()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+DECLARE
+  v_tipo text;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_tipo := 'creado';
+  ELSIF NEW.estado IS DISTINCT FROM OLD.estado THEN
+    v_tipo := 'cambio_estado';
+  ELSIF NEW.fecha       IS DISTINCT FROM OLD.fecha
+     OR NEW.hora_inicio IS DISTINCT FROM OLD.hora_inicio
+     OR NEW.dentista_id IS DISTINCT FROM OLD.dentista_id THEN
+    v_tipo := 'reprogramado';
+  END IF;
+
+  IF v_tipo IS NOT NULL THEN
+    BEGIN
+      INSERT INTO turnos_eventos (
+        turno_id, tipo,
+        estado_anterior, estado_nuevo,
+        fecha_anterior, hora_inicio_anterior,
+        fecha_nueva, hora_inicio_nueva,
+        dentista_id, origen)
+      VALUES (
+        NEW.id, v_tipo,
+        CASE WHEN TG_OP = 'UPDATE' THEN OLD.estado END, NEW.estado,
+        CASE WHEN TG_OP = 'UPDATE' THEN OLD.fecha END,
+        CASE WHEN TG_OP = 'UPDATE' THEN OLD.hora_inicio END,
+        NEW.fecha, NEW.hora_inicio,
+        NEW.dentista_id, NEW.modificado_por);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'turnos_eventos: no se registró el evento del turno %: %',
+        NEW.id, SQLERRM;
+    END;
+  END IF;
+
+  NEW.modificado_por := NULL;
+  RETURN NEW;
+END;
+$function$;
+
+create trigger turnos_registrar_evento before insert or update on public.turnos
+  for each row execute function public.registrar_evento_turno();
+
+-- Permisos (plan Archivo/base de datos/planes/2026-10-03-permisos-funciones.md):
+-- sin EXECUTE para anon, authenticated ni PUBLIC; explícito para n8n. El de
+-- claude_pruebas se da en su instalación (pruebas-automaticas.md).
+grant  execute on function public.registrar_evento_turno() to n8n_app;
+revoke execute on function public.registrar_evento_turno() from anon, authenticated, public;
+
+-- -----------------------------------------------------------------------------
+-- 6. Vistas (security_invoker: respetan los permisos de quien consulta)
+-- -----------------------------------------------------------------------------
+
+-- ⚠ ZONA: la zona horaria de la clínica (la de la ficha, sección "Instancia").
+create view public.ritmo_tratamientos_esperado with (security_invoker = true) as
+ WITH hoy AS (
+         SELECT ((now() AT TIME ZONE 'America/Argentina/Buenos_Aires'::text))::date AS fecha_hoy
+        ), base AS (
+         SELECT co.id AS consultorio_id,
+            t.id AS tratamiento_id,
+                CASE
+                    WHEN (co.fecha_inicio_stock IS NULL) THEN 0
+                    ELSE LEAST(28, GREATEST(0, (h.fecha_hoy - co.fecha_inicio_stock)))
+                END AS dias_historia,
+            h.fecha_hoy
+           FROM ((consultorios co
+             CROSS JOIN tratamientos t)
+             CROSS JOIN hoy h)
+        ), conteos AS (
+         SELECT b.consultorio_id,
+            b.tratamiento_id,
+            b.dias_historia,
+            ( SELECT count(*) AS count
+                   FROM (turnos tu
+                     JOIN clientes den ON ((den.id = tu.dentista_id)))
+                  WHERE ((den.consultorio_id = b.consultorio_id) AND (tu.tratamiento_id = b.tratamiento_id) AND (tu.estado = 'confirmado'::text) AND ((tu.fecha >= b.fecha_hoy) AND (tu.fecha <= (b.fecha_hoy + 13))))) AS agendados_14d,
+            ( SELECT count(*) AS count
+                   FROM (turnos tu
+                     JOIN clientes den ON ((den.id = tu.dentista_id)))
+                  WHERE ((den.consultorio_id = b.consultorio_id) AND (tu.tratamiento_id = b.tratamiento_id) AND (tu.estado = 'atendido'::text) AND (tu.fecha >= (b.fecha_hoy - b.dias_historia)) AND (tu.fecha < b.fecha_hoy))) AS atendidos
+           FROM base b
+        ), ritmos AS (
+         SELECT c.consultorio_id,
+            c.tratamiento_id,
+            c.dias_historia,
+            c.agendados_14d,
+            c.atendidos,
+                CASE
+                    WHEN (c.dias_historia > 0) THEN (((c.atendidos)::numeric * 7.0) / (c.dias_historia)::numeric)
+                    ELSE (0)::numeric
+                END AS ritmo_historico,
+            COALESCE(rt.por_semana, (0)::numeric) AS ritmo_estimado,
+            ((c.agendados_14d)::numeric / 2.0) AS ritmo_agenda
+           FROM (conteos c
+             LEFT JOIN ritmo_tratamientos rt ON (((rt.consultorio_id = c.consultorio_id) AND (rt.tratamiento_id = c.tratamiento_id))))
+        ), con_base AS (
+         SELECT r.consultorio_id,
+            r.tratamiento_id,
+            r.dias_historia,
+            r.agendados_14d,
+            r.atendidos,
+            r.ritmo_historico,
+            r.ritmo_estimado,
+            r.ritmo_agenda,
+                CASE
+                    WHEN (r.dias_historia >= 28) THEN r.ritmo_historico
+                    ELSE GREATEST(r.ritmo_historico, r.ritmo_estimado)
+                END AS ritmo_base
+           FROM ritmos r
+        )
+ SELECT consultorio_id,
+    tratamiento_id,
+    dias_historia,
+    agendados_14d,
+    atendidos,
+    ritmo_historico,
+    ritmo_estimado,
+    ritmo_agenda,
+    GREATEST(ritmo_agenda, ritmo_base) AS esperados_por_semana,
+        CASE
+            WHEN (ritmo_agenda > ritmo_base) THEN 'agenda'::text
+            WHEN (dias_historia >= 28) THEN 'historico'::text
+            WHEN (ritmo_estimado > ritmo_historico) THEN 'estimado'::text
+            ELSE 'historico'::text
+        END AS fuente
+   FROM con_base;
+
+create view public.consumo_diario_insumos with (security_invoker = true) as
+ SELECT id AS insumo_id,
+    consultorio_id,
+        CASE
+            WHEN (EXISTS ( SELECT 1
+               FROM recetas_consumo rc
+              WHERE (rc.insumo_id = i.id))) THEN ( SELECT (COALESCE(sum((r.esperados_por_semana * (COALESCE(( SELECT rc.cantidad
+                       FROM recetas_consumo rc
+                      WHERE ((rc.insumo_id = i.id) AND (rc.consultorio_id = i.consultorio_id) AND (rc.tratamiento_id = r.tratamiento_id))), (0)::numeric) + COALESCE(( SELECT rc.cantidad
+                       FROM recetas_consumo rc
+                      WHERE ((rc.insumo_id = i.id) AND (rc.consultorio_id = i.consultorio_id) AND (rc.tratamiento_id IS NULL))), (0)::numeric)))), (0)::numeric) / 7.0)
+               FROM ritmo_tratamientos_esperado r
+              WHERE (r.consultorio_id = i.consultorio_id))
+            ELSE consumo_diario_estimado
+        END AS consumo_diario,
+        CASE
+            WHEN (EXISTS ( SELECT 1
+               FROM recetas_consumo rc
+              WHERE (rc.insumo_id = i.id))) THEN 'recetas'::text
+            ELSE 'estimado_manual'::text
+        END AS fuente
+   FROM insumos i
+  WHERE (activo AND ((consumo_diario_estimado IS NOT NULL) OR (EXISTS ( SELECT 1
+           FROM recetas_consumo rc
+          WHERE (rc.insumo_id = i.id)))));
+
+grant select on public.ritmo_tratamientos_esperado, public.consumo_diario_insumos to n8n_app;
+
+-- -----------------------------------------------------------------------------
+-- 7. RLS en todas las tablas
+-- -----------------------------------------------------------------------------
+-- Sin políticas para anon ni authenticated: no ven nada. n8n entra con
+-- BYPASSRLS. Las políticas de claude_pruebas se crean en su instalación.
+do $$
+declare t text;
+begin
+  for t in select tablename from pg_tables where schemaname = 'public' loop
+    execute format('alter table public.%I enable row level security', t);
+  end loop;
+end $$;
+
+commit;
+
+-- =============================================================================
+-- Verificación (correr después; el manual, paso 2.2, "Verificar")
+-- =============================================================================
+-- Tiene que dar 17 tablas, todas con rls = true:
+--   select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' order by 1;
+-- Tiene que dar anon/authenticated/public en false y n8n_app en true:
+--   select has_function_privilege('anon', 'public.registrar_evento_turno()', 'EXECUTE') as anon,
+--          has_function_privilege('authenticated', 'public.registrar_evento_turno()', 'EXECUTE') as authenticated,
+--          has_function_privilege('public', 'public.registrar_evento_turno()', 'EXECUTE') as public,
+--          has_function_privilege('n8n_app', 'public.registrar_evento_turno()', 'EXECUTE') as n8n_app;

@@ -88,11 +88,23 @@
 >   ve en pantalla (no sale del mod ni de ccstatusline). Sigue el mod 5. Todo
 >   en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-9.
 >
-> **▶️ SIGUE (12/10): la prioridad 1 de arreglos está cerrada** (salvo el
-> punto 4, que es de Dueño). **Después de la prioridad 1, lo que Dueño quiere encarar:** guía de
-> instalación (**sí o sí este fin de semana**, plan `today's plan/manual-instalacion.md`),
-> dashboard (panel web, memoria "panel central y estadísticas") y, por su
-> cuenta, el sistema ICM personal (fuera de este proyecto).
+> **▶️ SIGUE (12/10, tarde): guía de instalación en marcha.** La prioridad 1
+> de arreglos está cerrada (salvo el punto 4, que es de Dueño).
+> - ✅ Instalación partida en **dos guías** (pedido de Dueño): la del técnico
+>   es `today's plan/manual-instalacion.md` (línea de tiempo del alta, paso
+>   2.0, candado del contrato, líneas "Espera al cliente: Cn") y la de la
+>   clínica es `today's plan/guia-instalacion-cliente.md` (C1-C7, sin jerga).
+>   Decisiones de Dueño: el stock inicial lo cuenta la clínica, el aviso a
+>   pacientes lo publica la clínica con nuestro texto, emails de Google.
+> - ✅ Pieza 0.1 en borrador: `config/esquema-base.sql` (columnas comparadas
+>   contra la base: iguales; con los 17 índices del tema 32; RLS prendido en
+>   `n8n_chat_histories`, que Dueño puede revertir). **Falta correrlo en un
+>   proyecto vacío** (DEV o simulacro; Docker Desktop estaba cerrado).
+> - **Sigue:** piezas 0.2 y 0.3, y lo que falta de la 0.7 →
+>   `today's plan/pase-a-produccion.md`, `## Próximos pasos`, punto 6, y la
+>   tabla de `manual-instalacion.md`, `## Parte 0`.
+> - Después: dashboard (panel web, memoria "panel central y estadísticas") y,
+>   por su cuenta, el sistema ICM personal (fuera de este proyecto).
 >
 > **Decisiones de Dueño vigentes (06/10):** publicar con un OK **por tanda**;
 > tema 3 (grounding) apagado hasta después del 15/10
@@ -120,7 +132,8 @@
 > Easypanel/Hostinger; borrar `ZZ Sub prueba` en n8n (quedan además 4 filas de
 > memoria `zz-prueba-e1b` que `db.py` no puede borrar); decidir el push a
 > GitHub; re-clonar el repo en otras copias y cargar `SUPABASE_PROJECT_REF` en
-> la nube; RLS desactivado en `n8n_chat_histories` (avisado, sin decidir). La
+> la nube; RLS desactivado en `n8n_chat_histories` (avisado, sin decidir; en
+el esquema base de las clínicas nuevas ya va prendido). La
 > credencial OAuth de Google Calendar está en modo Testing y vence sola: el
 > arreglo de fondo va con el pase a producción.
 >

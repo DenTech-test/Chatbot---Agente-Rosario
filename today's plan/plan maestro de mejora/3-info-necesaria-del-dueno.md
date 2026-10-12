@@ -588,6 +588,11 @@ clínica (así lo piden Twilio y 360dialog), y se crea en la llamada del punto
 2, guiada por nosotros. En el mensaje no se habla de costos de mensajes: el
 abono es "todo incluido".
 
+**Nota (2026-10-12):** la versión general de este mensaje, para cualquier
+clínica, es `today's plan/guia-instalacion-cliente.md` (pasos C1-C7). Este
+mensaje queda como está porque es el de la clínica actual y todavía no se
+mandó. Si se manda la guía en su lugar, sirve igual.
+
 > Para que el bot empiece a atender pacientes de verdad (la idea es a
 > mediados de octubre), necesitamos esto de ustedes:
 >

@@ -450,13 +450,9 @@ paralelo sin frenar la salida.
 3. Manual de instalación (`today's plan/manual-instalacion.md`): montar el
    servidor y dar de alta una clínica. Ya usado una vez con la clínica actual.
 4. **Kit de la clínica**: todo lo que la clínica tiene que hacer o darnos,
-   con cuánto tarda cada cosa. Sin trámites de Meta (decisión 2):
-   - línea nueva;
-   - llamada de ~15 minutos para crear su cuenta de Meta y conectar el número;
-   - emails de los dentistas;
-   - horarios, tratamientos, insumos y obra social;
-   - contrato de datos;
-   - app de Chatwoot en el celular de cada dentista.
+   con cuánto tarda cada cosa. Sin trámites de Meta (decisión 2). **Desde el
+   2026-10-12 vive en `today's plan/guia-instalacion-cliente.md`** (pasos
+   C1-C7, escrita para la clínica). No se repite acá.
 5. Plantillas de Meta escritas y aprobadas.
 
 **Después (la ola de clientes, 2 semanas como máximo por clínica):**
@@ -520,6 +516,14 @@ de Supabase.
    seguridad), cada uno con su propio `.md` en `today's plan/`.
 5. Semana 3: pruebas, DEV/PROD, kit de la clínica y alta de la clínica actual
    con el procedimiento.
+6. **(12/10) Manual en dos guías + pieza 0.1:** el kit de la clínica ya es
+   `guia-instalacion-cliente.md` (C1-C7) y `manual-instalacion.md` quedó como
+   guía del técnico, con su línea de tiempo y el paso 2.0. `config/esquema-base.sql`
+   está en borrador (falta correrlo en un proyecto vacío). **Siguen:** las
+   piezas 0.2 (plantilla de credenciales) y 0.3 (exportador de workflows;
+   puede partir de `scripts/respaldar_n8n.py`), y lo que falta de la 0.7
+   (cuestionario general y contrato de datos). Estado de cada pieza en
+   `manual-instalacion.md`, `## Parte 0`.
 
 ## Verificación
 - Un mensaje al número de prueba agenda, reprograma y cancela. El turno
