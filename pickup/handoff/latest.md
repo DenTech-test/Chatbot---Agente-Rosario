@@ -26,7 +26,10 @@
 > las etiquetas `prueba` (conversación equivocada y la 136) y
 > `necesita-dentista` (la 136 y la 7). Tema **45** abierto en
 > `hallazgos-documentacion.md`. Sigue vivo:
-> 4. **Dueño, antes del 15/10: subir el tope de gasto de OpenAI.** Hoy está en
+> 4. **⚠️ (13/10, 22:31 UTC) OpenAI se quedó SIN CRÉDITO** a mitad de las
+>    pruebas de Stock (ejec. 14168: "You have no credits remaining"): el bot
+>    no contesta a nadie hasta que se cargue. **Dueño, ya: subir el tope de
+>    gasto de OpenAI / cargar crédito.** Hoy está en
 >    US$20/mes con alertas en 3, 11 y 20 (escalón 0 de
 >    `today's plan/reduccion-tokens-openai.md`, 29/09). Sirve para pruebas,
 >    pero con pacientes reales cortaría el bot a mitad de mes (estimación del
@@ -84,12 +87,14 @@
 >   Todos van antes de la salida. En orden:
 >   1. **Stock pasos 42 y 43 — EN PRUEBAS (13/10)** en
 >      `today's plan/stock-lista-y-criticos.md` (L, etapa 4). Construido y
->      validado; **OK 1 dado**: los 4 workflows nuevos están publicados; los 4
->      existentes siguen en borrador. P1 hecho salvo el **caso 13**.
->      Esperando de Dueño: el SQL del caso 13 y la respuesta sobre el aviso
->      de crítico repetido. Después: OK 2 → P2 → limpieza → P3. Todo en
->      `## Próximos pasos` del plan, punto 4. Quién resuelve cada aviso:
->      `manual-instalacion.md` 1.10 (nuevo).
+>      validado; P1 completo; **OK 2 dado y publicado (13/10)** salvo el
+>      cron, que sigue apagado a propósito (prenderlo es el paso 46). P2:
+>      casos 17-21 ✅; **frenado en el 22 por OpenAI sin crédito** (ver punto
+>      4 de arriba). Sigue: reenviar el 22 y correr 22-25 → limpieza → P3.
+>      Decisión A (el aviso de crítico se manda aunque el insumo esté en la
+>      lista) y la excepción de escritura con el conector de claude.ai están
+>      anotadas en el plan. Todo en `## Próximos pasos` del plan, puntos 3 y 4.
+>      Quién resuelve cada aviso: `manual-instalacion.md` 1.10.
 >   2. Recordatorios configurables: **plan escrito (12/10)** en
 >      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
 >      de Stock). Nada construido. **Codex lo revisó (13/10), SIN INCORPORAR**

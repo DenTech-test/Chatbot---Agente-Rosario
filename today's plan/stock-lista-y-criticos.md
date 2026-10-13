@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (P1 en borrador; falta solo el caso 13; después OK 2)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (P1 completo 13/10; sigue OK 2)
 > - 13/10: Claude verificó la migración (4 columnas, vista, permisos: solo
 >   `n8n_app` y `claude_pruebas`) y la sumó a `config/esquema-base.sql`;
 >   `updatedAt` re-listados sin cambios; respaldos `*-2026-10-13-1248.json`;
@@ -1222,8 +1222,22 @@ aviso" en `manual-instalacion.md` 1.10.
   / `Armar mensaje de lista` arman un ítem vacío. No manda nada (0
   dentistas), pero suma 2 ejecuciones vacías en cada `Sincronizar`. Arreglo:
   que esos Code devuelvan `[]` cuando no hay consultorio.
+  **Hecho (13/10, Claude, S) solo en el cron**, en borrador (respaldo
+  `Ih33GYNAknuIGfEu-2026-10-13-1910.json`): `Armar mensaje de lista` y
+  `Armar recordatorio` devuelven `[]`. Probado (ejec. 14120): los dos `Call
+  'Avisar a dentistas…'` ya no corren; `n8n_validate_workflow` solo marca
+  `typeVersion` de nodos sin tocar (falso positivo, el catálogo de n8n-mcp
+  es más viejo). **En `Avisar críticos` se deja como está:** ahí `Juntar no
+  enviados` y `Resumen` dependen de que llegue un ítem, y devolver `[]` deja
+  a `Sincronizar` sin respuesta. Evitarlo pide un `If` y recablear (M) para
+  ahorrar una ejecución vacía, que no molesta. Queda igual: el cron llama a
+  `Generar lista de compras` también cuando ningún consultorio compra
+  mañana (devuelve 0 listas, sin efecto).
 - Caso 1: además de la lista sale el aviso de crítico de los guantes, que ya
-  están en la lista de mañana. Se le pregunta a Dueño si lo quiere así.
+  están en la lista de mañana. **Decidido (Dueño, 13/10): se deja así**
+  (opción A). El aviso de crítico dice que hoy pueden no alcanzar y la
+  lista no lo dice. Con un insumo sin el que no se atiende, mejor un mensaje
+  de más que ninguno.
 
 Ids de los nuevos: `Avisar a dentistas del consultorio` `otYrSWpO3WHdnBSQ`,
 `Consultar listas de compra` `27GBsHNEeRAzJe98`, `Registrar compra`
@@ -1396,20 +1410,39 @@ fila del 999999 si quedó, y el turno sembrado del caso 25.
    el caso 13. Cambio S de los Telegram de alertas hecho y validado (ver
    `## Construcción (13/10)`).
 4. **Sigue (en orden):**
-   1. **Caso 13**: Dueño corre el SQL que le pasó Claude (consultorio 3 con
-      `avisos_stock_activos = false`, anestesia en 2, `alerta_critico_at` en
-      NULL, `proxima_compra` = mañana). Claude corre el cron y `Avisar
-      críticos` por ZZ: no tiene que salir nada, ni lista nueva, y
-      `alerta_critico_at` sigue en NULL.
-   2. **Respuesta de Dueño (pendiente):** ¿no mandar el aviso de crítico de
-      un insumo que ya está en una lista pendiente? Y los dos hallazgos
-      menores de `## Construcción (13/10)`. Si hay que corregir: Ronda 1
-      (S/M) en este plan antes del OK 2; si no, quedan para después.
-   3. **OK 2**: publicar `Sincronizar`, el cron, `Stock` (v15), `Asesor
+   1. ✅ (13/10) **Caso 13**: ejec. 14114 del cron (que también llama a
+      `Avisar críticos`, ejec. 14118, a las 19:09 AR, en horario): 0 listas,
+      `avisos: 0`, `lista_enviada_para` y `alerta_critico_at` en NULL, 0
+      mensajes en `mensajes_historial`. P1 completo.
+   2. ✅ (13/10) Aviso de crítico repetido: se deja así (opción A). Ítems
+      vacíos: arreglado en el cron, `Avisar críticos` queda igual. Detalle en
+      `## Construcción (13/10)`.
+   3. ✅ (13/10, ~22:15 UTC) **OK 2** dado y publicado: `Avisar a dentistas
+      del consultorio` (borrador 2026-10-13T16:39:34.986Z), `Sincronizar`
+      (15:57:13.311Z), `Stock` v15 (16:00:01.479Z) y `Asesor dentista`
+      (15:58:53.725Z). **El cron NO se publicó** (decisión de Claude, Dueño
+      de acuerdo): publicarlo lo prende y prenderlo es el paso 46. P2 lo
+      corre a mano sobre el borrador (2026-10-13T22:10:59.865Z, `active:
+      false`). Texto original del paso: publicar `Sincronizar`, el cron, `Stock` (v15), `Asesor
       dentista` y el borrador de `Avisar a dentistas del consultorio` (textos
       nuevos de los Telegram). Seguro: el consultorio 1 tiene el interruptor
       apagado.
-   4. P2 por la bandeja (casos 17-25), con "Reinicio" y el cron antes del 17;
+   4. **Excepción (13/10, ~22:20 UTC, pedido de Dueño, sin acceso a
+      Supabase):** Claude corrió el "Reinicio entre casos" con el conector
+      Supabase de claude.ai (escribe; `claude_pruebas` no tiene permiso
+      sobre `insumos` y el MCP del proyecto es read-only). **No quedó en
+      `auditoria_claude`**: este es el registro. Tocó solo el consultorio 3.
+      **Avance de P2 (13/10, conversación 151):** cron ejec. 14124 (lista
+      al 36, `enviados: 1`; `Avisar críticos` avisó los guantes, como la
+      decisión A). Casos **17-21 ✅**: 17 muestra las 2 listas por lugar;
+      18 "Te referís a que ya compraste la lista?"; 19 pregunta si lo demás
+      lo compró tal cual; 20 cargó las dos (guantes recibida 3 → +150,
+      gasas 0 sin movimiento, eyectores 1 → +100, listas `comprada`); 21
+      "Ya las cargaste vos el 13/10 a las 19:28". **Caso 22 cortado:**
+      OpenAI sin crédito (Asesor ejec. 14168, `Clasificador`: "You have no
+      credits remaining"), el mensaje quedó sin respuesta. Retomar desde el
+      22 cuando haya crédito (reenviarlo). Faltan 22-25.
+      P2 por la bandeja (casos 17-25), con "Reinicio" y el cron antes del 17;
       sirve el dentista 36 (está en el consultorio 3).
    5. Limpieza de "Verificación" (`<CP>` = 3, `<D2>` = 42) y borrar con
       `db.py` los mensajes de prueba del 36 desde las 16:26 UTC del 13/10.
