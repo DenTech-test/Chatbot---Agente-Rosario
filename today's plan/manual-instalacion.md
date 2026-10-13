@@ -211,6 +211,25 @@ decisión 1.
   (`<TELEGRAM_CHAT_ID>`).
 - **Verificar**: un mensaje de prueba con el token llega al chat.
 
+**Quién resuelve cada aviso (decidido 2026-10-13).** Todos los avisos de
+todas las clínicas llegan a Dueño, nunca a la clínica. La clínica no toca la
+base ni la planilla: la planilla solo muestra, el sistema la reescribe. El
+soporte técnico va dentro del abono. Lo único que se le puede pedir a la
+clínica es algo de WhatsApp, nunca algo técnico.
+
+| Aviso | Qué pasó | Quién hace qué |
+|---|---|---|
+| "nunca le escribió al asistente" (`Avisar a dentistas del consultorio`) | Un dentista no tiene conversación en Chatwoot | Dueño le pide a la clínica que ese dentista le mande "hola" al asistente, una vez. Se evita con el paso 5 de `guia-instalacion-cliente.md` |
+| "falló el envío por Chatwoot" (mismo workflow) | Chatwoot caído o conversación borrada | Una vez: nada, el aviso de críticos se reintenta solo. Si se repite: Dueño revisa Chatwoot |
+| "⚠️ Error en workflow…" (`Notificación de error`) | Un workflow se rompió | Dueño. La clínica no tiene forma de arreglarlo |
+| Falló el armado de la lista de compra | Error en el cron `Generar lista de compra` | Dueño: pone `consultorios.lista_enviada_para` en NULL y corre el cron a mano (`today's plan/stock-lista-y-criticos.md`, decisión 13) |
+
+- **Al instalar cada clínica**: los avisos de `Avisar a dentistas del
+  consultorio` empiezan con `[<nombre corto de la clínica>]`. Cambiarlo en
+  sus dos nodos de Telegram. `Notificación de error` todavía no lleva el
+  nombre: hoy la clínica se reconoce solo por el link de la ejecución (el
+  host de su n8n). Sumarle `[<nombre corto>]` antes de la segunda clínica.
+
 ### 1.11 Monitor externo
 - [ ] **Qué**: UptimeRobot o similar, contra Chatwoot y contra el
   `/healthz` de cada n8n (se agrega uno por clínica en la parte 2).

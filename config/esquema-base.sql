@@ -48,6 +48,10 @@ create table public.consultorios (
     fecha_inicio_stock date,
     proxima_compra date,
     dias_entre_compras smallint,
+    -- Interruptor de avisos de Stock (lista de compra y críticos); arranca apagado.
+    avisos_stock_activos boolean not null default false,
+    -- Fecha de compra para la que ya salió la lista: evita mandarla dos veces.
+    lista_enviada_para date,
     constraint consultorios_frecuencia_chk check (frecuencia_recuento = any (array['mensual', 'semanal'])),
     constraint consultorios_dias_entre_compras_chk check (dias_entre_compras > 0)
 );
@@ -98,6 +102,8 @@ create table public.insumos (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     stock_minimo numeric,
+    -- Último aviso de crítico mandado; vuelve a NULL cuando sale de "Comprar ya".
+    alerta_critico_at timestamptz,
     constraint insumos_consumo_por_compra_check check (consumo_por_compra > 0),
     constraint insumos_stock_minimo_check check (stock_minimo >= 0)
 );
@@ -161,6 +167,7 @@ create table public.listas_compra (
     confirmada_por bigint references public.clientes(id),
     created_at timestamptz not null default now(),
     confirmada_at timestamptz,
+    recordada_at timestamptz,
     constraint listas_estado_chk check (estado = any (array['pendiente', 'comprada', 'vencida'])),
     constraint listas_motivo_chk check (motivo = any (array['programada', 'critico']))
 );
@@ -468,6 +475,49 @@ create view public.consumo_diario_insumos with (security_invoker = true) as
           WHERE (rc.insumo_id = i.id)))));
 
 grant select on public.ritmo_tratamientos_esperado, public.consumo_diario_insumos to n8n_app;
+
+-- Una sola definición de "se está terminando" para la planilla, la lista de
+-- compra y el aviso de críticos (Stock pasos 42 y 43).
+create view public.estado_compra_insumos with (security_invoker = true) as
+WITH co AS (
+  SELECT id, proxima_compra, dias_entre_compras, dias_colchon_compra,
+         (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date AS hoy
+  FROM consultorios
+),
+base AS (
+  SELECT i.id, i.consultorio_id, i.nombre, i.stock_actual, i.unidad_consumo,
+         i.unidad_compra, i.es_critico, i.stock_minimo, i.dias_alerta,
+         i.proveedor_id, c.consumo_diario,
+         co.proxima_compra, co.dias_entre_compras, co.dias_colchon_compra, co.hoy,
+         GREATEST(0, co.proxima_compra - co.hoy) AS dias_hasta_compra
+  FROM insumos i
+  JOIN co ON co.id = i.consultorio_id
+  LEFT JOIN consumo_diario_insumos c ON c.insumo_id = i.id
+  WHERE i.activo
+)
+SELECT b.id AS insumo_id, b.consultorio_id, b.nombre, b.stock_actual,
+       b.unidad_consumo, b.unidad_compra, b.es_critico, b.proveedor_id,
+       b.consumo_diario, b.hoy,
+  CASE
+    WHEN b.stock_actual <= 0 THEN 'Comprar ya'
+    WHEN b.stock_minimo IS NOT NULL AND b.stock_actual <= b.stock_minimo THEN 'Comprar ya'
+    WHEN b.consumo_diario IS NULL THEN 'Sin datos'
+    WHEN b.consumo_diario = 0 THEN '—'
+    WHEN b.proxima_compra IS NULL OR b.dias_entre_compras IS NULL THEN
+      CASE WHEN b.stock_actual / b.consumo_diario <= b.dias_alerta
+           THEN 'Sumar a la próxima compra' ELSE '—' END
+    WHEN b.stock_actual <= b.consumo_diario
+           * (b.dias_hasta_compra + CASE WHEN b.es_critico THEN b.dias_colchon_compra ELSE 0 END)
+      THEN 'Comprar ya'
+    WHEN b.consumo_diario * (b.dias_entre_compras + b.dias_colchon_compra)
+           - GREATEST(0, b.stock_actual - b.consumo_diario * b.dias_hasta_compra) > 0
+      THEN CASE WHEN b.proxima_compra < b.hoy
+                THEN 'Comprar ya' ELSE 'Sumar a la próxima compra' END
+    ELSE '—'
+  END AS estado
+FROM base b;
+
+grant select on public.estado_compra_insumos to n8n_app;
 
 -- -----------------------------------------------------------------------------
 -- 7. RLS en todas las tablas

@@ -82,15 +82,14 @@
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
->   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"): **plan
->      escrito (12/10)** en `today's plan/stock-lista-y-criticos.md` (L,
->      etapa 1). Nada construido (pedido de Dueño). ✅ (13/10) Los 18
->      hallazgos de Codex están **incorporados** (tabla `## Revisión de Codex
->      (2026-10-13) — incorporada`, al final del plan). **Sigue: OK de
->      Dueño**: leer el punto 4 de "Para que Dueño revise" (lo nuevo:
->      reintento de críticos, lista una sola vez por día, preguntas ante un
->      "listo" suelto, publicar en dos OK) → construir. Ver `## Próximos
->      pasos` del plan.
+>   1. **Stock pasos 42 y 43 — EN PRUEBAS (13/10)** en
+>      `today's plan/stock-lista-y-criticos.md` (L, etapa 4). Construido y
+>      validado; **OK 1 dado**: los 4 workflows nuevos están publicados; los 4
+>      existentes siguen en borrador. P1 hecho salvo el **caso 13**.
+>      Esperando de Dueño: el SQL del caso 13 y la respuesta sobre el aviso
+>      de crítico repetido. Después: OK 2 → P2 → limpieza → P3. Todo en
+>      `## Próximos pasos` del plan, punto 4. Quién resuelve cada aviso:
+>      `manual-instalacion.md` 1.10 (nuevo).
 >   2. Recordatorios configurables: **plan escrito (12/10)** en
 >      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
 >      de Stock). Nada construido. **Codex lo revisó (13/10), SIN INCORPORAR**
@@ -155,7 +154,11 @@
 > consultorio** (stock devuelve 0 insumos; para leer stock usar el 9; para
 > escribir, preguntarle a Dueño). El número de Dueño está en la ficha
 > **paciente 13**: antes de cualquier prueba con su número real, preguntarle
-> en qué ficha está. El turno 114 (cliente 7) es de antes: no tocarlo.
+> en qué ficha está. **⚠️ Desde el 13/10 su número está en la ficha 9
+> (Dentista A, consultorio 1)**; la 10 (Dentista B) y la 13 tienen
+> números falsos. Así los avisos de Stock 42/43 no les llegan a los
+> dentistas reales. Mientras dure, Dueño le escribe al bot como dentista.
+> Para volver atrás: `config/revertir-numeros-dentistas.local.md`. El turno 114 (cliente 7) es de antes: no tocarlo.
 > `ritmo_tratamientos` tiene una semilla de prueba y `proxima_compra` está en
 > NULL.
 >

@@ -1,6 +1,14 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar (revisión de Codex incorporada el 13/10; falta el OK de Dueño)
-> - [ ] 1 Planificar (OK Dueño AAAA-MM-DD)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (P1 en borrador; falta solo el caso 13; después OK 2)
+> - 13/10: Claude verificó la migración (4 columnas, vista, permisos: solo
+>   `n8n_app` y `claude_pruebas`) y la sumó a `config/esquema-base.sql`;
+>   `updatedAt` re-listados sin cambios; respaldos `*-2026-10-13-1248.json`;
+>   Stock v15 escrito y armado (en el texto para n8n, "Dueño" pasa a su nombre real, igual que "Dentista A/B":
+>   v14 publicado decía "consulte con Dueño" literal). Codex lanzado 15:50 UTC.
+> - Seguridad extra (13/10): el número de Dueño está en la ficha 9 (Dentista
+>   A) y la 10 (Dentista B) tiene un número falso; para volver atrás,
+>   `config/revertir-numeros-dentistas.local.md`.
+> - [x] 1 Planificar (OK Dueño 2026-10-13)
+> - [x] 2 Construir (Codex, 13/10 15:50-16:00 UTC) · [x] 3 Validar (vuelta 1: los dos revisores Sonnet "Coincide"; caso 15 ✅ 10/10 filas iguales; validador solo con el falso positivo de typeVersion) · [ ] 4 Probar (inicio 16:26 UTC del 13/10; OK 1 dado: 4 nuevos publicados; P1: casos 1-12 y 14-16 ✅, falta el 13) · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-12, leídos por MCP):
 > - `Generar lista de compra` (`Ih33GYNAknuIGfEu`, cron, apagado): 2026-10-02T20:59:44.271Z
@@ -1195,6 +1203,47 @@ versión arriba:
 - **Pipeline 9:** en "No derives cuando", agregar "Habla de la compra o de la
   lista de compras (pipeline 10)."
 
+## Construcción (13/10)
+
+**OK 1 (Dueño, 13/10):** los 4 nuevos publicados. Consultorio de prueba
+`<CP>` = 3, `<D2>` = 42. Prueba desde las 16:26 UTC.
+
+**Cambio sumado en Probar (13/10, pedido de Dueño: quién resuelve cada
+aviso).** S, lo construyó Claude en el borrador de `Avisar a dentistas del
+consultorio`: los dos Telegram empiezan con `[<nombre corto>]` y dicen qué
+hacer. Se publica con el OK 2. Además: paso 5 de `guia-instalacion-cliente.md`
+(cada dentista le manda "hola" al asistente) y tabla "Quién resuelve cada
+aviso" en `manual-instalacion.md` 1.10.
+
+**Hallazgos menores de P1:**
+- Con 0 consultorios que compran mañana (cron) o 0 críticos nuevos (`Avisar
+  críticos`), el nodo siguiente igual llama a `Avisar a dentistas…` con
+  consultorio 0, porque Postgres devuelve `{success: true}` y `Armar aviso…`
+  / `Armar mensaje de lista` arman un ítem vacío. No manda nada (0
+  dentistas), pero suma 2 ejecuciones vacías en cada `Sincronizar`. Arreglo:
+  que esos Code devuelvan `[]` cuando no hay consultorio.
+- Caso 1: además de la lista sale el aviso de crítico de los guantes, que ya
+  están en la lista de mañana. Se le pregunta a Dueño si lo quiere así.
+
+Ids de los nuevos: `Avisar a dentistas del consultorio` `otYrSWpO3WHdnBSQ`,
+`Consultar listas de compra` `27GBsHNEeRAzJe98`, `Registrar compra`
+`nYSR0XPXOvnZEz0b`, `Avisar críticos` `GQnLCLDo45VTzuBd`. Borradores en
+`respaldos-n8n/*-2026-10-13-1301.json`.
+
+**Decisiones fuera del encargo (Codex):**
+- Los 4 nuevos en la raíz del proyecto personal; posiciones de nodos elegidas
+  por él — el encargo no decía carpeta ni coordenadas.
+- `appendAttribution: false` en los Telegram nuevos — así n8n no agrega texto
+  al aviso.
+
+**Riesgos que marcaron los revisores (no son diferencias):**
+- `Registrar compra` espera a `Sincronizar`; si devolviera 0 ítems, el agente
+  quedaría sin respuesta. `Ajustar stock` ya llama igual y anda; se mira en P1.
+- El cron `Generar lista de compra` sigue sin `errorWorkflow` (ya estaba así;
+  va con el paso 46, antes de prenderlo).
+- `conversation_id` de `mensajes_historial` es `text`, así que el `If` estricto
+  de `¿Tiene conversación?` no da "Wrong type".
+
 ## Verificación
 
 **Orden de publicación (dos OK).** Un borrador que llama a un sub-workflow usa
@@ -1341,21 +1390,33 @@ fila del 999999 si quedó, y el turno sembrado del caso 25.
 ## Próximos pasos
 
 1. ✅ (12/10) Plan escrito.
-2. ✅ (13/10) Codex lo revisó dos veces (la segunda leyendo n8n) y Claude
-   incorporó los 18 hallazgos (tabla al final).
-3. **Sigue:** Dueño lee el bloque "Para que Dueño revise" de arriba (punto 4,
-   lo nuevo) y da el OK → `[x] 1 Planificar`. Etapa 2:
-   - re-listar los `updatedAt`;
-   - respaldo con `respaldar_n8n.py` de los 4 workflows existentes que se
-     tocan;
-   - Dueño corre la migración del Cambio 0 y Claude la verifica y la suma a
-     `config/esquema-base.sql`;
-   - Claude prepara Stock v15;
-   - Codex construye los Cambios A-H (los existentes en borrador; los nuevos,
-     sin publicar).
-4. Validar → OK 1 (publicar los 4 nuevos) → Probar P1 en borrador → OK 2
-   (publicar los 4 existentes) → P2 por la bandeja → Limpieza → P3 →
-   Monitorear (Codex). Detalle en "Verificación".
+2. ✅ (13/10) Codex lo revisó dos veces y Claude incorporó los 18 hallazgos.
+3. ✅ (13/10) OK de Dueño, migración del Cambio 0, Stock v15, construcción
+   (Codex), validación, **OK 1** (4 nuevos publicados) y P1 en borrador salvo
+   el caso 13. Cambio S de los Telegram de alertas hecho y validado (ver
+   `## Construcción (13/10)`).
+4. **Sigue (en orden):**
+   1. **Caso 13**: Dueño corre el SQL que le pasó Claude (consultorio 3 con
+      `avisos_stock_activos = false`, anestesia en 2, `alerta_critico_at` en
+      NULL, `proxima_compra` = mañana). Claude corre el cron y `Avisar
+      críticos` por ZZ: no tiene que salir nada, ni lista nueva, y
+      `alerta_critico_at` sigue en NULL.
+   2. **Respuesta de Dueño (pendiente):** ¿no mandar el aviso de crítico de
+      un insumo que ya está en una lista pendiente? Y los dos hallazgos
+      menores de `## Construcción (13/10)`. Si hay que corregir: Ronda 1
+      (S/M) en este plan antes del OK 2; si no, quedan para después.
+   3. **OK 2**: publicar `Sincronizar`, el cron, `Stock` (v15), `Asesor
+      dentista` y el borrador de `Avisar a dentistas del consultorio` (textos
+      nuevos de los Telegram). Seguro: el consultorio 1 tiene el interruptor
+      apagado.
+   4. P2 por la bandeja (casos 17-25), con "Reinicio" y el cron antes del 17;
+      sirve el dentista 36 (está en el consultorio 3).
+   5. Limpieza de "Verificación" (`<CP>` = 3, `<D2>` = 42) y borrar con
+      `db.py` los mensajes de prueba del 36 desde las 16:26 UTC del 13/10.
+   6. P3 de regresión → Monitorear (Codex).
+   7. Antes de cerrar: decidir si se revierten los números de las fichas 9,
+      10 y 13 (`config/revertir-numeros-dentistas.local.md`); Dueño dijo que
+      solo si hay que probar como paciente.
 5. Cerrar:
    - casos nuevos en `pruebas/casos.md` (los de P2 que sirvan como "no romper");
    - en `control-de-stock.md`, marcar ✅ los pasos 42 y 43;

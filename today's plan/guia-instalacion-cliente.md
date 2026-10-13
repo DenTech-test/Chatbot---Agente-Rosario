@@ -136,13 +136,20 @@ dos mails al email del paso 3:
    Después instalan **la app de Chatwoot** en el celular (está en la tienda de
    aplicaciones, es gratis) y entran con ese email y esa contraseña.
 
+Además, cada dentista **le manda un "hola" al número del asistente** (el del
+paso 1) desde su propio WhatsApp. Es una sola vez: así el asistente tiene un
+chat abierto con cada uno y les puede mandar la lista de compras y los avisos
+de insumos que se están por terminar. Si un dentista nunca le escribió, esos
+mensajes no le llegan (nos enteramos nosotros y les avisamos).
+
 - **Para qué es la app**: cuando un paciente necesita hablar con una persona
   (un reclamo, una consulta que el asistente no sabe contestar), el asistente
   se la pasa al dentista y le llega un aviso. El dentista le contesta al
   paciente desde la app, y el paciente lo ve en el mismo chat de siempre.
 - **Quién**: cada dentista, en su celular.
 - **Cuánto lleva**: 10 minutos.
-- **Listo cuando**: cada dentista ve el calendario y entró a la app.
+- **Listo cuando**: cada dentista ve el calendario, entró a la app y le
+  escribió "hola" al asistente.
 - 💡 Si un mail no llega, revisen la carpeta de spam y avísennos.
 
 ## Paso 6 — Días de prueba
@@ -194,6 +201,7 @@ Escríbanle a {{CONTACTO_SOPORTE}} cuando:
 - [ ] 2. Llamada de 15 minutos hecha (con Facebook y el chip a mano)
 - [ ] 3. Cuestionario completo, con el conteo de insumos
 - [ ] 4. Contrato de datos firmado
-- [ ] 5. Cada dentista: calendario aceptado y app de Chatwoot instalada
+- [ ] 5. Cada dentista: calendario aceptado, app de Chatwoot instalada y
+  "hola" mandado al asistente
 - [ ] 6. Días de prueba hechos
 - [ ] 7. Aviso a los pacientes publicado
