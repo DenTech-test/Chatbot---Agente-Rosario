@@ -1,7 +1,8 @@
-# Recordatorios al paciente configurables — pendiente (plan a crear)
+# Recordatorios al paciente configurables — plan escrito
 
-Este archivo es solo referencia: el plan se crea en una conversación aparte
-(pedido de Dueño, 12/10, para no mezclar contextos).
+> **12/10: el plan está en `today's plan/recordatorios-configurables.md`**
+> (tamaño L, nada construido). Lo de abajo es la nota original; las
+> decisiones vigentes están en el plan.
 
 ## Qué se decidió (Dueño, 2026-10-12)
 

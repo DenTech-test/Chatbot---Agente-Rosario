@@ -866,6 +866,24 @@ de la prueba salió bien; queda un tema nuevo.
   los otros prompts, por si queda algún "Dentech" escrito a mano.
 - **Bloquea la salida.**
 
+### 47. 🟡 El bot no ve los avisos que el sistema le manda al paciente por su cuenta
+
+- Visto el 12/10 al planificar `recordatorios-configurables.md` (detalle en
+  `recordatorios-configurables-proceso.md`, "El Cerebro no ve
+  `mensajes_historial`"). Los avisos de cancelación, agendado y reagendado
+  del dentista, y el de `Vencer renegociaciones`, se guardan solo en
+  `mensajes_historial`. El modelo del Cerebro solo ve `chatInput` y su
+  memoria (`n8n_chat_histories`). `Traer historial de conversacion` solo lo
+  usa el reintento del grounding, que está apagado.
+- **Qué pasa:** si el paciente contesta el aviso ("y a qué hora me lo
+  pasaste?"), el bot no sabe qué le dijeron. Se las arregla consultando los
+  turnos, pero puede contestar como si no hubiera pasado nada. La nota 14 de
+  `Cancelar turno (dentista)` dice lo contrario y está mal.
+- **Arreglo posible (a decidir):** que esos avisos pasen por el
+  sub-workflow `Avisar al paciente` del plan de recordatorios, que también
+  escribe en la memoria del chat. Tamaño M, después de que ese plan esté
+  publicado.
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.

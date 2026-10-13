@@ -126,8 +126,12 @@
 >      escrito (12/10)** en `today's plan/stock-lista-y-criticos.md` (L,
 >      etapa 1). Nada construido (pedido de Dueño). Sigue: Dueño lo lee →
 >      revisión de Codex → OK → construir. Ver `## Próximos pasos` del plan.
->   2. Recordatorios configurables (cantidad y horario por parámetro):
->      `futuras mejoras/recordatorios-configurables.md`.
+>   2. Recordatorios configurables: **plan escrito (12/10)** en
+>      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
+>      de Stock). Nada construido. Sigue: Dueño lo lee → revisión de Codex →
+>      OK → construir. Ver `## Próximos pasos` del plan. Salió el **tema 47**
+>      (el bot no ve los avisos que se le mandan al paciente) en
+>      `hallazgos-documentacion.md`.
 >   3. Precios: `futuras mejoras/precio-tratamientos.md`, "Decisión 2026-10-12".
 >   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
 >      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
