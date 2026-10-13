@@ -85,11 +85,13 @@
 >   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"): **plan
 >      escrito (12/10)** en `today's plan/stock-lista-y-criticos.md` (L,
 >      etapa 1). Nada construido (pedido de Dueño). **Codex lo revisó (13/10),
->      SIN INCORPORAR y parcial** (no le arrancó el MCP de n8n): sección
->      `## Revisión de Codex (2026-10-13) — SIN INCORPORAR` al final del plan.
->      Sigue, en una conversación aparte: **primero relanzar la revisión
->      de Codex sola** (no en paralelo; detalle al final del plan) → incorporar
->      todo junto → OK de Dueño → construir.
+>      SIN INCORPORAR y parcial**: sección `## Revisión de Codex (2026-10-13)
+>      — SIN INCORPORAR` al final del plan. **13/10 tarde:** la causa no era
+>      el paralelo: Codex no ve `n8n-mcp` y lee n8n por `n8n-nativo` (ya
+>      corregido en `encargos.md`). ✅ Segunda revisión hecha, leyendo n8n:
+>      confirma los 16 y suma 2 (sección `## Revisión de Codex con n8n
+>      (2026-10-13) — SIN INCORPORAR`, al final del plan). Sigue, en una
+>      conversación aparte: incorporar los 18 juntos → OK de Dueño → construir.
 >   2. Recordatorios configurables: **plan escrito (12/10)** en
 >      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
 >      de Stock). Nada construido. **Codex lo revisó (13/10), SIN INCORPORAR**

@@ -40,7 +40,10 @@ codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort="<esfu
 
 ```
 Revisá en solo lectura el plan today's plan/<tema>.md contra los workflows
-reales (MCP n8n-mcp, solo lectura) y AGENTS.md. No cambies ningún archivo.
+reales y AGENTS.md. No cambies ningún archivo. Para leer n8n usá el MCP
+n8n-nativo (search_workflows, get_workflow_details, get_workflow_version);
+n8n-mcp no está disponible en tu sesión. Prohibido llamar update_workflow y
+create_workflow_from_code.
 Buscá:
 1. huecos del encargo: un parámetro sin valor, una conexión sin escribir, una
    rama que nadie dice qué hace;

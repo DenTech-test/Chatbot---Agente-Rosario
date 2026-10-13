@@ -1087,6 +1087,13 @@ Después, Claude borra con `db.py` los mensajes de prueba que quedaron en
 > vuelve a decir que no tiene el MCP, revisar la configuración de Codex
 > antes de seguir. Después, incorporar estos 16 hallazgos junto con los
 > nuevos, en una sola pasada.
+>
+> **Actualización (13/10 tarde):** relanzada sola, volvió a decir "SIN MCP".
+> No era el paralelo: Codex no ve `n8n-mcp`, pero sí `n8n-nativo`, que lee
+> bien. Se relanzó pidiéndole `n8n-nativo` (el texto de `encargos.md` ya
+> está corregido). ✅ Terminó: leyó los 4 workflows, confirmó los 16
+> hallazgos de acá abajo y sumó 2 (sección `## Revisión de Codex con n8n
+> (2026-10-13) — SIN INCORPORAR`, al final). Sigue: incorporar los 18.
 
 No cambié archivos ni ejecuté workflows. **La revisión queda parcial:** n8n-mcp no está disponible en esta sesión; no pude verificar nombres, tipos ni `updatedAt` reales. Estos hallazgos surgen del [plan](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md>) y los archivos del proyecto.
 
@@ -1121,3 +1128,21 @@ No cambié archivos ni ejecuté workflows. **La revisión queda parcial:** n8n-m
 15. **No se prueba el comportamiento entre dos dentistas.** Preparación asigna únicamente al 36. Ningún caso verifica el aviso al resto ni la exclusión del confirmante. El caso 5 usa llamadas consecutivas, por lo que tampoco prueba dos confirmaciones simultáneas.
 
 16. **Faltan pruebas de fallos y límites del diseño nuevo.** Casos: no cubren Chatwoot/Telegram fallidos, dentista sin conversación, varios proveedores y consultorios, listas vencidas, excepciones inválidas, ni avisos fuera de horario y su envío posterior. Tampoco prueban que el aviso salga cuando falla Sheets, que es el propósito principal de la rama E1.
+
+## Revisión de Codex con n8n (2026-10-13) — SIN INCORPORAR
+
+> Texto tal cual de Codex (`gpt-6.1-sol`, `high`, solo lectura, leyó n8n
+> por `n8n-nativo`, 108.485 tokens). Confirma los 16 hallazgos de arriba y
+> suma 2. Incorporar los 18 juntos en una sola pasada.
+
+Pude leer los cuatro workflows con **n8n-nativo**. Los `updatedAt`, nombres y tipos de los nodos referidos coinciden con el plan. E2 conserva el cálculo real de la planilla y H1–H3 encajan con el Asesor actual. No cambié archivos ni ejecuté workflows.
+
+Encontré dos hallazgos adicionales a los 16 anteriores:
+
+1. **Repetir el cron regenera y reenvía las listas del mismo ciclo.**  
+   **Dónde:** [Cambio F2–F5](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md:760>) y el workflow real `Generar lista de compras` (`01UuCF3kex78L22W`).  
+   **Por qué importa:** el generador vence todas las pendientes del consultorio y crea otras cada vez que se lo llama. Una segunda corrida mientras `proxima_compra` siga siendo mañana reemplaza las listas recién enviadas y manda otro mensaje. Falta definir cómo evitar esa repetición y probar dos corridas del mismo ciclo; el caso 12 solo verifica que no se repita el recordatorio.
+
+2. **La llamada sin espera deja sin definir cómo detectar errores de `Avisar críticos`.**  
+   **Dónde:** [Cambio E1](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md:706>), D2–D3 y “Decisiones intencionales” de `patrones.md`.  
+   **Por qué importa:** con `waitForSubWorkflow: false`, un fallo posterior de las consultas de críticos no puede devolverse al llamador por esa llamada. El `onError` de E1 no cubre ese fallo posterior. La regla del proyecto presupone que los errores de sub-workflows llegan al padre, pero aquí falta definir otra vía de aviso o supervisión. Conviene probar un fallo de D2/D3 y verificar cómo se detecta; esto es distinto del fallo de entrega ya señalado en la revisión anterior.
