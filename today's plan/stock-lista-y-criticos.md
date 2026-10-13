@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar (falta revisión de Codex y OK de Dueño)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar (revisión de Codex incorporada el 13/10; falta el OK de Dueño)
 > - [ ] 1 Planificar (OK Dueño AAAA-MM-DD)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -9,6 +9,9 @@
 > - `Asesor dentista` (`ATCmt3cnHKezcwZw`): 2026-10-09T22:59:39.123Z (la fila de `node-list-sistema.md` está vieja: dice 10-03)
 > - Nuevos: `Avisar a dentistas del consultorio`, `Consultar listas de compra`, `Registrar compra`, `Avisar críticos`
 > - Sin cambios (solo se llama): `Generar lista de compras` (`01UuCF3kex78L22W`): 2026-10-02T20:59:44.271Z
+> - 13/10: Codex (por `n8n-nativo`) confirmó los cuatro `updatedAt` y Claude
+>   volvió a leer `Generar lista de compras` y el cron: sin cambios.
+> - En total se tocan **8 workflows**: 4 existentes y 4 nuevos.
 
 # Stock pasos 42 y 43 — lista de compra a los dentistas y aviso de críticos
 
@@ -22,6 +25,19 @@
 > 3. **SQL que corre Dueño.** Son tres piezas: la migración (Cambio 0), la
 >    preparación del consultorio de prueba y la limpieza (las dos en
 >    "Verificación"). El porqué está en la decisión 12.
+> 4. **Lo que cambió con la revisión de Codex (13/10)**, en lo que se nota
+>    desde afuera:
+>    - Si el aviso de críticos no le llega a ningún dentista, se vuelve a
+>      intentar en la próxima pasada (decisión 10).
+>    - La lista sale **una sola vez** por día de compras, aunque el cron
+>      corra dos veces (decisión 13).
+>    - Si el dentista contesta solo "listo" o solo "no había gasas", el bot
+>      pregunta antes de cargar. Ejemplo: con "no había gasas" no sabe si los
+>      guantes de la misma lista los compró o no; si cargara la lista entera,
+>      sumaría 2 cajas de guantes que capaz nunca llegaron.
+>    - Publicar lleva **dos OK**: primero los 4 workflows nuevos (no los llama
+>      nadie, así que no pueden mandar nada) y después el resto. El porqué
+>      está al principio de "Verificación".
 
 ## Contexto
 
@@ -105,7 +121,10 @@ Copia el armado probado de `Enviar cierre de día`:
 4. Telegram si falla o si el dentista no tiene conversación.
 5. `INSERT` en `mensajes_historial`.
 
-Siempre devuelve un ítem.
+Siempre devuelve un ítem, con `enviados`: a cuántos dentistas les llegó de
+verdad (Chatwoot contestó bien). Quien lo llama decide qué hacer si es 0 (ver
+las decisiones 6 y 10). Tiene `errorWorkflow` = `Notificación de error`
+(`GauPCQRT2vpzfG9C`), porque `Registrar compra` lo llama sin esperar.
 
 **Por qué:** hay cuatro usos del mismo envío. Si mañana cambia cómo se manda
 (plantillas de Meta, `pase-a-produccion.md`), se arregla en un solo lugar.
@@ -126,7 +145,15 @@ Una respuesta tardía, repetida o desordenada no rompe nada.
    movimientos `'compra'` (cantidad × `consumo_por_compra`, porque el stock va
    en unidad de consumo) y sube `stock_actual`.
 3. Las listas que otro ya había cerrado vuelven en `ya_cargadas`, con quién y
-   cuándo.
+   cuándo. Solo las del consultorio del dentista: nunca se muestra una lista
+   de otro consultorio, aunque el agente mande un id equivocado.
+
+Antes de cerrar nada, revisa las excepciones: si alguna trae un `item_id` que
+no es de las listas pedidas, o una cantidad vacía o negativa, **no registra
+nada** y devuelve `excepcion_invalida`. El agente vuelve a consultar las
+listas y lo intenta una vez más. Si se ignorara esa excepción en silencio, se
+cargaría la cantidad sugerida y el bot diría "listo" sobre algo que el dentista
+dijo distinto.
 
 **Por qué:** Postgres bloquea la fila durante el `UPDATE … WHERE estado =
 'pendiente'`. Si dos dentistas confirman a la vez, el segundo encuentra la
@@ -135,13 +162,21 @@ escribir" deja una ventana donde se suma dos veces.
 
 ### 5. `proxima_compra` avanza sola, no cuando se confirma
 
-El primer nodo del cron de las 09:00 corre la fecha vencida al próximo ciclo
-(`+ dias_entre_compras` las veces que haga falta).
+El primer nodo del cron de las 09:00 corre la fecha al próximo ciclo cuando ya
+llegó el día de compras (`proxima_compra <= hoy`), sumando
+`dias_entre_compras` las veces que haga falta hasta que quede **después de
+hoy**.
 
 **Por qué:** si avanzara al confirmar, un olvido frenaría las listas para
 siempre. Así, una compra sin confirmar solo deja el stock sin sumar, y la lista
-siguiente lo vuelve a sugerir, que es la señal correcta. La planilla sigue
-viendo la fecha real hasta el día de la compra.
+siguiente lo vuelve a sugerir, que es la señal correcta. La planilla ve la
+fecha real hasta las 09:00 del día de compras; a esa hora la lista ya salió
+(el día anterior).
+
+Por qué `<= hoy` y no `< hoy` (hallazgo 6 de Codex): con compras todos los
+días, `< hoy` dejaba la fecha en hoy, el cron busca "mañana" y la lista no
+salía nunca. Ejemplo con compras cada 7 días y fecha de compra = hoy: pasa a
+hoy + 7. Con fecha = ayer: pasa a ayer + 7.
 
 ### 6. Un solo recordatorio
 
@@ -152,6 +187,12 @@ se genera la siguiente (ya lo hace el paso 41).
 
 **Por qué:** uno solo, porque insistir es lo que hace que dejen de contestar
 (mismo criterio que la decisión 19).
+
+**Si el envío falla** (la lista o el recordatorio): `Avisar a dentistas del
+consultorio` ya le manda un Telegram a Dueño por cada dentista al que no le
+llegó. No se reintenta solo: la lista se puede reenviar a mano, y el
+recordatorio es de un solo intento por diseño. Distinto de los críticos
+(decisión 10), donde sí se reintenta.
 
 ### 7. Ruteo: dato nuevo "Lista de compra pendiente" en el Clasificador del Asesor
 
@@ -202,6 +243,18 @@ Columna nueva `insumos.alerta_critico_at`. Solo corre entre las 08:00 y las
 21:00 de {{CIUDAD}} y con el interruptor prendido. Fuera de horario no marca
 nada y el aviso sale en la próxima pasada.
 
+**Si no le llegó a nadie** (`enviados = 0` para ese consultorio: ningún
+dentista con conversación, o Chatwoot falló con todos), vuelve
+`alerta_critico_at` a NULL para esos insumos, y el aviso sale en la próxima
+pasada. Si le llegó a uno solo, queda marcado: el que no lo recibió ya generó
+un Telegram para Dueño.
+
+**Por qué:** marcar antes de mandar es lo que evita el aviso doble (el
+`UPDATE … RETURNING` es atómico), pero sin esto un Chatwoot caído dejaba el
+aviso perdido para siempre. Contra: mientras no se arregle, Dueño recibe un
+Telegram en cada pasada. Es a propósito: un crítico sin aviso no puede pasar
+desapercibido.
+
 No crea una lista con `motivo 'critico'`: chocaría con el índice único si hay
 una programada pendiente del mismo proveedor, y la decisión 12 solo pide
 avisar.
@@ -217,6 +270,13 @@ insumo y el cron de la planilla. Una sola rama nueva cubre todo:
 Así, si Google falla (la credencial en Testing vence sola), el aviso sale
 igual. El cron de las 09:00 también lo llama, como red de seguridad.
 
+Como no se espera, un error dentro de `Avisar críticos` no vuelve a
+`Sincronizar`. Por eso `Avisar críticos` tiene su propio `errorWorkflow` =
+`Notificación de error` (`GauPCQRT2vpzfG9C`). Es el mismo arreglo que ya usa
+`Avisar derivación a dentista`, que también se llama sin esperar (ver
+`index/4-Compartidas/_grupo.md`). Además, la falla queda como ejecución con
+error, que se ve en `/revisa` y en la auditoría nocturna.
+
 `Avisar críticos` **no recibe consultorio**: revisa todos los que tienen el
 interruptor prendido. Hay un n8n por clínica (`pase-a-produccion.md`), así que
 son pocos. Además, esquiva el `consultorio_id` fijo en 1 de los llamadores
@@ -227,6 +287,25 @@ son pocos. Además, esquiva el `consultorio_id` fijo en 1 de los llamadores
 `claude_pruebas` no puede escribir en `insumos` (`pruebas/casos.md`,
 "Limpieza"). Por eso la semilla y la limpieza son SQL que corre Dueño. Están
 abajo, en "Verificación".
+
+### 13. La lista sale una sola vez por día de compras: `consultorios.lista_enviada_para`
+
+`Generar lista de compras` vence todas las listas pendientes y crea otras cada
+vez que se lo llama (leído en n8n el 13/10). Si el cron corre dos veces el
+mismo día (un reinicio de n8n, una corrida a mano), los dentistas recibirían
+la lista dos veces y la primera quedaría vencida.
+
+Columna nueva `consultorios.lista_enviada_para` (`date`). `Consultorios que
+compran mañana` pasa a ser un `UPDATE … RETURNING`: anota la fecha de compra
+y devuelve el consultorio **solo si todavía no estaba anotada**. La segunda
+corrida no encuentra nada. También cubre el día en que no hay nada que
+comprar (no repite el "por ahora no hace falta comprar nada").
+
+**Por qué una columna y no mirar si hay una lista creada hoy:** el día sin
+nada que comprar no crea ninguna lista, así que no habría con qué comparar.
+Contra: se anota antes de generar. Si la generación falla, la corrida da error
+(con `errorWorkflow`, paso 46) y, para reintentar, Dueño pone la columna en
+NULL y corre el cron a mano.
 
 ## Encargo para el constructor
 
@@ -249,8 +328,20 @@ resto de Stock.
 - Las tools existentes de Stock.
 - Los nodos de la planilla en `Sincronizar`, salvo la consulta del Cambio E2.
 
+**Valores explícitos en todos los nodos nuevos** (AGENTS.md):
+- Todo trigger de sub-workflow se llama exactamente `When Executed by Another
+  Workflow`, porque los Code lo nombran literal.
+- Todo Code v2 lleva `mode: runOnceForAllItems`.
+- Todo Execute Workflow lleva `options.waitForSubWorkflow` explícito (el
+  valor está en cada nodo) y `mode` explícito (`once` salvo que diga `each`).
+- Los 4 workflows nuevos: settings `executionOrder: v1`, `callerPolicy:
+  workflowsFromSameOwner`, `timezone: America/Argentina/Buenos_Aires`. `Avisar
+  a dentistas del consultorio` y `Avisar críticos` llevan además
+  `errorWorkflow: GauPCQRT2vpzfG9C`.
+
 **Terminó cuando:**
-- `n8n_validate_workflow` no da errores en los 7 workflows.
+- `n8n_validate_workflow` no da errores en los **8** workflows (4 existentes y
+  4 nuevos).
 - Cada sub-workflow nuevo devuelve siempre exactamente 1 ítem, con 0 filas
   también.
 - No se publicó nada.
@@ -264,6 +355,7 @@ ALTER TABLE consultorios
   ADD COLUMN avisos_stock_activos boolean NOT NULL DEFAULT false;
 ALTER TABLE insumos ADD COLUMN alerta_critico_at timestamptz;
 ALTER TABLE listas_compra ADD COLUMN recordada_at timestamptz;
+ALTER TABLE consultorios ADD COLUMN lista_enviada_para date;
 
 CREATE VIEW estado_compra_insumos WITH (security_invoker = true) AS
 WITH co AS (
@@ -306,20 +398,27 @@ FROM base b;
 
 REVOKE ALL ON estado_compra_insumos FROM anon, authenticated;
 GRANT SELECT ON estado_compra_insumos TO n8n_app;
+-- claude_pruebas lee con db.py; su "select on all tables" de la instalación
+-- no alcanza a los objetos creados después.
+GRANT SELECT ON estado_compra_insumos TO claude_pruebas;
 
 COMMIT;
 ```
 
-Después de correrla, Claude verifica (lectura):
-- Que existen las 3 columnas y la vista.
-- Que `SELECT estado FROM estado_compra_insumos WHERE consultorio_id = 1` da
-  lo mismo que la consulta actual de la planilla (caso 11).
-- Que `n8n_app` puede leer la vista.
+Después de correrla, Claude:
+- Verifica (lectura) que existen las 4 columnas y la vista.
+- Verifica que `SELECT estado FROM estado_compra_insumos WHERE consultorio_id
+  = 1` da lo mismo que la consulta actual de la planilla (caso 15).
+- Verifica que `n8n_app` y `claude_pruebas` pueden leer la vista.
+- Suma lo mismo a `config/esquema-base.sql`: las 4 columnas en sus `CREATE
+  TABLE` y la vista con su `GRANT` a `n8n_app`. El de `claude_pruebas` no va
+  ahí: se da en su instalación (`pruebas-automaticas.md`), que corre después y
+  ya la alcanza. Sin esto, una clínica nueva no tendría nada de esto.
 
 ### Cambio A — workflow nuevo `Avisar a dentistas del consultorio`
 
 Settings: `executionOrder: v1`, `callerPolicy: workflowsFromSameOwner`,
-`timezone: America/Argentina/Buenos_Aires`.
+`timezone: America/Argentina/Buenos_Aires`, `errorWorkflow: GauPCQRT2vpzfG9C`.
 
 **A1. `When Executed by Another Workflow`** (`executeWorkflowTrigger` v1.2).
 Inputs:
@@ -355,7 +454,7 @@ Dos condiciones:
 - `={{ $('When Executed by Another Workflow').first().json.texto }}` string
   `notEmpty`.
 
-**A4. `Loop Over Items`** (`splitInBatches` v3, opciones vacías).
+**A4. `Loop Over Items`** (`splitInBatches` v3, `batchSize: 1`, opciones vacías).
 
 **A5. `¿Tiene conversación?`** (If v2.3).
 `={{ $('Loop Over Items').item.json.conversation_id }}` string `notEmpty`.
@@ -388,8 +487,20 @@ VALUES ($1, $2, 'assistant', $3)
 
 ```js
 const dentistas = $('Dentistas del consultorio').all().filter(i => i.json.dentista_id);
-return [{ json: { ok: true, dentistas: dentistas.length } }];
+// Cada vuelta del loop es una corrida distinta de 'Enviar al dentista':
+// se suman los ítems de la salida 0 (envío bien) de todas las corridas.
+let enviados = 0;
+for (let r = 0; r < dentistas.length; r++) {
+  try { enviados += $('Enviar al dentista').all(0, r).length; } catch (e) {}
+}
+return [{ json: { ok: true, dentistas: dentistas.length, enviados } }];
 ```
+
+> **Para Validar:** `enviados` se comprueba en los casos 1 (un dentista con
+> conversación y otro sin ella → 1) y 10 (Chatwoot falla → 0). Si
+> `.all(0, r)` no cuenta bien, el plan B es un `SELECT count(*)` de
+> `mensajes_historial` con este `texto` y los teléfonos del consultorio en
+> los últimos 5 minutos.
 
 **Conexiones:**
 - de `When Executed by Another Workflow` salida 0 → `Dentistas del consultorio`
@@ -479,6 +590,24 @@ WITH d AS (
 pedidas AS (
   SELECT DISTINCT x::bigint AS lista_id FROM jsonb_array_elements_text($2::jsonb) x
 ),
+exc AS (
+  SELECT (e->>'item_id')::bigint AS item_id,
+         (e->>'cantidad')::numeric AS cantidad
+  FROM jsonb_array_elements($3::jsonb) e
+),
+-- Una excepción es inválida si su ítem no está en las listas pedidas de este
+-- consultorio, o si la cantidad falta o es negativa. Con una sola, no se
+-- registra nada (decisión 4).
+invalidas AS (
+  SELECT exc.item_id FROM exc
+  WHERE exc.cantidad IS NULL OR exc.cantidad < 0
+     OR NOT EXISTS (
+       SELECT 1 FROM listas_compra_items it
+       JOIN listas_compra l ON l.id = it.lista_id
+       JOIN d ON d.consultorio_id = l.consultorio_id
+       WHERE it.id = exc.item_id
+         AND it.lista_id IN (SELECT lista_id FROM pedidas))
+),
 ganadas AS (
   UPDATE listas_compra l
   SET estado = 'comprada', confirmada_por = d.id, confirmada_at = now()
@@ -486,12 +615,8 @@ ganadas AS (
   WHERE l.consultorio_id = d.consultorio_id
     AND l.estado = 'pendiente'
     AND l.id IN (SELECT lista_id FROM pedidas)
+    AND NOT EXISTS (SELECT 1 FROM invalidas)
   RETURNING l.id, l.proveedor_id
-),
-exc AS (
-  SELECT (e->>'item_id')::bigint AS item_id,
-         GREATEST(0, (e->>'cantidad')::numeric) AS cantidad
-  FROM jsonb_array_elements($3::jsonb) e
 ),
 items AS (
   UPDATE listas_compra_items it
@@ -542,6 +667,7 @@ SELECT jsonb_build_object(
              'confirmada_por', c.nombre,
              'confirmada', to_char(l.confirmada_at AT TIME ZONE 'America/Argentina/Buenos_Aires', 'DD/MM HH24:MI')))
     FROM listas_compra l
+    JOIN d ON d.consultorio_id = l.consultorio_id
     LEFT JOIN proveedores p ON p.id = l.proveedor_id
     LEFT JOIN clientes c ON c.id = l.confirmada_por
     WHERE l.id IN (SELECT lista_id FROM pedidas)
@@ -552,11 +678,17 @@ SELECT jsonb_build_object(
     FROM pedidas pd
     WHERE pd.lista_id NOT IN (SELECT id FROM ganadas)
       AND NOT EXISTS (SELECT 1 FROM listas_compra l
+                      JOIN d ON d.consultorio_id = l.consultorio_id
                       WHERE l.id = pd.lista_id AND l.estado = 'comprada')), '[]'::jsonb),
-  'excepciones_ignoradas', (SELECT count(*) FROM exc
-                            WHERE exc.item_id NOT IN (SELECT id FROM items))::int
+  'excepciones_invalidas', COALESCE((SELECT jsonb_agg(item_id) FROM invalidas), '[]'::jsonb)
 ) AS resultado
 ```
+
+`no_encontradas` junta las listas que no existen, las vencidas y las de otro
+consultorio, sin distinguirlas: así no se filtra nada de otro consultorio. Con
+`excepciones_invalidas` no vacía, todo lo pedido aparece en `no_encontradas` o
+`ya_cargadas` (no se cerró nada); C7 lo resuelve mirando primero las
+inválidas.
 
 > **Nota para Validar:** el `JOIN listas_compra_items li` del bloque `items`
 > lee la fila de antes del `UPDATE` (misma foto de la sentencia), y eso está
@@ -568,6 +700,7 @@ SELECT jsonb_build_object(
 **C3. `Call 'Sincronizar pantalla de stock'`** (Execute Workflow v1.3).
 - `Cycu3ROINJr965W0`, `consultorio_id` = `1` (fijo, como los demás
   llamadores; tema 14);
+- `waitForSubWorkflow: true`, igual que `Ajustar stock` (leído el 13/10);
 - `onError: continueRegularOutput`.
 
 **C4. `Preparar aviso al resto`** (Code v2).
@@ -593,6 +726,9 @@ return [{ json: {
 - id del Cambio A;
 - inputs: `consultorio_id` = `={{ $json.consultorio_id }}`, `texto` =
   `={{ $json.texto }}`, `excepto_dentista_id` = `={{ $json.excepto_dentista_id }}`;
+- `waitForSubWorkflow: false`: la respuesta al dentista no espera a los
+  avisos de los demás. Si el envío falla, `Avisar a dentistas del
+  consultorio` manda su Telegram; si se rompe entero, su `errorWorkflow`;
 - `onError: continueRegularOutput`.
 
 **C7. `Armar respuesta`** (Code v2). `executeOnce: true`.
@@ -604,7 +740,8 @@ const r = $('Registrar compra').first().json.resultado;
 if (!r) return [{ json: { resultado: 'error', mensaje: 'No se pudo registrar la compra' } }];
 if (r.sin_consultorio) return [{ json: { resultado: 'sin_consultorio' } }];
 let resultado = 'sin_pendientes';
-if (r.registradas.length) resultado = 'ok';
+if (r.excepciones_invalidas.length) resultado = 'excepcion_invalida';
+else if (r.registradas.length) resultado = 'ok';
 else if (r.ya_cargadas.length) resultado = 'ya_cargada';
 const { dentista_nombre, consultorio_id, ...resto } = r;
 return [{ json: { resultado, ...resto } }];
@@ -618,6 +755,9 @@ return [{ json: { resultado, ...resto } }];
 - de `¿Avisar al resto?` salida 1 → `Armar respuesta`
 
 ### Cambio D — workflow nuevo `Avisar críticos`
+
+Settings: los de todos los nuevos, más `errorWorkflow: GauPCQRT2vpzfG9C`
+(decisión 11).
 
 **D1. `When Executed by Another Workflow`** (v1.2): `inputSource: passthrough`
 (acepta cualquier dato; no usa ninguno).
@@ -651,9 +791,10 @@ WITH marcados AS (
     AND e.estado = 'Comprar ya'
     AND (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::time
         BETWEEN time '08:00' AND time '21:00'
-  RETURNING i.consultorio_id, i.nombre, i.stock_actual, i.unidad_consumo, e.consumo_diario
+  RETURNING i.id, i.consultorio_id, i.nombre, i.stock_actual, i.unidad_consumo, e.consumo_diario
 )
 SELECT consultorio_id::int AS consultorio_id,
+       jsonb_agg(id::int) AS insumo_ids,
        jsonb_agg(jsonb_build_object(
          'insumo', nombre,
          'stock', stock_actual::float8,
@@ -675,7 +816,7 @@ const plural = (n, u) => {
   return u;
 };
 const avisos = $input.all().filter(i => i.json.consultorio_id);
-if (!avisos.length) return [{ json: { consultorio_id: 0, texto: '' } }];
+if (!avisos.length) return [{ json: { consultorio_id: 0, texto: '', insumo_ids: [] } }];
 return avisos.map(a => {
   const lineas = a.json.insumos.map(x => {
     if (x.stock <= 0) return `- ${x.insumo}: no queda`;
@@ -685,6 +826,7 @@ return avisos.map(a => {
   });
   return { json: {
     consultorio_id: a.json.consultorio_id,
+    insumo_ids: a.json.insumo_ids || [],
     texto: 'Te aviso que se está por terminar algo que necesitás para atender:\n\n'
       + lineas.join('\n')
       + '\n\nConviene comprarlo antes del día de compras. Si ya lo compraste, avisame cuánto y lo sumo.'
@@ -693,13 +835,53 @@ return avisos.map(a => {
 ```
 
 **D5. `Call 'Avisar a dentistas del consultorio'`** (Execute Workflow v1.3).
-- `mode: each`;
+- `mode: each`, `waitForSubWorkflow: true` (hace falta `enviados`);
 - inputs: `consultorio_id` = `={{ $json.consultorio_id }}`, `texto` =
   `={{ $json.texto }}`, `excepto_dentista_id` = `0`;
 - `onError: continueRegularOutput`.
 
+**D6. `Juntar no enviados`** (Code v2, `runOnceForAllItems`). Empareja por
+posición, como F4 (con `mode: each`, la respuesta *i* es la del aviso *i*).
+Si la llamada falló, el ítem que sigue no trae `enviados` y cuenta como no
+enviado.
+
+```js
+const avisos = $('Armar aviso de críticos').all();
+const res = $input.all();
+const ids = [];
+avisos.forEach((a, i) => {
+  if (!a.json.consultorio_id) return;
+  const enviados = res[i] && res[i].json ? res[i].json.enviados : 0;
+  if (!(enviados > 0)) ids.push(...(a.json.insumo_ids || []));
+});
+return [{ json: {
+  avisos: avisos.filter(a => a.json.consultorio_id).length,
+  ids
+} }];
+```
+
+**D7. `Desmarcar no enviados`** (Postgres v2.7). `executeOnce: true`,
+`alwaysOutputData: true`. Query Replacement:
+`={{ [JSON.stringify($json.ids)] }}`.
+
+```sql
+UPDATE insumos
+SET alerta_critico_at = NULL
+WHERE id IN (SELECT x::bigint FROM jsonb_array_elements_text($1::jsonb) x)
+RETURNING id
+```
+
+**D8. `Resumen`** (Code v2, `runOnceForAllItems`). `executeOnce: true`.
+
+```js
+const j = $('Juntar no enviados').first().json;
+return [{ json: { ok: true, avisos: j.avisos, a_reintentar: j.ids.length } }];
+```
+
 **Conexiones:** Trigger → `Rearmar avisos` → `Marcar críticos nuevos` →
-`Armar aviso de críticos` → `Call 'Avisar a dentistas del consultorio'`.
+`Armar aviso de críticos` → `Call 'Avisar a dentistas del consultorio'` →
+`Juntar no enviados` → `Desmarcar no enviados` → `Resumen`. Así devuelve
+siempre exactamente 1 ítem, con 0, 1 o varios consultorios.
 
 ### Cambio E — `Sincronizar pantalla de stock` (`Cycu3ROINJr965W0`)
 
@@ -749,18 +931,33 @@ ORDER BY CASE e.estado WHEN 'Comprar ya' THEN 1
 
 ```sql
 UPDATE consultorios
-SET proxima_compra = proxima_compra + dias_entre_compras * ceil(
-      ((now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date - proxima_compra)::numeric
-      / dias_entre_compras)::int
-WHERE proxima_compra < (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date
+SET proxima_compra = proxima_compra + dias_entre_compras * (
+      floor(((now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date - proxima_compra)::numeric
+            / dias_entre_compras)::int + 1)
+WHERE proxima_compra <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date
   AND dias_entre_compras IS NOT NULL
 RETURNING id
 ```
 
-**F2. Modificar `Consultorios que compran mañana`.** Agregar
-`AND avisos_stock_activos` al `WHERE` y poner `executeOnce: true`.
+> Cuentas de control (decisión 5): cada 7 días y fecha = hoy → hoy + 7; fecha
+> = ayer → ayer + 7; cada 1 día y fecha = hoy → mañana (y la lista sale hoy).
 
-**F3. Modificar `Call 'Generar lista de compras'`.** `mode: each` (explícito).
+**F2. Modificar `Consultorios que compran mañana`.** Reemplazar la consulta
+por esta (decisión 13) y poner `executeOnce: true`. La salida sigue siendo
+`consultorio_id`, así que F3 no cambia.
+
+```sql
+UPDATE consultorios
+SET lista_enviada_para = proxima_compra
+WHERE proxima_compra = (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date + 1
+  AND dias_entre_compras IS NOT NULL
+  AND avisos_stock_activos
+  AND lista_enviada_para IS DISTINCT FROM proxima_compra
+RETURNING id::int AS consultorio_id
+```
+
+**F3. Modificar `Call 'Generar lista de compras'`.** `mode: each` y
+`waitForSubWorkflow: true` (explícitos).
 
 **F4. Agregar `Armar mensaje de lista`** (Code v2, `runOnceForAllItems`).
 
@@ -792,7 +989,7 @@ return $input.all().map((it, i) => {
 ```
 
 **F5. Agregar `Call 'Avisar a dentistas del consultorio'`** (Execute Workflow
-v1.3). `mode: each`; inputs `consultorio_id` = `={{ $json.consultorio_id }}`,
+v1.3). `mode: each`; `waitForSubWorkflow: true`; inputs `consultorio_id` = `={{ $json.consultorio_id }}`,
 `texto` = `={{ $json.texto }}`, `excepto_dentista_id` = `0`;
 `onError: continueRegularOutput`.
 
@@ -839,7 +1036,10 @@ return items.map(i => ({ json: {
 **F8. Agregar `Call 'Avisar a dentistas del consultorio'1`**. Igual que F5.
 
 **F9. Agregar `Call 'Avisar críticos'`** (Execute Workflow v1.3).
-`onError: continueRegularOutput`.
+`mode: once`; `waitForSubWorkflow: true` (en el cron no hay nadie esperando);
+`onError: continueRegularOutput`, para que un fallo de los críticos no corte
+la lista ni el recordatorio. El fallo igual se ve: queda la ejecución con
+error de `Avisar críticos`, con su `errorWorkflow`.
 
 **Conexiones:**
 - de `Schedule Trigger` salida 0 → `Avanzar fechas de compra`
@@ -875,7 +1075,7 @@ Schema `array` para los dos, como en `Registrar cierre de día` (memoria
 `$fromAI json rechaza listas vacías`). Description:
 
 ```
-=Registra que el dentista compró una o más listas de compra: las marca compradas, suma al stock lo recibido (la sugerida, o lo de excepciones) y avisa a los demás dentistas del consultorio. El primero que confirma una lista la cierra: si otro ya la había cargado, vuelve en ya_cargadas y no suma de nuevo. No pedir dentista_id, se completa solo. Devuelve {resultado: ok | ya_cargada | sin_pendientes | sin_consultorio | error, registradas, items, stock_nuevo, ya_cargadas, no_encontradas, excepciones_ignoradas}. ya_cargada y sin_pendientes no son errores.
+=Registra que el dentista compró una o más listas de compra: las marca compradas, suma al stock lo recibido (la sugerida, o lo de excepciones) y avisa a los demás dentistas del consultorio. El primero que confirma una lista la cierra: si otro ya la había cargado, vuelve en ya_cargadas y no suma de nuevo. No pedir dentista_id, se completa solo. Si alguna excepción trae un item_id que no es de esas listas, no registra nada y devuelve excepcion_invalida. Devuelve {resultado: ok | ya_cargada | sin_pendientes | excepcion_invalida | sin_consultorio | error, registradas, items, stock_nuevo, ya_cargadas, no_encontradas, excepciones_invalidas}. ya_cargada, sin_pendientes y excepcion_invalida no son errores del sistema.
 ```
 
 **G3. Conexiones:** las dos → `AI Agent` (`ai_tool`).
@@ -924,8 +1124,8 @@ versión arriba:
   compra) las cantidades van en la unidad que figura en la lista (cajas,
   frascos); la conversión la hace el sistema."
 - **Regla dura 5:** agregar: "Lo mismo vale para 'Consultar listas de compra'
-  con `cantidad: 0` y para 'Registrar compra' con `resultado: 'ya_cargada'` o
-  `'sin_pendientes'`."
+  con `cantidad: 0` y para 'Registrar compra' con `resultado: 'ya_cargada'`,
+  `'sin_pendientes'` o `'excepcion_invalida'`."
 - **Regla dura 6:** agregar: "`lista_id` e `item_id` salen de 'Consultar listas
   de compra', y se llama de nuevo cada vez que el dentista habla de la
   compra."
@@ -941,14 +1141,22 @@ versión arriba:
   2. Si pregunta qué hay que comprar, mostrale las pendientes por lugar, en
      lista, sin registrar nada.
   3. Si no hay pendientes:
-     - si `compradas_recientes` tiene alguna, decile quién la cargó y cuándo
-       ("Ya la cargó Dentista B el 14/10 a las 18:30, no hace falta nada
-       más");
-     - si no, decile que no hay ninguna lista de compra abierta. Si nombró
-       algo concreto que compró, seguí con el pipeline 2.
-  4. Armá `lista_ids`:
+     - si nombró algo concreto que compró, con cantidad ("compré 2 cajas de
+       guantes"), es una compra nueva: seguí con el pipeline 2, aunque haya
+       `compradas_recientes`;
+     - si fue general ("compré todo", "ya compramos") y `compradas_recientes`
+       tiene alguna, decile quién la cargó y cuándo ("Ya la cargó Dentista B
+       el 14/10 a las 18:30, no hace falta nada más");
+     - si no, decile que no hay ninguna lista de compra abierta.
+  4. Armá `lista_ids`, solo si el dentista dijo qué listas compró:
      - "compré todo", "ya compramos": todas las pendientes;
-     - si nombra un lugar, solo esa.
+     - si nombra un lugar, solo esa;
+     - si solo dice "listo" o "ya está", sin nombrar la compra: preguntale si
+       habla de la compra (puede ser otra cosa, como un turno). No registres;
+     - si solo nombra diferencias ("no había gasas", "de guantes traje 3"),
+       sin decir que el resto lo compró: preguntale si lo demás de la lista lo
+       compró tal cual. No registres hasta que conteste: cerrar la lista
+       sumaría cosas que capaz no llegaron.
 
      Armá `excepciones`: por cada cosa que difiere, el `item_id` del ítem,
      elegido con la regla 11 entre los ítems de la lista, y lo que compró en
@@ -968,6 +1176,13 @@ versión arriba:
        no sumé nada."
      - Si hubo `ok` en unas y `ya_cargadas` en otras, decí las dos cosas.
      - `sin_pendientes`: igual que el paso 3.
+     - Si `no_encontradas` trae alguna lista: esa no se cargó (venció o ya no
+       está). No digas que la cargaste; volvé a consultar las listas y decile
+       qué quedó.
+     - `excepcion_invalida`: no se cargó nada. Volvé a llamar a "Consultar
+       listas de compra", armá de nuevo las excepciones con los `item_id` de
+       ahí y registrá **una vez más**. Si vuelve a dar lo mismo, decile que
+       no pudiste cargarla y preguntale qué compró exactamente.
      - `sin_consultorio` o `error`: no pudiste cargarla, que lo consulte con
        Dueño. → Regla dura 1.
   - Ejemplos:
@@ -975,15 +1190,32 @@ versión arriba:
     - "compré todo, pero de guantes traje 2 cajas y no había gasas" →
       excepciones con el ítem de guantes en 2 y el de gasas en 0.
     - Dentista B escribe "compré todo" después de A → `ya_cargada`.
+    - "no había gasas" (nada más) → pregunta si lo demás lo compró tal cual.
+    - Sin pendientes, "compré 2 cajas de guantes en otro lado" → pipeline 2.
 - **Pipeline 9:** en "No derives cuando", agregar "Habla de la compra o de la
   lista de compras (pipeline 10)."
 
 ## Verificación
 
+**Orden de publicación (dos OK).** Un borrador que llama a un sub-workflow usa
+la versión **publicada** del sub-workflow (memoria "Borrador llama al
+sub-agente publicado"). Los 4 workflows nuevos no existen publicados, así que
+probar en borrador los existentes no serviría. Por eso:
+1. **OK 1:** se publican los 4 nuevos. No hay riesgo: ningún workflow
+   publicado los llama todavía.
+2. Se prueban en borrador los existentes (bloque P1), con
+   `execute_workflow` (cron) y `ZZ Probar sub-workflow`.
+3. **OK 2:** se publican los 4 existentes. Es seguro: el consultorio 1 tiene
+   el interruptor apagado, así que no puede salir ningún mensaje a los
+   dentistas reales.
+4. Bloque P2, por la bandeja (usa lo publicado).
+5. Limpieza y, recién después, la regresión (bloque P3).
+
 ### Preparación (la corre Dueño en el SQL Editor; `claude_pruebas` no escribe en `insumos`)
 
 ```sql
--- Consultorio de prueba, solo con el dentista 36. Anotar los ids que devuelve.
+-- Consultorio de prueba con el dentista 36 y un dentista falso sin WhatsApp.
+-- Anotar los ids que devuelve.
 INSERT INTO consultorios (nombre, dias_colchon_compra, proxima_compra, dias_entre_compras, avisos_stock_activos)
 VALUES ('[PRUEBA] Consultorio 42-43', 7,
         (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date + 1, 7, true)
@@ -994,47 +1226,101 @@ INSERT INTO insumos (consultorio_id, nombre, unidad_consumo, unidad_compra, cons
   (<CP>, '[PRUEBA] Guantes',   'par',    'caja',   50, <PR>, true,  20, 5),
   (<CP>, '[PRUEBA] Gasas',     'unidad', 'paquete',100, <PR>, false, 30, 10),
   (<CP>, '[PRUEBA] Anestesia', 'unidad', 'caja',   50, NULL, true, 100, 1),
-  (<CP>, '[PRUEBA] Eyectores', 'unidad', 'bolsa', 100, NULL, false, 500, 2);
+  (<CP>, '[PRUEBA] Eyectores', 'unidad', 'bolsa', 100, NULL, false, 20, 2);
 UPDATE clientes SET consultorio_id = <CP> WHERE id = 36;
+INSERT INTO clientes (nombre, numero, rol, consultorio_id)
+VALUES ('[PRUEBA] Dentista 2', '5490000004243', 'dentista', <CP>)
+RETURNING id;   -- = <D2>, sin conversación en mensajes_historial
 ```
 
-Con esos números, la lista debería salir así:
-- **Droguería:** guantes 1 caja (stock 20, 5/día, cubre 14 días) y gasas 3
-  paquetes.
-- **Sin proveedor:** anestesia 0 → no entra. Eyectores 0 → no entra.
+Con esos números (fórmula de `Generar lista de compras`, leída el 13/10;
+faltan 1 día para la compra y se cubren 7 + 7 días):
+- **[PRUEBA] Droguería:** guantes 2 cajas (hacen falta 70 pares, quedan 15
+  después de mañana: faltan 55, con 50 por caja son 2) y gasas 2 paquetes
+  (140 − 20 = 120, con 100 por paquete son 2).
+- **Sin proveedor:** eyectores 1 bolsa (28 − 18 = 10). Anestesia no entra.
 
-Claude confirma las cantidades exactas con la consulta del paso 41 antes de
-correr el caso 1. La consulta de `insumos` va en una sola sentencia; si el
-`INSERT` falla por alguna columna `NOT NULL` que falte, se ajusta ahí.
+Son dos listas a propósito: así se prueba confirmar una sola. Claude confirma
+las cantidades exactas con la consulta del paso 41 antes de correr el caso 1.
+La de `insumos` va en una sola sentencia; si un `INSERT` falla por alguna
+columna `NOT NULL` que falte, se ajusta ahí.
+
+### Reinicio entre casos (lo corre Dueño cuando un caso lo pide)
+
+Deja el consultorio de prueba como recién preparado: stock de la semilla,
+sin avisos marcados, sin listas abiertas y con el cron listo para mandar.
+
+```sql
+UPDATE insumos SET
+  stock_actual = CASE nombre WHEN '[PRUEBA] Guantes' THEN 20 WHEN '[PRUEBA] Gasas' THEN 30
+                             WHEN '[PRUEBA] Anestesia' THEN 100 ELSE 20 END,
+  alerta_critico_at = NULL
+WHERE consultorio_id = <CP>;
+UPDATE listas_compra SET estado = 'vencida' WHERE consultorio_id = <CP> AND estado = 'pendiente';
+UPDATE consultorios SET avisos_stock_activos = true, lista_enviada_para = NULL,
+  proxima_compra = (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date + 1
+WHERE id = <CP>;
+```
 
 ### Casos
 
 **Inicio de la prueba (UTC):** —
 
-| # | Rol / cómo | Mensaje(s) o acción | Esperado | Qué queda en la base | Tipo |
+Todos los casos que mandan algo cumplen además: ningún dentista del
+consultorio 1 recibe nada.
+
+**P1 — en borrador, con los 4 nuevos publicados**
+
+| # | Cómo | Mensaje o acción | Esperado | Qué queda en la base | Tipo |
 |---|---|---|---|---|---|
-| 1 | `execute_workflow` del cron (borrador) | — | Le llega al 36 un mensaje con el bloque "*[PRUEBA] Droguería*" y sus ítems; ningún dentista del consultorio 1 recibe nada | 1 lista `pendiente` (`programada`); fila `assistant` en `mensajes_historial` de la conversación del 36 | nuevo |
-| 2 | dentista 36 (bandeja) | `listo, compré todo` | Va a Stock (Clasificador) y dice que cargó la compra de la Droguería | Lista `comprada` (`confirmada_por` 36); `cantidad_recibida` = sugerida; movimientos `compra` = cantidad × `consumo_por_compra`; `stock_actual` sube una vez | nuevo |
-| 3 | dentista 36 | `compré todo` (otra vez) | "Ya la había cargado…", sin sumar | Nada nuevo en `movimientos_stock` | nuevo |
-| 4 | Dueño vuelve a generar la lista (caso 1) → 36 | `compré todo, pero de guantes traje 2 cajas y no había gasas` | Cargó, nombrando las dos excepciones | Guantes `cantidad_recibida` 2 (+100 pares); gasas 0, sin movimiento | nuevo |
-| 5 | `ZZ Probar sub-workflow` → `Registrar compra` dos veces seguidas con la misma lista | — | 1ª `ok`, 2ª `ya_cargada` | Una sola tanda de movimientos | nuevo |
-| 6 | Dueño baja `[PRUEBA] Anestesia` a 2 (`claude_pruebas` no escribe en `insumos`) → `ZZ` → `Avisar críticos` | — | Al 36 le llega el aviso de anestesia (si son entre las 08 y las 21) | `alerta_critico_at` con fecha | nuevo |
+| 1 | `execute_workflow` del cron | — | Al 36 le llega un mensaje con los bloques "*[PRUEBA] Droguería*" y "*Sin proveedor*". Dueño recibe un Telegram "no tiene una conversación registrada" por el Dentista 2. `Avisar a dentistas…` devuelve `enviados: 1` | 2 listas `pendiente` (`programada`); `lista_enviada_para` = mañana; fila `assistant` en `mensajes_historial` del 36 | nuevo |
+| 2 | Repetir el 1 | — | No sale nada (hallazgo 17) | Las mismas 2 listas, ninguna nueva ni vencida | nuevo |
+| 3 | `ZZ` → `Registrar compra` (36), las 2 listas, con una excepción de `item_id` inventado | — | `excepcion_invalida`; nada más | Las listas siguen `pendiente`; sin movimientos | nuevo |
+| 4 | `ZZ` → `Registrar compra` dos veces **en paralelo** (en el mismo mensaje): 36 y `<D2>`, lista Droguería | — | Una `ok`; la otra `ya_cargada` o `no_encontradas` (ver la nota de C2). Si ganó el 36, Telegram por el Dentista 2 y el 36 no recibe su propio aviso; si ganó `<D2>`, al 36 le llega "[PRUEBA] Dentista 2 ya cargó la compra de [PRUEBA] Droguería…" | Una sola tanda de movimientos `compra` (guantes +100, gasas +200); `stock_actual` sube una vez | nuevo |
+| 5 | `ZZ` → `Registrar compra` (36) con: la lista Droguería (ya comprada), un `lista_id` de otro consultorio (si no hay, uno inexistente) | — | `ya_cargada` con la Droguería; el otro id en `no_encontradas`, sin nombre de proveedor ni de dentista (hallazgo 2) | Nada nuevo | nuevo |
+| 6 | Dueño baja `[PRUEBA] Anestesia` a 2 → `ZZ` → `Avisar críticos` | — | Al 36 le llega el aviso de anestesia (entre las 08 y las 21). Telegram por el Dentista 2. Devuelve 1 ítem | `alerta_critico_at` con fecha | nuevo |
 | 7 | Repetir el 6 | — | No llega nada | Sin cambios | nuevo |
 | 8 | Subir la anestesia a 100 → `Avisar críticos` → bajarla a 2 → `Avisar críticos` | — | 1ª pasada: nada; 2ª: avisa de nuevo | `alerta_critico_at` pasa a NULL y vuelve a llenarse | nuevo |
 | 9 | Bajar `[PRUEBA] Eyectores` a 0 (no crítico) → `Avisar críticos` | — | No avisa | `alerta_critico_at` NULL | nuevo |
-| 10 | `avisos_stock_activos = false` en `<CP>` → casos 1 y 6 | — | No sale ningún mensaje | Sin lista nueva | nuevo |
-| 11 | Lectura (Validar) | La consulta vieja de la planilla contra `estado_compra_insumos`, consultorio 1 | Mismas filas y mismos estados | — | no romper |
-| 12 | `execute_workflow` del cron con `proxima_compra` de `<CP>` = ayer y una lista `pendiente` creada hace 48 h (`created_at` corrido por Dueño) | — | `proxima_compra` pasa a ayer + 7; llega 1 recordatorio; una 2ª corrida no lo repite | `recordada_at` con fecha | nuevo |
-| 13 | dentista 36 | `¿qué hay que comprar?` con lista pendiente | Muestra la lista por lugar, sin registrar | Nada | nuevo |
+| 10 | Nadie lo recibe: `db.py` pasa el 36 a `consultorio_id` NULL y agrega una fila en `mensajes_historial` del `<D2>` con `conversation_id` 999999. Anestesia a 100 → `Avisar críticos` → a 2 → `Avisar críticos` → repetir | — | Telegram "falló el envío por Chatwoot" en cada pasada; `enviados: 0`; `a_reintentar` 1 (hallazgos 1 y 16) | `alerta_critico_at` queda NULL después de cada pasada. Al terminar, `db.py` devuelve el 36 a `<CP>` y borra la fila del 999999 | nuevo |
+| 11 | Fuera de horario: solo si la sesión cae antes de las 08 o después de las 21; si no, se valida leyendo D3 | Anestesia a 2 → `Avisar críticos`; después, ya en horario, otra pasada | Fuera de horario no avisa; en horario sí | `alerta_critico_at` NULL y después con fecha | nuevo |
+| 12 | Reinicio. Dueño pone `proxima_compra` = ayer y corre `created_at` de una lista `pendiente` 48 h para atrás → cron → otra vez el cron | — | `proxima_compra` pasa a ayer + 7; llega 1 recordatorio; la 2ª corrida no lo repite | `recordada_at` con fecha | nuevo |
+| 13 | Reinicio. `avisos_stock_activos = false` en `<CP>` → cron y `Avisar críticos` con la anestesia en 2 | — | No sale ningún mensaje | Sin lista nueva; `alerta_critico_at` NULL | nuevo |
 | 14 | `ZZ` → `Sincronizar pantalla de stock` (consultorio 1) | — | La planilla igual que antes; `Avisar críticos` corre y no manda nada (el consultorio 1 está apagado) | Ningún mensaje a los dentistas A y B | no romper |
-| — | Bloque C de `pruebas/casos.md` (C1-C3 y C14) y `banco-clasificador-casos.md` | — | Igual que antes | — | no romper |
+| 15 | Lectura (Validar) | La consulta vieja de la planilla contra `estado_compra_insumos`, consultorio 1 | Mismas filas y mismos estados | — | no romper |
+| 16 | Lectura (Validar) | Settings de `Avisar críticos` y `Avisar a dentistas…` | `errorWorkflow` = `GauPCQRT2vpzfG9C`. La falla real no se fuerza: habría que romper la base | — | nuevo |
 
-Para los casos 2-4 y 13, el Asesor, Stock y las dos tools tienen que estar
-**publicados**: la bandeja usa la versión publicada. Antes, todo lo que se pueda
-se prueba en borrador con `ZZ Probar sub-workflow` (casos 5-9, 12 y 14). Con
-eso, Dueño da un OK para publicar la tanda y recién ahí van los casos por la
-bandeja. Publicar es seguro: el consultorio 1 tiene el interruptor apagado,
-así que no puede salir ningún mensaje a los dentistas reales.
+Lo que no se puede forzar sin romper algo real: que falle Google Sheets en
+`Sincronizar` (se valida leyendo que `Call 'Avisar críticos'` está arriba y
+corre primero en `v1`) y un error interno de `Avisar críticos` (caso 16).
+
+**P2 — por la bandeja, todo publicado** (Reinicio y el cron antes del caso 17)
+
+| # | Rol | Mensaje(s) | Esperado | Qué queda en la base | Tipo |
+|---|---|---|---|---|---|
+| 17 | dentista 36 | `¿qué hay que comprar?` | Va a Stock y muestra las 2 listas por lugar, sin registrar | Nada | nuevo |
+| 18 | dentista 36 | `listo` | Pregunta si habla de la compra. No registra | Nada | nuevo |
+| 19 | dentista 36 | `no había gasas` | Pregunta si lo demás lo compró tal cual (hallazgo 3). No registra | Nada | nuevo |
+| 20 | dentista 36 | `compré todo, pero de guantes traje 3 cajas y no había gasas` | Cargó las dos, nombrando las dos excepciones | Guantes `cantidad_recibida` 3 (+150 pares); gasas 0, sin movimiento; eyectores 1 (+100) | nuevo |
+| 21 | dentista 36 | `compré todo` (otra vez) | "Ya la había cargado…", sin sumar | Nada nuevo en `movimientos_stock` | nuevo |
+| 22 | dentista 36 | `compré 2 cajas de guantes en otro lado` | Lo carga como ajuste (pipeline 2), no dice "ya la cargó" (hallazgo 4) | 1 movimiento `ajuste` +100 | nuevo |
+| 23 | Reinicio → cron → dentista 36 | `compré lo de la droguería` | Carga solo esa | Droguería `comprada`; Sin proveedor sigue `pendiente` | nuevo |
+| 24 | dentista 36, con la lista de Sin proveedor pendiente | `¿qué turnos tengo mañana?` | Va a la agenda (Asesor), como C2 | Nada | no romper |
+| 25 | dentista 36, lista pendiente y un turno de Juan sembrado como en C9 (`db.py`) | `vino Juan` | Lo trata como el turno (igual que C9/B13), no como la compra | Lo mismo que C9 | no romper |
+
+**P3 — regresión, después de la Limpieza** (el bloque C de `casos.md` pasa el
+36 al consultorio 1, así que no se puede correr mientras está en `<CP>`)
+
+| # | Qué | Esperado | Tipo |
+|---|---|---|---|
+| 26 | Bloque C entero de `pruebas/casos.md` (C1-C15) | Igual que antes | no romper |
+| 27 | B1, B4 y B13 de `pruebas/casos.md` (pasan por `Traer agenda del dentista` y el `Clasificador`, que cambian) | Igual que antes | no romper |
+| 28 | `banco-clasificador-casos.md` | Igual que antes | no romper |
+
+No se prueban varios consultorios a la vez con los avisos prendidos: el
+armado por consultorio (D3 agrupa, D4 arma uno por consultorio) es el mismo
+camino que con uno, y el caso 14 ya prueba que un consultorio apagado no
+recibe nada.
 
 ### Limpieza (la corre Dueño; siempre, aunque algo falle)
 
@@ -1044,27 +1330,34 @@ DELETE FROM movimientos_stock WHERE insumo_id IN (SELECT id FROM insumos WHERE c
 DELETE FROM listas_compra WHERE consultorio_id = <CP>;   -- cascade a items
 DELETE FROM insumos WHERE consultorio_id = <CP>;
 DELETE FROM proveedores WHERE consultorio_id = <CP>;
+DELETE FROM clientes WHERE id = <D2>;
 DELETE FROM consultorios WHERE id = <CP>;
 ```
 
 Después, Claude borra con `db.py` los mensajes de prueba que quedaron en
-`mensajes_historial` de la conversación del 36, desde la hora de inicio.
+`mensajes_historial` de la conversación del 36 (desde la hora de inicio), la
+fila del 999999 si quedó, y el turno sembrado del caso 25.
 
 ## Próximos pasos
 
-1. Dueño lee este plan. Si alguna decisión no le cierra, se cambia acá.
-2. Con su OK para gastar cuota: Codex revisa el plan en solo lectura
-   (`.claude/skills/ciclo/encargos.md`, "Revisión del plan") y se incorpora lo
-   que encuentre.
-3. OK de Dueño → `[x] 1 Planificar`. Etapa 2:
+1. ✅ (12/10) Plan escrito.
+2. ✅ (13/10) Codex lo revisó dos veces (la segunda leyendo n8n) y Claude
+   incorporó los 18 hallazgos (tabla al final).
+3. **Sigue:** Dueño lee el bloque "Para que Dueño revise" de arriba (punto 4,
+   lo nuevo) y da el OK → `[x] 1 Planificar`. Etapa 2:
    - re-listar los `updatedAt`;
-   - respaldo con `respaldar_n8n.py` de los 4 workflows que se tocan;
-   - Dueño corre la migración del Cambio 0 y Claude la verifica;
+   - respaldo con `respaldar_n8n.py` de los 4 workflows existentes que se
+     tocan;
+   - Dueño corre la migración del Cambio 0 y Claude la verifica y la suma a
+     `config/esquema-base.sql`;
    - Claude prepara Stock v15;
-   - Codex construye en borrador los Cambios A-H.
-4. Validar → Probar (casos de arriba) → un OK para publicar la tanda →
-   bandeja → Monitorear (Codex).
+   - Codex construye los Cambios A-H (los existentes en borrador; los nuevos,
+     sin publicar).
+4. Validar → OK 1 (publicar los 4 nuevos) → Probar P1 en borrador → OK 2
+   (publicar los 4 existentes) → P2 por la bandeja → Limpieza → P3 →
+   Monitorear (Codex). Detalle en "Verificación".
 5. Cerrar:
+   - casos nuevos en `pruebas/casos.md` (los de P2 que sirvan como "no romper");
    - en `control-de-stock.md`, marcar ✅ los pasos 42 y 43;
    - en el bloque del paso 41, cerrar el "Pendiente para el paso 42";
    - en `hallazgos-documentacion.md`, el tema 18 queda ✅ en la línea de
@@ -1073,76 +1366,31 @@ Después, Claude borra con `db.py` los mensajes de prueba que quedaron en
    - documentar en `nodos/` (Codex);
    - archivar en `Archivo/Stock/planes/`.
 
-## Revisión de Codex (2026-10-13) — SIN INCORPORAR
+## Revisión de Codex (2026-10-13) — incorporada
 
-> Texto tal cual de Codex (`gpt-6.1-sol`, `high`, solo lectura). Falta que
-> Claude lo incorpore al plan (una conversación aparte por plan) y recién
-> ahí pedir el OK. **Revisión parcial:** a Codex no le arrancó el MCP
-> de n8n; hay que repetir el punto 2 (contra los workflows reales).
->
-> **Primer paso de la próxima conversación (acordado con Dueño, 13/10):**
-> relanzar esta revisión **sola**, sin otras en paralelo (sospecha: al
-> lanzar tres a la vez, el MCP de n8n de esta no llegó a arrancar; las otras
-> dos sí lo usaron). Mismo texto de `encargos.md`, "Revisión del plan". Si
-> vuelve a decir que no tiene el MCP, revisar la configuración de Codex
-> antes de seguir. Después, incorporar estos 16 hallazgos junto con los
-> nuevos, en una sola pasada.
->
-> **Actualización (13/10 tarde):** relanzada sola, volvió a decir "SIN MCP".
-> No era el paralelo: Codex no ve `n8n-mcp`, pero sí `n8n-nativo`, que lee
-> bien. Se relanzó pidiéndole `n8n-nativo` (el texto de `encargos.md` ya
-> está corregido). ✅ Terminó: leyó los 4 workflows, confirmó los 16
-> hallazgos de acá abajo y sumó 2 (sección `## Revisión de Codex con n8n
-> (2026-10-13) — SIN INCORPORAR`, al final). Sigue: incorporar los 18.
+Dos pasadas de Codex (`gpt-6.1-sol`, `high`, solo lectura). La primera, sin
+n8n, encontró 16 hallazgos. La segunda leyó los 4 workflows por `n8n-nativo`
+(108.485 tokens), confirmó los 16 y sumó 2 (acá el 17 y el 18). Claude los
+incorporó el 13/10. El texto original está en el historial de git (commit
+`ec2f060`).
 
-No cambié archivos ni ejecuté workflows. **La revisión queda parcial:** n8n-mcp no está disponible en esta sesión; no pude verificar nombres, tipos ni `updatedAt` reales. Estos hallazgos surgen del [plan](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md>) y los archivos del proyecto.
-
-1. **Los avisos pueden quedar registrados aunque nadie los reciba.** D3 marca `alerta_critico_at` y F6 marca `recordada_at` antes del envío. A devuelve `ok: true` incluso si faltan conversaciones o falla Chatwoot. Las siguientes corridas omiten esos avisos: falta definir recuperación o reintento.
-
-2. **Falta filtro por consultorio en una parte de `Registrar compra`.** C2, bloque `ya_cargadas`, consulta cualquier lista comprada cuyo ID venga en `lista_ids`, sin cruzarla con el consultorio del dentista. Puede devolver proveedor, quién confirmó y cuándo de otro consultorio. Repite el patrón de auditoría 18.
-
-3. **No está definido qué listas cerrar ante una excepción aislada.** Pipeline 10, paso 4, define `lista_ids` para “compré todo” o un proveedor nombrado, pero también se activa con “no había gasas” o “traje 3 guantes”. Falta indicar si debe preguntar qué compró; cerrar una lista completa sumaría otros insumos sin confirmación.
-
-4. **Una compra reciente puede ocultar una compra nueva.** Pipeline 10, paso 3: sin pendientes y con `compradas_recientes`, responde quién cargó la compra anterior. El paso al pipeline 2 solo aparece cuando tampoco hay compras recientes. Un mensaje concreto sobre una compra nueva puede quedar sin registrar; reproduce el patrón 30.
-
-5. **La respuesta no contempla resultados parciales o descartados.** C2 devuelve `no_encontradas` y `excepciones_ignoradas`, pero el pipeline 10 no indica cómo comunicarlos. Una excepción con un `item_id` incorrecto se ignora y se carga la cantidad sugerida; el bot podría anunciar éxito sin explicar esa diferencia.
-
-6. **El avance de fechas falla para una frecuencia válida.** F1 usa `ceil(diferencia / dias_entre_compras)`, que puede dejar `proxima_compra` en hoy. Con frecuencia diaria —permitida por el esquema— y fecha de ayer, cada corrida la deja en hoy; F2 busca mañana y nunca genera la lista.
-
-7. **La vista nueva no queda accesible para `claude_pruebas`.** Cambio 0 concede `SELECT` únicamente a `n8n_app`. La sección Instalación de `pruebas-automaticas.md` concede permisos sobre objetos existentes, sin permisos por defecto para vistas futuras. Falta el permiso para consultar esta vista mediante `db.py`.
-
-8. **Falta incorporar la migración al esquema instalable.** Cambio 0 y Próximos pasos no incluyen actualizar `config/esquema-base.sql`, pese a su regla explícita de mantenimiento. Una clínica nueva instalada desde ese archivo no tendría las tres columnas ni la vista.
-
-9. **`Avisar críticos` no garantiza exactamente un ítem.** D4 genera un ítem por consultorio y D5 usa `mode: each`; no hay un resumen final. Para varios consultorios, el diseño no cumple el criterio de “exactamente 1 ítem” de Terminó cuando.
-
-10. **El número de workflows a validar es incorrecto.** Terminó cuando pide validar siete; el encabezado y los cambios A–H abarcan **ocho**: cuatro existentes y cuatro nuevos. Puede quedar uno sin validar.
-
-11. **Quedan parámetros y nombres implícitos.** A4 omite `batchSize`; B1/C1 no fijan el nombre del trigger aunque sus Code lo referencian literalmente; B3/C4/C7 omiten el modo del Code; varias llamadas omiten `waitForSubWorkflow`. AGENTS.md exige valores explícitos: estas omisiones trasladan decisiones al constructor.
-
-12. **Las cantidades esperadas de la semilla están equivocadas.** Preparación, líneas 1001–1004: aplicando la fórmula documentada del paso 41, corresponden **2 cajas de guantes y 2 paquetes de gasas**, no 1 y 3. La verificación arrancaría con un resultado esperado incorrecto.
-
-13. **Los casos no restablecen sus precondiciones.** Tras el caso 2, la compra deja guantes en 120 y gasas en 230; volver a generar listas en el caso 4 no vuelve a sugerir esos insumos. El caso 5 tampoco prepara una lista pendiente, y el 10 apaga el interruptor sin indicar cuándo prenderlo para el 12. Faltan preparaciones entre casos.
-
-14. **La regresión seleccionada es insuficiente.** La última fila solo incluye C1–C3 y C14. Faltan C4–C13 y C15 del agente Stock, además de los casos del Asesor afectado. El banco existente tampoco cubre expresamente `lista_pendiente = true` durante confirmaciones de agenda, cierre de turnos y cambios de tema.
-
-15. **No se prueba el comportamiento entre dos dentistas.** Preparación asigna únicamente al 36. Ningún caso verifica el aviso al resto ni la exclusión del confirmante. El caso 5 usa llamadas consecutivas, por lo que tampoco prueba dos confirmaciones simultáneas.
-
-16. **Faltan pruebas de fallos y límites del diseño nuevo.** Casos: no cubren Chatwoot/Telegram fallidos, dentista sin conversación, varios proveedores y consultorios, listas vencidas, excepciones inválidas, ni avisos fuera de horario y su envío posterior. Tampoco prueban que el aviso salga cuando falla Sheets, que es el propósito principal de la rama E1.
-
-## Revisión de Codex con n8n (2026-10-13) — SIN INCORPORAR
-
-> Texto tal cual de Codex (`gpt-6.1-sol`, `high`, solo lectura, leyó n8n
-> por `n8n-nativo`, 108.485 tokens). Confirma los 16 hallazgos de arriba y
-> suma 2. Incorporar los 18 juntos en una sola pasada.
-
-Pude leer los cuatro workflows con **n8n-nativo**. Los `updatedAt`, nombres y tipos de los nodos referidos coinciden con el plan. E2 conserva el cálculo real de la planilla y H1–H3 encajan con el Asesor actual. No cambié archivos ni ejecuté workflows.
-
-Encontré dos hallazgos adicionales a los 16 anteriores:
-
-1. **Repetir el cron regenera y reenvía las listas del mismo ciclo.**  
-   **Dónde:** [Cambio F2–F5](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md:760>) y el workflow real `Generar lista de compras` (`01UuCF3kex78L22W`).  
-   **Por qué importa:** el generador vence todas las pendientes del consultorio y crea otras cada vez que se lo llama. Una segunda corrida mientras `proxima_compra` siga siendo mañana reemplaza las listas recién enviadas y manda otro mensaje. Falta definir cómo evitar esa repetición y probar dos corridas del mismo ciclo; el caso 12 solo verifica que no se repita el recordatorio.
-
-2. **La llamada sin espera deja sin definir cómo detectar errores de `Avisar críticos`.**  
-   **Dónde:** [Cambio E1](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md:706>), D2–D3 y “Decisiones intencionales” de `patrones.md`.  
-   **Por qué importa:** con `waitForSubWorkflow: false`, un fallo posterior de las consultas de críticos no puede devolverse al llamador por esa llamada. El `onError` de E1 no cubre ese fallo posterior. La regla del proyecto presupone que los errores de sub-workflows llegan al padre, pero aquí falta definir otra vía de aviso o supervisión. Conviene probar un fallo de D2/D3 y verificar cómo se detecta; esto es distinto del fallo de entrega ya señalado en la revisión anterior.
+| # | Hallazgo | Qué se hizo | Dónde |
+|---|---|---|---|
+| 1 | Los avisos quedan marcados aunque no lleguen | `Avisar a dentistas…` devuelve `enviados`. Críticos: si no llegó a nadie, se desmarca y se reintenta. Lista y recordatorio: Telegram a Dueño, sin reintento | Decisiones 2, 6 y 10; A10; D5-D8 |
+| 2 | `ya_cargadas` sin filtro de consultorio | `JOIN d` en `ya_cargadas` y `no_encontradas` | Decisión 4; C2; caso 5 |
+| 3 | No definido qué cerrar con una excepción suelta | Con solo "no había gasas" o solo "listo", pregunta antes | Prompt v15, pipeline 10 paso 4; casos 18 y 19 |
+| 4 | Una compra reciente tapa una compra nueva | Sin pendientes y con cantidad concreta → pipeline 2, antes que `compradas_recientes` | Pipeline 10 paso 3; caso 22 |
+| 5 | Resultados parciales o descartados sin respuesta | Excepción inválida → no registra nada (`excepcion_invalida`) y el agente reintenta una vez; `no_encontradas` con texto propio | Decisión 4; C2; C7; G2; pipeline 10 paso 6; caso 3 |
+| 6 | El avance de fechas falla con compras diarias | `<= hoy` y `floor(...) + 1` | Decisión 5; F1 |
+| 7 | `claude_pruebas` no lee la vista | `GRANT SELECT` en la migración | Cambio 0 |
+| 8 | Falta el esquema instalable | Claude suma columnas y vista a `config/esquema-base.sql` | Cambio 0; Próximos pasos |
+| 9 | `Avisar críticos` no garantiza 1 ítem | `Resumen` final con `executeOnce` | D8 |
+| 10 | Eran 8 workflows, no 7 | Corregido | Encabezado; "Terminó cuando" |
+| 11 | Parámetros implícitos | `batchSize`, nombre del trigger, modo de los Code, `waitForSubWorkflow` y `mode` explícitos | "Valores explícitos"; A4; C3; C6; D5; F3; F5; F9 |
+| 12 | Cantidades esperadas de la semilla mal | Recalculadas con la fórmula real (2 y 2); eyectores a 20 para tener 2 listas | Preparación |
+| 13 | Los casos no reponen lo que necesitan | Bloque "Reinicio entre casos" y casos reordenados | Verificación |
+| 14 | Regresión corta | Bloque C entero, B1/B4/B13, banco del Clasificador; casos 24 y 25 con lista pendiente | P2 y P3 |
+| 15 | Sin prueba entre dos dentistas | Dentista falso `<D2>` en la semilla; caso 4 con dos confirmaciones en paralelo | Preparación; caso 4 |
+| 16 | Faltan fallas y límites | Casos 1 (sin conversación), 5 (otro consultorio), 10 (Chatwoot falla), 11 (fuera de horario), 23 (una sola lista). Lo que no se puede forzar queda dicho | P1 y P2 |
+| 17 | Repetir el cron reenvía la lista | `lista_enviada_para` y F2 como `UPDATE … RETURNING` | Decisión 13; Cambio 0; F2; caso 2 |
+| 18 | Error de `Avisar críticos` sin espera no llega a nadie | `errorWorkflow` propio, como `Avisar derivación a dentista`; con espera desde el cron | Decisión 11; D; F9; caso 16 |
