@@ -71,7 +71,7 @@ Una fila por dentista.
 | Id | Pregunta | Tipo | Se carga en | Bloquea |
 |---|---|---|---|---|
 | C1 | Esta es la lista de tratamientos y cuánto dura cada turno. Corrijan lo que esté mal y agreguen lo que falte. **Precarga:** Limpiezas 60 min · Restauraciones (arreglos) 60 · Blanqueamientos 30 · Extracciones 60 · Extracciones muela de juicio 120 · Coronas e incrustaciones 60 · Prótesis 30 · Tratamientos de conducto 120 · Placas bruxismo 30 | corregir (tratamiento → minutos) + texto (los que faltan) | `tratamientos` (nombre, `duracion_minutos`) + tablas de tratamientos de los prompts | Salida |
-| C2 | **Precio** de cada tratamiento. ¿Es un precio fijo o "desde"? ¿Cambia según el dentista? (El asistente se los va a decir a los pacientes que pregunten) | tabla por tratamiento (precio, fijo / desde) + opción (igual para todos / cambia según el dentista → tabla por dentista) | ⚙ Precios: dónde se guardan y cómo los dice el bot (plan a crear) | Salida |
+| C2 | **Precio** de cada tratamiento. ¿Es un precio fijo o "desde"? ¿Cambia según el dentista? (El asistente se los va a decir a los pacientes que pregunten) | tabla por tratamiento (precio, fijo / desde) + opción (igual para todos / cambia según el dentista → tabla por dentista) | ⚙ `precios_tratamientos` (plan `precio-tratamientos.md`, sin construir) | Salida |
 | C3 | ¿Hacen presupuestos? ¿Cómo se pide uno? | texto | FAQ del prompt del Cerebro | Después |
 | C4 | ¿Qué formas de pago aceptan? | opción múltiple (efectivo / débito / crédito / transferencia / cuotas) + texto | FAQ del prompt del Cerebro | Después |
 | C5 | **Cirugías** (extracciones y muelas de juicio): ¿tienen que ser a primera hora de la mañana o de la tarde? | opción (siempre: si no hay lugar a esa hora, otro día / preferencia: se ofrece primero, si no cualquier horario / no hace falta) | Regla de agenda ⚙ (no construida) | Después |
@@ -176,7 +176,7 @@ planes se crean en conversaciones aparte (anotados en el handoff):
 |---|---|---|
 | E7, E9-E10 ("Cómo va a funcionar") | Pasos 42 (lista de compra con confirmación) y 43 (aviso de críticos). **Primero en la cola** | `control-de-stock.md`, lista de pasos 41-43 |
 | D1 | Flujo de recordatorios con cantidad y horario como parámetros | `futuras mejoras/recordatorios-configurables.md` |
-| C2 | Dónde se guardan los precios y cómo los dice el bot | `futuras mejoras/precio-tratamientos.md` |
+| C2 | Dónde se guardan los precios y cómo los dice el bot | `today's plan/precio-tratamientos.md` (plan escrito 13/10) |
 | B4 | Turnos libres del paciente leyendo el horario de cada dentista desde la base, con más de una franja por día | `futuras mejoras/horario-de-atencion-configurable.md` |
 | Texto de D ("Cómo funciona…") | El aviso de derivación tiene que decir "contestale desde la app de Chatwoot" | `pase-a-produccion.md`, decisión 5 |
 | A7-A8, C5 | Obra social (ítem E) y cirugías a primera hora: sin diseñar. Se pregunta igual; mientras tanto el bot deriva | `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 1 |

@@ -506,3 +506,49 @@ Además, los casos "no romper" de cancelar y reagendar del paciente en
      Meta del recordatorio y activar el programado;
    - casos nuevos en `pruebas/casos.md`;
    - archivar el plan en `Archivo/Recordatorios/planes/`.
+
+## Revisión de Codex (2026-10-13) — SIN INCORPORAR
+
+> Texto tal cual de Codex (`gpt-6.1-sol`, `high`, solo lectura). Falta que
+> Claude lo incorpore al plan (una conversación aparte por plan) y recién
+> ahí pedir el OK.
+
+Revisión terminada en solo lectura, sin modificar archivos ni workflows. El `updatedAt` del recordatorio viejo coincide; los dos workflows nuevos todavía no existen.
+
+Las ubicaciones siguientes corresponden al [plan revisado](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/recordatorios-configurables.md>).
+
+1. **Se recordarían turnos que el dentista no puede atender.** **Dónde:** B2, líneas 361–387. El workflow real `Detectar turnos afectados` abre una renegociación y conserva el turno `confirmado`. B2 no excluye renegociaciones pendientes: podría enviar “te recuerdo tu turno” después de avisar que hay que moverlo. Falta definir ese filtro y probar este cruce.
+
+2. **El lote puede enviar información que ya cambió.** **Dónde:** B2–B7, líneas 337–422. B2 consulta todos los candidatos una vez; B4 solo reserva, sin volver a verificar estado ni horario. Si otro paciente se procesa primero y entretanto se cancela o reagenda un turno, saldría el aviso anterior. Falta una revalidación y su prueba.
+
+3. **Las nuevas escrituras de pruebas quedan sin auditoría.** **Dónde:** Cambio 0, líneas 207–216. Se conceden permisos, pero no se crean los triggers `auditar_claude` y `tope_claude` exigidos por la [Instalación](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/pruebas-automaticas.md:327>). Tampoco se contempla restringir las políticas nuevas al pasar a producción. Actualizar solo “la línea de `claude_pruebas`” no cubre estos mecanismos.
+
+4. **El caso de silencio y su limpieza no tienen permiso para ejecutarse.** **Dónde:** líneas 208, 215, 468 y 483. La migración permite únicamente `SELECT` sobre `recordatorios_ajustes`, pero el caso 6 y la limpieza requieren `UPDATE` mediante `db.py`. La base rechazaría ambos.
+
+5. **La configuración no es compatible con `db.py deshacer`.** **Dónde:** `recordatorios_config`, línea 169. Su clave es `orden`; [el script](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/scripts/db.py:91>) presupone una columna `id` para deshacer altas y modificaciones. Aunque se agregue la auditoría faltante, ese mecanismo seguiría fallando para esta tabla.
+
+6. **Faltan parámetros explícitos del encargo.** **Dónde:** A6, A9–A11, líneas 272–313. A10 no tiene `chatId`; A6 no explicita `sendBody: true` ni `sendHeaders: true`; A9/A11 no fijan los tipos de las asignaciones. En el workflow real de referencia, los interruptores HTTP están configurados. El constructor tendría que completar decisiones; `sendBody` viene apagado por defecto.
+
+7. **Un fallo al reservar corta los pacientes restantes.** **Dónde:** B4, líneas 395–399. No hay manejo de error ni conexión para continuar el lote si falla ese `INSERT`. Repite el patrón 8 de [patrones.md](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/auditoria nocturna/patrones.md:47>): un error dentro del loop interrumpe a los demás.
+
+8. **Los fallos de persistencia quedan ocultos como éxito.** **Dónde:** A7→A8 y B8, líneas 296–302 y 424–429. Si A7 falla, su transacción no guarda historial ni memoria, pero devuelve `enviado: true, motivo: ok`. Si B8 falla, la reserva puede quedar `reservado`. Ambos continúan sin una alerta específica: el envío no se repite, pero tampoco queda visible qué hay que reparar.
+
+9. **La tolerancia permite enviar durante el silencio.** **Dónde:** decisión 2 y B2, líneas 84–88 y 373–383. Se controla la hora de `momento`, no la hora efectiva de envío. Un aviso previsto a las 20:50 puede salir a las 21:15. Falta resolver esa diferencia con “De noche no sale” y probar el límite.
+
+10. **Las pruebas manuales no comprueban que el lote incluya solo contactos de prueba.** **Dónde:** preparación, líneas 445–457. B2 consulta todos los turnos y la configuración activa es global. Antes de ejecutar hace falta verificar que la consulta devuelva exclusivamente los casos sembrados; estar inactivo no impide enviar al correrlo manualmente.
+
+11. **Faltan pruebas de las ramas de fallo.** **Dónde:** tabla de casos, líneas 463–474. No cubre contacto existente sin conversaciones, errores de búsqueda, fallo de envío, fallo de Telegram, fallo de historial/memoria ni fallo de reserva/marcado. Son las ramas que deben garantizar respuesta explícita y continuidad del lote.
+
+12. **Faltan pruebas de concurrencia y límites temporales.** **Dónde:** casos 2 y 5–9. Repetir secuencialmente no verifica dos corridas superpuestas. Tampoco se cubren tolerancia de 59/60 minutos, turno ya empezado, límites 08:00/21:00, cruce de medianoche ni otra zona horaria. Esas condiciones deciden si se envía y si se cobra un aviso.
+
+13. **La regresión queda demasiado abierta.** **Dónde:** líneas 476–477. Falta identificar los casos concretos: A7/A8, A9/A10 y A5, entre otros. Además, Renegociación comparte la memoria por conversación y necesita pruebas D3/D5 con el aviso agregado. Falta también un paciente con varios turnos: reconocer el aviso no debe causar una cancelación o reagendo del turno equivocado.
+
+14. **Dos casos no tienen preparación completa y otro depende de un estado anterior ambiguo.** **Dónde:** casos 10–12. El 10 deja pendiente elegir la ficha; el 12 solo proporciona teléfono, sin `mensaje` ni `origen`. El 11 remite al caso 1, pero los casos 3/4 ya cancelaron y movieron ese turno. Faltan inputs completos y aislamiento o un orden explícito.
+
+15. **La limpieza deja historial de turnos sembrados.** **Dónde:** líneas 479–487. No incluye borrar `turnos_eventos` ni las renegociaciones que puedan generar las regresiones. Según [esquema-base.sql](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/config/esquema-base.sql:126>), los eventos no tienen FK a `turnos`: sobreviven al borrado. AGENTS.md exige limpiar ambas cosas.
+
+16. **Monitorear se reduce a comprobar que no haya corridas.** **Dónde:** próximos pasos, líneas 497–499. AGENTS.md exige revisar las ejecuciones de cada prueba desde su hora de inicio y emitir un resultado por caso. Comprobar que el cron apagado no arranque no reemplaza ese monitoreo; tampoco se pide anotar la hora de inicio.
+
+17. **Falta la fecha del workflow usado como referencia.** **Dónde:** encabezado, línea 8. `Cancelar turno (dentista)` tiene actualmente `updatedAt = 2026-10-11T22:30:41.586Z`, pero el encabezado no lo registra. Sus nodos de aviso existen y los tipos coinciden; falta la fecha para detectar cambios posteriores en la fuente copiada.
+
+18. **El cierre omite documentación obligatoria.** **Dónde:** líneas 500–508. Crear B→A cambia quién llama a quién, por lo que corresponde actualizar `index/` e `index/_sistema.md`. También falta archivar el archivo hermano `-proceso.md` con el nombre fechado exigido por AGENTS.md.

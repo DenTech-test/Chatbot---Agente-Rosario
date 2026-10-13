@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — hallazgos por tandas (estado al 2026-10-12)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-13)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -20,31 +20,12 @@
 > `today's plan/hallazgos-documentacion.md` (y del 10 al 13 en
 > `hallazgos-auditoria-final.md`).
 >
-> **Prioridad 1 — lo que un paciente real puede ver (sábado):**
-> 1. ✅ **Tanda 3** (temas 25, 35, 37, 28, 34) **+ Ronda 1 (P1, P2, P3, P5):**
->    publicadas y probadas (09/10). Ronda 1: Asesor v27 + Cerebro v36
->    publicados ~23:10 UTC con OK de Dueño; borrador 15/15, bandeja 16/16,
->    monitoreo de Codex 32 ✅; prueba real de Dueño por WhatsApp ✅. **La
->    documentación y el archivo del plan pasaron a prioridad 2 (pedido de
->    Dueño, 09/10).** Commit hecho (c3b4d90). P4 se cerró con el punto 3.
->    Temas nuevos **42** y **43** en `hallazgos-documentacion.md`.
-> 2. ✅ **Tema 41** — hecho dentro del punto 3. El **tema 38** sigue en
->    prioridad 2 (con el panel web, opción b).
-> 3. ✅ **(12/10) Tanda de Renegociación CERRADA** (temas 44, 39 = 10 de
->    auditoría, 40 parte del cron, 11 de auditoría, 41 y P4): los 7 workflows
->    publicados con OK de Dueño (~01:32 UTC) + `Avisar derivación a dentista`
->    (11/10); borrador T1-T11 ✅ (T5c no reproducible), bandeja ✅, monitoreo
->    de Codex 23/23 ✅, documentado (Codex, 54 archivos) y plan archivado en
->    `Archivo/Renegociación de turno/planes/2026-10-12.md`. Base limpia.
->    Commit hecho (`3f865fe`). **Prueba real de Dueño ✅ (12/10, 05:07 UTC)**:
->    dirección sin derivar, consulta y reclamo derivados con aviso solo al
->    36 (resultado al final del plan archivado; limpieza hecha). Dueño:
->    sacar en Chatwoot las etiquetas `prueba` (en la conversación equivocada
->    y en la 136), `necesita-dentista` de la 136 y `necesita-dentista` de su
->    conversación (la 7, la puso esta prueba). **Tema nuevo 45** en
->    `hallazgos-documentacion.md` (si falla `Detectar turnos afectados`, el
->    bloqueo queda pero el dentista oye "no pude"; no es de la tanda, a
->    decidir).
+> **Prioridad 1 — lo que un paciente real puede ver:** puntos 1-3 ✅
+> (tanda 3 + Ronda 1, tema 41, tanda de Renegociación; detalle en
+> `archivo/handoff-hasta-2026-10-13.md`). Queda de Dueño, en Chatwoot: sacar
+> las etiquetas `prueba` (conversación equivocada y la 136) y
+> `necesita-dentista` (la 136 y la 7). Tema **45** abierto en
+> `hallazgos-documentacion.md`. Sigue vivo:
 > 4. **Dueño, antes del 15/10: subir el tope de gasto de OpenAI.** Hoy está en
 >    US$20/mes con alertas en 3, 11 y 20 (escalón 0 de
 >    `today's plan/reduccion-tokens-openai.md`, 29/09). Sirve para pruebas,
@@ -90,49 +71,40 @@
 >
 > **▶️ SIGUE (12/10, tarde): guía de instalación en marcha.** La prioridad 1
 > de arreglos está cerrada (salvo el punto 4, que es de Dueño).
-> - ✅ Instalación partida en **dos guías** (pedido de Dueño): la del técnico
->   es `today's plan/manual-instalacion.md` (línea de tiempo del alta, paso
->   2.0, candado del contrato, líneas "Espera al cliente: Cn") y la de la
->   clínica es `today's plan/guia-instalacion-cliente.md` (C1-C7, sin jerga).
->   Decisiones de Dueño: el stock inicial lo cuenta la clínica, el aviso a
->   pacientes lo publica la clínica con nuestro texto, emails de Google.
-> - ✅ Pieza 0.1 en borrador: `config/esquema-base.sql` (columnas comparadas
->   contra la base: iguales; con los 17 índices del tema 32; RLS prendido en
->   `n8n_chat_histories`, que Dueño puede revertir). **Falta correrlo en un
->   proyecto vacío** (DEV o simulacro; Docker Desktop estaba cerrado).
-> - ✅ Pieza 0.2 en borrador: `config/credenciales-plantilla.json` (las 9
->   credenciales que usan los workflows activos y los crons de Stock, con
->   marcadores). Salió la **0.2b** (pasar 9 nodos de Google de OAuth a
->   cuenta de servicio, tamaño M, después de 1.6). Dos valores ⚠ a copiar de
->   DEV la primera vez (`ssl` de Postgres y el header de `descargar audio`).
-> - ✅ Pieza 0.3: `scripts/exportar_workflows.py` (42 workflows de
->   `node-list-sistema.md`, versión publicada, `--destino <ficha>` cambia los
->   valores de la clínica; paquete en `exportes-n8n/`, fuera de git).
->   Probado con ficha falsa; falta importarlo en el simulacro. A la ficha
->   local le falta la sección "Instancia" (la fila "Cuenta de Chatwoot (id)"
->   hace que el script cambie `/accounts/<n>/` solo).
-> - ✅ (12/10) Pieza 0.7, **contenido del cuestionario** en borrador:
->   `today's plan/cuestionario-clinica.md` (bloques A-F, precargado para la
->   clínica actual; reemplaza la sección 6 de `3-info-necesaria-del-dueno.md`).
->   Decisiones de Dueño: formulario (la herramienta se elige con el contenido
->   cerrado), el dentista contesta derivaciones desde Chatwoot, el bot da
->   precios, recordatorios configurables. **Principio nuevo:** lo que la
->   clínica elige ya está construido con parámetros; su respuesta solo cambia
->   valores (memoria `feedback_clinica_elige_valores`).
+> - ✅ Instalación en dos guías (`manual-instalacion.md` técnico,
+>   `guia-instalacion-cliente.md` clínica) y piezas 0.1, 0.2, 0.3 y 0.7
+>   (detalle en `archivo/handoff-hasta-2026-10-13.md`). Falta: correr
+>   `config/esquema-base.sql` en un proyecto vacío (DEV o simulacro);
+>   importar el paquete de `scripts/exportar_workflows.py` en el simulacro;
+>   sección "Instancia" en la ficha local; pieza **0.2b** (Google por
+>   cuenta de servicio, M, después de 1.6). Principio: lo que la clínica elige
+>   ya está construido (memoria `feedback_clinica_elige_valores`).
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
 >   1. **Stock pasos 42 y 43 — YA** (Dueño: "nos ponemos YA"): **plan
 >      escrito (12/10)** en `today's plan/stock-lista-y-criticos.md` (L,
->      etapa 1). Nada construido (pedido de Dueño). Sigue: Dueño lo lee →
->      revisión de Codex → OK → construir. Ver `## Próximos pasos` del plan.
+>      etapa 1). Nada construido (pedido de Dueño). **Codex lo revisó (13/10),
+>      SIN INCORPORAR y parcial** (no le arrancó el MCP de n8n): sección
+>      `## Revisión de Codex (2026-10-13) — SIN INCORPORAR` al final del plan.
+>      Sigue, en una conversación aparte: **primero relanzar la revisión
+>      de Codex sola** (no en paralelo; detalle al final del plan) → incorporar
+>      todo junto → OK de Dueño → construir.
 >   2. Recordatorios configurables: **plan escrito (12/10)** en
 >      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
->      de Stock). Nada construido. Sigue: Dueño lo lee → revisión de Codex →
->      OK → construir. Ver `## Próximos pasos` del plan. Salió el **tema 47**
+>      de Stock). Nada construido. **Codex lo revisó (13/10), SIN INCORPORAR**
+>      (18 hallazgos): sección `## Revisión de Codex (2026-10-13) — SIN
+>      INCORPORAR` al final del plan. Sigue, en una conversación aparte:
+>      incorporar → OK de Dueño → construir. Salió el **tema 47**
 >      (el bot no ve los avisos que se le mandan al paciente) en
 >      `hallazgos-documentacion.md`.
->   3. Precios: `futuras mejoras/precio-tratamientos.md`, "Decisión 2026-10-12".
+>   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
+>      (L, etapa 1: tabla `precios_tratamientos` + sub-workflow `Consultar
+>      precios` + prompt del Cerebro v38). Nada construido. Decisiones de
+>      Dueño: precio solo si preguntan, rango si cambia según el dentista,
+>      aclaración solo en "desde". Revisión de Codex (13/10) incorporada
+>      (13 hallazgos). Sigue: OK de Dueño (todavía no lo dio) →
+>      construir. Ver `## Próximos pasos` del plan.
 >   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
 >      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
 >      2026-10-12".
@@ -174,7 +146,7 @@
 > memoria `zz-prueba-e1b` que `db.py` no puede borrar); decidir el push a
 > GitHub; re-clonar el repo en otras copias y cargar `SUPABASE_PROJECT_REF` en
 > la nube; RLS desactivado en `n8n_chat_histories` (avisado, sin decidir; en
-el esquema base de las clínicas nuevas ya va prendido). La
+> el esquema base de las clínicas nuevas ya va prendido). La
 > credencial OAuth de Google Calendar está en modo Testing y vence sola: el
 > arreglo de fondo va con el pase a producción.
 >
@@ -190,7 +162,7 @@ el esquema base de las clínicas nuevas ya va prendido). La
 > ACÁ" se **reescribe**, no se apila. Lo que queda superado va a
 > `pickup/handoff/archivo/` el mismo día, no se deja marcado como
 > "(Anterior)". Tope: ~150 líneas. Historial en
-> `archivo/handoff-hasta-2026-10-08.md` y `archivo/handoff-hasta-2026-10-12.md`
+> `archivo/handoff-hasta-2026-10-08.md`, `-2026-10-12.md` y `-2026-10-13.md`
 > (no se leen por defecto).
 >
 > **Si hay varias conversaciones en paralelo:** cada una agrega su propio

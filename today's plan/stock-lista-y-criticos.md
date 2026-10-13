@@ -1072,3 +1072,52 @@ Después, Claude borra con `db.py` los mensajes de prueba que quedaron en
    - en `cuestionario-clinica.md`, sacar la "Nota para el técnico" del bloque E;
    - documentar en `nodos/` (Codex);
    - archivar en `Archivo/Stock/planes/`.
+
+## Revisión de Codex (2026-10-13) — SIN INCORPORAR
+
+> Texto tal cual de Codex (`gpt-6.1-sol`, `high`, solo lectura). Falta que
+> Claude lo incorpore al plan (una conversación aparte por plan) y recién
+> ahí pedir el OK. **Revisión parcial:** a Codex no le arrancó el MCP
+> de n8n; hay que repetir el punto 2 (contra los workflows reales).
+>
+> **Primer paso de la próxima conversación (acordado con Dueño, 13/10):**
+> relanzar esta revisión **sola**, sin otras en paralelo (sospecha: al
+> lanzar tres a la vez, el MCP de n8n de esta no llegó a arrancar; las otras
+> dos sí lo usaron). Mismo texto de `encargos.md`, "Revisión del plan". Si
+> vuelve a decir que no tiene el MCP, revisar la configuración de Codex
+> antes de seguir. Después, incorporar estos 16 hallazgos junto con los
+> nuevos, en una sola pasada.
+
+No cambié archivos ni ejecuté workflows. **La revisión queda parcial:** n8n-mcp no está disponible en esta sesión; no pude verificar nombres, tipos ni `updatedAt` reales. Estos hallazgos surgen del [plan](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/stock-lista-y-criticos.md>) y los archivos del proyecto.
+
+1. **Los avisos pueden quedar registrados aunque nadie los reciba.** D3 marca `alerta_critico_at` y F6 marca `recordada_at` antes del envío. A devuelve `ok: true` incluso si faltan conversaciones o falla Chatwoot. Las siguientes corridas omiten esos avisos: falta definir recuperación o reintento.
+
+2. **Falta filtro por consultorio en una parte de `Registrar compra`.** C2, bloque `ya_cargadas`, consulta cualquier lista comprada cuyo ID venga en `lista_ids`, sin cruzarla con el consultorio del dentista. Puede devolver proveedor, quién confirmó y cuándo de otro consultorio. Repite el patrón de auditoría 18.
+
+3. **No está definido qué listas cerrar ante una excepción aislada.** Pipeline 10, paso 4, define `lista_ids` para “compré todo” o un proveedor nombrado, pero también se activa con “no había gasas” o “traje 3 guantes”. Falta indicar si debe preguntar qué compró; cerrar una lista completa sumaría otros insumos sin confirmación.
+
+4. **Una compra reciente puede ocultar una compra nueva.** Pipeline 10, paso 3: sin pendientes y con `compradas_recientes`, responde quién cargó la compra anterior. El paso al pipeline 2 solo aparece cuando tampoco hay compras recientes. Un mensaje concreto sobre una compra nueva puede quedar sin registrar; reproduce el patrón 30.
+
+5. **La respuesta no contempla resultados parciales o descartados.** C2 devuelve `no_encontradas` y `excepciones_ignoradas`, pero el pipeline 10 no indica cómo comunicarlos. Una excepción con un `item_id` incorrecto se ignora y se carga la cantidad sugerida; el bot podría anunciar éxito sin explicar esa diferencia.
+
+6. **El avance de fechas falla para una frecuencia válida.** F1 usa `ceil(diferencia / dias_entre_compras)`, que puede dejar `proxima_compra` en hoy. Con frecuencia diaria —permitida por el esquema— y fecha de ayer, cada corrida la deja en hoy; F2 busca mañana y nunca genera la lista.
+
+7. **La vista nueva no queda accesible para `claude_pruebas`.** Cambio 0 concede `SELECT` únicamente a `n8n_app`. La sección Instalación de `pruebas-automaticas.md` concede permisos sobre objetos existentes, sin permisos por defecto para vistas futuras. Falta el permiso para consultar esta vista mediante `db.py`.
+
+8. **Falta incorporar la migración al esquema instalable.** Cambio 0 y Próximos pasos no incluyen actualizar `config/esquema-base.sql`, pese a su regla explícita de mantenimiento. Una clínica nueva instalada desde ese archivo no tendría las tres columnas ni la vista.
+
+9. **`Avisar críticos` no garantiza exactamente un ítem.** D4 genera un ítem por consultorio y D5 usa `mode: each`; no hay un resumen final. Para varios consultorios, el diseño no cumple el criterio de “exactamente 1 ítem” de Terminó cuando.
+
+10. **El número de workflows a validar es incorrecto.** Terminó cuando pide validar siete; el encabezado y los cambios A–H abarcan **ocho**: cuatro existentes y cuatro nuevos. Puede quedar uno sin validar.
+
+11. **Quedan parámetros y nombres implícitos.** A4 omite `batchSize`; B1/C1 no fijan el nombre del trigger aunque sus Code lo referencian literalmente; B3/C4/C7 omiten el modo del Code; varias llamadas omiten `waitForSubWorkflow`. AGENTS.md exige valores explícitos: estas omisiones trasladan decisiones al constructor.
+
+12. **Las cantidades esperadas de la semilla están equivocadas.** Preparación, líneas 1001–1004: aplicando la fórmula documentada del paso 41, corresponden **2 cajas de guantes y 2 paquetes de gasas**, no 1 y 3. La verificación arrancaría con un resultado esperado incorrecto.
+
+13. **Los casos no restablecen sus precondiciones.** Tras el caso 2, la compra deja guantes en 120 y gasas en 230; volver a generar listas en el caso 4 no vuelve a sugerir esos insumos. El caso 5 tampoco prepara una lista pendiente, y el 10 apaga el interruptor sin indicar cuándo prenderlo para el 12. Faltan preparaciones entre casos.
+
+14. **La regresión seleccionada es insuficiente.** La última fila solo incluye C1–C3 y C14. Faltan C4–C13 y C15 del agente Stock, además de los casos del Asesor afectado. El banco existente tampoco cubre expresamente `lista_pendiente = true` durante confirmaciones de agenda, cierre de turnos y cambios de tema.
+
+15. **No se prueba el comportamiento entre dos dentistas.** Preparación asigna únicamente al 36. Ningún caso verifica el aviso al resto ni la exclusión del confirmante. El caso 5 usa llamadas consecutivas, por lo que tampoco prueba dos confirmaciones simultáneas.
+
+16. **Faltan pruebas de fallos y límites del diseño nuevo.** Casos: no cubren Chatwoot/Telegram fallidos, dentista sin conversación, varios proveedores y consultorios, listas vencidas, excepciones inválidas, ni avisos fuera de horario y su envío posterior. Tampoco prueban que el aviso salga cuando falla Sheets, que es el propósito principal de la rama E1.

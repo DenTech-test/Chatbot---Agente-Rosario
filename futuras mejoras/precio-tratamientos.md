@@ -30,6 +30,9 @@ documentado (no en el prompt ni en Supabase) hasta que se resuelva.
    solo cuando el paciente pregunta explícitamente (decisión de tono/negocio
    para Dueño, no técnica).
 
+> **2026-10-13: plan escrito** en `today's plan/precio-tratamientos.md`
+> (L, nada construido). Lo de abajo queda como historia.
+
 ## Decisión 2026-10-12 — el bot da precios (plan a crear)
 
 Dueño decidió que **el bot da precios siempre**. La lista se pide en el
