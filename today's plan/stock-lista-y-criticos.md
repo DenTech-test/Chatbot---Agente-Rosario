@@ -1440,11 +1440,49 @@ fila del 999999 si quedó, y el turno sembrado del caso 25.
       gasas 0 sin movimiento, eyectores 1 → +100, listas `comprada`); 21
       "Ya las cargaste vos el 13/10 a las 19:28". **Caso 22 cortado:**
       OpenAI sin crédito (Asesor ejec. 14168, `Clasificador`: "You have no
-      credits remaining"), el mensaje quedó sin respuesta. Retomar desde el
-      22 cuando haya crédito (reenviarlo). Faltan 22-25.
-      P2 por la bandeja (casos 17-25), con "Reinicio" y el cron antes del 17;
-      sirve el dentista 36 (está en el consultorio 3).
-   5. Limpieza de "Verificación" (`<CP>` = 3, `<D2>` = 42) y borrar con
+      credits remaining"), el mensaje quedó sin respuesta.
+      ✅ **P2 cerrado (14/10, conversación 151, con crédito cargado):**
+      - **22 ✅** (21:46 UTC): fue al pipeline 2, no dijo "ya la cargó".
+        Antes preguntó cuántos pares son 2 cajas (regla 4 del prompt: en un
+        ajuste no convierte unidades); con "100 pares" registró el movimiento
+        427 `ajuste` +100 ("compra en otro lugar"), guantes 170 → 270.
+        Posible mejora (no es falla): en el ajuste podría usar
+        `consumo_por_compra` como en el pipeline 10.
+      - **Segunda excepción de escritura (14/10, 21:48 UTC, pedido de
+        Dueño: "hacelo vos y documentalo"):** Claude corrió otra vez el
+        "Reinicio entre casos" con el conector Supabase de claude.ai, solo
+        sobre el consultorio 3 (`insumos`, `listas_compra`,
+        `consultorios`). **Tampoco quedó en `auditoria_claude`**: este es
+        el registro. Después, cron en borrador por `execute_workflow`
+        `manual` (ejec. 14234): listas 16 (Droguería: guantes 2, gasas 2) y
+        17 (Sin proveedor: eyectores 1), las dos `pendiente`.
+      - **23 ✅**: "Listo, cargué la compra de [PRUEBA] Droguería." Lista 16
+        `comprada` (guantes +100, gasas +200), la 17 sigue `pendiente`.
+      - **24 ✅**: Asesor → `Consultar agenda propia` (14255), sin pasar por
+        Stock: "Mañana no tenés turnos confirmados."
+      - **25 ✅**: turno 208 sembrado con `db.py` (Juan, 36, tratamiento 4,
+        hoy 17-18). "Marqué 1 turno como atendido y desconté los insumos
+        según la receta." Turno 208 `atendido`, lista 17 sigue `pendiente`.
+        No hubo movimientos: el consultorio 3 no tiene receta. Detalle
+        menor: el bot dice que descontó aunque la receta esté vacía (con
+        receta real, como en C9, no pasa).
+      - **Observaciones de la corrida:** (a) el primer "vino Juan"
+        (Chatwoot 4505, 21:53:32 UTC) **no llegó a n8n**: ni una ejecución
+        de Recepción. Reenviado, anduvo. Causa sin ver (¿webhook de
+        Chatwoot?): si se repite, abrir un tema. (b) `Sincronizar pantalla
+        de stock` dio error dos veces (14247, 14264): **la credencial
+        de Google Sheets (`yZzNAA4Kta6xCF1G`) hay que reconectarla**
+        (OAuth en modo Testing, el mismo problema de Calendar). No cortó la
+        respuesta. Lo reconecta Dueño. (c) `Registrar compra` y el cierre
+        de día llaman a `Sincronizar` con `consultorio_id: 1` aunque el
+        dentista sea del 3. Hoy no molesta (la planilla es del 1 y el 1
+        tiene el interruptor apagado), pero mirarlo antes de un segundo
+        consultorio (va con el tema 14/15).
+      - `Avisar a dentistas…` 14266 corrió vacío (`consultorio_id: 0`) y no
+        mandó nada, como se decidió el 13/10.
+   5. **▶️ SIGUE (14/10):** falta que Dueño diga si la limpieza la corre él
+      o Claude por el conector (son borrados). Sumar el turno 208 (caso 25).
+      Limpieza de "Verificación" (`<CP>` = 3, `<D2>` = 42) y borrar con
       `db.py` los mensajes de prueba del 36 desde las 16:26 UTC del 13/10.
    6. P3 de regresión → Monitorear (Codex).
    7. Antes de cerrar: decidir si se revierten los números de las fichas 9,

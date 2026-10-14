@@ -27,9 +27,9 @@
 > `necesita-dentista` (la 136 y la 7). Tema **45** abierto en
 > `hallazgos-documentacion.md`. Sigue vivo:
 > 4. **⚠️ (13/10, 22:31 UTC) OpenAI se quedó SIN CRÉDITO** a mitad de las
->    pruebas de Stock (ejec. 14168: "You have no credits remaining"): el bot
->    no contesta a nadie hasta que se cargue. **Dueño, ya: subir el tope de
->    gasto de OpenAI / cargar crédito.** Hoy está en
+>    pruebas de Stock (ejec. 14168: "You have no credits remaining").
+>    ✅ **14/10: Dueño cargó crédito** (el bot volvió a contestar). Queda
+>    revisar el tope de gasto. Hoy está en
 >    US$20/mes con alertas en 3, 11 y 20 (escalón 0 de
 >    `today's plan/reduccion-tokens-openai.md`, 29/09). Sirve para pruebas,
 >    pero con pacientes reales cortaría el bot a mitad de mes (estimación del
@@ -89,8 +89,10 @@
 >      `today's plan/stock-lista-y-criticos.md` (L, etapa 4). Construido y
 >      validado; P1 completo; **OK 2 dado y publicado (13/10)** salvo el
 >      cron, que sigue apagado a propósito (prenderlo es el paso 46). P2:
->      casos 17-21 ✅; **frenado en el 22 por OpenAI sin crédito** (ver punto
->      4 de arriba). Sigue: reenviar el 22 y correr 22-25 → limpieza → P3.
+>      **17-25 ✅ (14/10)**, con una 2ª excepción de escritura por el
+>      conector (Reinicio, anotada en el plan). Sigue: limpieza → P3.
+>      **Dueño: reconectar la credencial de Google Sheets
+>      (`yZzNAA4Kta6xCF1G`)** (`Sincronizar pantalla de stock` falla por eso).
 >      Decisión A (el aviso de crítico se manda aunque el insumo esté en la
 >      lista) y la excepción de escritura con el conector de claude.ai están
 >      anotadas en el plan. Todo en `## Próximos pasos` del plan, puntos 3 y 4.
