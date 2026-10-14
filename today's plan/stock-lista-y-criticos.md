@@ -1480,11 +1480,69 @@ fila del 999999 si quedó, y el turno sembrado del caso 25.
         consultorio (va con el tema 14/15).
       - `Avisar a dentistas…` 14266 corrió vacío (`consultorio_id: 0`) y no
         mandó nada, como se decidió el 13/10.
-   5. **▶️ SIGUE (14/10):** falta que Dueño diga si la limpieza la corre él
-      o Claude por el conector (son borrados). Sumar el turno 208 (caso 25).
-      Limpieza de "Verificación" (`<CP>` = 3, `<D2>` = 42) y borrar con
-      `db.py` los mensajes de prueba del 36 desde las 16:26 UTC del 13/10.
-   6. P3 de regresión → Monitorear (Codex).
+   5. ✅ (14/10) **Limpieza.** **Tercera excepción de escritura** (pedido
+      de Dueño: "hacelo vos mismo en supabase"): Claude corrió el SQL de
+      "Limpieza" (`<CP>` = 3, `<D2>` = 42) en una transacción con el
+      conector Supabase de claude.ai. **No quedó en `auditoria_claude`**:
+      este es el registro. Antes se comprobó que todo era `[PRUEBA]`:
+      consultorio 3, insumos 16-19, proveedor 3, 6 listas, 13 movimientos,
+      cliente 42. Verificado después: 0 filas de cada uno y el 36 con
+      `consultorio_id` NULL. Con `db.py` (auditado): 31 mensajes de la
+      conversación 151 desde el 13/10 16:26 UTC (19 + 12, partido por el
+      tope) y el turno 208. No había fila del 999999.
+   6. 🟡 (14/10, 22:17-22:50 UTC, conversaciones 152-173) **P3 corrido: 26 y
+      27 ✅, 28 ❌ (regresión chica en el Clasificador).** Credencial de
+      Sheets reconectada por Dueño: `Sincronizar pantalla de stock` corrió
+      10 veces sin error. 192 ejecuciones en la ventana, **0 en error**.
+      - **26 ✅ (C1-C15):** todos como se esperaba. Stock de partida guantes
+        324, anestesia 79. C9 cerró el turno 209 con la receta y anestesia en
+        2; C10/C11 con los turnos 210 (ayer) y 211 (hoy). Detalle menor que ya
+        estaba: "pasa a 77 unidad" (singular).
+      - **27 ✅:** B1 "No tenés turnos confirmados a futuro.", B4 "No tenés
+        turnos confirmados esta semana ni la que viene.", B13 "No tenés ningún
+        turno terminado pendiente de marcar. Necesitás algo de la agenda?".
+        B4 tardó 2 min: `Contar Mensajes Previos` de la Recepción (14453)
+        demoró 101 s en Postgres. Pasó una sola vez (C4, 14292, fue lento por
+        Stock/OpenAI, no por eso). Si se repite, abrir un tema.
+      - **28 ❌:** el banco (`Banco clasificador stock-agenda`, Luna = texto
+        publicado del Clasificador, "Lista de compra pendiente: no" en los 86)
+        dio **82/86 y 81/86** (14462, 14463). Control con el prompt de antes:
+        **85/86** (14464; el #14 falla en todas las corridas, es variación).
+        Fallan respuestas cortas al cierre del día con "Turnos sin marcar:
+        sí" (#8, #9, #11, #12, #15): van a agenda. Variante A (sin la línea
+        "Lista…: no") 81/86 (14465): no es esa línea. Variante B (sin la
+        oración final "Si el último mensaje del bot no lo explica y 'Lista de
+        compra pendiente' es sí, es stock") **85/86** (14466): **la culpable es
+        esa oración**. No se puede sacar sin más: es la que manda a Stock el
+        "sí" a la lista que mandó el cron (punto 2 del Contexto). Error del
+        lado menos dañino (stock → agenda; ninguna agenda → stock), y hoy el
+        cierre de día está apagado (paso 46), pero "vino Juan" con turnos sin
+        marcar puede pasar igual. El banco quedó con Luna = Clasificador
+        publicado y los otros candidatos prendidos de nuevo.
+      - **Limpieza ✅** (todo por `db.py` y el bot): stock devuelto por el
+        bot (6 ajustes, conversaciones 168-173), 21 movimientos, turnos
+        209-211 y sus 6 eventos borrados, 36 sin consultorio.
+   6b. ✅ (14/10, 22:50-23:01 UTC) **Arreglado el 28.** Un solo parámetro
+      (texto del `Clasificador`); la validación fuerte fue el banco. Cambio:
+      la oración final pasó a "Si "Turnos sin marcar" es no, "Lista de
+      compra pendiente" es sí y el último mensaje del bot no lo explica, es
+      stock." Banco con 8 casos nuevos (87-94, lista pendiente = sí; ver
+      `banco-clasificador-casos.md`): publicado de antes 90/94 (14527: los
+      8 nuevos bien, viejos 82); **nuevo 92/94 y 93/94** (14528, 14529: los
+      8 nuevos bien, viejos 84-85, igual que el prompt previo a 42/43).
+      Respaldo `respaldos-n8n/ATCmt3cnHKezcwZw-2026-10-14-1957.json`; diff
+      contra el respaldo: solo esa línea. **Publicado con OK de Dueño**
+      (`Asesor dentista` `updatedAt` 2026-10-14T22:58:07.724Z). Prueba rápida
+      por la bandeja (conv. 174-175, desde 22:59:59 UTC): agenda y stock
+      bien ruteados, 0 errores. **P2 17-19 no se repitió** (decisión de
+      Dueño, recomendación de Claude): con "Turnos sin marcar: no" la
+      oración nueva actúa igual que la vieja, y los casos 87-91 del banco
+      cubren ese camino; la prueba en vivo queda para cuando se prenda el
+      cron (paso 46). Volver a cargar la lista exigía otra excepción de
+      escritura con el conector.
+   6c. **▶️ SIGUE:** Monitorear (Codex) con ventana desde 22:17 UTC del
+      14/10 (P3 + 4.6b) → Cerrar (punto 5). En la documentación del cierre,
+      sumar la versión nueva del `Clasificador`.
    7. Antes de cerrar: decidir si se revierten los números de las fichas 9,
       10 y 13 (`config/revertir-numeros-dentistas.local.md`); Dueño dijo que
       solo si hay que probar como paciente.

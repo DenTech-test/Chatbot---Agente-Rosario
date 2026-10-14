@@ -129,6 +129,24 @@ Columna **?**: ⚠️ = etiqueta discutible, la tiene que mirar Dueño.
 | 85 | M | no | Hola doctor, ¿qué necesitás gestionar? | bloqueame mañana que no tengo anestesia | ⚠️ |
 | 86 | M | no | Te queda 1 implante, justo tu mínimo. | agendame a Pedro el jueves a las 10 para un implante | |
 
+## Lista de compra pendiente (8, sumados el 14/10)
+
+Desde Stock 42/43 el Clasificador recibe una línea más, `Lista de compra
+pendiente: sí|no` (en los casos 1-86 va "no"). El cron que manda la lista no
+queda en la memoria del Asesor, así que "Último mensaje del bot" es lo
+anterior de la charla. Escritos a mano.
+
+| # | Esperado | Sin marcar | Lista | Último mensaje del bot | Mensaje del dentista |
+|---|---|---|---|---|---|
+| 87 | stock | no | sí | Ajuste registrado: Guantes de nitrilo pasa a 320 par. | sí |
+| 88 | stock | no | sí | Mañana no tenés turnos confirmados. | dale, compré todo |
+| 89 | stock | no | sí | Hola doctor, ¿qué necesitás gestionar? | listo, compré |
+| 90 | stock | no | sí | (ninguno) | no había gasas |
+| 91 | stock | no | sí | (ninguno) | ya está |
+| 92 | stock | sí | sí | Hola doctor, ya cerró el día. Estos turnos siguen sin marcar: 1. 10:00 Pedro (Limpiezas) | vino pedro |
+| 93 | agenda | no | sí | Hola doctor, ¿qué necesitás gestionar? | ¿qué turnos tengo mañana? |
+| 94 | agenda | no | sí | ¿Querés mover la limpieza de hoy a las 17? | sí |
+
 ## Etiquetas para que mire Dueño (⚠️)
 
 - **#8 "sabes que falto juan"** (stock): el bot acababa de marcar 5 turnos
@@ -198,6 +216,20 @@ Respondé solo una palabra: stock o agenda.
   acertó: Jev no da siempre lo mismo en los casos donde duda. Sigue sin pasar
   el 95 %.
 - Ningún candidato mandó agenda a Stock, que era el error que daña.
+**Corridas del 14/10 (Stock 42/43, P3 caso 28 y punto 4.6b), solo Luna.**
+Desde ese día, `Luna` del banco lleva el texto publicado del Clasificador
+(Mini, Terra y Jev siguen con el prompt de arriba y no conocen la línea de
+lista).
+
+| Prompt de Luna | Ejecuciones | 1-86 | 87-94 |
+|---|---|---|---|
+| Previo a 42/43 (el de arriba) | 14464 | 85 | — |
+| Publicado el 13/10 (con la regla de lista sin condición) | 14462, 14463, 14527 | 82, 81, 82 | 8 |
+| **Publicado el 14/10** (regla de lista solo con "Turnos sin marcar: no") | 14528, 14529 | 84, 85 | 8, 8 |
+
+El #14 ("el de las 9:00") falla con todos los prompts: es variación del
+modelo. Detalle en `stock-lista-y-criticos.md`, puntos 4.6 y 4.6b.
+
 - Límite del banco: las etiquetas las puso Claude y 72 casos salen de una sola
   conversación (la de Dueño). Luna al 100 % dice que alcanza para estos
   casos, no que nunca falle; por eso el escalón 4 mantiene la red de

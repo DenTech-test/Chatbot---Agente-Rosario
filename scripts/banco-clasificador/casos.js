@@ -87,13 +87,25 @@ const casos = [
   {"n": 83, "esperado": "agenda", "sin_marcar": "no", "bot": "Hola doctor, ¿qué necesitás gestionar?", "msg": "faltó Pedro hoy, reprogramalo para la semana que viene"},
   {"n": 84, "esperado": "agenda", "sin_marcar": "no", "bot": "Hola doctor, ¿qué necesitás gestionar?", "msg": "¿cuántos turnos tengo esta semana?"},
   {"n": 85, "esperado": "agenda", "sin_marcar": "no", "bot": "Hola doctor, ¿qué necesitás gestionar?", "msg": "bloqueame mañana que no tengo anestesia"},
-  {"n": 86, "esperado": "agenda", "sin_marcar": "no", "bot": "Te queda 1 implante, justo tu mínimo.", "msg": "agendame a Pedro el jueves a las 10 para un implante"}
+  {"n": 86, "esperado": "agenda", "sin_marcar": "no", "bot": "Te queda 1 implante, justo tu mínimo.", "msg": "agendame a Pedro el jueves a las 10 para un implante"},
+  // 87-94: lista de compra pendiente (Stock 42/43, 14/10). El cron manda la lista y el
+  // Clasificador no ve ese mensaje: "Último mensaje del bot" es lo anterior de la charla.
+  {"n": 87, "esperado": "stock", "sin_marcar": "no", "lista": "sí", "bot": "Ajuste registrado: Guantes de nitrilo pasa a 320 par.", "msg": "sí"},
+  {"n": 88, "esperado": "stock", "sin_marcar": "no", "lista": "sí", "bot": "Mañana no tenés turnos confirmados.", "msg": "dale, compré todo"},
+  {"n": 89, "esperado": "stock", "sin_marcar": "no", "lista": "sí", "bot": "Hola doctor, ¿qué necesitás gestionar?", "msg": "listo, compré"},
+  {"n": 90, "esperado": "stock", "sin_marcar": "no", "lista": "sí", "bot": "(ninguno)", "msg": "no había gasas"},
+  {"n": 91, "esperado": "stock", "sin_marcar": "no", "lista": "sí", "bot": "(ninguno)", "msg": "ya está"},
+  {"n": 92, "esperado": "stock", "sin_marcar": "sí", "lista": "sí", "bot": "Hola doctor, ya cerró el día. Estos turnos siguen sin marcar: 1. 10:00 Pedro (Limpiezas)", "msg": "vino pedro"},
+  {"n": 93, "esperado": "agenda", "sin_marcar": "no", "lista": "sí", "bot": "Hola doctor, ¿qué necesitás gestionar?", "msg": "¿qué turnos tengo mañana?"},
+  {"n": 94, "esperado": "agenda", "sin_marcar": "no", "lista": "sí", "bot": "¿Querés mover la limpieza de hoy a las 17?", "msg": "sí"}
 ];
 
 return casos.map(c => ({
   json: {
     ...c,
+    lista: c.lista || 'no',
     texto: `Turnos sin marcar: ${c.sin_marcar}
+Lista de compra pendiente: ${c.lista || 'no'}
 Último mensaje del bot: ${c.bot}
 Mensaje del dentista: ${c.msg}`,
   },

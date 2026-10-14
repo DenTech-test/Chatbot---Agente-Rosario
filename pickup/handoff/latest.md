@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-13)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-14)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -90,9 +90,13 @@
 >      validado; P1 completo; **OK 2 dado y publicado (13/10)** salvo el
 >      cron, que sigue apagado a propósito (prenderlo es el paso 46). P2:
 >      **17-25 ✅ (14/10)**, con una 2ª excepción de escritura por el
->      conector (Reinicio, anotada en el plan). Sigue: limpieza → P3.
->      **Dueño: reconectar la credencial de Google Sheets
->      (`yZzNAA4Kta6xCF1G`)** (`Sincronizar pantalla de stock` falla por eso).
+>      conector (Reinicio, anotada en el plan). **Limpieza ✅ (14/10)**, con
+>      una 3ª excepción por el conector, anotada en el punto 4.5 del plan.
+>      **P3 ✅ (14/10, puntos 4.6 y 4.6b):** 26 y 27 ✅; el 28 encontró una
+>      regresión en el Clasificador, arreglada y publicada con OK de Dueño
+>      (Asesor `updatedAt` 2026-10-14T22:58:07.724Z; banco 93/94 con 8 casos
+>      nuevos). Limpieza ✅, credencial de Sheets ✅. **Sigue: punto 4.6c**
+>      (Monitorear con Codex desde 22:17 UTC → Cerrar, punto 5).
 >      Decisión A (el aviso de crítico se manda aunque el insumo esté en la
 >      lista) y la excepción de escritura con el conector de claude.ai están
 >      anotadas en el plan. Todo en `## Próximos pasos` del plan, puntos 3 y 4.

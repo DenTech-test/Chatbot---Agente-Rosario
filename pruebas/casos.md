@@ -223,6 +223,7 @@ próxima sincronización.
 | 2026-10-06 | 22:31:35 | mié 14/10 | Tanda 1 (temas 23, 2, 36, 17, 16): A3+A4, A7, A8, B2, B6 (**ahora ✅**, tema 23), cancelar y reagendar del dentista, D1, C3, C8 ✅. Reagendar del dentista falló al 1er "sí" (id inventado → B11, tema 37) | `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md` |
 | 2026-10-09 | 21:08:39 | mar 13/10 | Tanda 3 (temas 25, 35, 37, 28, 34): A1-A12, A14, A16 (nuevo), B1-B14 (B13, B14 nuevos), C1-C3, C9, D1-D4. Todos ✅ salvo B7 ⚠️ (preguntó la hora antes de avisar que ya estaba bloqueado) y C2 ⚠️ (preexistente). B11 al primer "sí". 0 ejecuciones en error | `today's plan/tanda-3-prompts.md`, "Corrida por la bandeja" |
 | 2026-10-09 | 23:07:56 | mar 13/10 | Ronda 1 de la tanda 3 (P1, P2, P3, P5; Asesor v27, Cerebro v36): A2, A3-A4, A7, A8, A12, A16, B1, B2→B11, B12, B4, B5, B6→B7, C2, B10, D1 ✅. B7 y C2 ahora ✅ sin nota. Borrador: R1-R9 ✅ (A17-A19 y B15 corridos como R7b-R7d y R2) | `today's plan/tanda-3-prompts.md`, "Corrida por la bandeja de la Ronda 1" |
+| 2026-10-14 | 22:17:00 | — | Stock 42/43, P3: C1-C15 ✅, B1/B4/B13 ✅ (B4 lento: `Contar Mensajes Previos` 101 s). Banco del Clasificador ❌ 82/86 (antes 85-86): regresión por la oración nueva de "Lista de compra pendiente". 0 ejecuciones en error. **Arreglado y publicado a las 22:58** (banco 93/94 con 8 casos nuevos) | `today's plan/stock-lista-y-criticos.md`, puntos 4.6 y 4.6b |
 
 ### 2026-10-02 — línea de base
 
