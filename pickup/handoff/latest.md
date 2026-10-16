@@ -95,10 +95,11 @@
 >      crons): punto 4.6c del plan archivado.
 >   2. Recordatorios configurables: **plan escrito (12/10)** en
 >      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
->      de Stock). Nada construido. **Codex lo revisó (13/10), SIN INCORPORAR**
->      (18 hallazgos): sección `## Revisión de Codex (2026-10-13) — SIN
->      INCORPORAR` al final del plan. Sigue, en una conversación aparte:
->      incorporar → OK de Dueño → construir. Salió el **tema 47**
+>      de Stock). **OK de Dueño (15/10); migración, construcción y
+>      validación hechas (16/10)**. `Avisar al paciente` publicado; `Enviar
+>      recordatorios de turnos` en borrador y apagado. **▶️ Sigue: Probar**
+>      (casos 1-19 y L1-L7, una sola sentada de ~1 h): `## Próximos pasos`,
+>      paso 4, y `## Verificación`. Salió el **tema 47**
 >      (el bot no ve los avisos que se le mandan al paciente) en
 >      `hallazgos-documentacion.md`.
 >   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
@@ -143,7 +144,10 @@
 > | Plan Omega (cerrar planes viejos) | `today's plan/plan-omega.md`, `## Fase 0` |
 > | Plan de seguridad del sistema entero (anotado, sin diseñar) | `today's plan/defensa-de-seguridad.md`, `## Ampliación pedida (2026-09-29): plan de seguridad del sistema entero` |
 >
-> **Pendientes de Dueño (sueltos):** mail a license@n8n.io (antes de la
+> **Pendientes de Dueño (sueltos):** (15/10) generar una clave de API de n8n
+> nueva y reemplazarla en `~/.codex/config.toml` (`n8n-mcp`) y donde la use
+> Claude: la de `n8n-mcp` quedó a la vista en una conversación al revisar la
+> config de Codex; mail a license@n8n.io (antes de la
 > clínica 2, texto en `manual-instalacion.md`); ver el disco del VPS en
 > Easypanel/Hostinger; borrar `ZZ Sub prueba` en n8n (quedan además 4 filas de
 > memoria `zz-prueba-e1b` que `db.py` no puede borrar); decidir el push a
