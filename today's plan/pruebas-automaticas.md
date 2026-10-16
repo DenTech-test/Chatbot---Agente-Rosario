@@ -256,8 +256,12 @@ grant usage on schema public to claude_pruebas;
 grant select on all tables in schema public to claude_pruebas;
 grant insert, update, delete on
   turnos, turnos_eventos, clientes, renegociaciones_activas, bloqueos_agenda,
-  movimientos_stock, mensajes_historial, resumenes_conversaciones
+  movimientos_stock, mensajes_historial, resumenes_conversaciones,
+  recordatorios_config, recordatorios_enviados
   to claude_pruebas;
+-- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
+-- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
+grant update on recordatorios_ajustes to claude_pruebas;
 grant usage on all sequences in schema public to claude_pruebas;
 
 -- 3. RLS: n8n entra como administrador y no lo ve; claude_pruebas necesita
@@ -267,10 +271,15 @@ declare t text;
 begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
-    'mensajes_historial','resumenes_conversaciones'] loop
+    'mensajes_historial','resumenes_conversaciones',
+    'recordatorios_config','recordatorios_enviados'] loop
     execute format('create policy claude_escribe on public.%I for all
       to claude_pruebas using (true) with check (true)', t);
   end loop;
+  create policy claude_lee on public.recordatorios_ajustes for select
+    to claude_pruebas using (true);
+  create policy claude_cambia on public.recordatorios_ajustes for update
+    to claude_pruebas using (true) with check (true);
   foreach t in array array['tratamientos','consultorios','proveedores',
     'insumos','recetas_consumo','listas_compra','listas_compra_items',
     'ritmo_tratamientos'] loop
@@ -329,7 +338,8 @@ declare t text;
 begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
-    'mensajes_historial','resumenes_conversaciones'] loop
+    'mensajes_historial','resumenes_conversaciones',
+    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I
@@ -390,6 +400,15 @@ alter policy claude_escribe on mensajes_historial
   using (telefono like '<TEL_PRUEBA>%') with check (telefono like '<TEL_PRUEBA>%');
 alter policy claude_escribe on resumenes_conversaciones
   using (telefono like '<TEL_PRUEBA>%') with check (telefono like '<TEL_PRUEBA>%');
+-- Recordatorios: en producción Claude no cambia la configuración de la
+-- clínica ni escribe avisos de pacientes reales.
+drop policy claude_escribe on recordatorios_config;
+drop policy claude_cambia on recordatorios_ajustes;
+alter policy claude_escribe on recordatorios_enviados
+  using (exists (select 1 from turnos t where t.id = turno_id
+                 and (claude_es_prueba(t.cliente_id) or claude_es_prueba(t.dentista_id))))
+  with check (exists (select 1 from turnos t where t.id = turno_id
+                 and (claude_es_prueba(t.cliente_id) or claude_es_prueba(t.dentista_id))));
 ```
 
 ### Desinstalar (si algún día hace falta)
@@ -400,7 +419,8 @@ declare t text;
 begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
-    'mensajes_historial','resumenes_conversaciones'] loop
+    'mensajes_historial','resumenes_conversaciones',
+    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados'] loop
     execute format('drop trigger if exists auditar_claude on public.%I', t);
     execute format('drop trigger if exists tope_claude_update on public.%I', t);
     execute format('drop trigger if exists tope_claude_delete on public.%I', t);

@@ -80,7 +80,7 @@ Una fila por dentista.
 
 | Id | Pregunta | Tipo | Se carga en | Bloquea |
 |---|---|---|---|---|
-| D1 | **Recordatorios:** ¿cuántos avisos quieren que le lleguen al paciente antes de cada turno, y cuánto tiempo antes? (ej.: "uno el día anterior a las 10 y otro 2 horas antes", o "ninguno") | número (0 a 3) + por cada uno: cuánto antes (horas / día anterior a tal hora) | ⚙ Parámetros del flujo de recordatorios (plan a crear: cantidad y horario configurables) | Salida |
+| D1 | **Recordatorios:** ¿cuántos avisos quieren que le lleguen al paciente antes de cada turno, y cuánto tiempo antes? (ej.: "uno el día anterior a las 10 y otro 2 horas antes", o "ninguno") | número (0 a 3) + por cada uno: cuánto antes (horas / día anterior a tal hora) | ⚙ Filas de `recordatorios_config` (una por aviso: `horas_antes` o `dia_anterior` + `hora_fija`), con `activo = true`. **Construido y probado (16/10)**: la respuesta solo carga filas (`Archivo/Recordatorios/planes/2026-10-16.md`) | Salida |
 | D2 | Cuando un paciente necesita hablar con una persona (un reclamo, algo que el asistente no sabe contestar), el asistente le avisa a su dentista. **Si es un paciente que nunca tuvo turno**, ¿a quién le avisa? | opción (a todos los dentistas / a uno en particular → cuál / a la persona de A6) | Rama "nunca tuvo turno" de `Avisar derivación a dentista` (hoy: a todos) | Salida |
 | D3 | **Urgencias:** si un paciente escribe con dolor y quiere que lo vean hoy, ¿qué hace el asistente? | opción (le avisa a un dentista para que lo contacte / le ofrece el primer turno libre / las dos cosas) + texto | Prompt del Cerebro | Salida |
 | D4 | ¿Con cuánto tiempo de anticipación tiene que avisar un paciente si no puede ir? ¿Qué pasa si llega tarde? | texto | FAQ del prompt del Cerebro | Después |
@@ -171,7 +171,7 @@ planes se crean en conversaciones aparte (anotados en el handoff):
 | Pregunta | Qué falta | Dónde está anotado |
 |---|---|---|
 | E7, E9-E10 ("Cómo va a funcionar") | Pasos 42 (lista de compra con confirmación) y 43 (aviso de críticos). **Primero en la cola** | `control-de-stock.md`, lista de pasos 41-43 |
-| D1 | Flujo de recordatorios con cantidad y horario como parámetros | `futuras mejoras/recordatorios-configurables.md` |
+| D1 | ✅ (16/10) Flujo de recordatorios con cantidad y horario como parámetros: construido y probado | `Archivo/Recordatorios/planes/2026-10-16.md` |
 | C2 | Dónde se guardan los precios y cómo los dice el bot | `today's plan/precio-tratamientos.md` (plan escrito 13/10) |
 | B4 | Turnos libres del paciente leyendo el horario de cada dentista desde la base, con más de una franja por día | `futuras mejoras/horario-de-atencion-configurable.md` |
 | Texto de D ("Cómo funciona…") | El aviso de derivación tiene que decir "contestale desde la app de Chatwoot" | `pase-a-produccion.md`, decisión 5 |

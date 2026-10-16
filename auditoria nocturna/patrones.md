@@ -48,6 +48,14 @@ un bug, sumarla a "Decisiones intencionales".
    corta a todos los demás.
 9. **If que corre por ítem** donde se esperaba una vez por lote (ej. un aviso
    repetido por cada insumo).
+34. **Nodo con `alwaysOutputData` y salida de error dentro de un loop**: si
+   falla, el ítem sale por las dos salidas (el error y un ítem vacío por la
+   normal). Si las dos vuelven al `Loop Over Items`, el loop recibe una vuelta
+   de más por cada falla. Hoy no repite ni saltea ítems, pero los avisos
+   llegan cruzados, y si la rama normal hace algo con el ítem vacío, lo hace
+   también en las fallas. Visto en `Enviar recordatorios de turnos`
+   (`Reservar aviso`, ejec. 14634, 16/10). Revisar qué hace la rama normal
+   con `{}`.
 
 ### Referencias y copias
 10. **`$('Nombre de nodo')` que nombra un nodo inexistente en ese workflow**

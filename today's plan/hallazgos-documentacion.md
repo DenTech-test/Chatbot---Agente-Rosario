@@ -870,8 +870,8 @@ de la prueba salió bien; queda un tema nuevo.
 
 ### 47. 🟡 El bot no ve los avisos que el sistema le manda al paciente por su cuenta
 
-- Visto el 12/10 al planificar `recordatorios-configurables.md` (detalle en
-  `recordatorios-configurables-proceso.md`, "El Cerebro no ve
+- Visto el 12/10 al planificar `Archivo/Recordatorios/planes/2026-10-16.md` (detalle en
+  `Archivo/Recordatorios/planes/2026-10-16-proceso.md`, "El Cerebro no ve
   `mensajes_historial`"). Los avisos de cancelación, agendado y reagendado
   del dentista, y el de `Vencer renegociaciones`, se guardan solo en
   `mensajes_historial`. El modelo del Cerebro solo ve `chatInput` y su
@@ -885,6 +885,31 @@ de la prueba salió bien; queda un tema nuevo.
   sub-workflow `Avisar al paciente` del plan de recordatorios, que también
   escribe en la memoria del chat. Tamaño M, después de que ese plan esté
   publicado.
+
+### 48. 🔴 El paciente no puede reagendar un turno que no sacó en esa misma conversación
+
+- Visto el 16/10 en las pruebas de `Archivo/Recordatorios/planes/2026-10-16.md` (caso
+  "no romper" A7, Cerebro ejec. 14661). El turno lo había agendado el
+  dentista (B2). El paciente pidió "pasalo al martes 27/10 a la misma hora":
+  el modelo llamó a `Consultar disponibilidad` sin `dentista_id`,
+  `tratamiento_id` ni `excluir_turno_id` (n8n la rechazó: "Required → at
+  dentista_id…") y terminó en `Derivar a dentista` ("Le pasé tu pedido a un
+  dentista").
+- **Causa:** `Call 'Consultar mis turnos'` devuelve el nombre del dentista y
+  del tratamiento, pero no sus ids. En la corrida de siempre (A4 → A7) el
+  paciente sacó el turno en la misma conversación y los ids quedan en la
+  memoria del chat; si no, no hay de dónde sacarlos. Mismo fondo que el tema
+  37 (un id no se toma de un mensaje anterior).
+- **Por qué es 🔴:** el recordatorio termina con "si no podés venir avisame y
+  lo movemos". A un paciente cuyo turno cargó el dentista, o que lo sacó hace
+  semanas (la memoria guarda 15 mensajes), el bot no se lo puede mover y lo
+  deriva. Pega en la promesa del aviso, que sale con la producción. Cancelar
+  sí anda (solo necesita el id del turno, que `Consultar mis turnos` da).
+  Dentro de una renegociación también anda (D5): Renegociación recibe los ids.
+- **Arreglo probable:** que `Consultar mis turnos` devuelva también
+  `dentista_id` y `tratamiento_id`, y que la regla del prompt diga de dónde
+  tomarlos al reagendar. Tamaño M (sub-workflow + prompt del Cerebro).
+  Antes de la salida.
 
 ## Próximos pasos
 

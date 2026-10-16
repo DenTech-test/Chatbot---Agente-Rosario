@@ -11,6 +11,6 @@ No se lee por defecto: solo si Dueño pregunta el porqué de una decisión de
 | 4. Entrada `tratamiento_id` number, 0 = todos | Memoria `project_fromai_json_rechaza_listas_vacias` (el problema es `json`, no `number`); `nodos/2-Paciente/Cerebro del agente/19-call-consultar-mis-turnos.md` (armado del `toolWorkflow`, conexión a los dos `AI Agent`). |
 | 5. Cómo contesta | Preguntas a Dueño del 13/10 (AskUserQuestion): solo si preguntan, rango, aclaración solo en "desde". Las tres, la opción recomendada. |
 | 6. Deriva lo no cargado | Prompt v37, pipeline 5 paso 3 y pipeline 6 paso 1 (v36); casos A2, A16-A18 de `pruebas/casos.md` (derivar avisa al dentista desde el 12/10). |
-| 7. Publicar vacía | Mismo razonamiento que "queda apagado" de `recordatorios-configurables.md`; memoria `project_borrador_llama_subworkflow_publicado` (por eso el sub-workflow se publica antes de probar el Cerebro). |
+| 7. Publicar vacía | Mismo razonamiento que "queda apagado" de `Archivo/Recordatorios/planes/2026-10-16.md`; memoria `project_borrador_llama_subworkflow_publicado` (por eso el sub-workflow se publica antes de probar el Cerebro). |
 | Permisos de prueba | `today's plan/pruebas-automaticas.md`, "Instalación" (grant, `claude_escribe`, triggers `auditar_claude` / `tope_claude`). |
 | Pipeline 10 y no paso del 6 | Prompt v37: el 6 es "Info general sin herramienta"; el 9 (`Consultar mis turnos`) es el modelo de pipeline con una herramienta. |

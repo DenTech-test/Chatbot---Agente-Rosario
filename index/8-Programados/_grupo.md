@@ -2,13 +2,7 @@
 
 ## Qué hace este grupo
 
-Workflows de mantenimiento que corren solos, sin que ningún flujo de
-conversación los dispare: dos barridos periódicos (`Schedule Trigger`) que
-evitan que dos tablas crezcan sin límite, y un mini-flujo reusable que avisa
-por Telegram cuando otro workflow falla. Ninguno de los 3 llama ni es
-llamado por un workflow de otro grupo salvo por la relación indirecta de
-Error Workflow (configuración a nivel workflow, no un nodo `Execute
-Workflow`/`toolWorkflow`).
+Dos barridos periódicos mantienen el historial y la memoria; Notificación de error avisa por Telegram ante fallos. Enviar recordatorios de turnos agrega avisos cada 15 minutos: BORRADOR SIN PUBLICAR y APAGADO hasta la salida; publicarlo lo prende. Llama a Avisar al paciente en 4-Compartidas.
 
 ## Workflows
 
@@ -17,11 +11,17 @@ Workflow`/`toolWorkflow`).
 | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | Por nodo | Una vez al día, resume con IA y purga las conversaciones de `mensajes_historial` inactivas hace 90+ días | `nodos/8-Programados/Limpieza - Resumir y purgar mensajes_historial/`, `index/8-Programados/Limpieza - Resumir y purgar mensajes_historial.md` |
 | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | Por nodo | Cada 1 hora, purga `n8n_chat_histories` para mantener cada sesión por debajo de 25 mensajes, sin cortar un par `tool_calls`/`tool` | `nodos/8-Programados/Limpieza - Purgar memoria n8n_chat_histories/`, `index/8-Programados/Limpieza - Purgar memoria n8n_chat_histories.md` |
 | Notificación de error | `GauPCQRT2vpzfG9C` | Por nodo (excepción: ya tenía notas por nodo) | Avisa por Telegram a Dueño cuando otro workflow falla en producción | `nodos/8-Programados/Notificación de error/`, `index/8-Programados/Notificación de error.md` |
+| Enviar recordatorios de turnos | `I8WHgH3sbXWp5EE8` | Por nodo | Cada 15 min selecciona, reserva y envía avisos; borrador apagado hasta salida | `nodos/8-Programados/Enviar recordatorios de turnos/`, `index/8-Programados/Enviar recordatorios de turnos.md` |
 
 ## Cómo se llaman entre sí y con otros grupos
 
-Ninguno de los 3 workflows tiene nodos `Execute Workflow` ni `toolWorkflow`
-— no se llaman entre sí ni a workflows de otros grupos.
+Los dos barridos y Notificación de error no tienen nodos Execute Workflow ni toolWorkflow. Relaciones nuevas verificadas:
+
+| Desde (workflow → nodo) | Llama a (workflow, ID) | Tipo |
+|---|---|---|
+| Enviar recordatorios de turnos (borrador sin publicar, apagado hasta la salida) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow — `waitForSubWorkflow: true` |
+| Avisar al paciente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Enviar recordatorios de turnos (borrador; `settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 
 La única relación entre "Notificación de error" y el resto del sistema es
 por `settings.errorWorkflow` (configuración de workflow, no un nodo): al
@@ -40,3 +40,5 @@ del node-list.
   cambios de contenido). "Limpieza - Purgar memoria n8n_chat_histories" y
   "Notificación de error" no tenían documentación en `nodos/`/`index/`
   (solo en `Archivo/`) — escritos/movidos por primera vez en este lote.
+
+- 2026-10-16: recordatorios-configurables; Avisar al paciente publicado y Enviar recordatorios de turnos en borrador apagado hasta salida. Llamada y errorWorkflow de ambos contrastados con n8n-nativo.

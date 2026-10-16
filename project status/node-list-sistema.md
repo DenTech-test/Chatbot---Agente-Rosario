@@ -75,12 +75,15 @@
 | `7-Stock` | Consultar listas de compra | `27GBsHNEeRAzJe98` | 3 | Simple (`workflow.md`) | ✅ | 2026-10-13T15:55:25.658Z | 2026-10-15 | 3/3 nodos, 2/2 conexiones; publicado = borrador; versión e2ef614e-592c-4733-bdc3-dc9271e1ced1 | stock-lista-y-criticos |
 | `7-Stock` | Registrar compra | `nYSR0XPXOvnZEz0b` | 7 | Por nodo | ✅ | 2026-10-13T15:56:28.451Z | 2026-10-15 | 7/7 nodos, 7/7 conexiones; publicado = borrador; versión 8cbeed6c-642a-4018-a567-a2a0dd98c969 | stock-lista-y-criticos |
 | `7-Stock` | Avisar críticos | `GQnLCLDo45VTzuBd` | 8 | Por nodo | ✅ | 2026-10-13T15:56:53.889Z | 2026-10-15 | 8/8 nodos, 7/7 conexiones; publicado = borrador; versión aeddb877-5424-4ab0-b777-912fe3dfd097 | stock-lista-y-criticos |
+| `4-Compartidas` | Avisar al paciente | `JZEfWBgoX5MWKhxJ` | 15 | Por nodo | ✅ | 2026-10-16T02:08:35.769Z | 2026-10-16 | 15/15 notas por ID; 15/15 conexiones main; publicado = borrador; errorWorkflow confirmado; fecha verificada con search_workflows | recordatorios-configurables (nuevo) |
+| `8-Programados` | Enviar recordatorios de turnos | `I8WHgH3sbXWp5EE8` | 10 | Por nodo | ✅ | 2026-10-16T02:09:43.952Z | 2026-10-16 | 10/10 notas por ID; 13/13 conexiones main; BORRADOR SIN PUBLICAR y APAGADO a propósito (active=false, activeVersionId=null); publicar lo prende: salida, decisión 7; observación (a) en Reservar aviso y Marcar resultado; fecha verificada con search_workflows | recordatorios-configurables (nuevo) |
 
 ## Fuera de alcance
+
+- `Recordatorios de Turnos (Polling 24h y 2h)` (`UOo3hU205nVtblCs`): REEMPLAZADO por `Enviar recordatorios de turnos` (`I8WHgH3sbXWp5EE8`) y `Avisar al paciente` (`JZEfWBgoX5MWKhxJ`). Sin notas en nodos/ ni index/ ni fila propia. search_workflows confirma active=false; archivado en n8n pendiente de confirmar: no tiene MCP access y get_workflow_details no devuelve su estado. No se borró documentación.
 - Todo lo inactivo y viejo: `Chatbot v0`, `Chatbot v0.1`, los `[DEV] …`, los
   `Tool: …`, `Agente …`, `Video Tutorial …`, `Clinica`, `Prueba postgres`,
-  `Webhook Prueba DenTech`, `AI - Newsletter …` y
-  `Recordatorios de Turnos (Polling 24h y 2h)`.
+  `Webhook Prueba DenTech`, `AI - Newsletter …`.
 - `Recepción de mensajes` (`kkESFCiI0YLgirxD`): está archivado en n8n; el vivo
   es "Recepción anterior".
 - `Limpieza manual - n8n_chat_histories` (`8dHSBzC4XaFsocvg`) y

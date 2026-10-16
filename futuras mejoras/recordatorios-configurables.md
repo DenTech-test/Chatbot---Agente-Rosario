@@ -1,6 +1,6 @@
 # Recordatorios al paciente configurables — plan escrito
 
-> **12/10: el plan está en `today's plan/recordatorios-configurables.md`**
+> **12/10: el plan está en `Archivo/Recordatorios/planes/2026-10-16.md`**
 > (tamaño L, nada construido). Lo de abajo es la nota original; las
 > decisiones vigentes están en el plan.
 

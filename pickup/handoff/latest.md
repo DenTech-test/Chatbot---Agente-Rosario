@@ -93,15 +93,17 @@
 >      números cambiados** (decisión de Dueño, 15/10) hasta terminar las
 >      pruebas. Errores sueltos del monitoreo (cortes n8n → Supabase en dos
 >      crons): punto 4.6c del plan archivado.
->   2. Recordatorios configurables: **plan escrito (12/10)** en
->      `today's plan/recordatorios-configurables.md` (L, etapa 1, no depende
->      de Stock). **OK de Dueño (15/10); migración, construcción y
->      validación hechas (16/10)**. `Avisar al paciente` publicado; `Enviar
->      recordatorios de turnos` en borrador y apagado. **▶️ Sigue: Probar**
->      (casos 1-19 y L1-L7, una sola sentada de ~1 h): `## Próximos pasos`,
->      paso 4, y `## Verificación`. Salió el **tema 47**
->      (el bot no ve los avisos que se le mandan al paciente) en
->      `hallazgos-documentacion.md`.
+>   2. ✅ **Recordatorios configurables — CERRADO (16/10)**. Plan archivado
+>      en `Archivo/Recordatorios/planes/2026-10-16.md` (probado, monitoreado,
+>      documentado por Codex). `Avisar al paciente` publicado; `Enviar
+>      recordatorios de turnos` en borrador y apagado a propósito (publicarlo
+>      lo prende: va en la salida, ver `pase-a-produccion.md`, bloque del
+>      16/10). Queda de Dueño: archivar en n8n `Recordatorios de Turnos
+>      (Polling 24h y 2h)` (carpeta "Agente Calendario CC"). La memoria de
+>      prueba ya se borró (16/10, con `Limpieza manual -
+>      n8n_chat_histories`: es la vía para borrar esa tabla, el SQL Editor
+>      no puede porque la tabla es de n8n).
+>      Salió el **tema 48 🔴** (punto 7 de esta lista).
 >   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
 >      (L, etapa 1: tabla `precios_tratamientos` + sub-workflow `Consultar
 >      precios` + prompt del Cerebro v38). Nada construido. Decisiones de
@@ -117,6 +119,13 @@
 >      🟡 del 12/10.
 >   6. Tema **46** (Renegociación dice "Dentech", tamaño S, bloquea la
 >      salida): `today's plan/hallazgos-documentacion.md`.
+>   7. Tema **48 🔴** (16/10): el paciente no puede reagendar un turno que
+>      no sacó en esa conversación (`Consultar mis turnos` no da
+>      `dentista_id` ni `tratamiento_id`; el bot deriva). Pega en el "lo
+>      movemos" del recordatorio: **bloquea la salida**. Tamaño M
+>      (sub-workflow + prompt del Cerebro), plan nuevo:
+>      `today's plan/hallazgos-documentacion.md`, tema 48; caso A7b de
+>      `pruebas/casos.md`.
 >   En paralelo, de Dueño: leer y aprobar `cuestionario-clinica.md`. Después:
 >   herramienta del formulario y contrato de datos
 >   (`pase-a-produccion.md`, `## Próximos pasos`, punto 6).
