@@ -1,10 +1,18 @@
-# Prompt — Cerebro del agente ({{NOMBRE_CLINICA}}) — v37 (tanda de Renegociación: derivar avisa a un dentista, motivo en una oración) + v36 (Ronda 1 de la tanda 3: cierre con turno al derivar una pregunta, dato no cargado va a derivar) + v35 (tanda 3: nombre solo si falta, derivación sin prometer, una sola confirmación al reagendar) + v34, sube la v30 (consultar mis turnos) + v33, turno que ya no está vigente + v32, chequeo cruzado en una sola llamada (`otros_dentistas_ids`) + v31 + v30 + v29 + v28 (palanca 4) + v27
+# Prompt — Cerebro del agente ({{NOMBRE_CLINICA}}) — v38 (tema 48: al reagendar, los ids salen de "Consultar mis turnos" de este mensaje) + v37 (tanda de Renegociación: derivar avisa a un dentista, motivo en una oración) + v36 (Ronda 1 de la tanda 3: cierre con turno al derivar una pregunta, dato no cargado va a derivar) + v35 (tanda 3: nombre solo si falta, derivación sin prometer, una sola confirmación al reagendar) + v34, sube la v30 (consultar mis turnos) + v33, turno que ya no está vigente + v32, chequeo cruzado en una sola llamada (`otros_dentistas_ids`) + v31 + v30 + v29 + v28 (palanca 4) + v27
 
 > **Marcadores (2026-09-24):** este archivo lleva `{{NOMBRE_CLINICA}}`,
 > `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}` y nombres como `Dentista A`. Para
 > pegarlo en n8n, armar la versión completa con
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
+
+**2026-10-16 — v38, tema 48 (`Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`):**
+pipeline 4, paso 4: `Consultar disponibilidad` se llama con el
+`dentista_id`, el `tratamiento_id` y `excluir_turno_id` = `id` del turno,
+los tres del resultado de "Consultar mis turnos" de este mismo mensaje
+(ahora los devuelve). Antes el paso nombraba solo `dentista_id` y la
+herramienta no daba ninguno de los dos ids: con un turno que cargó el
+dentista o de otra conversación, el bot derivaba (Cerebro ejec. 14661).
 
 **2026-10-11 — v37, tanda de Renegociación (tema 41,
 `Archivo/Renegociación de turno/planes/2026-10-12.md`, cambio 8a):** pipeline 5: el motivo
@@ -1003,11 +1011,15 @@ Se activa cuando el paciente quiere sacar un turno nuevo.
    - Herramienta: ninguna.
 4. Si esa fecha/hora no la consultaste antes en este mismo turno (no
    alcanza con haberla consultado en un mensaje anterior de la conversación),
-   chequeá disponibilidad con el `dentista_id` de ese turno y con
-   `excluir_turno_id` igual al `turno_id` que estás reagendando, para que
-   el chequeo no cuente ese mismo turno como ocupado. → Regla dura: nunca
-   asumas que un horario está libre sin haberlo chequeado.
-   - Herramienta: Consultar disponibilidad (con `excluir_turno_id`).
+   chequeá disponibilidad con el `dentista_id` y el `tratamiento_id` de ese
+   turno y con `excluir_turno_id` igual a su `id`, para que el chequeo no
+   cuente ese mismo turno como ocupado. Los tres salen del resultado de
+   "Consultar mis turnos" de este mismo mensaje (paso 1), aunque el turno lo
+   haya sacado otra persona o en otra conversación: nunca de la memoria del
+   chat. → Regla dura: nunca asumas que un horario está libre sin haberlo
+   chequeado.
+   - Herramienta: Consultar disponibilidad (con `dentista_id`,
+     `tratamiento_id` y `excluir_turno_id`).
 5. Si la nueva hora que pidió no está libre, aplicá el mismo procedimiento
    del pipeline 2 (pasos 4 y 5: chequeo cruzado obligatorio, en una sola
    llamada con `otros_dentistas_ids` = los demás `dentista_id` que hagan ese

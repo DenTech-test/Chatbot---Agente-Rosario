@@ -100,7 +100,8 @@
 >      Dueño: precio solo si preguntan, rango si cambia según el dentista,
 >      aclaración solo en "desde". Revisión de Codex (13/10) incorporada
 >      (13 hallazgos). Sigue: OK de Dueño (todavía no lo dio) →
->      construir. Ver `## Próximos pasos` del plan.
+>      construir. Ver `## Próximos pasos` del plan. **Ojo (16/10):** su
+>      prompt pasa a ser v39, sobre la v38 del tema 48 (aviso arriba del plan).
 >   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
 >      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
 >      2026-10-12".
@@ -109,13 +110,17 @@
 >      🟡 del 12/10.
 >   6. Tema **46** (Renegociación dice "Dentech", tamaño S, bloquea la
 >      salida): `today's plan/hallazgos-documentacion.md`.
->   7. Tema **48 🔴** (16/10): el paciente no puede reagendar un turno que
->      no sacó en esa conversación (`Consultar mis turnos` no da
->      `dentista_id` ni `tratamiento_id`; el bot deriva). Pega en el "lo
->      movemos" del recordatorio: **bloquea la salida**. Tamaño M
->      (sub-workflow + prompt del Cerebro), plan nuevo:
->      `today's plan/hallazgos-documentacion.md`, tema 48; caso A7b de
->      `pruebas/casos.md`.
+>   7. ✅ **Tema 48 — CERRADO (16/10)**: `Consultar mis turnos` devuelve
+>      los ids y el Cerebro v38 los usa al reagendar; publicado y probado
+>      por la bandeja. `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`.
+>   8. Tema **49 🟡** (16/10, nuevo): los cortes de conexión n8n → Supabase
+>      (`read ECONNRESET`) ya pierden mensajes de pacientes (un "sí" sin
+>      respuesta en las pruebas). Antes de la salida; tamaño S-M:
+>      `today's plan/hallazgos-documentacion.md`, tema 49.
+>   Observación del 16/10 (no es tema): si el paciente pide un turno con
+>   tratamiento, dentista, día y hora en un solo mensaje, el bot lo agenda
+>   sin pedir "sí" (caso A15 del plan archivado del tema 48). Decidir si se
+>   quiere así.
 >   En paralelo, de Dueño: leer y aprobar `cuestionario-clinica.md`. Después:
 >   herramienta del formulario y contrato de datos
 >   (`pase-a-produccion.md`, `## Próximos pasos`, punto 6).

@@ -3,7 +3,7 @@
 - **ID del workflow**: `SuvpnwCy2yUryDpF`
 - **Grupo**: `2-Paciente`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-10-03T04:05:50.527Z
+- **`updatedAt` documentado**: 2026-10-16T16:27:19.878Z
 
 ## Propósito
 
@@ -38,10 +38,11 @@ vez que un paciente pregunta "¿qué turnos tengo?".
 
 ### 2. Turnos agendados del paciente — `Postgres` (`n8n-nodes-base.postgres`, v2.6) — ID `590a425e-da5d-46a5-9970-7d59e51230e8`
 - **Qué hace**: trae todos los turnos confirmados y futuros del cliente,
-  con el nombre del tratamiento y del dentista.
+  con los IDs numéricos del turno, dentista y tratamiento, además del nombre
+  del tratamiento y del dentista.
 - **Parámetros / query / expresiones**:
   ```sql
-  SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, tr.nombre AS tratamiento, d.nombre AS dentista
+  SELECT t.id::int AS id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id::int AS dentista_id, t.tratamiento_id::int AS tratamiento_id, tr.nombre AS tratamiento, d.nombre AS dentista
   FROM turnos t
   JOIN tratamientos tr ON tr.id = t.tratamiento_id
   JOIN clientes d ON d.id = t.dentista_id
@@ -97,13 +98,21 @@ vez que un paciente pregunta "¿qué turnos tengo?".
 ## Salida
 
 Una fila por turno futuro confirmado, con `id`, `fecha`, `hora_inicio`,
-`hora_fin`, `tratamiento`, `dentista` y `dia_semana`. Si el cliente no tiene
+`hora_fin`, `dentista_id`, `tratamiento_id`, `tratamiento`, `dentista` y
+`dia_semana`. Los tres IDs (`id`, `dentista_id`, `tratamiento_id`) salen
+como números gracias a `::int`. Si el cliente no tiene
 turnos futuros confirmados, devuelve un único item
 `{ sin_turnos: true, mensaje: "No tenés turnos confirmados a futuro." }`
 (ya no un item vacío). El Cerebro usa ambos campos (pipeline 9 y pipeline 3
-paso 2 de su prompt v34).
+paso 2 de su prompt v38). Para reagendar, el pipeline 4 paso 4 toma
+`dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del resultado
+de esta consulta en el mismo mensaje, sin depender de la memoria del chat.
 
 ## Notas / gotchas
+
+- **IDs para reagendar (tema 48)**: un turno puede haberse creado fuera de
+  esta conversación. La consulta devuelve sus IDs desde la base para que
+  el Cerebro pueda comprobar disponibilidad sin adivinarlos; ver `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48).
 
 - **Zona horaria**: Supabase corre en UTC (3 horas adelante de
   {{CIUDAD}}), por eso "ahora" va con `AT TIME ZONE
@@ -136,3 +145,4 @@ paso 2 de su prompt v34).
   {{CIUDAD}} (`AT TIME ZONE`). Publicado y probado por WhatsApp.
 - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:37:12.413Z); 2/2 nodos y 1/1 conexión sin cambios; la query ya traía el `AT TIME ZONE 'America/Argentina/Buenos_Aires'` (cambio del 2026-09-26, ya descrito arriba); `alwaysOutputData` sigue en `true`; el nodo Code de día de la semana sigue sin existir.
 - 2026-10-03: nodo nuevo `Calcular día de la semana` (Code) después de la query y conexión nueva (3 nodos, 2 conexiones); la salida suma `dia_semana` por turno o `{ sin_turnos: true, mensaje }` si no hay turnos. Plan `Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md` (tema 7 de `hallazgos-documentacion.md`; ejecuta el paso 3 de `fix-fechas-dia-semana.md`). Leído de n8n (updatedAt 2026-10-03T04:05:50.527Z).
+- 2026-10-16: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48); query publicada con `dentista_id` y `tratamiento_id`, y los tres IDs con `::int`; salida numérica para el pipeline 4. Verificado contra n8n-nativo (publicado = borrador, `updatedAt` 2026-10-16T16:27:19.878Z); 3 nodos y 2 conexiones sin cambios.

@@ -338,7 +338,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 | `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Generar la respuesta cuando quien escribe es un dentista |
 | `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Atender al paciente mientras tiene una renegociación de turno pendiente |
 | `Call 'Agendar turno'` (tool) | Agendar turno (`mzjO31ZGj9opz0d4`) | Agendar un turno nuevo |
-| `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente (cada uno con `dia_semana`; si no hay, `{ sin_turnos: true, mensaje }`) |
+| `Call 'Consultar mis turnos'` (tool) | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | Traer los turnos vigentes del paciente (cada uno con `dia_semana` e `id`, `dentista_id` y `tratamiento_id` numéricos; si no hay, `{ sin_turnos: true, mensaje }`) |
 | `Call 'Cancelar turno'` (tool) | Cancelar turno (`PG4C3sSwatVgIMjx`) | Cancelar un turno existente |
 | `Call 'Consultar disponibilidad'` (tool) | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | Traer horarios libres antes de agendar/reagendar; `otros_dentistas_ids` comprueba la hora pedida con varios dentistas en una llamada |
 | `Call 'Reagendar turno'` (tool) | Reagendar turno (`ffX2QZ5G98mx0J4U`) | Reagendar un turno existente |
@@ -395,3 +395,5 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 - 2026-10-01: contrato de `Call 'Consultar disponibilidad'` ampliado con
   `otros_dentistas_ids` y `hora_deseada_en_otros`. Documentado el
   2026-10-05 contra ese nodo publicado; no se releyeron los otros 39 nodos.
+
+- 2026-10-16: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48); actualizada la salida de Consultar mis turnos con los tres IDs numéricos. Conexiones y llamadas sin cambios.

@@ -9,7 +9,7 @@
 
 - **Descripción**:
   Le permite al `AI Agent` traer los turnos vigentes del paciente que
-  escribe (id, fecha, hora, tratamiento, dentista).
+  escribe, incluidos `id`, `dentista_id` y `tratamiento_id` numéricos.
 
 - **Rol en el sistema**:
   Es la fuente real de `turno_id` que necesitan `Call 'Cancelar turno'` y
@@ -21,10 +21,10 @@
 - **Entradas**: `cliente_id` fijo del ítem actual.
 
 - **Parámetros técnicos**:
-  - `description`: "Devuelve los turnos vigentes del paciente que está
-    escribiendo (id, fecha, hora, tratamiento, dentista). Usar siempre
-    antes de cancelar o reagendar un turno, para conseguir el turno_id
-    real."
+  - `description` (literal):
+    ```text
+    Devuelve los turnos vigentes del paciente que está escribiendo (id, fecha, hora, tratamiento, dentista, dentista_id y tratamiento_id). Usar siempre antes de cancelar o reagendar un turno, para conseguir el turno_id real. Al reagendar, el dentista_id y el tratamiento_id de ese turno son los que se pasan a Consultar disponibilidad, y su id va como excluir_turno_id.
+    ```
   - `workflowId`: `SuvpnwCy2yUryDpF` ("Consultar mis turnos").
   - `workflowInputs` (`mappingMode: defineBelow`):
     - `cliente_id`: `={{ $('Preparar entrada').item.json.clienteId }}` (fijo).
@@ -37,8 +37,10 @@
 - **Comportamiento**: Se dispara antes de cancelar/reagendar (regla del
   prompt), o cuando el paciente pregunta directamente por sus turnos.
 
-- **Salidas**: lista de turnos vigentes del paciente (shape del
-  sub-workflow "Consultar mis turnos").
+- **Salidas**: lista de turnos futuros confirmados con `id`, `fecha`,
+  `hora_inicio`, `hora_fin`, `dentista_id`, `tratamiento_id`, `tratamiento`,
+  `dentista` y `dia_semana`. Los tres IDs son números (`::int` en la query).
+  Sin turnos: `{ sin_turnos: true, mensaje: "No tenés turnos confirmados a futuro." }`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): N/A (tool, `ai_tool`).
@@ -53,6 +55,7 @@
     `cliente_id` real.
 
 - **Historial de cambios**:
+  - 2026-10-16: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48); description publicado y salida con `dentista_id` y `tratamiento_id`; los tres IDs son números. Nodo leído del respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-16-1328.json`, igual al publicado según el encargo; `updatedAt` de n8n-nativo: 2026-10-16T16:27:20.540Z.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).
 
@@ -63,5 +66,7 @@
 - **Workflow invocado**: `Consultar mis turnos` (`SuvpnwCy2yUryDpF`).
 - **Tools que expone**: N/A — workflow simple (se documenta en el L3).
 - **Input que espera**: `{ cliente_id: number }`.
-- **Output que devuelve**: lista de turnos vigentes (id, fecha, hora,
-  tratamiento, dentista) — detalle en la doc del L3.
+- **Output que devuelve**: las filas o el item `sin_turnos` descritos en
+  **Salidas**; contrato completo en `nodos/2-Paciente/Consultar mis turnos/workflow.md`.
+  Para reagendar, `dentista_id`, `tratamiento_id` y `excluir_turno_id = id`
+  se toman del turno devuelto en este mismo mensaje.

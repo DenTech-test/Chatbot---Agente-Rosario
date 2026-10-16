@@ -2,6 +2,11 @@
 > - [ ] 1 Planificar (OK Dueño AAAA-MM-DD)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **⚠️ (16/10) El Cerebro cambió después de escribir este plan:** el tema 48
+> publicó el prompt **v38** (pipeline 4, paso 4) y su `updatedAt` es ahora
+> 2026-10-16T16:27:20.540Z (`Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`).
+> Antes de construir: el "v38" de este plan pasa a ser **v39**, sus cambios
+> se arman sobre la v38 publicada (no sobre la v37) y se re-lista el `updatedAt`.
 > **Workflows del encargo** (leídos por MCP el 2026-10-13):
 > - `Cerebro del agente` (`5ap95dap1xBGUVTw`): 2026-10-11T22:30:40.213Z
 > - Nuevo: `Consultar precios` (sub-workflow)

@@ -160,6 +160,18 @@ un bug, sumarla a "Decisiones intencionales".
     `contextoTemporal` en el trigger, en **todos** los `Call` que lo llaman
     (patrón 12) y en el bloque de contexto del prompt. Tema 24, ronda 1
     (03/10).
+35. **Herramienta que lista algo sin los ids que pide la herramienta
+    siguiente.** Si el pipeline es "listar → elegir → actuar" (consultar
+    turnos → consultar disponibilidad → reagendar), la consulta tiene que
+    devolver **todos** los ids que la acción siguiente marca como requeridos,
+    no solo los nombres. Si no, el agente los saca de la memoria del chat,
+    que solo los tiene cuando la cosa se creó en esa misma conversación (y
+    la memoria pierde llamadas: patrón del tema 37), y cuando no los
+    encuentra deriva o falla. Al revisar: por cada `$fromAI` requerido de
+    una herramienta, buscar qué herramienta anterior lo devuelve, con
+    `::int` (patrón 23). Visto en `Consultar mis turnos` (sin `dentista_id`
+    ni `tratamiento_id`): el paciente no podía mover un turno que cargó el
+    dentista (tema 48, arreglado el 16/10, `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`).
 
 ## Decisiones intencionales (no son bugs)
 

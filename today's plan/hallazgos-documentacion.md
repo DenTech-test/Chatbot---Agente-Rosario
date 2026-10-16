@@ -886,7 +886,13 @@ de la prueba salió bien; queda un tema nuevo.
   escribe en la memoria del chat. Tamaño M, después de que ese plan esté
   publicado.
 
-### 48. 🔴 El paciente no puede reagendar un turno que no sacó en esa misma conversación
+### 48. ✅ (16/10) El paciente no puede reagendar un turno que no sacó en esa misma conversación
+
+> **Resuelto el 16/10:** `Consultar mis turnos` devuelve `dentista_id` y
+> `tratamiento_id` (con `::int`) y el Cerebro v38 los toma de ahí al
+> reagendar. Publicado y probado por la bandeja (A7b-A7f nuevos en
+> `pruebas/casos.md`). Plan: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`.
+> Patrón 35 de `auditoria nocturna/patrones.md`.
 
 - Visto el 16/10 en las pruebas de `Archivo/Recordatorios/planes/2026-10-16.md` (caso
   "no romper" A7, Cerebro ejec. 14661). El turno lo había agendado el
@@ -910,6 +916,26 @@ de la prueba salió bien; queda un tema nuevo.
   `dentista_id` y `tratamiento_id`, y que la regla del prompt diga de dónde
   tomarlos al reagendar. Tamaño M (sub-workflow + prompt del Cerebro).
   Antes de la salida.
+
+### 49. 🟡 Cortes de la conexión n8n → Supabase pierden mensajes de pacientes
+
+- Visto el 16/10 en las pruebas del tema 48 (`Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`):
+  el "sí" del paciente en D5 no tuvo respuesta. `Recepción anterior` ejec.
+  14918 (18:12 UTC) se cortó en `Contar Mensajes Previos` con "The connection
+  to the server was closed unexpectedly" (`read ECONNRESET`), antes de llegar
+  al Cerebro. Reenviado, anduvo.
+- **No es nuevo:** el mismo corte en los crons `Vencer renegociaciones` (14551
+  y 14585 del 15/10, 14771 del 16/10 16:00 UTC) y "socket disconnected" en
+  `Limpieza - Purgar memoria n8n_chat_histories` (14552). Ya figuraba como
+  "error suelto" en el monitoreo de Stock
+  (`Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`), sin tema propio.
+- **Por qué importa:** en un cron la corrida siguiente lo cubre; en un mensaje
+  de paciente, el mensaje se pierde sin aviso y el paciente queda esperando.
+  Con pacientes reales es un "el bot no me contestó".
+- **Arreglo probable (a diagnosticar):** primero ver la causa (pooler de
+  Supabase, conexiones ociosas que cierra el servidor, el VPS). Paliativo
+  barato: `retryOnFail` (2 intentos, 1-2 s) en los nodos Postgres de
+  `Recepción anterior` antes del Cerebro. Tamaño S-M. Antes de la salida.
 
 ## Próximos pasos
 
