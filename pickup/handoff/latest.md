@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-15)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-16)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -10,36 +10,14 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **✅ (09/10) Crédito de OpenAI comprobado** (ejec. 12748, 20:31 UTC).
 >
-> **🎯 PRIORIDADES ACORDADAS EL 09/10 (fin de semana 10-11/10)** — Dueño quiere
-> cerrar la etapa de arreglos y pasar a otras cosas (dashboard, guía de
-> instalación, sistema ICM personal). Revisión del 09/10: de 41 temas, solo 2
-> fueron roturas por cambios (20 y 21); el resto ya existía y salió al
-> documentar, probar o revisar. El detalle de cada tema está en
-> `today's plan/hallazgos-documentacion.md` (y del 10 al 13 en
-> `hallazgos-auditoria-final.md`).
->
-> **Prioridad 1 — lo que un paciente real puede ver:** puntos 1-3 ✅
-> (tanda 3 + Ronda 1, tema 41, tanda de Renegociación; detalle en
-> `archivo/handoff-hasta-2026-10-13.md`). Queda de Dueño, en Chatwoot: sacar
-> las etiquetas `prueba` (conversación equivocada y la 136) y
-> `necesita-dentista` (la 136 y la 7). Tema **45** abierto en
-> `hallazgos-documentacion.md`. Sigue vivo:
-> 4. **⚠️ (13/10, 22:31 UTC) OpenAI se quedó SIN CRÉDITO** a mitad de las
->    pruebas de Stock (ejec. 14168: "You have no credits remaining").
->    ✅ **14/10: Dueño cargó crédito** (el bot volvió a contestar). Queda
->    revisar el tope de gasto. Hoy está en
->    US$20/mes con alertas en 3, 11 y 20 (escalón 0 de
->    `today's plan/reduccion-tokens-openai.md`, 29/09). Sirve para pruebas,
->    pero con pacientes reales cortaría el bot a mitad de mes (estimación del
->    plan: ~US$80-135/mes para esta clínica, sin medir con tráfico real).
->    Ajustar el tope con lo que se mida la primera semana de producción.
->
-> **Gasto de OpenAI en pruebas (estimado 09/10):** ~US$3-4 para la prioridad 1
-> (tanda 3, tema 41, Renegociación). Para gastar menos, correr las pruebas de
-> cada tanda en una sola sentada, sin cortes de más de 30 min (el caché de
-> OpenAI dura 30 min y ~90 % del gasto de pruebas es escribirlo).
+> **De Dueño (sin fecha):** revisar el tope de gasto de OpenAI (hoy US$20/mes,
+> alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
+> estimación ~US$80-135/mes; ajustarlo con la primera semana de producción,
+> escalón 0 de `today's plan/reduccion-tokens-openai.md`); en Chatwoot,
+> sacar las etiquetas `prueba` y `necesita-dentista` de las conversaciones
+> 136 y 7. Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
+> menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
 > - **Documentar y archivar la tanda 3 + Ronda 1** (baja prioridad, pedido
@@ -85,12 +63,9 @@
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
->   ✅ Cerrados: **Stock 42/43** (15/10, `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`;
->   cron en borrador hasta el paso 46; **fichas 9, 10 y 13 con números
->   cambiados**), **Recordatorios** (16/10, `Archivo/Recordatorios/planes/2026-10-16.md`;
->   apagado hasta la salida; Dueño archiva en n8n `Recordatorios de Turnos
->   (Polling 24h y 2h)`) y **tema 48** (16/10,
->   `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`).
+>   ✅ Cerrados (detalle en `archivo/handoff-hasta-2026-10-16.md` y en cada
+>   plan archivado): Stock 42/43, Recordatorios, tema 48 y **tema 46 + nombre
+>   del asistente** (`Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`).
 >   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
 >      (L, etapa 1: tabla `precios_tratamientos` + sub-workflow `Consultar
 >      precios` + prompt del Cerebro v38). Nada construido. Decisiones de
@@ -98,23 +73,32 @@
 >      aclaración solo en "desde". Revisión de Codex (13/10) incorporada
 >      (13 hallazgos). Sigue: OK de Dueño (todavía no lo dio) →
 >      construir. Ver `## Próximos pasos` del plan. **Ojo (16/10):** su
->      prompt pasa a ser v39, sobre la v38 del tema 48 (aviso arriba del plan).
+>      prompt pasa a ser **v40**, sobre la v39 del tema 46 (aviso arriba del plan).
 >   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
 >      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
 >      2026-10-12".
 >   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
 >      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
 >      🟡 del 12/10.
->   6. Tema **46** (Renegociación dice "Dentech", tamaño S, bloquea la
->      salida): `today's plan/hallazgos-documentacion.md`.
->   8. Tema **49 🟡** (16/10, nuevo): los cortes de conexión n8n → Supabase
->      (`read ECONNRESET`) ya pierden mensajes de pacientes (un "sí" sin
->      respuesta en las pruebas). Antes de la salida; tamaño S-M:
->      `today's plan/hallazgos-documentacion.md`, tema 49.
->   Observación del 16/10 (no es tema): si el paciente pide un turno con
->   tratamiento, dentista, día y hora en un solo mensaje, el bot lo agenda
->   sin pedir "sí" (caso A15 del plan archivado del tema 48). Decidir si se
->   quiere así.
+>   8. **Tema 49 — reintento PUBLICADO (16/10, ~21:05 UTC), faltan pruebas
+>      y cierre.** Plan `today's plan/tema-49-reintentos-postgres.md`
+>      (encabezado y `## Próximos pasos`). 87 nodos Postgres con 3 intentos
+>      y 3 s de espera: 77 en los 31 activos (publicados) y 10 en los 5
+>      crons apagados (en borrador, se publican al prenderlos).
+>      `connectionTimeout` se descartó (Ronda 1: impedía conectar).
+>      **Pendiente, por pedido de Dueño no se corrió:** R2 (A3→A4→sí, A6,
+>      A8), R3 (B1-B3, C1, D1→D5) por la bandeja, R4 (cron `Vencer
+>      renegociaciones` en verde) y R5 (monitoreo de 48 h desde
+>      2026-10-16T21:05Z: errores con `ECONNRESET`/`TLS`/`socket` y nodos
+>      Postgres verdes de ≥ 3 s). Después cerrar: documentar los settings
+>      en `nodos/` y `node-list-sistema.md` (Codex), patrón "nodo Postgres
+>      sin reintento" en `auditoria nocturna/patrones.md`, tema 49 ✅,
+>      archivar `ZZ Prueba reintento` (`JrclguBIqG5NFYWB`) en n8n y el plan.
+>      Aparte, con Dueño: cada conexión nueva a Supabase tarda ~4 s (red del
+>      VPS lenta, además de los cortes): mirarlo en Hostinger/Easypanel.
+>   ✅ Decidido (16/10): si el paciente pide un turno con todos los datos
+>   (tratamiento, dentista, día y hora), el bot lo agenda sin pedir "sí".
+>   Dueño lo quiere así (caso A15 de `pruebas/casos.md`, actualizado).
 >   En paralelo, de Dueño: leer y aprobar `cuestionario-clinica.md`. Después:
 >   herramienta del formulario y contrato de datos
 >   (`pase-a-produccion.md`, `## Próximos pasos`, punto 6).

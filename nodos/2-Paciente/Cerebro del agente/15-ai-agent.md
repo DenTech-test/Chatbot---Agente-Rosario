@@ -7,7 +7,7 @@
 - **Grupo funcional**: 2-Paciente — Cerebro del agente.
 - **Estado**: Productivo.
 
-- **Descripción**: Genera la respuesta del paciente. Prompt v38: el pipeline 4 obtiene los IDs para reagendar de la consulta del mismo mensaje. Pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo.
+- **Descripción**: Genera la respuesta del paciente. Prompt v39: el pipeline 4 obtiene los IDs para reagendar de la consulta del mismo mensaje. Pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo.
 
 - **Rol en el sistema**: Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte.
 
@@ -23,7 +23,7 @@
   "promptType": "define",
   "text": "={{ $('Preparar entrada').item.json.chatInput }}",
   "options": {
-    "systemMessage": "Referencia: prompt de agentes/cerebro/prompt-cerebro.md (v38)"
+    "systemMessage": "Referencia: prompt de agentes/cerebro/prompt-cerebro.md (v39)"
   }
 }
 ```
@@ -33,7 +33,7 @@
 ={{ $('Preparar entrada').item.json.chatInput }}
 ```
 
-- **Comportamiento**: Genera la respuesta del paciente. Prompt v38, pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
+- **Comportamiento**: Genera la respuesta del paciente. Prompt v39, pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
 
 - **Salidas**: `{ output: string }`, que puede contener `NO_RESPONDER`. Los destinos y sus índices figuran uno por uno abajo.
 
@@ -68,6 +68,7 @@
   - N/A.
 
 - **Historial de cambios**:
+  - 2026-10-16 (tema 46 + nombre del asistente): prompt v39. Incorpora {{NOMBRE_ASISTENTE}}: solo lo dice si el paciente pregunta cómo se llama; no se presenta ni firma, para evitar un saludo de contestador automático. Verificado el `systemMessage` con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-16T20:23:45.429Z`.
   - 2026-10-16: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48); prompt v38, pipeline 4 paso 4: los tres IDs para consultar disponibilidad salen de "Consultar mis turnos" de ese mismo mensaje, nunca de la memoria. Nodo leído del respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-16-1328.json`, igual al publicado según el encargo; `updatedAt` de n8n-nativo: 2026-10-16T16:27:20.540Z.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z). Documentó
@@ -83,7 +84,7 @@
 
 - **Modelo**: `gpt-5.6-terra`, vía OpenAI Chat Model.
 - **Temperature / parámetros de generación**: `{"promptCacheKey": "cerebro"}`.
-- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md (v38)`. Genera la respuesta del paciente. Prompt v38, pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo.
+- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md (v39)`. Genera la respuesta del paciente. Prompt v39, pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo.
 - **Tools adjuntas**: `Call 'Agendar turno'`, `Call 'Consultar mis turnos'`, `Call 'Cancelar turno'`, `Call 'Consultar disponibilidad'`, `Call 'Reagendar turno'`, `Call 'Derivar a dentista'`, `Call 'Guardar nombre completo'`; consultar la nota de cada tool para su función y contrato.
 - **Memoria / contexto**: `Postgres Chat Memory`, configuración publicada:
 

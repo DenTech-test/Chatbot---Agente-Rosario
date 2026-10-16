@@ -298,7 +298,7 @@ hallazgos, todos incorporados:
    "Parte de monitoreo" y "Aprender"). El paso 6 cambió: se publicó antes y
    se probó todo por la bandeja (OK de Dueño). **Nada pendiente.** Lo que
    salió aparte: tema 49 (cortes n8n → Supabase) y la observación de A15
-   (agenda sin pedir "sí" si el pedido trae todos los datos).
+   (agenda sin pedir "sí" si el pedido trae todos los datos): **Dueño decidió el 16/10 dejarlo así**, pedir el "sí" con todo definido es un paso de más.
    Texto original de los pasos:
 3. OK de Dueño → `[x] 1 Planificar`.
 4. Construir: re-listar `updatedAt`, respaldo de los dos, Claude prepara el

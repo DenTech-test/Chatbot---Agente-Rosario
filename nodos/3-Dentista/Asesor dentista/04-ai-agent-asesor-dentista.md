@@ -114,6 +114,7 @@
     nota 27).
 
 - **Historial de cambios**:
+  - 2026-10-16 (tema 46 + nombre del asistente): prompt v28. Reconoce {{NOMBRE_ASISTENTE}} como su nombre cuando el dentista lo usa, para que pueda dirigirse al asistente como a una persona; no hace falta repetirlo ni firmar. Verificado el `systemMessage` con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-16T20:23:45.973Z`.
   - 2026-08-09/10: nodo creado (paso 6.1-6.2), `systemMessage` real cargado.
   - 2026-08-10: corregidos los 3 bugs de configuración y reforzadas las
     reglas 3/4 (ver "Notas / gotchas").
@@ -164,7 +165,7 @@
   y `options.promptCacheKey: "asesor"` (en `05-openai-chat-model-asesor-dentista.md`).
 - **System prompt**: puntero a
   `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (no se
-  copia acá completo, ~45.000 caracteres).
+  copia acá completo, ~45.000 caracteres). Versión publicada actual: **v28**.
   - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
     (v24) armado con `python scripts/armar-prompt.py` y el `systemMessage`
     real (leído por la API de n8n) se compararon **línea por línea desde

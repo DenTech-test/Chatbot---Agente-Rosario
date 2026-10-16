@@ -22,7 +22,7 @@ de `today's plan/control-de-stock.md`).
   `chatInput`, `conversationId`, `contextoTemporal`.
 
 **Agente**
-- `02-ai-agent.md` → genera la respuesta con 10 pipelines (prompt v15).
+- `02-ai-agent.md` → genera la respuesta con 10 pipelines (prompt v16).
 - `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`,
   `promptCacheKey: stock`.
 - `04-postgres-chat-memory.md` → memoria de 15 mensajes por `conversationId`.
@@ -118,7 +118,7 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 
 ## Estado actual del flujo
 
-- **Implementados**: 12 nodos, 11 conexiones (1 main + 10 IA), prompt v15 con pipeline 10 Confirmar compra. Versión publicada `fae7237f-4f72-407a-934e-6bff14a755cd`, igual al borrador; `updatedAt: 2026-10-13T16:00:01.479Z`.
+- **Implementados**: 12 nodos, 11 conexiones (1 main + 10 IA), prompt v16 con pipeline 10 Confirmar compra. Versión publicada `53fcafbe-220f-4622-9b09-fe909219bebf`, igual al borrador; `updatedAt: 2026-10-16T20:23:46.156Z`.
 - **En desarrollo**: N/A; listas y críticos documentados en sus workflows.
 - **Pendientes**: los "A confirmar con Dueño" de "Stock" del node-list
   (`NO_RESPONDER` sin filtro, rama `no_encontrado` de "Ajustar stock",

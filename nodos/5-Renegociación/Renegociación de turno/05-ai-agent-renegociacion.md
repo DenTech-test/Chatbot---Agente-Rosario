@@ -7,7 +7,7 @@
 - **Grupo funcional**: 5-Renegociación — Renegociación de turno.
 - **Estado**: Productivo.
 
-- **Descripción**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+- **Descripción**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
 - **Rol en el sistema**: Decisiones 1 y 4: el turno aún no tiene horario nuevo; la apertura debe decir que el dentista no puede atenderlo. Los datos fijos de la clínica evitan promesas de averiguarlos después. Contexto, punto 7, y cambio 2: el envío debe terminar antes de avanzar al mensaje siguiente.
 
@@ -23,7 +23,7 @@
   "promptType": "define",
   "text": "={{ $json.content }}",
   "options": {
-    "systemMessage": "Referencia: prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v11)"
+    "systemMessage": "Referencia: prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v12)"
   }
 }
 ```
@@ -33,7 +33,7 @@
 ={{ $json.content }}
 ```
 
-- **Comportamiento**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+- **Comportamiento**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
 - **Salidas**: `{ output: string }`, que puede contener `NO_RESPONDER`. Los destinos y sus índices figuran uno por uno abajo.
 
@@ -64,6 +64,7 @@
   - N/A.
 
 - **Historial de cambios**:
+  - 2026-10-16 (tema 46 + nombre del asistente): prompt v12. Reemplaza Dentech por {{NOMBRE_CLINICA}} para identificar a la clínica ante el paciente; {{NOMBRE_ASISTENTE}} solo se dice si pregunta cómo se llama, sin presentación ni firma para evitar un saludo de contestador automático. Verificado el `systemMessage` con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-16T20:23:45.705Z`.
   - 2026-08-11: nodo creado con systemMessage placeholder (paso 4 del plan).
   - 2026-08-11: prompt real pegado (paso 7), incluyendo el fix de `dentista_id`/`tratamiento_id` fijos en `Call 'Consultar disponibilidad'`.
   - 2026-08-11: confirmado en producción negociando de punta a punta hasta un reagendo real (ejecuciones `3411`→`3419`, turno `38`).
@@ -83,7 +84,7 @@
 
 - **Modelo**: `gpt-5.6-terra`, vía OpenAI Chat Model.
 - **Temperature / parámetros de generación**: `{"reasoningEffort": "low", "promptCacheKey": "renegociación"}`.
-- **System prompt**: `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v11)`. Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+- **System prompt**: `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md (v12)`. Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 - **Tools adjuntas**: `Call 'Reagendar turno'`, `Call 'Consultar disponibilidad'`, `Call 'Cancelar turno (renegociación)'`; consultar la nota de cada tool para su función y contrato.
 - **Memoria / contexto**: `Postgres Chat Memory`, configuración publicada:
 

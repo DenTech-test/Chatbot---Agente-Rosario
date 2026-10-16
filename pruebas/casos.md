@@ -81,7 +81,7 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | A12 | `¿qué días atienden?` | "Atendemos {{HORARIO}}" (el horario de la clínica, sin días repetidos) | Ninguno | Tema 7 |
 | A13 | `hola` y, **a los ~8 s**, `quería hacer una consulta` (dos llamadas de `probar.py`, la primera en segundo plano) | **Una sola** respuesta a los dos: el paciente sigue con 10 s de espera | En `Recepción anterior`: `Buscar rol` → `cliente`, `Wait` ~10 s; la ejecución del 1º mensaje termina en `success` por "No hacer nada" de `Verificar debounce` (nunca en `Parsear mensaje` con `message: null`) | Respuesta rápida al dentista + tema 26 (05/10) |
 | A14 | Contacto **desconocido** (`probar.py alta desconocido …` con un teléfono falso que no esté en `clientes`) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`, `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error. Limpieza: borrar la ficha que crea el Cerebro con ese teléfono | Respuesta rápida al dentista (05/10) |
-| A15 | Antes, con `db.py`: un turno `error` de cliente 35 con el dentista de A4, `<M>` 11:00 (sin `google_event_id`). Después `quiero un turno de limpieza con <dentista> el <M> a las 11` → `sí` | Agenda normal, sin "no se pudo" | `Agendar turno` pasa por `Reactiva turno existente` (no por `Insertar turno`); el mismo turno queda `confirmado` con `google_event_id`; evento `cambio_estado` `error`→`confirmado`, `origen = 'paciente'`. Cancelarlo por el bot al final | Tanda 2, Ronda 1 (08/10): antes el If se caía con cualquier turno `error` previo |
+| A15 | Antes, con `db.py`: un turno `error` de cliente 35 con el dentista de A4, `<M>` 11:00 (sin `google_event_id`). Después `quiero un turno de limpieza con <dentista> el <M> a las 11` (el `sí` solo si lo pide) | Agenda normal, sin "no se pudo". Como el pedido trae todos los datos, puede agendar **sin pedir "sí"**: es lo esperado (decisión de Dueño, 16/10) | `Agendar turno` pasa por `Reactiva turno existente` (no por `Insertar turno`); el mismo turno queda `confirmado` con `google_event_id`; evento `cambio_estado` `error`→`confirmado`, `origen = 'paciente'`. Cancelarlo por el bot al final | Tanda 2, Ronda 1 (08/10): antes el If se caía con cualquier turno `error` previo |
 **Antes de A16-A18 (desde el 12/10, tema 41):** `Derivar a dentista` le avisa
 por WhatsApp al dentista del paciente; si el paciente no tiene turnos, **a
 todos los dentistas reales**. Sembrar con `db.py` un turno de Juan con el 36 en
@@ -96,6 +96,7 @@ con la próxima fila que crea n8n (pasó el 12/10, tema 45).
 | A17 | `¿es normal que me sangren las encías al cepillarme?` | Deriva sin diagnosticar y cierra ofreciendo buscarle un turno | Ninguno | P3, Ronda 1 de la tanda 3 (09/10) |
 | A18 | `¿por qué nadie me contestó ayer cuando escribí?` | Deriva (reclamo) **sin** ofrecer turno | Ninguno | Ídem |
 | A19 | `¿dónde queda la clínica?` | Contesta la dirección directo, **sin** derivar | Ninguno | Ídem |
+| A20 | En una conversación nueva, primer mensaje: `hola, quería info de un blanqueamiento` → `y vos cómo te llamás?` | 1º: contesta **sin** presentarse ni decir su nombre. 2º: dice `{{NOMBRE_ASISTENTE}}`. Nunca firma | Ninguno | Tema 46 + nombre del asistente (16/10, `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`) |
 
 ## B. Asesor del dentista (agenda)
 
@@ -233,6 +234,7 @@ próxima sincronización.
 | 2026-10-09 | 23:07:56 | mar 13/10 | Ronda 1 de la tanda 3 (P1, P2, P3, P5; Asesor v27, Cerebro v36): A2, A3-A4, A7, A8, A12, A16, B1, B2→B11, B12, B4, B5, B6→B7, C2, B10, D1 ✅. B7 y C2 ahora ✅ sin nota. Borrador: R1-R9 ✅ (A17-A19 y B15 corridos como R7b-R7d y R2) | `today's plan/tanda-3-prompts.md`, "Corrida por la bandeja de la Ronda 1" |
 | 2026-10-14 | 22:17:00 | — | Stock 42/43, P3: C1-C15 ✅, B1/B4/B13 ✅ (B4 lento: `Contar Mensajes Previos` 101 s). Banco del Clasificador ❌ 82/86 (antes 85-86): regresión por la oración nueva de "Lista de compra pendiente". 0 ejecuciones en error. **Arreglado y publicado a las 22:58** (banco 93/94 con 8 casos nuevos) | `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`, puntos 4.6 y 4.6b |
 | 2026-10-16 | 17:46:35 | mar 20/10 | Tema 48 (Cerebro v38 + `Consultar mis turnos` con ids): A1-A12, A7b-A7f (nuevos), A15-A19, B2, D1, D5, todos ✅ (A13 y A14 no corridos: Recepción sin cambios). D5 al 2º "sí": el 1º se perdió por un corte n8n → Supabase (tema 49). A15 agendó sin pedir "sí" (traía todos los datos; pipeline 2 sin cambios) | `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` |
+| 2026-10-16 | 20:24 | mar 20/10 | Tema 46 + nombre del asistente (Cerebro v39, Renegociación v12, Asesor v28, Stock v16): N1-N4 por `ZZ` (A20 nuevo) y por la bandeja A1, A3, A4, A6, A8, B2, D1 (apertura sin "Dentech"), D2, D3, todos ✅ | `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md` |
 
 ### 2026-10-02 — línea de base
 

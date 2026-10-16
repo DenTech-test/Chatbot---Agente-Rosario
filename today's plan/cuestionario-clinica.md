@@ -44,6 +44,7 @@ Historial:
 | Id | Pregunta | Tipo | Se carga en | Bloquea |
 |---|---|---|---|---|
 | A1 | ¿Con qué nombre quieren que los vean los pacientes en WhatsApp? (WhatsApp lo tiene que aprobar; conviene que sea el nombre de la clínica tal cual lo conocen) | texto | Perfil de WhatsApp oficial (manual 2.9) y `{{NOMBRE_CLINICA}}` de los prompts | Salida |
+| A1b | ¿Qué nombre de persona le ponen al asistente? Es el nombre con el que le hablan los dentistas. Con los pacientes no se presenta ni lo dice, salvo que le pregunten cómo se llama | texto | `{{NOMBRE_ASISTENTE}}` de los prompts (construido el 16/10, tema 46) | Salida |
 | A2 | Dirección. **Precarga:** {{DIRECCION}}. ¿Cómo se llega? (entre qué calles, colectivos, alguna referencia) | corregir + texto | `{{DIRECCION}}` + FAQ del prompt del Cerebro | Salida |
 | A3 | ¿Hay estacionamiento cerca? ¿Se puede entrar con silla de ruedas? ¿Hay ascensor o escaleras? | texto | FAQ del prompt del Cerebro | Después |
 | A4 | ¿Qué teléfono puede dar el asistente si un paciente lo pide? ¿Hay uno de la clínica o cada dentista tiene el suyo? | opción (uno de la clínica / cada uno el suyo / ninguno) + texto | Prompt del Cerebro (hoy `[PENDIENTE]`) | Salida |

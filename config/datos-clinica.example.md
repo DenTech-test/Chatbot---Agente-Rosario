@@ -33,6 +33,7 @@
 |---|---|---|
 | `{{NOMBRE_CLINICA}}` | ``  | prompts |
 | `{{NOMBRE_CLINICA}}` (corto) | ``  | prompts, planes |
+| `{{NOMBRE_ASISTENTE}}` | ``  | prompts: nombre de persona del asistente; se lo ponen los dentistas, con los pacientes solo lo dice si le preguntan (pregunta A1b del cuestionario) |
 | `{{DIRECCION}}` | ``  | prompts |
 | `{{DIRECCION_PRUEBA_VIEJA}}` | ``  | flujos viejos |
 | `{{HORARIO}}` | ``  | prompts |

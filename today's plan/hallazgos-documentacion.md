@@ -853,7 +853,14 @@ de la prueba salió bien; queda un tema nuevo.
   (`renegociaciones_activas`, `bloqueos_agenda`): un id fijo choca con la
   próxima fila que crea n8n. Va a `pruebas/casos.md`.
 
-### 46. 🔴 El prompt de Renegociación se presenta como "Dentech" y no con el nombre de la clínica
+### 46. ✅ (16/10) El prompt de Renegociación se presenta como "Dentech" y no con el nombre de la clínica
+
+> **Resuelto el 16/10:** Renegociación v12 dice "Sos la secretaria de
+> {{NOMBRE_CLINICA}}". En la misma tanda, marcador nuevo `{{NOMBRE_ASISTENTE}}`
+> (nombre que le ponen los dentistas; con pacientes solo si preguntan):
+> Cerebro v39, Asesor v28, Stock v16. Publicado y probado por la bandeja.
+> Plan: `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`.
+
 
 - Visto el 12/10 al revisar los datos que usa el sistema para el cuestionario
   de la clínica. `prompt de agentes/renegociacion de turno/prompt-renegociacion-turno.md`
@@ -918,6 +925,14 @@ de la prueba salió bien; queda un tema nuevo.
   Antes de la salida.
 
 ### 49. 🟡 Cortes de la conexión n8n → Supabase pierden mensajes de pacientes
+
+> **16/10: reintento publicado** (plan `today's plan/tema-49-reintentos-postgres.md`):
+> 87 nodos Postgres con 3 intentos y 3 s de espera (77 en los 31 activos,
+> publicados; 10 en crons apagados, en borrador). Causa vista en los
+> registros de Supabase: los pedidos no llegan al pooler durante el corte.
+> `connectionTimeout: 10` se descartó: impedía conectar (R6, ejec.
+> 15118-15120). Falta: pruebas de "no romper" por la bandeja, monitoreo de
+> 48 h, y revisar la red del VPS (cada conexión nueva tarda ~4 s).
 
 - Visto el 16/10 en las pruebas del tema 48 (`Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`):
   el "sí" del paciente en D5 no tuvo respuesta. `Recepción anterior` ejec.

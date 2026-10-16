@@ -117,11 +117,11 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
   - **Lógica**: mismos cinco inputs que `Call 'Stock'`, leídos del trigger
     original: `dentista_id: number`, `nombre: string`, `chatInput: string`,
     `conversationId: string` y `contextoTemporal: string`. La fecha y hora
-    permite a Stock v13 distinguir el uso del día de pendientes de otros días.
+    permite a Stock v16 distinguir el uso del día de pendientes de otros días.
 
 - **`Call 'Stock'2` → `If: ¿Stock lo devuelve?`**
   - **Razón**: red de seguridad por si el clasificador mandó a Stock un
-    mensaje de agenda (prompt de Stock v11, pipeline 9).
+    mensaje de agenda (prompt de Stock v16, pipeline 9).
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|

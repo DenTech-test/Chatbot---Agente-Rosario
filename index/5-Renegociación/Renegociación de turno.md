@@ -2,9 +2,9 @@
 
 ## Visión global
 
-Negocia reagendar o cancelar un turno afectado, con prompt v11 y tres tools. Filtra el cierre, guarda la respuesta y envía sus fragmentos en serie: loop, espera, HTTP y vuelta al loop.
+Negocia reagendar o cancelar un turno afectado, con prompt v12 y tres tools. Filtra el cierre, guarda la respuesta y envía sus fragmentos en serie: loop, espera, HTTP y vuelta al loop.
 
-ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-11T22:30:37.942Z` · versión publicada = borrador, verificado con n8n-nativo.
+ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-16T20:23:45.705Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
 
@@ -36,7 +36,7 @@ ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-11T22:30:37.942Z` · versión publ
 ### Contexto temporal
 
 - **`Contexto temporal` → `AI Agent`** (`main`, output 0 → input 0).
-  - **Razón**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+  - **Razón**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
   - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
 ### Postgres Chat Memory
@@ -55,7 +55,7 @@ ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-11T22:30:37.942Z` · versión publ
 
 - **`AI Agent` → `Filtrar cierre`** (`main`, output 0 → input 0).
   - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Negocia reagendar o cancelar el turno identificado. Prompt v11: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+  - **Lógica**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
 ### Call 'Consultar disponibilidad'
 

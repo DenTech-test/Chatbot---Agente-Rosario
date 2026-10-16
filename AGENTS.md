@@ -280,7 +280,8 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
   Nombres de ejemplo genéricos en pruebas se pueden usar.
 - **Contacto**: `<tel-redactado>`, `<email-redactado>`, `<TELEGRAM_CHAT_ID>`.
 - **Clínica** (sobre todo en `prompt de agentes/`): `{{NOMBRE_CLINICA}}`,
-  `{{DIRECCION}}`, `{{HORARIO}}`, `{{CIUDAD}}`.
+  `{{NOMBRE_ASISTENTE}}` (nombre de persona del asistente), `{{DIRECCION}}`,
+  `{{HORARIO}}`, `{{CIUDAD}}`.
 - **Instalación**: `<N8N_HOST>`, `<CHATWOOT_HOST>`, `<SUPABASE_PROJECT_REF>`,
   `<WEBHOOK_PATH>`, `<GCAL_ID_n>`, `<SHEET_ID_STOCK>`. Los IDs de workflow, nodo y credencial de
   n8n **sí** se escriben tal cual, igual que los nombres literales de recursos

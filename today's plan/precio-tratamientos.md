@@ -7,6 +7,9 @@
 > 2026-10-16T16:27:20.540Z (`Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`).
 > Antes de construir: el "v38" de este plan pasa a ser **v39**, sus cambios
 > se arman sobre la v38 publicada (no sobre la v37) y se re-lista el `updatedAt`.
+> **⚠️ (16/10, más tarde) Y otra vez:** el tema 46 sube el Cerebro a **v39**
+> (nombre del asistente, `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`). Este plan
+> pasa a ser **v40** y se arma sobre la v39 publicada.
 > **Workflows del encargo** (leídos por MCP el 2026-10-13):
 > - `Cerebro del agente` (`5ap95dap1xBGUVTw`): 2026-10-11T22:30:40.213Z
 > - Nuevo: `Consultar precios` (sub-workflow)
