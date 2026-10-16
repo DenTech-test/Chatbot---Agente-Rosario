@@ -85,25 +85,15 @@
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
->   1. ✅ **Stock pasos 42 y 43 — CERRADO (15/10)**. Plan archivado en
->      `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md` (P1-P3,
->      monitoreo y documentación de Codex). El cron `Generar lista de compra`
->      sigue en borrador a propósito: prenderlo es el paso 46 de
->      `control-de-stock.md`. **Las fichas 9, 10 y 13 se quedan con los
->      números cambiados** (decisión de Dueño, 15/10) hasta terminar las
->      pruebas. Errores sueltos del monitoreo (cortes n8n → Supabase en dos
->      crons): punto 4.6c del plan archivado.
->   2. ✅ **Recordatorios configurables — CERRADO (16/10)**. Plan archivado
->      en `Archivo/Recordatorios/planes/2026-10-16.md` (probado, monitoreado,
->      documentado por Codex). `Avisar al paciente` publicado; `Enviar
->      recordatorios de turnos` en borrador y apagado a propósito (publicarlo
->      lo prende: va en la salida, ver `pase-a-produccion.md`, bloque del
->      16/10). Queda de Dueño: archivar en n8n `Recordatorios de Turnos
->      (Polling 24h y 2h)` (carpeta "Agente Calendario CC"). La memoria de
->      prueba ya se borró (16/10, con `Limpieza manual -
->      n8n_chat_histories`: es la vía para borrar esa tabla, el SQL Editor
->      no puede porque la tabla es de n8n).
->      Salió el **tema 48 🔴** (punto 7 de esta lista).
+>   1. ✅ **Stock 42/43 — CERRADO (15/10)**:
+>      `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`. Cron en
+>      borrador (paso 46); **fichas 9, 10 y 13 con números cambiados** hasta
+>      terminar las pruebas.
+>   2. ✅ **Recordatorios — CERRADO (16/10, commit `d98c971`)**:
+>      `Archivo/Recordatorios/planes/2026-10-16.md`. Programado en borrador
+>      y apagado (la salida está en `pase-a-produccion.md`, bloque del
+>      16/10). Dueño: archivar en n8n `Recordatorios de Turnos (Polling 24h
+>      y 2h)` (carpeta "Agente Calendario CC"). Salió el tema 48 (punto 7).
 >   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
 >      (L, etapa 1: tabla `precios_tratamientos` + sub-workflow `Consultar
 >      precios` + prompt del Cerebro v38). Nada construido. Decisiones de
