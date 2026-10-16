@@ -8,8 +8,8 @@
 >   A) y la 10 (Dentista B) tiene un número falso; para volver atrás,
 >   `config/revertir-numeros-dentistas.local.md`.
 > - [x] 1 Planificar (OK Dueño 2026-10-13)
-> - [x] 2 Construir (Codex, 13/10 15:50-16:00 UTC) · [x] 3 Validar (vuelta 1: los dos revisores Sonnet "Coincide"; caso 15 ✅ 10/10 filas iguales; validador solo con el falso positivo de typeVersion) · [ ] 4 Probar (inicio 16:26 UTC del 13/10; OK 1 dado: 4 nuevos publicados; P1: casos 1-12 y 14-16 ✅, falta el 13) · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (Codex, 13/10 15:50-16:00 UTC) · [x] 3 Validar (vuelta 1: los dos revisores Sonnet "Coincide"; caso 15 ✅ 10/10 filas iguales; validador solo con el falso positivo de typeVersion) · [x] 4 Probar (inicio 16:26 UTC del 13/10; OK 1 y OK 2 publicados, cron apagado a propósito; P1, P2 y P3 ✅; arreglo del Clasificador publicado 14/10 22:58 UTC) · [x] 5 Monitorear (15/10, por Claude: a Codex le faltaban herramientas, ya arreglado; todo ✅, ventana desde 14/10 22:17 UTC)
+> - [x] 6 Corregir (1 ronda: regresión del Clasificador, punto 4.6b, 14/10) · [x] 7 Cerrar y aprender (15/10: documentación de Codex, 57 archivos, revisada; casos en `pruebas/casos.md`; archivado)
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-12, leídos por MCP):
 > - `Generar lista de compra` (`Ih33GYNAknuIGfEu`, cron, apagado): 2026-10-02T20:59:44.271Z
 > - `Sincronizar pantalla de stock` (`Cycu3ROINJr965W0`): 2026-10-06T22:18:24.526Z
@@ -1540,12 +1540,31 @@ fila del 999999 si quedó, y el turno sembrado del caso 25.
       cubren ese camino; la prueba en vivo queda para cuando se prenda el
       cron (paso 46). Volver a cargar la lista exigía otra excepción de
       escritura con el conector.
-   6c. **▶️ SIGUE:** Monitorear (Codex) con ventana desde 22:17 UTC del
-      14/10 (P3 + 4.6b) → Cerrar (punto 5). En la documentación del cierre,
-      sumar la versión nueva del `Clasificador`.
-   7. Antes de cerrar: decidir si se revierten los números de las fichas 9,
-      10 y 13 (`config/revertir-numeros-dentistas.local.md`); Dueño dijo que
-      solo si hay que probar como paciente.
+   6c. ✅ (15/10, 21:19 UTC) **Monitorear.** Codex no pudo: a su
+      `n8n-nativo` le faltaban las herramientas de ejecuciones en
+      `enabled_tools` (`~/.codex/config.toml`; arreglado y probado el mismo
+      día, y corregido `encargos.md`). Lo hizo
+      Claude con `scripts/n8n_ejecuciones.py --desde 2026-10-14T22:17:00Z`
+      (tope 200: cubre 14/10 22:29 → 15/10 21:00; de 22:17 a 22:29 ya estaba
+      revisado en 4.6, 0 errores).
+      **Parte de monitoreo:**
+      - ✅ 26, 27 y 28/4.6b — los 8 workflows del encargo, el Cerebro, la
+        Recepción y el banco: todas `success` (Asesor 17, Stock 13,
+        Consultar stock 13, Ajustar stock 10, Sincronizar 10, Avisar a
+        dentistas 10, Avisar críticos 10, Cerebro 17, Recepción 37, banco 8).
+      - Errores sueltos (ninguno de Stock): `Vencer renegociaciones` 14551
+        (04:00 UTC) y 14585 (20:00 UTC, `read ECONNRESET`), `Limpieza -
+        Purgar memoria n8n_chat_histories` 14552 (04:00 UTC, "socket
+        disconnected before secure TLS connection"). Son cortes de la
+        conexión n8n → Supabase; la corrida siguiente de cada cron salió
+        bien. Si se repiten, abrir un tema (¿reintento en los Postgres de
+        los crons?).
+      **Sigue: Cerrar (punto 5).** En la documentación del cierre, sumar la
+      versión nueva del `Clasificador`.
+   7. ✅ (15/10) **Fichas 9, 10 y 13: se quedan como están** (decisión de
+      Dueño): que no le llegue ningún mensaje a los dentistas reales mientras
+      falten pruebas (la primera es la del paso 46, al prender el cron). Para
+      volver atrás: `config/revertir-numeros-dentistas.local.md`.
 5. Cerrar:
    - casos nuevos en `pruebas/casos.md` (los de P2 que sirvan como "no romper");
    - en `control-de-stock.md`, marcar ✅ los pasos 42 y 43;

@@ -137,10 +137,6 @@ arrancar unos días después. Lo puede contestar cualquiera de la clínica.
 - El primer mes las cuentas salen de lo que contesten en E8, así que puede
   sugerir de más o de menos. Después se ajusta solo con lo que atienden.
 
-> **Nota para el técnico:** los dos puntos del aviso de críticos y de la lista
-> antes de la compra son los pasos 43 y 42 de `control-de-stock.md`. Dueño
-> decidió el 12/10 construirlos ya. Hasta que estén, este texto no se manda.
-
 ## F. Para cerrar
 
 | Id | Pregunta | Tipo | Se carga en | Bloquea |

@@ -64,14 +64,15 @@ Encargo: today's plan/<tema>.md, sección "## Encargo para el constructor"
 <o "## Ronda N">. Ejecutalo tal cual, sin rediseñar.
 
 - Escribí solo por el MCP n8n-nativo (update_workflow sobre el borrador). No
-  publiques ni ejecutes. No uses la escritura de n8n-mcp.
+  publiques ni ejecutes. n8n-mcp no está en tu sesión.
 - Antes de escribir, leé el workflow y comprobá que updatedAt sea <valor del
   encabezado>. Si no coincide, no escribas nada y avisá.
 - Rutas con números: setNodeParameter no las acepta; usá updateNodeParameters
   con todos los parámetros del nodo, cambiando solo lo pedido.
 - No toques nada fuera del encargo ni credenciales. No borres nodos que el
   encargo no nombre.
-- Al terminar, corré n8n_validate_workflow sobre <ids> y pegá el resultado.
+- Al terminar, corré validate_workflow (n8n-nativo) sobre <ids> y pegá el
+  resultado.
 
 Tu respuesta termina con esta sección (o "Ninguna"):
 ## Decisiones fuera del encargo
@@ -124,10 +125,14 @@ dentista'); mirá por qué rama pasó cada ejecución antes de decir qué agente
 contestó.
 Casos: <lista: id, mensaje, qué se esperaba>.
 
-1. n8n_executions (MCP n8n-mcp) list, con status error y también sin filtro,
-   de esos workflows desde la hora de inicio. Nunca pidas el modo full.
-2. Por cada caso, encontrá su ejecución y mirala en modo filtered (los nodos
-   que importan para ese caso) o error.
+Leé n8n por el MCP n8n-nativo; n8n-mcp no está en tu sesión. Citá solo ids
+de ejecución que hayas leído.
+1. search_workflow_executions de esos workflows desde la hora de inicio, con
+   status error y también sin filtro.
+2. Por cada caso, encontrá su ejecución y mirala con get_workflow_execution:
+   includeData true, nodeNames con los nodos que importan para ese caso y
+   truncateData 1. Nunca pidas todos los nodos. Para ver solo el error de una
+   ejecución fallida, nodeNames ["__ninguno__"].
 3. Lo que tiene que quedar en la base lo verifica Claude: no lo busques.
 4. Anotá también las ejecuciones en error que no correspondan a ningún caso.
 
@@ -151,8 +156,8 @@ Trabajo: today's plan/<tema>.md (encargo y rondas). Workflows tocados:
 <nombre (id)>.
 1. Leé cada workflow real con n8n-nativo (get_workflow_details), no el plan:
    documentá lo que quedó publicado. Si un workflow es muy grande y solo
-   cambió un nodo o el prompt, leé solo ese nodo y el updatedAt (n8n-mcp,
-   n8n_list_workflows).
+   cambió un nodo o el prompt, leé solo ese nodo y el updatedAt (n8n-nativo,
+   search_workflows).
 2. Notas de nodo en nodos/<grupo>/<workflow>/: las de los nodos cambiados o
    nuevos. Los nodos borrados pasan a _eliminados/ con git mv.
 3. index/ si cambiaron las conexiones o quién llama a quién.

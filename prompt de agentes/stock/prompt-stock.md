@@ -7,7 +7,7 @@
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
 **2026-10-13 — v15, confirmar la compra de la lista (pasos 42 y 43 de
-`today's plan/control-de-stock.md`; plan `today's plan/stock-lista-y-criticos.md`):**
+`today's plan/control-de-stock.md`; plan `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`):**
 antes de cada compra les llega a los dentistas la lista por lugar, y el
 primero que confirma la cierra. Dos tools nuevas: "Consultar listas de compra"
 y "Registrar compra".

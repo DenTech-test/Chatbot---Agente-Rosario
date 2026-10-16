@@ -36,7 +36,7 @@
 | `2-Paciente` | Cancelar turno | `PG4C3sSwatVgIMjx` | 9 | Por nodo | ✅ | 2026-10-08T01:50:56.663Z | 2026-10-08 | 9/9 nodos · 9/9 conexiones · tanda 2: nodos del encargo y Ronda 1 (cuando aplica) contrastados con n8n-nativo, publicado = borrador; conexiones sin cambios | L3 + turno-inexistente + tanda-2-turnos-reales |
 | `2-Paciente` | Consultar mis turnos | `SuvpnwCy2yUryDpF` | 3 | Simple | ✅ | 2026-10-03T04:05:50.527Z | 2026-10-03 | 3/3 nodos · 2/2 conexiones | consultar-mis-turnos |
 | `2-Paciente` | Guardar nombre completo | `2aHYnB21hGXWIoKQ` | 2 | Simple | ✅ | 2026-09-06T20:00:54.283Z | 2026-09-24 | 2/2 nodos · 1/1 conexión | L3 |
-| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 31 | Por nodo | ✅ | 2026-10-03T21:17:05.584Z | 2026-10-03 | 31/31 nodos · 19/19 conexiones main (+12 IA) · notas 17 y 23: contextoTemporal al contrato de Stock; publicado `0adcbe59-e4bf-477f-a27d-13dad190e40e` | L12 + turno-inexistente + stock-uso-suelto Ronda 1 |
+| `3-Dentista` | Asesor dentista | `ATCmt3cnHKezcwZw` | 31 | Por nodo | ✅ | 2026-10-14T22:58:07.724Z | 2026-10-15 | Notas 02, 03 y 20; lista_pendiente y texto del Clasificador corregido (4.6b); versión publicada 9c00d238-9ab7-4147-91ba-83e427598553, 14/10 22:58 UTC; conexiones sin cambios | stock-lista-y-criticos |
 | `3-Dentista` | Bloquear horario | `pysarHA4RAN2DVit` | 11 | Por nodo | ✅ | 2026-10-06T22:18:21.984Z | 2026-10-06 | 11/11 notas por ID · 10/10 conexiones publicadas · mantenimiento de los cambios 1-12 contra n8n-nativo (publicado = borrador) |L5 + tanda-1-sin-respuesta |
 | `3-Dentista` | Consultar agenda propia | `OiYh8KSPIoyxcnIX` | 3 | Simple | ✅ | 2026-09-26T18:37:21.947Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L11 |
 | `3-Dentista` | Consultar bloqueos propios | `939oGHOgnuYil45K` | 3 | Simple | ✅ | 2026-09-26T18:37:59.181Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L11 |
@@ -56,21 +56,25 @@
 | `8-Programados` | Limpieza - Resumir y purgar mensajes_historial | `JdPyPr0gZHzYdD3z` | 8 | Por nodo | ✅ | 2026-09-29T17:23:04.070Z | 2026-10-01 | 8/8 nodos · 8/8 conexiones | L12 |
 | `8-Programados` | Limpieza - Purgar memoria n8n_chat_histories | `JEBhk4uylKdWfKNZ` | 6 | Por nodo | ✅ | 2026-08-29T15:13:21.797Z | 2026-09-25 | 6/6 nodos · 6/6 conexiones | L8 |
 | `8-Programados` | Notificación de error | `GauPCQRT2vpzfG9C` | 2 | Por nodo | ✅ | 2026-07-25T03:34:49.029Z | 2026-09-25 | 2/2 nodos · 1/1 conexión | L8 |
-| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 10 | Por nodo | ✅ | 2026-10-05T05:18:52.823Z | 2026-10-05 | 10/10 nodos · 9/9 conexiones · respuesta-rapida-dentista Ronda 1: nota 02, prompt v14 pregunta ante recuentos raros; publicado `54156a99-8729-42d4-a8fa-773d2553dad6` | L12 + stock-uso-suelto Ronda 1 + respuesta-rapida-dentista |
+| `7-Stock` | Stock | `p3z8kXAtFMURi26C` | 12 | Por nodo | ✅ | 2026-10-13T16:00:01.479Z | 2026-10-15 | Notas 02, 11 y 12; prompt v15, pipeline 10 y dos tools nuevas; 12 nodos y 11 conexiones contrastadas; publicado = borrador | stock-lista-y-criticos |
 | `7-Stock` | Consultar stock | `BcSkTYcF7NFZAuyK` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:36:21.306Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
 | `7-Stock` | Ajustar stock | `EDgQdsBlFBtw5kWW` | 9 | Por nodo | ✅ | 2026-10-06T22:18:24.161Z | 2026-10-06 | 9/9 notas por ID · 8/8 conexiones publicadas · mantenimiento de los cambios 1-12 contra n8n-nativo (publicado = borrador) |L10a + tanda-1-sin-respuesta |
 | `7-Stock` | Agregar insumo | `8vA87uY3ucUcZoJ7` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-28T19:31:31.750Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
 | `7-Stock` | Registrar cierre de día | `fsXcGxrDrZO6IbQS` | 4 | Simple (`workflow.md`) | ✅ | 2026-10-08T01:51:09.907Z | 2026-10-08 | 4/4 nodos · 3/3 conexiones · tanda 2: nodos del encargo y Ronda 1 (cuando aplica) contrastados con n8n-nativo, publicado = borrador; conexiones sin cambios | L10a + tanda-2-turnos-reales |
 | `7-Stock` | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-22T16:45:11.374Z | 2026-09-28 | 4/4 nodos · 3/3 conexiones | L10a |
 | `7-Stock` | Consultar turnos pendientes de cierre | `JJPA73cGR1wTesUs` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-23T14:53:30.777Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10a |
-| `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 12 | Por nodo | ✅ | 2026-10-06T22:18:24.526Z | 2026-10-06 | 12/12 notas por ID · 12/12 conexiones publicadas · mantenimiento de los cambios 1-12 contra n8n-nativo (publicado = borrador) |L10b + tanda-1-sin-respuesta |
+| `7-Stock` | Sincronizar pantalla de stock | `Cycu3ROINJr965W0` | 13 | Por nodo | ✅ | 2026-10-13T15:57:13.311Z | 2026-10-15 | Notas 01, 03 y 13; vista estado_compra_insumos y rama sin espera hacia Avisar críticos; 13 nodos, 13 conexiones; publicado = borrador | stock-lista-y-criticos |
 | `7-Stock` | Generar lista de compras | `01UuCF3kex78L22W` | 2 | Simple (`workflow.md`) | ✅ | 2026-09-28T22:22:27.301Z | 2026-09-28 | 2/2 nodos · 1/1 conexiones | L10b |
-| `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 3 | Simple (`workflow.md`) | ✅ | 2026-09-23T21:09:27.981Z | 2026-09-28 | 3/3 nodos · 2/2 conexiones | L10b |
+| `7-Stock` | Generar lista de compra | `Ih33GYNAknuIGfEu` | 10 | Por nodo | ✅ | 2026-10-13T22:10:59.865Z | 2026-10-15 | 10 notas e índice; 10 nodos, 9 conexiones. BORRADOR SIN PUBLICAR (active false, activeVersionId null): publicar prende el cron, reservado al paso 46 de control-de-stock.md; falta errorWorkflow antes del alta | stock-lista-y-criticos |
 | `7-Stock` | Actualizar planilla de stock | `Dr5qi021lbslILWt` | 2 | Simple (`workflow.md`) | ✅ | 2026-09-26T19:18:51.171Z | 2026-09-28 | 2/2 nodos · 1/1 conexiones | L10b |
 | `7-Stock` | Enviar cierre de día | `1nqFcnLYryrgBMPw` | 11 | Por nodo | ✅ | 2026-09-23T14:06:17.569Z | 2026-09-28 | 11/11 nodos · 14/14 conexiones | L10c |
 | `7-Stock` | Barrido de turnos sin confirmar | `E4G8z2LvH7jl2XnI` | 4 | Simple (`workflow.md`) | ✅ | 2026-09-26T19:18:16.955Z | 2026-09-28 | 4/4 nodos · 4/4 conexiones | L10c |
 | `7-Stock` | Preguntar por turno terminado | `anwvewnEPNwMX41E` | 11 | Por nodo | ✅ | 2026-09-23T15:12:59.142Z | 2026-09-28 | 11/11 nodos · 14/14 conexiones | L10c |
 | `7-Stock` | Enviar recuento | `edqoK2zhxq12Gl84` | 10 | Por nodo | ✅ | 2026-09-26T19:18:33.152Z | 2026-09-28 | 10/10 nodos · 12/12 conexiones | L10c |
+| `7-Stock` | Avisar a dentistas del consultorio | `otYrSWpO3WHdnBSQ` | 10 | Por nodo | ✅ | 2026-10-13T16:39:34.986Z | 2026-10-15 | 10/10 nodos, 13/13 conexiones; publicado = borrador; versión 578001ee-3de3-479c-882a-54e731159b87 | stock-lista-y-criticos |
+| `7-Stock` | Consultar listas de compra | `27GBsHNEeRAzJe98` | 3 | Simple (`workflow.md`) | ✅ | 2026-10-13T15:55:25.658Z | 2026-10-15 | 3/3 nodos, 2/2 conexiones; publicado = borrador; versión e2ef614e-592c-4733-bdc3-dc9271e1ced1 | stock-lista-y-criticos |
+| `7-Stock` | Registrar compra | `nYSR0XPXOvnZEz0b` | 7 | Por nodo | ✅ | 2026-10-13T15:56:28.451Z | 2026-10-15 | 7/7 nodos, 7/7 conexiones; publicado = borrador; versión 8cbeed6c-642a-4018-a567-a2a0dd98c969 | stock-lista-y-criticos |
+| `7-Stock` | Avisar críticos | `GQnLCLDo45VTzuBd` | 8 | Por nodo | ✅ | 2026-10-13T15:56:53.889Z | 2026-10-15 | 8/8 nodos, 7/7 conexiones; publicado = borrador; versión aeddb877-5424-4ab0-b777-912fe3dfd097 | stock-lista-y-criticos |
 
 ## Fuera de alcance
 - Todo lo inactivo y viejo: `Chatbot v0`, `Chatbot v0.1`, los `[DEV] …`, los
@@ -267,3 +271,5 @@
   actualizados y seis `updatedAt` nuevos; sin cambios de llamadas entre workflows.
 
 - 2026-10-12: tanda-renegociacion; documentación de los cambios publicados en ocho workflows, nuevo aviso en 4-Compartidas y fechas updatedAt reales de n8n (anteriores a la publicación). Sin ejecución, publicación ni commit en esta tarea.
+
+- 2026-10-15: documentación stock-lista-y-criticos leída de n8n-nativo: 4 workflows nuevos y 4 mantenidos. Incluye Clasificador publicado 2026-10-14T22:58:07.724Z y cron en borrador sin publicar hasta paso 46. No se cambió ni ejecutó n8n.

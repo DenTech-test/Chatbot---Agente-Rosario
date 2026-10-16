@@ -28,7 +28,7 @@ arman la lista de compra.
 | `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad`, `Derivar a dentista` y `Avisar derivación a dentista` | `index/4-Compartidas/_grupo.md` |
 | `5-Renegociación` | Fase 3 del plan maestro: negocia con el paciente afectado cuando un dentista bloquea una franja que pisa turnos confirmados | `index/5-Renegociación/_grupo.md` |
 | `6-Calendar` | Único punto que centraliza la integración con Google Calendar (`Sincronizar turno con Calendar`) | `index/6-Calendar/_grupo.md` |
-| `7-Stock` | Control de stock de insumos: agente Stock (lo deriva el Asesor dentista) con sus 6 tools, la planilla espejo de Google Sheets, la lista de compra y 6 crons (planilla, lista de compra, cierre de día, barrido, pregunta por turno terminado, recuento; hoy apagados a propósito hasta el paso 46) | `index/7-Stock/_grupo.md` |
+| `7-Stock` | Control de stock de insumos: agente Stock (lo deriva el Asesor dentista) con sus 8 tools, la planilla espejo de Google Sheets, la lista de compra y 6 crons (planilla, lista de compra, cierre de día, barrido, pregunta por turno terminado, recuento; hoy apagados a propósito hasta el paso 46) | `index/7-Stock/_grupo.md` |
 | `8-Programados` | Mantenimiento que corre solo: 2 barridos de limpieza + el mini-flujo que avisa por Telegram cuando otro workflow falla | `index/8-Programados/_grupo.md` |
 
 ## Todas las llamadas entre workflows
@@ -83,7 +83,7 @@ arman la lista de compra.
 | Registrar recuento → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 | Agregar insumo → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 | Actualizar planilla de stock → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
-| Generar lista de compra → `Call 'Generar lista de compras'` | Generar lista de compras (`01UuCF3kex78L22W`) | Execute Workflow |
+| Generar lista de compra (borrador sin publicar, paso 46) → `Call 'Generar lista de compras'` | Generar lista de compras (`01UuCF3kex78L22W`) | Execute Workflow |
 | Enviar cierre de día → `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Execute Workflow |
 | Preguntar por turno terminado → `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Execute Workflow |
 | Barrido de turnos sin confirmar → `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | Execute Workflow |
@@ -91,25 +91,27 @@ arman la lista de compra.
 | Cerebro del agente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Vencer renegociaciones (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Avisar derivación a dentista (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Stock → `Call 'Consultar listas de compra'` | Consultar listas de compra (`27GBsHNEeRAzJe98`) | toolWorkflow |
+| Stock → `Call 'Registrar compra'` | Registrar compra (`nYSR0XPXOvnZEz0b`) | toolWorkflow |
+| Sincronizar pantalla de stock → `Call 'Avisar críticos'` | Avisar críticos (`GQnLCLDo45VTzuBd`) | Execute Workflow |
+| Registrar compra → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Registrar compra → `Call 'Avisar a dentistas del consultorio'` | Avisar a dentistas del consultorio (`otYrSWpO3WHdnBSQ`) | Execute Workflow |
+| Avisar críticos → `Call 'Avisar a dentistas del consultorio'` | Avisar a dentistas del consultorio (`otYrSWpO3WHdnBSQ`) | Execute Workflow |
+| Generar lista de compra (borrador sin publicar, paso 46) → `Call 'Avisar a dentistas del consultorio'` | Avisar a dentistas del consultorio (`otYrSWpO3WHdnBSQ`) | Execute Workflow |
+| Generar lista de compra (borrador sin publicar, paso 46) → `Call 'Avisar a dentistas del consultorio'1` | Avisar a dentistas del consultorio (`otYrSWpO3WHdnBSQ`) | Execute Workflow |
+| Generar lista de compra (borrador sin publicar, paso 46) → `Call 'Avisar críticos'` | Avisar críticos (`GQnLCLDo45VTzuBd`) | Execute Workflow |
+| Avisar a dentistas del consultorio (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Registrar compra (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Avisar críticos (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 
 
 **Nota sobre `errorWorkflow`**: el 2026-10-08 se confirmó en n8n-nativo la nueva relación `Vencer renegociaciones → Notificación de error` (`settings.errorWorkflow = GauPCQRT2vpzfG9C`, tanda 2). La revisión inicial solo confirmó `settings.errorWorkflow` en 3
 workflows (antes de sumar el aviso asíncrono de esta tanda) de los ~25 ya documentados (Recepción anterior y Cerebro del agente
 sí lo tienen seteado; Agendar turno confirmó que no). El resto no se releyó
 solo para chequear este campo — ver "A confirmar con Dueño" del node-list
-(fila del 2026-09-25, `Notificación de error / Error Trigger`). El aviso asíncrono suma la cuarta relación confirmada; las demás no se releyeron.
+(fila del 2026-09-25, `Notificación de error / Error Trigger`). Avisar derivación a dentista sumó la cuarta relación confirmada. En esta documentación se confirmaron otras tres: Avisar a dentistas del consultorio, Registrar compra y Avisar críticos. Las demás no se releyeron.
 
-**Conteo**: 52 llamadas por nodo (27 Execute Workflow + 25 toolWorkflow) + 4
-relaciones `errorWorkflow` confirmadas = 56 filas. Las 15 filas de `7-Stock`
-(L10) salen de las tablas de `index/7-Stock/_grupo.md`: 6 tools de "Stock"
-(toolWorkflow), 5 llamadas a "Sincronizar pantalla de stock", 1 de
-"Generar lista de compra", 2 de los crons a "Consultar turnos pendientes de
-cierre" y 1 del barrido a "Registrar cierre de día" (Execute Workflow); la
-llamada `Asesor dentista → Call 'Stock'` ya estaba listada arriba (el nodo
-vive en "Asesor dentista", L5). Ninguno de los 6 crons de `7-Stock` con
-trigger propio (Actualizar planilla de stock, Generar lista de compra,
-Enviar cierre de día, Barrido, Preguntar por turno terminado, Enviar recuento)
-tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
+**Conteo**: 59 llamadas por nodo (32 Execute Workflow + 27 toolWorkflow) + 7 relaciones errorWorkflow = 68 filas. Las nuevas llamadas del cron Generar lista de compra describen su borrador sin publicar. Las filas anteriores fuera del alcance conservan su última verificación; los seis crons se activan en el paso 46.
 
 ## Historial de cambios
 - 2026-09-25: `index/_sistema.md` creado en el L9, juntando las tablas "Cómo
@@ -125,3 +127,5 @@ tiene `settings.errorWorkflow` hoy: ver "A confirmar con Dueño" del node-list.
 - 2026-10-08: tanda 2 — Vencer renegociaciones incorpora Notificación de error como `errorWorkflow`, confirmado contra el workflow real publicado.
 
 - 2026-10-12: tanda-renegociacion; Derivar llama sin esperar a Avisar derivación a dentista, que usa Notificación de error como errorWorkflow. Ambas relaciones verificadas contra la versión publicada.
+
+- 2026-10-15: stock-lista-y-criticos: 4 workflows nuevos, 9 llamadas nuevas (2 tools de Stock, 1 de Sincronizar, 2 de Registrar compra, 1 de Avisar críticos y 3 del cron en borrador); 3 errorWorkflow propios nuevos. Generar lista de compra sigue sin publicar hasta paso 46.

@@ -1,63 +1,66 @@
 # Nodo 01: When Executed by Another Workflow
 
 - **ID en n8n**: `10dfd633-3c64-48fb-986f-1b26adc86f62`
-- **Workflow / archivo**: "Sincronizar pantalla de stock" (`Cycu3ROINJr965W0`).
-- **Tipo**: Execute Workflow Trigger (`n8n-nodes-base.executeWorkflowTrigger`, v1.2)
+- **Workflow / archivo**: Sincronizar pantalla de stock (`Cycu3ROINJr965W0`).
+- **Tipo**: `n8n-nodes-base.executeWorkflowTrigger` (v1.2).
 - **Nombre visible**: When Executed by Another Workflow
-- **Grupo funcional**: Entrada del refresco de la planilla de stock
-- **Estado**: Productivo (workflow activo)
+- **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
+- **Estado**: Productivo; versión publicada `99512b90-ae61-406c-8595-3590609a97d9`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
 
-- **Descripción**:
-  Recibe el `consultorio_id` del consultorio cuya planilla hay que refrescar.
+**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T15:57:13.311Z`. Productivo; versión publicada `99512b90-ae61-406c-8595-3590609a97d9`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
 
-- **Rol en el sistema**:
-  Es la única entrada del workflow. Lo llaman 4 workflows de conversación
-  (después de cada cambio de stock) y un cron diario. n8n no admite un trigger
-  sin campos, y se aprovechó esa obligación para que el consultorio sea un
-  input y no un número fijo dentro de las queries (paso 38/39 de
-  `today's plan/control-de-stock.md`).
-
+- **Descripción**: Recibe consultorio_id. Dispara tanto el refresco de Sheets como Avisar críticos (sin esperar), desde la misma salida main 0.
+- **Rol en el sistema**: Recibe consultorio_id. Dispara tanto el refresco de Sheets como Avisar críticos (sin esperar), desde la misma salida main 0.
 - **Credenciales**: N/A.
+- **Entradas**: None (entrada del workflow).
 
-- **Entradas**:
-  - Un ítem `{ "consultorio_id": <number> }`. Ejemplo real (`pinData`):
-    `{ "consultorio_id": 1 }`.
-  - Quién lo llama (los 5 llamadores conocidos al 2026-09-28):
+## Parámetros técnicos
 
-    | Workflow que lo llama (ID) | Nodo que lo llama |
-    |---|---|
-    | Ajustar stock (`EDgQdsBlFBtw5kWW`) | `Call 'Sincronizar pantalla de stock'` (nota 07) |
-    | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | `Call 'Sincronizar pantalla de stock'` (nota 3 del `workflow.md`) |
-    | Registrar recuento (`dMjF0o2XoLA8Ykgn`) | `Call 'Sincronizar pantalla de stock'` (nota 3 del `workflow.md`) |
-    | Agregar insumo (`8vA87uY3ucUcZoJ7`) | `Call 'Sincronizar pantalla de stock'` (nota 3 del `workflow.md`) |
-    | Actualizar planilla de stock (`Dr5qi021lbslILWt`, cron de las 07:00, inactivo) | `Call 'Sincronizar pantalla de stock'` |
 
-- **Parámetros técnicos**:
-  - `workflowInputs.values`: `consultorio_id` (tipo `number`).
-  - `pinData`: `{ "consultorio_id": 1 }`.
+```json
+{
+  "workflowInputs": {
+    "values": [
+      {
+        "name": "consultorio_id",
+        "type": "number"
+      }
+    ]
+  }
+}
+```
 
-- **Expresiones clave**: N/A.
+## Expresiones clave
 
-- **Comportamiento**: entrega el input tal cual al nodo siguiente. El nodo
-  `Meses a sincronizar` lo vuelve a leer por nombre de nodo
-  (`$('When Executed by Another Workflow').first().json.consultorio_id`).
+Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
 
-- **Salidas**: `{ consultorio_id }`, a `Consultar stock de planilla`.
+## Comportamiento
 
-- **Conexiones**:
-  - Nodo(s) anterior(es): None (nodo de inicio).
-  - Nodo(s) siguiente(s): `Consultar stock de planilla` (Output 0).
+Recibe consultorio_id. Dispara tanto el refresco de Sheets como Avisar críticos (sin esperar), desde la misma salida main 0.
 
-- **Manejo de errores (configuración)**: N/A.
+## Salidas
 
-- **Notas / gotchas**:
-  - Los llamadores mandan `consultorio_id` fijo en `1` (decisión 24 de
-    `today's plan/control-de-stock.md`); ver "A confirmar" del node-list.
+Ítem con campos declarados: `consultorio_id: number`.
 
-- **Historial de cambios**:
-  - 2026-09-22 (`today's plan/control-de-stock.md`, pasos 38/39): trigger con
-    un solo input `consultorio_id`.
-  - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
-    2026-09-28T21:55:59.476Z).
-  - 2026-10-06 (tanda 1): La primera conexión va al SELECT, antes de borrar Stock. Verificado contra la versión publicada
-    `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z).
+`Consultar stock de planilla` (main, output 0 → entrada 0); `Call 'Avisar críticos'` (main, output 0 → entrada 0)
+
+N/A; ver código/condiciones y destino de cada salida.
+
+## Conexiones
+
+- **Nodo(s) anterior(es)**: None (entrada del workflow).
+- **Nodo(s) siguiente(s)**: `Consultar stock de planilla` (main, output 0 → entrada 0); `Call 'Avisar críticos'` (main, output 0 → entrada 0)
+
+## Manejo de errores (configuración)
+
+N/A (falla y detiene el workflow con el comportamiento por defecto; sin reintentos explícitos).
+
+- **Error del workflow**: Sin `settings.errorWorkflow`.
+
+## Notas / gotchas
+
+N/A; ver código/condiciones y destino de cada salida.
+
+## Historial de cambios
+
+- 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T15:57:13.311Z`.

@@ -222,7 +222,7 @@ clínica es algo de WhatsApp, nunca algo técnico.
 | "nunca le escribió al asistente" (`Avisar a dentistas del consultorio`) | Un dentista no tiene conversación en Chatwoot | Dueño le pide a la clínica que ese dentista le mande "hola" al asistente, una vez. Se evita con el paso 5 de `guia-instalacion-cliente.md` |
 | "falló el envío por Chatwoot" (mismo workflow) | Chatwoot caído o conversación borrada | Una vez: nada, el aviso de críticos se reintenta solo. Si se repite: Dueño revisa Chatwoot |
 | "⚠️ Error en workflow…" (`Notificación de error`) | Un workflow se rompió | Dueño. La clínica no tiene forma de arreglarlo |
-| Falló el armado de la lista de compra | Error en el cron `Generar lista de compra` | Dueño: pone `consultorios.lista_enviada_para` en NULL y corre el cron a mano (`today's plan/stock-lista-y-criticos.md`, decisión 13) |
+| Falló el armado de la lista de compra | Error en el cron `Generar lista de compra` | Dueño: pone `consultorios.lista_enviada_para` en NULL y corre el cron a mano (`Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`, decisión 13) |
 
 - **Al instalar cada clínica**: los avisos de `Avisar a dentistas del
   consultorio` empiezan con `[<nombre corto de la clínica>]`. Cambiarlo en

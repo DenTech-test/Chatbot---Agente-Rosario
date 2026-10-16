@@ -22,8 +22,8 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 - `01-trigger-asesor-dentista.md` → punto de entrada, recibe 6 campos de
   "Cerebro del agente".
 - `02-traer-agenda-del-dentista.md` → trae días/horario de atención y si
-  tiene turnos pendientes de cierre.
-- `03-edit-fields.md` → recompone el ítem completo (10 campos).
+  tiene turnos pendientes de cierre y lista de compra pendiente (con avisos activos).
+- `03-edit-fields.md` → recompone el ítem completo (11 campos).
 
 **Clasificación stock/agenda (escalón 4)**
 - `19-ultimo-mensaje-del-bot.md` → último mensaje real del bot en la
@@ -79,12 +79,12 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
     rango) y si el dentista tiene turnos terminados sin marcar (para
     derivar a Stock).
   - **Lógica**: `SELECT` a `clientes` por `dentista_id`, con un `EXISTS`
-    calculado (`cierre_pendiente`) en la misma query.
+    para cierre_pendiente y otro para lista_pendiente, con filtro por consultorio e interruptor de avisos.
 
 - **`Traer agenda del dentista` → `Edit Fields`**
   - **Razón**: el nodo Postgres reemplaza el ítem por el resultado de su
     query — hay que recomponer los 6 campos originales del trigger.
-  - **Lógica**: 10 assignments, 6 leídos por nombre de nodo del trigger + 4
+  - **Lógica**: 11 assignments, 6 leídos por nombre de nodo del trigger + 5
     de la query.
 
 - **`Edit Fields` → `Último mensaje del bot`**
@@ -99,7 +99,7 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 - **`Último mensaje del bot` → `Clasificador`** (+ `OpenAI Chat Model1`)
   - **Razón**: separar los mensajes de stock antes de gastar una vuelta del
     `AI Agent` del Asesor (Terra, ~8 mil tokens).
-  - **Lógica**: una llamada a `gpt-5.6-luna` con turnos sin marcar, último
+  - **Lógica**: una llamada a `gpt-5.6-luna` con turnos sin marcar, lista de compra pendiente, último
     mensaje del bot y mensaje del dentista; contesta una palabra.
 
 - **`Clasificador` → `If: ¿Es stock?`**
@@ -237,3 +237,8 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
   publicada `0adcbe59-e4bf-477f-a27d-13dad190e40e`, igual al borrador,
   leída con `n8n-nativo`; `updatedAt: 2026-10-03T21:17:05.584Z`.
   Las conexiones y los workflows llamados no cambiaron.
+
+## Mantenimiento de listas de compra y corrección del Clasificador
+
+Versión publicada `9c00d238-9ab7-4147-91ba-83e427598553`, igual al borrador; `updatedAt: 2026-10-14T22:58:07.724Z`.
+Se mantuvieron todas las conexiones. Traer agenda del dentista agrega lista_pendiente; Edit Fields lo conserva como booleano; Clasificador agrega el dato y las respuestas a listas pendientes. El cambio publicado el 14/10 exige además «Turnos sin marcar: no» para usar una lista pendiente como respaldo cuando el último mensaje no explica una respuesta corta. Preserva el cierre de día y permite el «sí» a la lista enviada por el cron. Texto completo, versión y evidencia del banco en `nodos/3-Dentista/Asesor dentista/20-clasificador.md`.

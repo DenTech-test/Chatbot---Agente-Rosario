@@ -9,7 +9,7 @@ dentista. Lo invoca "Asesor dentista": desde el escalón 4 de
 `AI Agent` del Asesor contesta `DERIVAR_STOCK` (`Call 'Stock'`). Llega acá
 cuando el dentista pregunta por insumos, corrige el stock, cuenta lo que tiene, agrega
 un insumo nuevo o contesta el cierre de día / la pregunta por un turno
-terminado. Es un `AI Agent` con memoria y 6 tools; devuelve texto (o los
+terminado, consulta listas pendientes o confirma una compra. Es un `AI Agent` con memoria y 8 tools; devuelve texto (o los
 sentinels `NO_RESPONDER` y `DERIVAR_ASESOR`, este último si el mensaje no
 era de stock) a "Asesor dentista", que lo devuelve a "Cerebro del
 agente". Es un agente aparte para no inflar el prompt del Asesor (decisión 14
@@ -22,12 +22,12 @@ de `today's plan/control-de-stock.md`).
   `chatInput`, `conversationId`, `contextoTemporal`.
 
 **Agente**
-- `02-ai-agent.md` → genera la respuesta con 9 pipelines (prompt v13).
+- `02-ai-agent.md` → genera la respuesta con 10 pipelines (prompt v15).
 - `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`,
   `promptCacheKey: stock`.
 - `04-postgres-chat-memory.md` → memoria de 15 mensajes por `conversationId`.
 
-**Tools (6, todas `ai_tool` del `AI Agent`)**
+**Tools (8, todas `ai_tool` del `AI Agent`)**
 - `05-call-consultar-stock.md` → listado o búsqueda de insumos.
 - `06-call-ajustar-stock.md` → ajuste con signo de un insumo.
 - `07-call-consultar-turnos-pendientes-de-cierre.md` → turnos terminados sin
@@ -36,6 +36,8 @@ de `today's plan/control-de-stock.md`).
   receta.
 - `09-call-registrar-recuento.md` → recuento físico.
 - `10-call-agregar-insumo.md` → alta de un insumo nuevo.
+- `11-call-consultar-listas-de-compra.md` → listas pendientes y compras recientes.
+- `12-call-registrar-compra.md` → confirma listas y excepciones sin duplicar stock.
 
 ## Conexiones y lógica
 
@@ -107,15 +109,17 @@ nodo siguiente. El prompt decide cuándo llamarlas.
   - **Lógica**: `nombre`, `unidad`, `stock_inicial`, `stock_minimo`.
     Sub-workflow: `nodos/7-Stock/Agregar insumo/workflow.md`.
 
+- **`Call 'Consultar listas de compra'` → `AI Agent`** (ai_tool, output 0, entrada 0)
+  - **Razón**: pipeline 10, obtener lista_id e item_id del consultorio.
+  - **Lógica**: dentista_id automático; cantidad 0 no es fallo.
+- **`Call 'Registrar compra'` → `AI Agent`** (ai_tool, output 0, entrada 0)
+  - **Razón**: pipeline 10, cerrar la compra una sola vez.
+  - **Lógica**: lista_ids y excepciones JSON; distingue compradas, ya cargadas, no encontradas y excepciones inválidas.
+
 ## Estado actual del flujo
 
-- **Implementados**: los 10 nodos, activo (id `p3z8kXAtFMURi26C`), prompt v13
-  y contrato de cinco inputs. Versión publicada
-  `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`, igual al borrador;
-  `updatedAt: 2026-10-03T21:16:53.065Z`.
-- **En desarrollo**: ninguno en este workflow. El paso 42 de
-  `today's plan/control-de-stock.md` (mandar la lista de compra) aún no está
-  diseñado; lo que agregue se documentará como mantenimiento.
+- **Implementados**: 12 nodos, 11 conexiones (1 main + 10 IA), prompt v15 con pipeline 10 Confirmar compra. Versión publicada `fae7237f-4f72-407a-934e-6bff14a755cd`, igual al borrador; `updatedAt: 2026-10-13T16:00:01.479Z`.
+- **En desarrollo**: N/A; listas y críticos documentados en sus workflows.
 - **Pendientes**: los "A confirmar con Dueño" de "Stock" del node-list
   (`NO_RESPONDER` sin filtro, rama `no_encontrado` de "Ajustar stock",
   filtro por consultorio en "Registrar recuento", `consultorio_id` fijo en
@@ -131,6 +135,8 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 | `Call 'Registrar cierre de día'` | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) | Cerrar turnos y descontar por receta |
 | `Call 'Registrar recuento'` | Registrar recuento (`dMjF0o2XoLA8Ykgn`) | Fijar stock por conteo físico |
 | `Call 'Agregar insumo'` | Agregar insumo (`8vA87uY3ucUcZoJ7`) | Alta de insumo nuevo |
+| `Call 'Consultar listas de compra'` | Consultar listas de compra (`27GBsHNEeRAzJe98`) | Consultar listas por consultorio |
+| `Call 'Registrar compra'` | Registrar compra (`nYSR0XPXOvnZEz0b`) | Confirmar listas y excepciones sin duplicar stock |
 
 ## Historial de cambios
 
@@ -150,3 +156,5 @@ nodo siguiente. El prompt decide cuándo llamarlas.
   entrada con `contextoTemporal` y prompt v13; leído en la versión publicada
   con `n8n-nativo`. Mismos 10 nodos y 9 conexiones (1 main + 8 IA),
   verificados origen por origen; `updatedAt: 2026-10-03T21:16:53.065Z`.
+
+- 2026-10-15: mantenimiento de stock-lista-y-criticos: prompt v15, 2 tools nuevas y 2 conexiones ai_tool verificadas contra n8n-nativo.

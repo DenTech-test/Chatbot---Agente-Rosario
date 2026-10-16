@@ -2336,10 +2336,13 @@ seguidas.
     agrupada por proveedor, con `cantidad_sugerida` por la fórmula de la
     decisión 22. **SQL verificada en la base (sesión 14); falta que Dueño arme
     el sub-workflow y el cron.**
-42. Envío a todos los dentistas del consultorio y pipeline de confirmación por
+42. ✅ (15/10) Envío a todos los dentistas del consultorio y pipeline de confirmación por
     excepción: cierra la lista, registra los movimientos de entrada y avisa al
     resto que ya está cargada.
-43. Alerta inmediata para insumos críticos fuera del día fijo (decisión 12).
+43. ✅ (15/10) Alerta inmediata para insumos críticos fuera del día fijo (decisión 12).
+    Los dos construidos, probados (P1-P3) y publicados, salvo el cron
+    `Generar lista de compra`, que queda en borrador hasta el paso 46. Plan
+    archivado en `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`.
 
 > 🔴 **(2026-10-12) Dueño: los pasos 42 y 43 se construyen YA**, apenas se
 > cierre el cuestionario de la clínica (`today's plan/cuestionario-clinica.md`,
@@ -2348,7 +2351,7 @@ seguidas.
 > el bloque "Pendiente para el paso 42" (más abajo, en el diseño del paso 41)
 > y el tema 18 de `hallazgos-documentacion.md`.
 >
-> **(2026-10-12) Plan propio escrito:** `today's plan/stock-lista-y-criticos.md`
+> **(2026-10-12) Plan propio escrito:** `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`
 > (tamaño L, etapa 1: falta revisión de Codex y OK de Dueño). Todo el diseño
 > de los pasos 42 y 43 vive ahí, no acá.
 
@@ -2557,10 +2560,12 @@ expresión, porque el valor sale de la query y no es un literal. Si no hay
 ningún consultorio que compre mañana, el nodo 2 devuelve 0 filas y el flujo
 termina sin hacer nada, que es lo correcto.
 
-**Pendiente para el paso 42**: al confirmar la compra, correr `proxima_compra
+~~**Pendiente para el paso 42**: al confirmar la compra, correr `proxima_compra
 = proxima_compra + dias_entre_compras`. Además hay que decidir qué pasa si
 nadie confirma: si `proxima_compra` queda en el pasado, este cron no vuelve a
-generar ninguna lista.
+generar ninguna lista.~~ ✅ (15/10) Resuelto en el paso 42: `proxima_compra`
+avanza sola, no cuando se confirma (decisión 5 de
+`Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`).
 
 **Prueba (cuando Dueño lo arme)**: Claude pone en la base `proxima_compra =
 mañana` y `dias_entre_compras = 7` en el consultorio 1, más un stock bajo en

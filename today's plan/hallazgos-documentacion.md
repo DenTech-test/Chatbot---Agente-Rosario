@@ -251,8 +251,10 @@ encuentren.
 - Los crons `Actualizar planilla de stock` y `Generar lista de compra` no
   tienen "Notificación de error" como `errorWorkflow`: ponerlo al activarlos en
   el paso 46 de stock.
-- `Generar lista de compras`: nadie manda la lista todavía y `proxima_compra`
-  no avanza si nadie confirma la compra. Ya es el paso 42 de stock.
+- ✅ (15/10) ~~`Generar lista de compras`: nadie manda la lista todavía y `proxima_compra`
+  no avanza si nadie confirma la compra. Ya es el paso 42 de stock.~~ Resuelto
+  con los pasos 42 y 43 (`Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`):
+  la lista se manda a los dentistas y `proxima_compra` avanza sola.
 
 ### 19. 🟡 Crons de Stock: blindarlos antes de activarlos (lote L10c)
 

@@ -9,7 +9,7 @@
 
 - **Descripción**:
   Es el asistente de control de stock: recibe el mensaje del dentista y,
-  según los 9 pipelines de su `systemMessage`, consulta o ajusta stock,
+  según los 10 pipelines de su `systemMessage`, consulta o ajusta stock,
   cierra el día (marca atendidos/ausentes y descuenta insumos por receta),
   registra un recuento, agrega un insumo nuevo o responde que el pedido no
   está cubierto. Devuelve texto.
@@ -26,7 +26,7 @@
   - Main (de `When Executed by Another Workflow`):
     `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal }`.
   - `OpenAI Chat Model` (`ai_languageModel`), `Postgres Chat Memory`
-    (`ai_memory`) y 6 tools (`ai_tool`).
+    (`ai_memory`) y 8 tools (`ai_tool`).
 
 - **Parámetros técnicos**:
   - `promptType`: `define`.
@@ -41,13 +41,13 @@
     `{{ $json.chatInput }}`. La línea temporal es literal:
     `Fecha y hora: {{ $json.contextoTemporal }}`.
   - `dentista_id` no entra al prompt: cada tool lo completa sola con
-    `={{ $json.dentista_id }}` (ver notas 05-10).
+    `={{ $json.dentista_id }}` (ver notas 05-12).
 
 - **Comportamiento**:
   Sin lógica condicional en n8n: toda la lógica vive en el prompt (9
   pipelines: 1 Consultar stock, 2 Ajustar stock, 3 Cierre de día, 4
   Recuento periódico, 5 Pedido no cubierto, 6 Mensaje no entendido, 7
-  Cierre de conversación, 8 Agregar insumo, 9 Mensaje que no es de stock) y
+  Cierre de conversación, 8 Agregar insumo, 9 Mensaje que no es de stock, 10 Confirmar compra) y
   en las tools. Puede devolver dos sentinels: `NO_RESPONDER` (pipeline 7)
   cuando el dentista solo agradece después de un cierre, y `DERIVAR_ASESOR`
   (pipeline 9) cuando el mensaje es de agenda y no de stock.
@@ -90,7 +90,8 @@
     (ai_memory), `Call 'Consultar stock'`, `Call 'Ajustar stock'`,
     `Call 'Consultar turnos pendientes de cierre'`,
     `Call 'Registrar cierre de día'`, `Call 'Registrar recuento'`,
-    `Call 'Agregar insumo'` (ai_tool, todas al índice 0).
+    `Call 'Agregar insumo'`, `Call 'Consultar listas de compra'`,
+    `Call 'Registrar compra'` (ai_tool, todas al índice 0).
   - Nodo(s) siguiente(s): `None`.
 
 - **Manejo de errores (configuración)**: N/A (sin `onError`, sin reintentos).
@@ -100,7 +101,7 @@
     cual a "Asesor dentista" (`Call 'Stock'`), que a su vez lo devuelve a
     "Cerebro del agente". Ver `Filtrar cierre1` en la nota 10 de
     `nodos/2-Paciente/Cerebro del agente/` y "A confirmar con Dueño".
-  - **Tipos de las tools**: 3 tools reciben listas (`ausentes`, `ajustes`,
+  - **Tipos de las tools**: 3 tools de cierre/recuento y la nueva Registrar compra reciben listas (`ausentes`, `ajustes`,
     `turno_ids`, `conteos`) como texto JSON y hacen `JSON.parse(... || '[]')`
     porque `$fromAI` con tipo `json` no acepta listas vacías (gotcha de la
     sección 5 del plan de documentación). Ver notas 08 y 09.
@@ -150,6 +151,12 @@
 
 ---
 
+## Pipeline 10: Confirmar compra (v15)
+
+Consulta listas pendientes antes de escribir. Sin pendientes y con compra concreta nueva pasa al pipeline 2; usa compras recientes para detectar duplicados. Si el mensaje solo dice listo o una excepción suelta pregunta si compró lo demás tal cual. Si compró todo y hay varias listas, toma todas; con una lista concreta solo esa. Las excepciones usan item_id de la consulta, en unidades de compra (0 si no consiguió). Mensaje claro: registra sin confirmación adicional. Si recibe excepcion_invalida vuelve a consultar y reintenta una sola vez; no_encontradas obliga a consultar otra vez y no afirmar que se cargó. Distingue ok, ya_cargada, sin_pendientes, sin_consultorio y error. No afirma que avisó al resto.
+
+**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T16:00:01.479Z`. Productivo; versión publicada `fae7237f-4f72-407a-934e-6bff14a755cd`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
+
 ## Configuración de IA
 
 - **Modelo**: `gpt-5.6-terra` (vía `OpenAI Chat Model`, ver
@@ -158,7 +165,7 @@
   y `options.promptCacheKey: "stock"` (en el `OpenAI Chat Model`); sin
   temperature.
 - **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
-  (no se copia acá por su extensión). Versión publicada actual: **v14**.
+  (no se copia acá por su extensión). Versión publicada actual: **v15**.
   - **Cambio v14 (2026-10-05, respuesta-rapida-dentista, Ronda 1)**: el pipeline 4 pregunta antes de registrar continuaciones de otro mensaje o cantidades menores que la mitad/mayores que el doble del stock actual (exceptúa stock 0 y estados); los demás insumos se registran normalmente. Verificado con `get_workflow_details` de `n8n-nativo`, publicado igual al borrador (`54156a99-8729-42d4-a8fa-773d2553dad6`); `updatedAt` de `n8n_list_workflows`: `2026-10-05T05:18:52.823Z`.
   - **Verificación v13 contra n8n (2026-10-03, Ronda 1)**: leído el
     `systemMessage` publicado con `get_workflow_details` de `n8n-nativo`.
@@ -199,6 +206,7 @@
       (pipelines 3, 4, 7 y 8): las 8 coinciden. **No se comparó el prompt
       completo línea por línea**: no hay diferencias conocidas.
     - Conclusión de esa revisión: n8n tenía la **v10**, igual que el repo.
+- **Cambio v15 (13/10)**: agrega pipeline 10 Confirmar compra y dos tools de listas/registro; el nombre de Dueño se resuelve al armar el prompt para n8n.
 - **Tools adjuntas** (puerto `ai_tool`; ver la nota de cada una):
   - `Call 'Consultar stock'` → "Consultar stock" (`BcSkTYcF7NFZAuyK`):
     listado o búsqueda de insumos del consultorio.
@@ -212,5 +220,39 @@
     fija `stock_actual` según un conteo físico.
   - `Call 'Agregar insumo'` → "Agregar insumo" (`8vA87uY3ucUcZoJ7`): alta de
     un insumo nuevo.
+  - `Call 'Consultar listas de compra'` → Consultar listas de compra (`27GBsHNEeRAzJe98`): listas pendientes y compras recientes.
+  - `Call 'Registrar compra'` → Registrar compra (`nYSR0XPXOvnZEz0b`): confirmación idempotente con excepciones.
 - **Memoria / contexto**: `Postgres Chat Memory`, ventana de 15 mensajes,
   `sessionKey = {{ $json.conversationId }}` (ver `04-postgres-chat-memory.md`).
+
+### Historia anterior conservada
+
+- 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): prompt v13,
+    fecha y hora desde `contextoTemporal` y uso suelto cuando los pendientes
+    son de otro día. Documentado contra `get_workflow_details` de
+    `n8n-nativo`: versión publicada `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`,
+    igual al borrador; `updatedAt: 2026-10-03T21:16:53.065Z`.
+  - 2026-10-03 (`Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`, sin rondas): prompt v12,
+    uso sin pendientes como ajuste suelto y ajuste claro sin confirmación
+    previa. Documentado contra `get_workflow_details` de `n8n-nativo`:
+    versión publicada `11347405-0dd2-4b6d-85a3-f7d7645ff377`, igual al
+    borrador; `updatedAt: 2026-10-03T20:10:47.633Z`.
+  - 2026-09-15/16 (`today's plan/control-de-stock.md`, paso 16): agente
+    creado (v1 del prompt, 2026-09-15) con Consultar/Ajustar stock.
+  - 2026-09-20: v2, pipeline nuevo "Cierre de día" (paso 34).
+  - 2026-09-21: v3, el dentista puede confirmar un turno suelto durante el
+    día.
+  - 2026-09-22: v4 (recuento periódico, paso 36) y v5 (fix del choque entre
+    pipeline 2 y 4).
+  - 2026-09-23: v6 (contestar la pregunta del turno terminado, paso 34c), v7
+    (elegir insumo por lista, paso 34d) y v8 (agregar insumo + mínimo, paso
+    47).
+  - 2026-09-28: v9 (insumo no cargado sin lista) y v10 (avisar en el mínimo,
+    no solo por debajo), según el encabezado de `prompt-stock.md`.
+  - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
+    2026-09-28T21:57:36.800Z).
+  - 2026-09-29 (`today's plan/reduccion-tokens-openai.md`, escalón 4): v11,
+    pipeline 9 "Mensaje que no es de stock" → `DERIVAR_ASESOR`.
+  - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T19:58:01.276Z);
+    `systemMessage` en v11, comparado línea por línea (ver "Configuración de
+    IA").

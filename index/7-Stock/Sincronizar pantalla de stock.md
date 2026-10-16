@@ -5,19 +5,20 @@
 Refresca la planilla de Google Sheets "Control de stock", que es la pantalla
 de stock de los dentistas (decisión 13 de `today's plan/control-de-stock.md`).
 Primero consulta la base; solo después vacía y reescribe Stock. Si el SELECT falla, Stock conserva sus datos. Sin insumos activos escribe una fila explícita y sigue al historial.
-Hace dos cosas en serie: reescribe la pestaña `Stock` (una fila por insumo,
+Además inicia Avisar críticos sin esperar su respuesta desde la salida del trigger. En la rama de Sheets hace dos cosas en serie: reescribe la pestaña `Stock` (una fila por insumo,
 con estado de compra) y reescribe la pestaña del mes en curso
 `Movimientos <mes> <año>` (historial), creándola si no existe; el día 1 también
-reescribe la del mes anterior. Lo llaman 4 workflows de conversación después de
-cada cambio de stock y un cron diario. Termina en `Escribir hoja del mes`.
+reescribe la del mes anterior. Lo llaman 5 workflows de conversación después de
+cada cambio de stock y un cron diario. La rama de Sheets termina en `Escribir hoja del mes`.
 
 ## Nodos principales
 
 **Entrada**
 - `01-when-executed-by-another-workflow.md` → recibe `consultorio_id`.
+- `13-call-avisar-criticos.md` → inicia revisión global de críticos sin esperar.
 
 **Pestaña "Stock"**
-- `03-consultar-stock-de-planilla.md` → calcula stock y estado de compra antes de borrar.
+- `03-consultar-stock-de-planilla.md` → lee la vista estado_compra_insumos antes de borrar, sin duplicar la fórmula de estado.
 - `02-clear-sheet.md` → borra `Stock!B3:H` una sola vez.
 - `12-recuperar-filas-de-stock.md` → recupera las filas, o arma «Sin insumos activos».
 - `04-escribir-filas.md` → agrega las filas a la pestaña.
@@ -32,6 +33,12 @@ cada cambio de stock y un cron diario. Termina en `Escribir hoja del mes`.
 - `11-escribir-hoja-del-mes.md` → escribe la tabla con la API de Sheets.
 
 ## Conexiones y lógica
+
+### Rama de alertas (desde el mismo trigger)
+
+- **`When Executed by Another Workflow` → `Call 'Avisar críticos'`** (main, output 0, entrada 0)
+  - **Razón**: revisar críticos después de cambios de stock sin hacer depender el refresco de Sheets del envío.
+  - **Lógica**: mode once, waitForSubWorkflow false, sin inputs; revisa todos los consultorios. El workflow invocado tiene errorWorkflow propio.
 
 ### Pestaña Stock: consultar, borrar y recuperar
 
@@ -91,14 +98,14 @@ Sin sticky notes.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 12 nodos, workflow activo (id `Cycu3ROINJr965W0`).
+- **Implementados**: los 13 nodos, workflow activo (id `Cycu3ROINJr965W0`).
 - **En desarrollo**: ninguno.
 - **Pendientes**: `consultorio_id` fijo en 1 en los llamadores (decisión 24); sin `errorWorkflow` en los ajustes del
   workflow.
 
 ## Llamadas a otros workflows
 
-Este workflow no llama a ningún otro. Quién lo llama:
+Invoca `Avisar críticos` (`GQnLCLDo45VTzuBd`) desde `Call 'Avisar críticos'` (Execute Workflow, sin esperar). Quién lo llama:
 
 | Llamador (workflow → nodo) | Llama a (workflow, ID) | Tipo |
 |---|---|---|
@@ -106,6 +113,7 @@ Este workflow no llama a ningún otro. Quién lo llama:
 | Registrar cierre de día (`fsXcGxrDrZO6IbQS`) → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 | Registrar recuento (`dMjF0o2XoLA8Ykgn`) → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 | Agregar insumo (`8vA87uY3ucUcZoJ7`) → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
+| Registrar compra (`nYSR0XPXOvnZEz0b`) → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 | Actualizar planilla de stock (`Dr5qi021lbslILWt`) → `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Execute Workflow |
 
 ## Historial de cambios
@@ -120,3 +128,5 @@ Este workflow no llama a ningún otro. Quién lo llama:
 - 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
   publicada `65469fb5-951c-4630-9849-da8658c58262` (updatedAt 2026-10-06T22:18:24.526Z);
   nodos nuevos y respuestas para resultados vacíos documentados.
+
+- 2026-10-15: vista estado_compra_insumos, nuevo llamador Registrar compra y rama hacia Avisar críticos. 13 nodos, 13 conexiones main verificadas. Versión publicada `99512b90-ae61-406c-8595-3590609a97d9`, igual al borrador; `updatedAt: 2026-10-13T15:57:13.311Z`.
