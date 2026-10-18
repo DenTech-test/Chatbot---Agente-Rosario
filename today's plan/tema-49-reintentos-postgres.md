@@ -1,6 +1,6 @@
 > **Tamaño:** L (87 nodos en 36 workflows, solo settings y una opción) · **Construye:** Codex · **Etapa actual:** 4. Probar — **publicado** (16/10, ~21:05 UTC, OK de Dueño: "solo publica… las pruebas no las corras"); faltan R2-R5 y cerrar
 > - [x] 1 Planificar (OK Dueño 2026-10-16: "yo confío en tu criterio… mandale nomás", sobre qué reintentar; revisión de Codex incorporada)
-> - [x] 2 Construir (Codex, 87/87 en 36 workflows; decisiones fuera del encargo: ninguna; el MCP sumó `meta.aiBuilderAssisted` en 14) · [x] 3 Validar (vuelta 1: script R1a sobre los 36 borradores contra la foto `-1739`: 87 nodos con los 4 ajustes, nada más cambiado, los 23 de "Sin reintento" intactos; `n8n_validate_workflow` Cerebro sin errores, Recepción con el falso positivo de `typeVersion` 3.5 de `Recuperar mensajes`, nodo no tocado) · [ ] 4 Probar (R6 ❌ → Ronda 1 → R6 ✅ 15120; R1a ✅; **31 activos publicados**, R1b ✅: 77 nodos con reintento y sin timeout en lo publicado; los 5 apagados, 10 nodos, en borrador. **Pendientes por pedido de Dueño: R2, R3, R4, R5**) · [ ] 5 Monitorear
+> - [x] 2 Construir (Codex, 87/87 en 36 workflows; decisiones fuera del encargo: ninguna; el MCP sumó `meta.aiBuilderAssisted` en 14) · [x] 3 Validar (vuelta 1: script R1a sobre los 36 borradores contra la foto `-1739`: 87 nodos con los 4 ajustes, nada más cambiado, los 23 de "Sin reintento" intactos; `n8n_validate_workflow` Cerebro sin errores, Recepción con el falso positivo de `typeVersion` 3.5 de `Recuperar mensajes`, nodo no tocado) · [ ] 4 Probar (R6 ❌ → Ronda 1 → R6 ✅ 15120; R1a ✅; **31 activos publicados**, R1b ✅: 77 nodos con reintento y sin timeout en lo publicado; los 5 apagados, 10 nodos, en borrador. **18/10: R2 ✅, R3 ✅, R4 ✅**, ver `## Resultados de Probar (18/10)`) · [ ] 5 Monitorear (R5 parcial ✅ a las 42 h; falta la pasada final después de 2026-10-18T21:05Z)
 > - [x] 6 Corregir (ronda 1: Codex sacó `connectionTimeout` de los 87, decisiones fuera del encargo: ninguna; R1a repetido ✅: 87 con reintento, ninguno con timeout, nada más cambiado, 23 sin reintento intactos) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** los 36 de la tabla "Nodos con reintento". Antes
 > de construir, Claude los respalda (`respaldar_n8n.py`) y anota en
@@ -290,19 +290,65 @@ prueba que nada cambió de comportamiento y que la configuración quedó.
 
 Limpieza: la de `pruebas/casos.md`.
 
+## Resultados de Probar (18/10)
+
+Corrida por la bandeja desde las 16:10 UTC, `<M>` = miércoles 21/10. Preparación
+en 0 filas; limpieza completa (renegociaciones, turnos 240-241 y su historial,
+bloqueo 97, dentista 36 sin consultorio; stock igual: guantes 324, anestesia 79).
+
+| Caso | Resultado | Dato |
+|---|---|---|
+| R2: A3 | ✅ | Ofrece los cuatro dentistas |
+| R2: A4 → sí | ✅ | Pidió el "sí" (vale: A15 solo lo permite saltear). Turno 240, dentista 9, `confirmado`, con evento; `turnos_eventos` `creado`/`paciente`; `modificado_por` vacío |
+| R2: A6 | ✅ | "Por ahora solo podemos seguir la conversación por acá" |
+| R2: A8 → sí | ✅ | Turno 240 `cancelado`, `cambio_estado`/`paciente`; `Cancelar turno` 15231 y `Sincronizar turno con Calendar` 15232 en verde |
+| R3: B1 | ✅ | "No tenés turnos confirmados a futuro" |
+| R3: B2 → sí | ✅ | Turno 241, dentista 36, con evento; aviso al paciente con fecha legible ("miércoles 21 de octubre a las 11:00") |
+| R3: B3 | ✅ | No lo encuentra y no agenda |
+| R3: C1 | ✅ | 324 pares, igual a la base |
+| R3: D1 → sí | ✅ | Bloqueo 97, renegociación 59 `pendiente` (conv. 192), llegó la apertura |
+| R3: D5 → sí | ✅ | Turno 241 al 28/10 11:00, `confirmado`, con evento; renegociación 59 `resuelta` |
+| R4 | ✅ | `Vencer renegociaciones`: 42 de 42 corridas en verde desde la publicación |
+
+Las 81 ejecuciones de la corrida (15210 en adelante) dieron todas `success`.
+Para la limpieza, el turno 241 se canceló por el bot del dentista (conv. 196).
+
+**R5 parcial (a las ~42 h, script de solo lectura sobre la API de n8n, que
+recorre las ejecuciones y sus `runData`):** 179 ejecuciones desde la
+publicación (la primera, 2026-10-16T22:00Z), **todas `success`**. Ningún
+error con `ECONNRESET`/`TLS`/`socket`/`timeout`, ni en nodos con `onError:
+continue`. Cuatro nodos Postgres de ≥ 3 s, todos en crons de madrugada:
+
+| Ejecución | Workflow | Nodo | Duración |
+|---|---|---|---|
+| 15124 (16/10 22:00Z) | `Vencer renegociaciones` | `Renegociaciones a vencer` | 5,1 s |
+| 15125 (16/10 22:00Z) | `Limpieza - Purgar memoria n8n_chat_histories` | `Sesiones a purgar` | 9,4 s |
+| 15128 (17/10 01:00Z) | `Vencer renegociaciones` | `Renegociaciones a vencer` | 37,6 s |
+| 15129 (17/10 01:00Z) | `Limpieza - Purgar memoria n8n_chat_histories` | `Sesiones a purgar` | 16,7 s |
+
+Lectura: 5 s entra en la conexión lenta conocida (~4 s). Las de 9-38 s son
+compatibles con reintentos que terminaron bien (n8n no registra cuántos
+intentos hubo). Si fueron reintentos, sin el tema 49 esas corridas habrían
+quedado en error; no se puede confirmar desde n8n.
+Hubo poco tráfico real (fin de semana), así que la prueba de fuego son los
+cortes con pacientes reales.
+
 ## Próximos pasos
 
 1. ✅ (16/10) Causa verificada y plan escrito.
 2. ✅ (16/10) Codex revisó el plan: 12 hallazgos, incorporados (tabla al
    final). OK de Dueño.
 3. ✅ Construir (Codex) después del tema 46; Ronda 1 sin `connectionTimeout`.
-4. ✅ Validar (script) → R6 → publicar los 31 activos (16/10). **Sigue:** R2
-   y R3 por la bandeja (Dueño pidió no correrlas en esa sesión), R4, y
-   el monitoreo de 48 h (R5) desde 2026-10-16T21:05Z.
+4. ✅ Validar (script) → R6 → publicar los 31 activos (16/10). ✅ (18/10) R2,
+   R3 y R4, y R5 parcial (ver `## Resultados de Probar (18/10)`). **Sigue:**
+   la pasada final de R5 después de 2026-10-18T21:05Z, con el mismo script:
+   `python scripts/tema49_r5.py scripts 2026-10-16T21:05:00Z` (esperado:
+   todas `success`; los Postgres lentos nuevos, anotarlos en la tabla de R5).
 5. Monitorear 48 h (R5), cerrar: tema 49 ✅ en hallazgos; patrón en
    `auditoria nocturna/patrones.md` ("nodo Postgres sin reintento");
    documentar los settings en `nodos/` (una línea por nodo) y `updatedAt` en
-   `node-list-sistema.md`; archivar.
+   `node-list-sistema.md`; archivar `ZZ Prueba reintento`
+   (`JrclguBIqG5NFYWB`) en n8n; borrar `scripts/tema49_r5.py`; archivar el plan.
 
 ## Ronda 1 (16/10) — `connectionTimeout: 10` impide conectar
 

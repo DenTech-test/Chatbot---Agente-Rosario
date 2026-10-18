@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-16)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-18)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -80,20 +80,18 @@
 >   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
 >      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
 >      🟡 del 12/10.
->   8. **Tema 49 — reintento PUBLICADO (16/10, ~21:05 UTC), faltan pruebas
->      y cierre.** Plan `today's plan/tema-49-reintentos-postgres.md`
->      (encabezado y `## Próximos pasos`). 87 nodos Postgres con 3 intentos
->      y 3 s de espera: 77 en los 31 activos (publicados) y 10 en los 5
->      crons apagados (en borrador, se publican al prenderlos).
->      `connectionTimeout` se descartó (Ronda 1: impedía conectar).
->      **Pendiente, por pedido de Dueño no se corrió:** R2 (A3→A4→sí, A6,
->      A8), R3 (B1-B3, C1, D1→D5) por la bandeja, R4 (cron `Vencer
->      renegociaciones` en verde) y R5 (monitoreo de 48 h desde
->      2026-10-16T21:05Z: errores con `ECONNRESET`/`TLS`/`socket` y nodos
->      Postgres verdes de ≥ 3 s). Después cerrar: documentar los settings
->      en `nodos/` y `node-list-sistema.md` (Codex), patrón "nodo Postgres
->      sin reintento" en `auditoria nocturna/patrones.md`, tema 49 ✅,
->      archivar `ZZ Prueba reintento` (`JrclguBIqG5NFYWB`) en n8n y el plan.
+>   8. **Tema 49 — reintento publicado (16/10) y probado (18/10): falta la
+>      pasada final de R5 y cerrar.** Plan
+>      `today's plan/tema-49-reintentos-postgres.md`, `## Resultados de
+>      Probar (18/10)` y `## Próximos pasos` (puntos 4 y 5). 87 nodos
+>      Postgres con 3 intentos y 3 s de espera (77 publicados en los 31
+>      activos; 10 en borrador en los 5 crons apagados). R2, R3 y R4 ✅
+>      por la bandeja; R5 a las 42 h: 179 ejecuciones, todas en verde, 4
+>      nodos Postgres lentos en crons de madrugada (posibles reintentos).
+>      **Sigue (después de 2026-10-18T21:05Z):** `python
+>      scripts/tema49_r5.py scripts 2026-10-16T21:05:00Z` → si sigue en
+>      verde, cerrar como dice el punto 5 del plan (Codex documenta, patrón,
+>      tema 49 ✅, archivar `ZZ Prueba reintento` y el plan, borrar el script).
 >      Aparte, con Dueño: cada conexión nueva a Supabase tarda ~4 s (red del
 >      VPS lenta, además de los cortes): mirarlo en Hostinger/Easypanel.
 >   ✅ Decidido (16/10): si el paciente pide un turno con todos los datos
