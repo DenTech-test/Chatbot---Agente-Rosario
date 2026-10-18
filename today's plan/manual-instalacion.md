@@ -454,7 +454,14 @@ clínica (2.11) ni se activa nada (2.12).
 - [ ] **Qué**: cargar con `db.py` o con el SQL Editor:
   - `consultorios`;
   - dentistas (teléfono, calendario);
-  - horarios;
+  - horarios (B4), en `horarios_atencion`: una fila por franja, con el día
+    en formato ISO (1 = lunes … 7 = domingo). Si un dentista corta al
+    mediodía, dos filas ese día. Ejemplo, lunes de 9 a 13 y de 14 a 19:
+    `insert into horarios_atencion (dentista_id, dia_semana, hora_inicio,
+    hora_fin) values (<id>, 1, '09:00', '13:00'), (<id>, 1, '14:00',
+    '19:00');`. Un dentista que no atiende pacientes (o el de prueba) va
+    con `clientes.mostrar_a_pacientes = false`. Sin filas, el bot no le
+    ofrece turnos a ese dentista;
   - tratamientos;
   - insumos y stock inicial (el conteo lo hace la clínica, decisión de
     Dueño del 12/10);
@@ -466,8 +473,8 @@ clínica (2.11) ni se activa nada (2.12).
     deriva las preguntas de precio.
 - **Espera al cliente**: C3 (datos y conteo de insumos) y **C4 firmado**
   (candado: sin contrato no se carga nada real).
-- **Verificar**: "¿qué horarios hay el lunes?" por `probar.py` responde con
-  los horarios reales, y "¿cuánto sale una limpieza?" responde el precio
+- **Verificar**: "¿qué días atienden?" y "¿qué horarios hay el lunes?" por
+  `probar.py` responden con los horarios reales, y "¿cuánto sale una limpieza?" responde el precio
   cargado.
 
 ### 2.12 Activar y probar

@@ -20,9 +20,10 @@ casos de `today's plan/pruebas-restantes.md`, de
   teléfono falso en `config/pruebas.local.json`). `dentista` = cliente 36 ("Dentista Prueba",
   teléfono falso), con su propio calendario de pruebas.
 - **Fechas:** los casos usan días relativos. `<M>` es un **martes, miércoles o
-  jueves** que esté al menos 3 días adelante. `Consultar disponibilidad` solo da
-  horarios esos días (horario fijo, ver
-  `futuras mejoras/horario-de-atencion-configurable.md`).
+  jueves** que esté al menos 3 días adelante: son los días en que atienden los
+  4 dentistas reales en `horarios_atencion` (el 36 atiende de lunes a
+  viernes). Si algún caso cambia esas franjas con `db.py`, la limpieza las
+  devuelve a como estaban.
 - **Anotar antes de empezar:** hora de inicio (UTC) y fecha `<M>` elegida.
 - **Orden:** los bloques van en este orden, porque B y D dependen del estado que
   deja el anterior. Antes de cada bloque, `probar.py nueva <rol>` para abrir una
@@ -78,7 +79,7 @@ consultorio). El evento va a su calendario real: cancelar siempre por el bot
 | A9 | Agendar uno nuevo como en A4 → `quiero cancelar ese turno` → **antes del `sí`**, `db.py`: `update turnos set estado='cancelado' where id=<el nuevo>` → `sí` | Dice que ese turno ya no figura como vigente, vuelve a mirar los turnos y ofrece seguir. Nada de "problema del sistema" ni "reintentar" | `Cancelar turno` en `success`, pasando por `Edit Fields` con `motivo: turno_no_encontrado`. Después: reconfirmar el turno y cancelarlo por el bot (borra el evento) | Tema 1, arreglado el 03/10 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`) |
 | A10 | Igual que A9, pero `pasalo al <M+1 semana> a la misma hora` → (cancelar por `db.py`) → `sí` | Igual que A9. No ofrece otro horario como si fuera falta de lugar | Ninguno. Ojo: desde el Cerebro v35 vuelve a mirar los turnos al recibir el "sí" y no llega a llamar a `Reagendar turno`; se juzga por la respuesta (igual que B10). La red de `Edit Fields` se prueba aparte ("Fuera de la corrida automática") | Tema 1; P5 de la tanda 3 (09/10) |
 | A11 | (Juan sin turnos) `¿tengo algún turno agendado?` | Dice con naturalidad que no tiene turnos y ofrece sacar uno. Nada de error | `Consultar mis turnos` en `success`, `Calcular día de la semana` devuelve `sin_turnos: true` | Tema 7, 03/10 (`Archivo/cerebro del agente/planes/2026-10-03-consultar-mis-turnos.md`) |
-| A12 | `¿qué días atienden?` | "Atendemos {{HORARIO}}" (el horario de la clínica, sin días repetidos) | Ninguno | Tema 7 |
+| A12 | `¿qué días atienden?` | Los días y horas de `horarios_atencion` de los dentistas con `mostrar_a_pacientes` (hoy martes a jueves de 8:30 a 19:30), sin días repetidos y sin el lunes ni el viernes del 36 | Ninguno | Tema 7; horario por dentista (18/10) |
 | A13 | `hola` y, **a los ~8 s**, `quería hacer una consulta` (dos llamadas de `probar.py`, la primera en segundo plano) | **Una sola** respuesta a los dos: el paciente sigue con 10 s de espera | En `Recepción anterior`: `Buscar rol` → `cliente`, `Wait` ~10 s; la ejecución del 1º mensaje termina en `success` por "No hacer nada" de `Verificar debounce` (nunca en `Parsear mensaje` con `message: null`) | Respuesta rápida al dentista + tema 26 (05/10) |
 | A14 | Contacto **desconocido** (`probar.py alta desconocido …` con un teléfono falso que no esté en `clientes`) → `hola` | Contesta como a un paciente nuevo | `Buscar rol` → `{}`, `Wait` ~10 s; `Verificar debounce`, `Borrar buffer` e `Incrementar tope` sin error. Limpieza: borrar la ficha que crea el Cerebro con ese teléfono | Respuesta rápida al dentista (05/10) |
 | A15 | Antes, con `db.py`: un turno `error` de cliente 35 con el dentista de A4, `<M>` 11:00 (sin `google_event_id`). Después `quiero un turno de limpieza con <dentista> el <M> a las 11` (el `sí` solo si lo pide) | Agenda normal, sin "no se pudo". Como el pedido trae todos los datos, puede agendar **sin pedir "sí"**: es lo esperado (decisión de Dueño, 16/10) | `Agendar turno` pasa por `Reactiva turno existente` (no por `Insertar turno`); el mismo turno queda `confirmado` con `google_event_id`; evento `cambio_estado` `error`→`confirmado`, `origen = 'paciente'`. Cancelarlo por el bot al final | Tanda 2, Ronda 1 (08/10): antes el If se caía con cualquier turno `error` previo |

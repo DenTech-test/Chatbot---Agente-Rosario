@@ -257,7 +257,8 @@ grant select on all tables in schema public to claude_pruebas;
 grant insert, update, delete on
   turnos, turnos_eventos, clientes, renegociaciones_activas, bloqueos_agenda,
   movimientos_stock, mensajes_historial, resumenes_conversaciones,
-  recordatorios_config, recordatorios_enviados, precios_tratamientos
+  recordatorios_config, recordatorios_enviados, precios_tratamientos,
+  horarios_atencion
   to claude_pruebas;
 -- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
 -- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
@@ -273,7 +274,7 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_enviados',
-    'precios_tratamientos'] loop
+    'precios_tratamientos','horarios_atencion'] loop
     execute format('create policy claude_escribe on public.%I for all
       to claude_pruebas using (true) with check (true)', t);
   end loop;
@@ -341,7 +342,7 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
-    'precios_tratamientos'] loop
+    'precios_tratamientos','horarios_atencion'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I
@@ -396,6 +397,9 @@ alter policy claude_escribe on renegociaciones_activas
   using (claude_es_prueba(cliente_id)) with check (claude_es_prueba(cliente_id));
 alter policy claude_escribe on bloqueos_agenda
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
+-- Horarios: solo los de los dentistas de prueba (plan horario-por-dentista)
+alter policy claude_escribe on horarios_atencion
+  using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on movimientos_stock
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on mensajes_historial
@@ -427,7 +431,7 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
-    'precios_tratamientos'] loop
+    'precios_tratamientos','horarios_atencion'] loop
     execute format('drop trigger if exists auditar_claude on public.%I', t);
     execute format('drop trigger if exists tope_claude_update on public.%I', t);
     execute format('drop trigger if exists tope_claude_delete on public.%I', t);

@@ -69,6 +69,9 @@ create table public.clientes (
     dias_atencion text,
     hora_atencion_inicio time,
     hora_atencion_fin time,
+    -- false = no aparece en los horarios que ven los pacientes (dentista de
+    -- prueba, de licencia o que solo atiende derivados)
+    mostrar_a_pacientes boolean not null default true,
     constraint clientes_numero_key unique (numero),
     constraint clientes_rol_check check (rol = any (array['cliente', 'dentista'])),
     constraint clientes_consultorio_fk foreign key (consultorio_id) references public.consultorios(id)
@@ -93,6 +96,22 @@ create table public.precios_tratamientos (
     constraint precios_tratamientos_precio_chk check (precio > 0),
     constraint precios_tratamientos_tipo_chk check (tipo = any (array['fijo', 'desde'])),
     constraint precios_tratamientos_unico unique nulls not distinct (tratamiento_id, dentista_id)
+);
+
+-- Horario de atención (plan today's plan/horario-por-dentista.md, 18/10). Una fila
+-- por franja: si el dentista corta al mediodía, dos filas ese día. Lo carga
+-- la clínica (cuestionario, B4). Lo leen `Consultar disponibilidad` y los
+-- agentes (vista `horarios_atencion_texto`, parte 6). El índice de
+-- dentista_id lo da el unique.
+create table public.horarios_atencion (
+    id bigserial primary key,
+    dentista_id bigint not null references public.clientes(id) on delete cascade,
+    dia_semana smallint not null,  -- ISO: 1 = lunes … 7 = domingo
+    hora_inicio time not null,
+    hora_fin time not null,
+    constraint horarios_atencion_dia_chk check (dia_semana between 1 and 7),
+    constraint horarios_atencion_franja_chk check (hora_fin > hora_inicio),
+    constraint horarios_atencion_unico unique (dentista_id, dia_semana, hora_inicio)
 );
 
 create table public.proveedores (
@@ -573,6 +592,28 @@ FROM base b;
 
 grant select on public.estado_compra_insumos to n8n_app;
 
+-- Horario de cada dentista ya escrito en castellano, para los prompts
+-- ("martes de 8:30 a 13 y 14 a 19:30, jueves de …").
+create view public.horarios_atencion_texto with (security_invoker = true) as
+with franjas as (
+  select dentista_id, dia_semana,
+         string_agg(to_char(hora_inicio, 'FMHH24:MI') || ' a ' || to_char(hora_fin, 'FMHH24:MI'),
+                    ' y ' order by hora_inicio) as texto
+  from public.horarios_atencion
+  group by dentista_id, dia_semana
+)
+select c.id as dentista_id,
+       trim(c.nombre) as nombre,
+       c.mostrar_a_pacientes,
+       string_agg((array['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'])[f.dia_semana]
+                  || ' de ' || f.texto, ', ' order by f.dia_semana) as texto
+from public.clientes c
+join franjas f on f.dentista_id = c.id
+where c.rol = 'dentista'
+group by c.id, c.nombre, c.mostrar_a_pacientes;
+
+grant select on public.horarios_atencion_texto to n8n_app;
+
 -- -----------------------------------------------------------------------------
 -- 7. RLS en todas las tablas
 -- -----------------------------------------------------------------------------
@@ -591,7 +632,7 @@ commit;
 -- =============================================================================
 -- Verificación (correr después; el manual, paso 2.2, "Verificar")
 -- =============================================================================
--- Tiene que dar 21 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos desde el 18/10):
+-- Tiene que dar 22 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos y horarios_atencion desde el 18/10):
 --   select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' order by 1;
 -- Tiene que dar anon/authenticated/public en false y n8n_app en true:
 --   select has_function_privilege('anon', 'public.registrar_evento_turno()', 'EXECUTE') as anon,

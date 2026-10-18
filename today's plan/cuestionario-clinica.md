@@ -62,7 +62,7 @@ Una fila por dentista.
 | B1 | Nombre como lo llaman los pacientes. **Precarga:** Dentista A, Dentista B, Dentista C, Dentista D | tabla por dentista | `clientes.nombre` + tabla de dentistas del prompt del Cerebro | Salida |
 | B2 | Número de WhatsApp personal (con ese número el asistente lo reconoce como dentista y le manda los avisos) | tabla por dentista | `clientes.numero` + `rol = dentista` | Salida |
 | B3 | Email **de Google** (Gmail o una cuenta de Google): ahí le llegan el calendario y el acceso a la app | tabla por dentista | Invitaciones de Calendar y Chatwoot (manual 2.8 y 2.10) | Salida |
-| B4 | ¿Qué días y en qué horario atiende? Si corta al mediodía o el horario cambia según el día, escríbanlo así (ej.: "lunes 9 a 13; miércoles 14 a 20"). **Precarga:** {{HORARIO}} (hoy se usa el mismo para todos) | tabla por dentista (día → desde / hasta, con más de una franja por día) | `clientes.dias_atencion`, `hora_atencion_inicio/fin` ⚙ (los turnos libres del paciente todavía usan un horario fijo para toda la clínica; hoy la base guarda una sola franja por dentista) | Salida |
+| B4 | ¿Qué días y en qué horario atiende? Si corta al mediodía o el horario cambia según el día, escríbanlo así (ej.: "lunes 9 a 13; miércoles 14 a 20"). **Precarga:** {{HORARIO}} (hoy se usa el mismo para todos) | tabla por dentista (día → desde / hasta, con más de una franja por día) | `horarios_atencion`, una fila por franja (manual, paso 2.11). Si un dentista no atiende pacientes, `clientes.mostrar_a_pacientes = false` | Salida |
 | B5 | ¿A qué se dedica? ¿Tiene alguna especialidad? **Precarga:** odontología general | tabla por dentista | Tabla de dentistas del prompt del Cerebro | Salida |
 | B6 | ¿Qué tratamientos hace de la lista del bloque C? (para que el asistente no le dé, por ejemplo, un conducto a quien no los hace). **Precarga:** todos; conductos solo Dentista C y Dentista D | tabla por dentista × tratamiento (sí / no) | "Quién hace cada tratamiento" del prompt del Cerebro | Salida |
 | B7 | ¿Cuántos pacientes atiende en un día normal, más o menos? | tabla por dentista (número) | Cálculo de mensajes de WhatsApp (`integrador-whatsapp.md`) y tamaño de la agenda | Después |
@@ -174,7 +174,7 @@ planes se crean en conversaciones aparte (anotados en el handoff):
 | E7, E9-E10 ("Cómo va a funcionar") | Pasos 42 (lista de compra con confirmación) y 43 (aviso de críticos). **Primero en la cola** | `control-de-stock.md`, lista de pasos 41-43 |
 | D1 | ✅ (16/10) Flujo de recordatorios con cantidad y horario como parámetros: construido y probado | `Archivo/Recordatorios/planes/2026-10-16.md` |
 | C2 | ✅ (18/10) Tabla `precios_tratamientos` + `Consultar precios` + Cerebro v40: construido, probado y publicado con la tabla vacía (el bot deriva hasta que se carguen los precios) | `Archivo/cerebro del agente/planes/2026-10-18-precios.md` |
-| B4 | Turnos libres del paciente leyendo el horario de cada dentista desde la base, con más de una franja por día | `futuras mejoras/horario-de-atencion-configurable.md` |
+| B4 | 🟡 (18/10) Tabla `horarios_atencion` (varias franjas por día) aplicada; `Consultar disponibilidad` y los tres agentes leyendo de ahí, en construcción | `today's plan/horario-por-dentista.md` |
 | Texto de D ("Cómo funciona…") | El aviso de derivación tiene que decir "contestale desde la app de Chatwoot" | `pase-a-produccion.md`, decisión 5 |
 | A7-A8, C5 | Obra social (ítem E) y cirugías a primera hora: sin diseñar. Se pregunta igual; mientras tanto el bot deriva | `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 1 |
 
@@ -225,7 +225,7 @@ conoce la clínica tiene su pregunta:
 |---|---|
 | `{{NOMBRE_CLINICA}}`, perfil de WhatsApp | A1 |
 | `{{DIRECCION}}` y cómo llegar | A2 |
-| `{{HORARIO}}`, `clientes.dias_atencion` / `hora_atencion_*` | B4 |
+| `horarios_atencion`, `clientes.mostrar_a_pacientes` (`{{HORARIO}}` queda solo como precarga) | B4 |
 | Teléfono del prompt del Cerebro | A4 |
 | `consultorios`, `clientes.consultorio_id` | A5, E1 |
 | `clientes.nombre`, `numero`, `rol` | B1, B2 |

@@ -11,6 +11,10 @@
 > agente desde acá.
 >
 >
+> **⚠️ (18/10, 20:00 UTC) OpenAI SIN CRÉDITO: el bot no contesta a nadie**
+> ("You have no credits remaining", Cerebro 15570). Dueño tiene que cargar
+> crédito o subir el tope; recién ahí sigue la bandeja del plan de horarios.
+>
 > **De Dueño (sin fecha):** revisar el tope de gasto de OpenAI (hoy US$20/mes,
 > alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
 > estimación ~US$80-135/mes; ajustarlo con la primera semana de producción,
@@ -63,19 +67,19 @@
 > - **▶️ SIGUE: crear los planes que salieron del cuestionario, cada uno en
 >   una conversación nueva** (pedido de Dueño, para no mezclar contextos).
 >   Todos van antes de la salida. En orden:
->   ✅ Cerrados (detalle en `archivo/handoff-hasta-2026-10-16.md` y en cada
->   plan archivado): Stock 42/43, Recordatorios, tema 48 y **tema 46 + nombre
->   del asistente** (`Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`)
->   y **Precios (18/10)**: tabla `precios_tratamientos`, `Consultar precios`
->   (`8zsPQItpmQqBjxc6`) y Cerebro v40 publicados con la tabla **vacía** (el
->   bot deriva hasta que la clínica mande la C2); 25/25 por la bandeja
->   (`Archivo/cerebro del agente/planes/2026-10-18-precios.md`). Cargar los
->   precios reales: manual de instalación, paso 2.11. Mensaje real de Dueño
->   por WhatsApp ✅ (derivó; el aviso va a Telegram mientras el 9 tenga
->   número falso).
->   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
->      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
->      2026-10-12".
+>   ✅ Cerrados (detalle en cada plan archivado): Stock 42/43, Recordatorios,
+>   tema 48, tema 46 + nombre del asistente y Precios (18/10, tabla vacía
+>   hasta la C2; carga en el paso 2.11 del manual;
+>   `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).
+>   4. **Horario por dentista — PUBLICADO (18/10), falta terminar la
+>      bandeja, monitorear y cerrar.** Plan `today's plan/horario-por-dentista.md`:
+>      encabezado de estado y `## Resultados de Probar (18/10)` (al final,
+>      la lista "Falta"). Tabla `horarios_atencion` + vista + columna
+>      `mostrar_a_pacientes` aplicadas; `Consultar disponibilidad`, Cerebro
+>      v41, Asesor v29 y Renegociación v13 publicados. Ronda 1 hecha. La
+>      bandeja se frenó en A7 por el crédito de OpenAI. Al cerrar: Cambio G
+>      (borrar las columnas viejas de `clientes`), patrón nuevo (nodo antes
+>      de un AI Agent cambia el `$json` de la memoria) y documentación.
 >   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
 >      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
 >      🟡 del 12/10.
