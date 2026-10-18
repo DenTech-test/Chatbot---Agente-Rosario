@@ -124,7 +124,7 @@ Si hay duda, se elige el tamaño más grande.
 | **1. Planificar** | Claude Opus, con Dueño | `REFERENCES.md` (una vez por tarea); skills `n8n-workflow-patterns`, `n8n-agents`, `n8n-subworkflows`, `n8n-error-handling`; `supabase` y `supabase-postgres-best-practices` si toca la base; Context7; MCP de n8n para leer; `council` solo si hay trade-off; en M y L, Codex revisa el plan (solo lectura); OpenRouter solo para bancos de modelos del bot | Plan con encabezado de estado, encargo y casos de prueba · pasa con el OK de Dueño |
 | **2. Construir** | Codex en M y L; Claude en S | MCP propio de n8n (`n8n-nativo`, sobre el borrador; Codex no publica); skills `n8n-node-configuration`, `n8n-expression-syntax`, `n8n-code-javascript`, `n8n-mcp-tools-expert`; prompts con `scripts/armar-prompt.py`. **Antes**, Claude guarda el respaldo en `respaldos-n8n/` y re-lista `updatedAt` | Workflow cambiado + lista de "decisiones fuera del encargo" |
 | **3. Validar** (sin ejecutar) | `n8n_validate_workflow` + skill `n8n-validation-expert`. Después, un revisor que no construyó (si construyó Codex, subagente Sonnet 5.5; si construyó Claude, Codex; siempre solo lectura) compara contra el encargo nodo por nodo y conexión por conexión, y contra `auditoria nocturna/patrones.md`. Claude Opus clasifica cada diferencia | `patrones.md` | "Coincide" o lista de diferencias · máximo 2 vueltas al constructor; a la tercera, Claude lo revisa en persona |
-| **4. Probar** (ejecutando) | Claude | `n8n_test_workflow` (piezas), `scripts/probar.py` (conversación), `scripts/db.py` y Supabase en lectura (qué quedó guardado), `pruebas/casos.md` (casos del plan + regresión del agente tocado). Dueño: solo audios y 1 mensaje real por WhatsApp al cerrar | Casos corridos, con hora de inicio anotada |
+| **4. Probar** (ejecutando) | Claude | `n8n_test_workflow` (piezas), `scripts/probar.py` (conversación), `scripts/db.py` y Supabase en lectura (qué quedó guardado), `pruebas/casos.md` (casos del plan + regresión: del agente tocado en S, entera en M/L o si se tocó más de un workflow). Dueño: solo audios y 1 mensaje real por WhatsApp al cerrar | Casos corridos, con hora de inicio anotada |
 | **5. Monitorear** | Codex en segundo plano (si no está disponible, subagente Haiku 5.5) | `n8n_executions` desde la hora de inicio, en modo `error` o `filtered` (nunca completas); lo que quedó en la base lo verifica Claude | Parte de una línea por caso (✅ / ❌ con ejecución, nodo y qué pasó) |
 | **6. Corregir** | Claude Opus | Pasos de "Diagnóstico", más abajo | "Ronda N" dentro del mismo plan · tope de 3 rondas por la misma falla; a la tercera vuelve a 1, porque es un problema de diseño |
 | **7. Cerrar y aprender** | Documentación: Codex (Claude revisa el diff). Lecciones: Claude Opus | Pasos de "Cierre", más abajo | Plan archivado y cada falla convertida en patrón o caso |
@@ -186,6 +186,9 @@ Cada problema que encuentra entra a la etapa 6 como un bug más.
     `AskUserQuestion` si son 2-4 opciones.
 
 **Construir.**
+- **Aviso de tanda abierta:** antes de editar, Claude le dice a Dueño qué
+  workflows va a tocar. Dueño no los edita en la pantalla de n8n hasta que la
+  tanda se publique: hay un solo borrador por workflow y se pisarían.
 - **Solo lo que dice el encargo aprobado.** Antes de escribir, re-listar los
   workflows y comparar `updatedAt`. Si cambió desde que se planificó, frenar:
   puede estar tocándolo Dueño.
@@ -226,6 +229,15 @@ Cada problema que encuentra entra a la etapa 6 como un bug más.
 
 **Validar y Probar.**
 - Validar nunca ejecuta. Probar siempre deja anotada la hora de inicio.
+- **Regresión entera** (`pruebas/casos.md` completo, no solo el agente
+  tocado) en M y L, y en cualquier tanda que toque más de un workflow: así se
+  ven los efectos cruzados entre agentes.
+- **Casos críticos, 2-3 veces:** sacar, cancelar y reagendar turno. El bot no
+  responde siempre igual; si falla 1 de 3, cuenta como falla.
+- **Orden de publicación:** si la tanda toca varios workflows, se publican
+  primero los de abajo (sub-workflows, Asesor) y al final el Cerebro, en la
+  misma sentada. Antes de publicar el Cerebro, una pasada por la bandeja con
+  todo lo demás ya publicado (el Cerebro en borrador llama a lo publicado).
 - Al terminar las pruebas, limpiar con `db.py` los turnos, eventos y filas de
   `renegociaciones_activas` de los contactos de prueba. Una fila `pendiente`
   olvidada secuestra mensajes.
@@ -508,3 +520,4 @@ para ver el mapa completo de proyectos conectados.
 - 2026-10-02 (tarde): la escritura en n8n pasa a `n8n-nativo` (borrador → prueba `manual` → publicar con OK); `n8n-mcp` queda de solo lectura/validación/prueba.
 - 2026-10-02: Claude escribe en n8n por el MCP ("Escribir en n8n"). "Ciclo de trabajo" (7 etapas, tamaños S/M/L, quién hace qué) reemplaza los flujos de feature nueva y de debugging. Plan: `today's plan/ciclo-de-trabajo.md`.
 - 2026-10-03: piloto de Codex cerrado (decisión 7, 3 trabajos sin diferencias): Codex sigue construyendo M/L y además revisa planes M, valida lo que construye Claude, monitorea y documenta; Sonnet valida lo de Codex. Modelo de Codex `gpt-6.1-sol` (`gpt-5.5` sale el 14/10), esfuerzo y sandbox por etapa en `.claude/skills/ciclo/encargos.md`.
+- 2026-10-18: reglas de "lo nuevo no rompe lo viejo" en el ciclo: aviso de tanda abierta (Construir); regresión entera en M/L o más de un workflow, casos críticos 2-3 veces y orden de publicación (Validar y Probar). Plan: `today's plan/auditoria-nocturna.md`, "Que lo nuevo no rompa lo viejo".

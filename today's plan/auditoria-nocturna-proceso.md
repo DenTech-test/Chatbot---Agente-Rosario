@@ -48,3 +48,30 @@ lee por defecto: solo si Dueño pregunta el porqué.
 - Tomadas por Dueño con `AskUserQuestion`: carpeta `auditoria nocturna/`
   (recomendada) y aviso por archivo + Telegram (cambió la respuesta después de
   contestar "solo archivo").
+
+## Decisión 6 (de la laptop a la nube, 2026-10-18)
+
+- Charla de partida: Dueño preguntó cómo se asegura Claude de que lo nuevo no
+  rompa lo viejo. Respuesta: cinco protecciones (borrador, respaldo, cambios
+  chicos, `casos.md`, revisor cruzado) y cuatro huecos (regresión parcial, bot
+  que no responde siempre igual, sin DEV, auditoría sin correr). Dueño pidió
+  dejarlo como plan, no como regla del ciclo todavía → sección "Que lo nuevo no
+  rompa lo viejo" del plan.
+- La auditoría no se corrió nunca porque gasta el plan de Claude, que es
+  compartido. Dueño tiene ~US$100 de crédito regalado por Anthropic "para correr
+  en GitHub" y no recuerda si está en claude.ai/code o en la consola de la API
+  (preguntado con `AskUserQuestion` → "No sé"). Queda como escalón 0.
+- Revierte la Decisión 1. Sus dos problemas se resuelven así:
+  - repo sin subir → hoy está casi al día, falta un push;
+  - acceso a n8n y Codex → la llave de n8n va como secreto de la nube, y Codex
+    se deja afuera de la nube.
+- Al revisar los scripts salió que los tres leen llaves de archivos locales
+  (`~/.claude.json`, `config/auditoria.local.json`,
+  `config/datos-clinica.local.md`). Lo más delicado es `check_datos.py`: en la
+  nube, sin la lista de datos reales, aprobaría cualquier reporte. Por eso
+  entran variables de entorno con prioridad sobre el archivo.
+- Skills de n8n-mcp: no se suben al repo de entrada (el lector se guía por los 3
+  `.md` de `auditoria nocturna/`); se suben solo si el primer reporte muestra
+  que hicieron falta.
+- Reporte en rama `auditoria/<fecha>` y no en master: el repo queda limpio y un
+  reporte con un dato real que se escape no queda en la historia de master.

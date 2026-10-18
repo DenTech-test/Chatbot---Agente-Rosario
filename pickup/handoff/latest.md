@@ -15,7 +15,7 @@
 > ("You have no credits remaining", Cerebro 15570). Dueño tiene que cargar
 > crédito o subir el tope; recién ahí sigue la bandeja del plan de horarios.
 >
-> **De Dueño (sin fecha):** revisar el tope de gasto de OpenAI (hoy US$20/mes,
+> **De Dueño (sin fecha):** activar la recarga automática y revisar el tope de gasto de OpenAI (hoy US$20/mes,
 > alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
 > estimación ~US$80-135/mes; ajustarlo con la primera semana de producción,
 > escalón 0 de `today's plan/reduccion-tokens-openai.md`); en Chatwoot,
@@ -45,6 +45,22 @@
 >   (con el plan de tokens), 30 (webhook viejo), 8 (preguntas sueltas a, b,
 >   c, d, e, g), 13 de auditoría final (menores) y lo menor de `unaccent` del 31.
 > - Caso 8 de los audios (`respuesta-rapida-dentista.md`, bloque de abajo).
+> - **Auditoría en la nube (18/10, planificada, nada construido):** correrla con
+>   los ~US$100 de crédito regalado por Anthropic en vez del plan compartido.
+>   Primero Dueño confirma si el crédito está en claude.ai/code o en
+>   console.anthropic.com (escalón 0). Plan `today's plan/auditoria-nocturna.md`,
+>   sección `## Etapa 2: correr en la nube`. En el mismo archivo, sección
+>   `## Que lo nuevo no rompa lo viejo` (regresión completa, casos
+>   inestables, orden de publicación, aviso de tanda): pasado al ciclo el 18/10;
+>   queda abierto solo el DEV (punto 3).
+> - Pruebas gratis con OpenAI (18/10): Dueño se fija si la cuenta es elegible
+>   para los tokens diarios gratis por compartir datos (Data Controls →
+>   Sharing). Si lo es, se configura un proyecto "pruebas"; si no, pasa a
+>   futuras mejoras. Plan `today's plan/pruebas-gratis-openai.md`, paso 0 de
+>   `## Próximos pasos`.
+> - Plan B si OpenAI no responde (capas 2 y 3, prioridad baja: mensaje fijo
+>   + aviso, y Sonnet de respaldo): `today's plan/pase-a-produccion.md`,
+>   decisión 8, Monitoreo, bloque "Si OpenAI no responde".
 > - Dueño: cambiar la contraseña de `claude_pruebas` (Supabase +
 >   `config/pruebas.local.json`).
 > - **Mods de Claude Code (al 11/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
@@ -118,7 +134,7 @@
 > | Caso 8 (dos audios seguidos como dentista) y archivar el plan en `Archivo/recepción de mensajes/planes/2026-10-05.md` | `today's plan/respuesta-rapida-dentista.md`, fila **8** de `## Verificación` |
 > | Hallazgo aparte de `armar-prompt.py` (no reemplaza "Dentista A-D") | `today's plan/reduccion-tokens-openai.md`, `#### Escalón 5`, bloque `**Hallazgo aparte**` |
 > | Banco del Asesor `low` contra `high` (planificado, nada armado) y escalón 6 (banco de modelos baratos para el Cerebro; sumar Haiku 5.5 como candidato para Stock y Asesor) | `today's plan/modelo-por-agente.md`, `## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`; `reduccion-tokens-openai.md`, `#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)` |
-> | Auditoría nocturna: corrida real con Opus de día y registrar la tarea programada | `today's plan/auditoria-nocturna.md`, `## Estado (2026-10-02)` |
+> | Auditoría nocturna: pasa a la nube (18/10); la versión de la laptop queda en pausa | `today's plan/auditoria-nocturna.md`, `## Etapa 2: correr en la nube` (escalón 0: Dueño confirma dónde está el crédito) |
 > | Pase a producción: trámites, integrador (falta que Twilio confirme por escrito los cargos de Meta), lecciones de agentkit (BSUID primero), piezas previas del manual | `today's plan/pase-a-produccion.md` (`## Próximos pasos`); `integrador-whatsapp.md` (`## Próximos pasos`); `lecciones-agentkit.md` (`## Próximos pasos`); `manual-instalacion.md` (`## Parte 0 — Lo que tiene que existir antes de la primera instalación`) |
 > | ~~Mensaje para los dentistas del 26/09~~: **no mandar**, lo reemplaza el cuestionario (12/10) | `today's plan/cuestionario-clinica.md` |
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |

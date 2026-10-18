@@ -161,7 +161,11 @@ Hecho y probado:
 - Prueba rápida de punta a punta (`-Rapida -SinTelegram`, haiku + Codex en esfuerzo bajo): 4 minutos, reporte con conteo.
 - `check_datos.py` ahora acepta un archivo suelto: el reporte no se copia al repo si tiene datos reales.
 
-Falta:
+> **18/10: la corrida pasa a la nube** (sección "Etapa 2: correr en la nube",
+> abajo). Los pasos 7 y 8 de la laptop quedan en pausa: el paso 7 se reemplaza
+> por la primera corrida en la nube y el paso 8 se descarta si la nube anda.
+
+Falta (versión laptop, en pausa):
 - **Paso 7**: corrida real con Opus de día. Comando:
   `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\auditoria_nocturna.ps1 -SinTelegram`.
   Ojo: arranca el estado real (`%LOCALAPPDATA%\auditoria-nocturna\estado.json`).
@@ -212,3 +216,144 @@ Falta:
   noche real: confirmar en el log la hora de arranque y de fin.
 - **Datos reales**: `check_datos.py` pasa sobre el reporte antes de
   commitearlo.
+
+## Etapa 2: correr en la nube (planificado 2026-10-18, nada construido)
+
+**Por qué**: la corrida con Opus en la laptop gasta el plan de Claude de Dueño,
+que es compartido, y por eso nunca se hizo el paso 7. Dueño tiene unos
+**US$100 de crédito regalado por Anthropic "para correr en GitHub"**. La idea
+es que la auditoría use esa plata y no el plan. La auditoría no usa OpenAI:
+solo lee n8n. Las pruebas del bot van por otro lado
+(`pruebas-gratis-openai.md`, plan aparte).
+
+### Qué es "la instancia correcta"
+
+- **Skills**: las del proyecto ya están en git (`.claude/skills/`: `ciclo`,
+  `n8n-agents`, `n8n-error-handling`, `n8n-subworkflows`, `supabase`…) y la
+  nube las tiene sin hacer nada. Las de n8n-mcp (`n8n-expression-syntax`,
+  `n8n-code-javascript`, `n8n-validation-expert`…) viven solo en
+  `~/.claude/skills` de la laptop. **No hacen falta para auditar**: al lector
+  lo guían `instrucciones.md`, `patrones.md` y `verificador.md`, que están en
+  el repo. Si el primer reporte muestra que le faltó saber cómo funcionan las
+  expresiones de n8n, se copian a `.claude/skills/` solo
+  `n8n-expression-syntax` y `n8n-code-javascript`.
+- **Flujos**: `flows/` no está en git porque tiene datos reales. La nube saca su
+  propia foto al arrancar con `scripts/n8n_foto.py` (solo GET), igual que la
+  laptop. `nodos/` sí está en git, y el script lo usa para elegir los 41
+  workflows del bot.
+- **Llaves (cambio chico en 3 scripts)**: hoy cada script lee su llave de un
+  archivo que existe solo en la laptop:
+  - `n8n_foto.py` → `~/.claude.json` (config de n8n-mcp);
+  - `avisar_telegram.py` → `config/auditoria.local.json` y
+    `config/datos-clinica.local.md`;
+  - `scripts/hooks/check_datos.py` → `config/datos-clinica.local.md`, la lista
+    de datos reales a tapar. **Sin ella no detecta nada.**
+
+  Hay que agregarles a los tres una lectura de variables de entorno, que tiene
+  prioridad sobre el archivo: `N8N_API_URL`, `N8N_API_KEY`, `TELEGRAM_TOKEN`,
+  `TELEGRAM_CHAT_ID` y `DATOS_CLINICA` (el contenido entero del `.local.md`).
+  Se cargan como secretos de la nube y **nunca van en el repo**.
+- **Prompt**: la corrida es una sesión con un prompt fijo
+  (`auditoria nocturna/prompt-nube.md`, en git, sin datos reales). Hace lo
+  mismo que el `.ps1`: foto → lector (Opus) → verificador (subagente aparte,
+  sin ver lo que razonó el lector) → reporte → aviso por Telegram. El `.ps1`
+  queda para la laptop; en la nube no hay PowerShell.
+- **AGENTS.md**: en la nube se carga solo porque está en la raíz del repo, y el
+  diseño original quería que la auditoría mirara "desde afuera". Se acepta: el
+  prompt le pide basarse en la foto y en `patrones.md`, no en lo que dicen los
+  planes. Memoria no hay (es local).
+- **Codex**: no corre en la nube (necesita el login de ChatGPT). Etapa 2 = solo
+  Claude. Si se quiere la segunda mirada de otra empresa, Codex se puede
+  correr suelto en la laptop: no gasta plan de Claude.
+- **Dónde queda el reporte**: el verificador lo escribe con marcadores y corre
+  `check_datos.py` sobre él. Si pasa, lo sube a una rama `auditoria/<fecha>`,
+  nunca a master. Telegram avisa con el conteo de hallazgos. Si no pasa, no se
+  sube nada y Telegram avisa que el reporte quedó trabado por datos reales.
+  Dueño lo lee con "leé la auditoría de anoche" (se trae la rama).
+- **Antes de la 1ª corrida**: master subido a GitHub y al día, porque la nube
+  clona el repo.
+
+### Escalones (encadenados)
+
+0. **Confirmar de dónde son los US$100** (Dueño, 2 minutos). Es lo único que
+   cambia el armado:
+   - **claude.ai/code** (configuración/facturación de Claude Code en la web) →
+     la auditoría es una **rutina programada** de Claude Code en la nube
+     (skill `schedule`) y los secretos van en el *environment* de la nube;
+   - **console.anthropic.com** (saldo de API) → **GitHub Action** con
+     `anthropics/claude-code-action`, una API key en los *secrets* del repo y un
+     cron en `.github/workflows/auditoria.yml`.
+1. Commit + push del estado actual.
+2. Lectura por variables de entorno en los 3 scripts (tamaño S, construye
+   Claude). Probar en la laptop que con las variables puestas y sin los
+   archivos anda igual.
+3. Cargar los 5 secretos donde corresponda según el escalón 0.
+4. Escribir `auditoria nocturna/prompt-nube.md`.
+5. **Primera corrida a mano, sin programar** (puede ser el mismo día). Dueño
+   mira el reporte. Se anota cuánto costó en dólares, para saber cuántas
+   corridas entran en los US$100. Si una corrida de los 41 workflows sale cara,
+   la nube audita por tandas: solo los workflows que cambiaron desde la última
+   corrida (`estado.json` → pasa a la rama `auditoria/estado`).
+6. Ajustar el ruido (`patrones.md`/`instrucciones.md`) y programar lunes,
+   miércoles y viernes a las 3:00 de Argentina. Ojo con la zona horaria del cron
+   (GitHub usa UTC: 3:00 ART = 6:00 UTC).
+7. Primera mañana real: leer el reporte y pasar los arreglos por el ciclo.
+
+### Verificación
+
+- Con los secretos cargados y sin archivos `config/*.local.*`, los 3 scripts
+  arrancan. Sin secretos, fallan con un mensaje claro.
+- `check_datos.py` en la nube rechaza un reporte de prueba con un nombre real
+  metido a propósito.
+- La foto no cambia el `updatedAt` de ningún workflow (solo GET).
+- El reporte llega a la rama `auditoria/<fecha>` y no a master; llega el
+  Telegram.
+- Costo de la corrida anotado acá.
+
+## Que lo nuevo no rompa lo viejo (planificado 2026-10-18, sin armar)
+
+**Por qué**: Dueño preguntó cómo se garantiza que un cambio nuevo no rompa lo
+que ya andaba. Hoy hay cinco protecciones: borrador, respaldo en
+`respaldos-n8n/`, cambios chicos, regresión de `pruebas/casos.md` y revisor
+cruzado. Los huecos que quedan:
+- la regresión corre solo los casos del agente tocado, no los efectos cruzados
+  entre agentes;
+- el bot no responde siempre igual: un caso que pasó una vez puede fallar a la
+  tercera;
+- no hay entorno de prueba separado (DEV);
+- la auditoría nunca corrió sola.
+
+Dueño pidió dejarlo como plan para armar, **sin tocar todavía `AGENTS.md` ni la
+skill `ciclo`**.
+
+1. **Regresión completa**: después de cada tanda grande (tamaño M/L o más de un
+   workflow), correr `pruebas/casos.md` entero. Última corrida completa:
+   02/10, 23/25. Si salen las pruebas gratis de OpenAI, deja de pesar en costo.
+2. **Casos inestables**: los casos críticos (sacar, cancelar y reagendar turno)
+   se corren 2-3 veces. Si fallan 1 de 3, cuentan como falla.
+3. **DEV antes del primer paciente real**: retomar el clon de n8n como segundo
+   servicio de Easypanel (estrategia DEV/PROD decidida el 03/09 y diferida el
+   05/09).
+4. **Red automática**: la Etapa 2 de arriba.
+5. ✅ 18/10, con el OK de Dueño: 1, 2 y 6 a 8 pasaron al ciclo (`AGENTS.md`,
+   "Construir" y "Validar y Probar", y skill `ciclo`, etapas 2 y 4). Queda
+   abierto solo el 3 (DEV).
+
+**Límites del borrador de n8n** (charla del 18/10: el borrador funciona como
+una rama de git, pero de un solo workflow). Mientras no haya DEV, se tapan
+así:
+
+6. **Orden de publicación**: si una tanda toca varios workflows, se publica
+   primero lo de abajo (sub-workflows, Asesor) y al final el Cerebro, todo en
+   la misma sentada. Así el sistema no queda un rato con un Cerebro nuevo que
+   llama a piezas viejas.
+7. **Sub-agentes en borrador**: se prueban siempre llamándolos directo por
+   `ZZ Probar sub-workflow`, porque el Cerebro en borrador llama a lo
+   publicado. Antes de publicar el Cerebro, una pasada por la bandeja con todo
+   ya publicado.
+8. **Aviso de tanda abierta**: antes de editar, Claude le avisa a Dueño qué
+   workflows va a tocar. Dueño no los edita en la pantalla de n8n hasta que la
+   tanda se publique (hay un solo borrador por workflow).
+
+Lo que el borrador no resuelve (la base sin borrador, las pruebas que escriben
+en la misma base, Calendar y Chatwoot) lo arregla solo el DEV del punto 3.

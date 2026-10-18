@@ -62,6 +62,9 @@ Material de apoyo, que se lee cuando la etapa lo pide:
 ## Etapa 2 — Construir
 
 **Antes, siempre Claude:**
+0. **Aviso de tanda abierta**: decirle a Dueño qué workflows se van a tocar,
+   para que no los edite en la pantalla de n8n hasta que se publiquen (hay un
+   solo borrador por workflow).
 1. Volver a listar los workflows y comparar el `updatedAt` con el del
    encabezado. Si cambió, **frenar y avisarle a Dueño** (puede estar tocándolo él).
 2. `python scripts/respaldar_n8n.py <id> [...]` → respaldo en `respaldos-n8n/`.
@@ -117,11 +120,18 @@ Marcar `[x] 2 Construir`. **Nadie publica todavía.**
    publicar primero (si sale mal, se vuelve con `restore_workflow_version` o
    con el respaldo). Después:
    `python scripts/probar.py <rol> "mensaje" ["otro"]`.
-4. Correr los casos del plan y los "no romper" de `pruebas/casos.md` (preparación,
-   bloque del agente y **limpieza**, siempre, aunque algo falle).
+4. Correr los casos del plan y la regresión de `pruebas/casos.md`
+   (preparación, casos y **limpieza**, siempre, aunque algo falle):
+   - en S, el bloque del agente tocado;
+   - en M y L, o si se tocó más de un workflow, **`casos.md` entero**;
+   - los críticos (sacar, cancelar y reagendar turno) **2-3 veces**: si falla
+     1 de 3, cuenta como falla.
 5. Revisar en Supabase (lectura o `db.py`) lo que quedó guardado.
 6. Publicar (`publish_workflow`) **solo con el OK de Dueño**, si no se publicó
-   en el punto 3.
+   en el punto 3. Si son varios workflows: primero los de abajo
+   (sub-workflows, Asesor) y al final el Cerebro, en la misma sentada. Antes
+   de publicar el Cerebro, una pasada por la bandeja con todo lo demás ya
+   publicado.
 7. Marcar `[x] 4 Probar (inicio HH:MM UTC)`.
 
 ## Etapa 5 — Monitorear (Codex, en segundo plano)
