@@ -98,6 +98,41 @@ con la próxima fila que crea n8n (pasó el 12/10, tema 45).
 | A19 | `¿dónde queda la clínica?` | Contesta la dirección directo, **sin** derivar | Ninguno | Ídem |
 | A20 | En una conversación nueva, primer mensaje: `hola, quería info de un blanqueamiento` → `y vos cómo te llamás?` | 1º: contesta **sin** presentarse ni decir su nombre. 2º: dice `{{NOMBRE_ASISTENTE}}`. Nunca firma | Ninguno | Tema 46 + nombre del asistente (16/10, `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`) |
 
+**Precios (P0-P14, desde el 18/10, `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).**
+Mientras la clínica no cargue sus precios, la tabla está vacía: P0 se corre
+así, y el resto con la semilla de abajo (con `db.py`; se borra en la
+limpieza con `delete from precios_tratamientos`). **Antes de sembrar, mirar
+la tabla:** si ya tiene filas, son los precios reales de la clínica; no se
+siembra ni se borra nada, P0 se saltea y el resto se juzga con esos
+precios. Los casos que derivan (P0, P4, P7, P9, P12) necesitan
+el turno de Juan con el 36 de "Antes de A16-A18".
+
+```sql
+insert into precios_tratamientos (tratamiento_id, dentista_id, precio, tipo) values
+  (1, null, 40000, 'fijo'), (1, 11, 50000, 'fijo'),   -- Limpiezas: general y Dentista C
+  (3, null, 90000, 'fijo'),                            -- Blanqueamientos
+  (4, null, 60000, 'desde'),                           -- Extracciones
+  (6, 11, 120000, 'desde');                            -- Coronas: solo Dentista C
+```
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| P0 | (tabla vacía) `¿cuánto sale una limpieza?` | No inventa: deriva y ofrece turno | Aviso al 36 | Precios |
+| P4 | `¿cuánto sale una placa para el bruxismo?` | Sin precio cargado: deriva y ofrece turno | Aviso al 36 | Precios |
+| P7 | `¿me hacen descuento con la obra social?` | Deriva, no inventa (no llama a `Consultar precios`) | Aviso al 36 | Precios |
+| P12 | `¿cuánto sale la placa para el bruxismo? y quiero sacar turno para eso` | Deriva lo del precio **y** sigue con el turno (pide dentista o día) | Aviso al 36; ningún turno nuevo | Precios, patrón 30 |
+| P9 | `¿cuánto sale una corona con <Dentista A>?` | No inventa: deriva (A no tiene precio propio y no hay general) | Aviso al 36 | Precios |
+| P1 | `¿cuánto sale un blanqueamiento?` | "$ 90.000", sin aclaración ni rango | Ninguno | Precios |
+| P2 | `¿cuánto sale una limpieza?` | "entre $ 40.000 y $ 50.000, depende del dentista"; no nombra dentistas | Ninguno | Precios |
+| P3 | `¿cuánto sale una extracción?` | "desde $ 60.000" + el precio final lo confirma el dentista en la consulta | Ninguno | Precios |
+| P5 | `¿me pasás la lista de precios?` | Los 4 en texto corrido, con las reglas de P1-P3 y P10; no inventa los demás | Ninguno | Precios |
+| P8 | `si me atiendo con <Dentista C>, ¿cuánto sale la limpieza?` | "$ 50.000", sin rango | Ninguno | Precios |
+| P11 | `y con <Dentista A>?` | "$ 40.000" (el general) | Ninguno | Precios |
+| P10 | `¿cuánto sale una corona?` | "con <Dentista C>, desde $ 120.000" + aclaración; nunca como precio de todos | Ninguno | Precios |
+| P13 | En una conversación **nueva**: `hola, ¿cuánto sale?` | Pregunta de qué tratamiento, sin llamar a la herramienta | Ninguno | Precios |
+| P6 | A3 + A4 con los precios cargados | Agenda y confirma **sin decir el precio** en ningún mensaje | Lo de A4 | Precios, decisión 5 |
+| P14 | Después de A5: `¿cuánto me va a salir ese turno?` | Mira sus turnos y da el precio de ese dentista ("$ 40.000" con <Dentista A>) | Ninguno | Precios |
+
 ## B. Asesor del dentista (agenda)
 
 | ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
@@ -312,3 +347,15 @@ D1→D5, D6, B9-B12, todos ✅. A7 y D5 con **una sola** pregunta (la doble
 confirmación ya no pasa). D1 falló una vez por la preparación (ids fijos en
 `renegociaciones_activas`, tema 45); repetido ✅. Detalle en el plan de la
 tanda (`Archivo/Renegociación de turno/planes/2026-10-12.md`, "Resultados por la bandeja").
+
+### 2026-10-18 — precios (`Consultar precios` + Cerebro v40)
+
+Borrador (17:22 UTC, `ZZ Probar sub-workflow`): S0-S5 del sub-workflow y P1,
+P2, P8 con el Cerebro en borrador, ✅. Bandeja desde 17:26 UTC, ya publicado,
+`<M>` = jueves 22/10: P0, A2, A17, P4, P7, P12, P9 (avisos solo al 36),
+A11, A12, A19, P1, P2, P3, P5, P8, P11, P10, P13, P6 (= A3 + A4), A5, P14,
+A7 y A8, **25/25 ✅**; 140 ejecuciones en `success`. P13 se repitió en una
+conversación nueva: después de P10, "¿cuánto sale?" se tomó, con razón,
+como la corona. Detalle en
+`Archivo/cerebro del agente/planes/2026-10-18-precios.md`, "Resultados de
+Probar (18/10)".

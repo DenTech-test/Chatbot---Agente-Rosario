@@ -457,11 +457,18 @@ clínica (2.11) ni se activa nada (2.12).
   - horarios;
   - tratamientos;
   - insumos y stock inicial (el conteo lo hace la clínica, decisión de
-    Dueño del 12/10).
+    Dueño del 12/10);
+  - precios (C2), en `precios_tratamientos`: una fila por tratamiento con
+    `dentista_id` vacío y una por dentista solo donde cambia; en pesos, sin
+    centavos; `tipo` = `fijo` o `desde`. Con el SQL Editor: después del
+    "Modo producción" `claude_pruebas` ya no puede escribir precios
+    (`Archivo/cerebro del agente/planes/2026-10-18-precios.md`, decisión 8). Sin filas, el bot
+    deriva las preguntas de precio.
 - **Espera al cliente**: C3 (datos y conteo de insumos) y **C4 firmado**
   (candado: sin contrato no se carga nada real).
 - **Verificar**: "¿qué horarios hay el lunes?" por `probar.py` responde con
-  los horarios reales.
+  los horarios reales, y "¿cuánto sale una limpieza?" responde el precio
+  cargado.
 
 ### 2.12 Activar y probar
 - [ ] **Qué**:

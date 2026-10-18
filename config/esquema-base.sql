@@ -80,6 +80,21 @@ create table public.tratamientos (
     duracion_minutos integer not null
 );
 
+-- Precios (plan Archivo/cerebro del agente/planes/2026-10-18-precios.md, 18/10). Una fila con
+-- dentista_id vacío = precio para todos; una por dentista solo donde cobra
+-- distinto. En pesos, sin centavos. La carga la clínica (cuestionario, C2).
+create table public.precios_tratamientos (
+    id bigserial primary key,
+    tratamiento_id bigint not null references public.tratamientos(id),
+    dentista_id bigint references public.clientes(id),
+    precio integer not null,
+    tipo text not null default 'fijo',
+    updated_at timestamptz not null default now(),
+    constraint precios_tratamientos_precio_chk check (precio > 0),
+    constraint precios_tratamientos_tipo_chk check (tipo = any (array['fijo', 'desde'])),
+    constraint precios_tratamientos_unico unique nulls not distinct (tratamiento_id, dentista_id)
+);
+
 create table public.proveedores (
     id bigserial primary key,
     consultorio_id integer not null references public.consultorios(id),
@@ -303,6 +318,7 @@ create unique index movimientos_turno_insumo_uq on public.movimientos_stock (tur
 create unique index recetas_kit_base_uq on public.recetas_consumo (consultorio_id, insumo_id) where (tratamiento_id is null);
 create unique index recetas_tratamiento_uq on public.recetas_consumo (consultorio_id, tratamiento_id, insumo_id) where (tratamiento_id is not null);
 create unique index renegociaciones_activas_turno_pendiente_uk on public.renegociaciones_activas (turno_id) where (estado = 'pendiente');
+create index precios_tratamientos_dentista_idx on public.precios_tratamientos (dentista_id);
 create index idx_resumenes_conversation_id on public.resumenes_conversaciones (conversation_id);
 create index turnos_eventos_fecha_idx on public.turnos_eventos (created_at);
 create index turnos_eventos_turno_idx on public.turnos_eventos (turno_id, created_at);
@@ -575,7 +591,7 @@ commit;
 -- =============================================================================
 -- Verificación (correr después; el manual, paso 2.2, "Verificar")
 -- =============================================================================
--- Tiene que dar 20 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10):
+-- Tiene que dar 21 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos desde el 18/10):
 --   select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' order by 1;
 -- Tiene que dar anon/authenticated/public en false y n8n_app en true:
 --   select has_function_privilege('anon', 'public.registrar_evento_turno()', 'EXECUTE') as anon,

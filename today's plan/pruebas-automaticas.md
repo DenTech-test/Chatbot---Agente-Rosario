@@ -257,7 +257,7 @@ grant select on all tables in schema public to claude_pruebas;
 grant insert, update, delete on
   turnos, turnos_eventos, clientes, renegociaciones_activas, bloqueos_agenda,
   movimientos_stock, mensajes_historial, resumenes_conversaciones,
-  recordatorios_config, recordatorios_enviados
+  recordatorios_config, recordatorios_enviados, precios_tratamientos
   to claude_pruebas;
 -- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
 -- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
@@ -272,7 +272,8 @@ begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
-    'recordatorios_config','recordatorios_enviados'] loop
+    'recordatorios_config','recordatorios_enviados',
+    'precios_tratamientos'] loop
     execute format('create policy claude_escribe on public.%I for all
       to claude_pruebas using (true) with check (true)', t);
   end loop;
@@ -339,7 +340,8 @@ begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
-    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados'] loop
+    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
+    'precios_tratamientos'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I
@@ -409,6 +411,10 @@ alter policy claude_escribe on recordatorios_enviados
                  and (claude_es_prueba(t.cliente_id) or claude_es_prueba(t.dentista_id))))
   with check (exists (select 1 from turnos t where t.id = turno_id
                  and (claude_es_prueba(t.cliente_id) or claude_es_prueba(t.dentista_id))));
+-- Precios: son de la clínica y no tienen teléfono de prueba con qué filtrar
+-- (decisión 8 de Archivo/cerebro del agente/planes/2026-10-18-precios.md).
+drop policy claude_escribe on precios_tratamientos;
+revoke insert, update, delete on precios_tratamientos from claude_pruebas;
 ```
 
 ### Desinstalar (si algún día hace falta)
@@ -420,7 +426,8 @@ begin
   foreach t in array array['turnos','turnos_eventos','clientes',
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
-    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados'] loop
+    'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
+    'precios_tratamientos'] loop
     execute format('drop trigger if exists auditar_claude on public.%I', t);
     execute format('drop trigger if exists tope_claude_update on public.%I', t);
     execute format('drop trigger if exists tope_claude_delete on public.%I', t);

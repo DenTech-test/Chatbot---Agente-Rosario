@@ -3,7 +3,7 @@
 - **ID del workflow**: `5ap95dap1xBGUVTw`
 - **Grupo**: `2-Paciente`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-09-10T02:21:58.090Z
+- **`updatedAt` documentado**: 2026-10-18T17:21:11.434Z (mantenimiento puntual: AI Agent v40 y Call 'Consultar precios'; sin auditoría completa).
 
 ## Visión global
 
@@ -59,6 +59,7 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error`
 - `22-call-reagendar-turno.md` → tool: reagendar turno.
 - `23-call-derivar-a-dentista.md` → tool: derivar a dentista.
 - `24-call-guardar-nombre-completo.md` → tool: guardar nombre completo.
+- `40-call-consultar-precios.md` → tool: consultar precios por tratamiento, generales o por dentista y rangos.
 
 **Verificación de grounding (con reintento)**
 - `25-verificar-grounding.md` → chequea si la respuesta está respaldada por herramienta.
@@ -197,11 +198,18 @@ Renegociación o seguir el flujo normal de pacientes:
 Conexiones LangChain del `AI Agent` (no son `main`, se cuentan aparte):
 `OpenAI Chat Model` → `ai_languageModel` (a `AI Agent` y `AI
 Agent(reintento)`); `Postgres Chat Memory` → `ai_memory` (solo a `AI
-Agent`); las 7 tools (`Call 'Agendar turno'`, `Call 'Consultar mis
+Agent`); las 7 tools previas (`Call 'Agendar turno'`, `Call 'Consultar mis
 turnos'`, `Call 'Cancelar turno'`, `Call 'Consultar disponibilidad'`,
 `Call 'Reagendar turno'`, `Call 'Derivar a dentista'`, `Call 'Guardar
 nombre completo'`) → `ai_tool` (a los dos agentes, `AI Agent` y `AI
 Agent(reintento)`).
+
+Nueva tool (v40), conexiones verificadas una por una en la versión publicada:
+
+- **`Call 'Consultar precios'` → `AI Agent`**: output `ai_tool` 0 → input `ai_tool` 0.
+- **`Call 'Consultar precios'` → `AI Agent(reintento)`**: output `ai_tool` 0 → input `ai_tool` 0.
+
+**Razón**: dar precios reales cuando el paciente los pide. **Lógica**: el pipeline 10 pasa `tratamiento_id` (0 para todos), usa los importes formateados sin calcular y elige precio general, del dentista o rango. Precio faltante y presupuestos particulares se derivan por el pipeline 5. El agente principal tiene ahora ocho tools; el enlace al reintento existe dentro de su cadena desconectada. Contrato literal en `nodos/2-Paciente/Cerebro del agente/40-call-consultar-precios.md`.
 
 Contrato de `Call 'Consultar disponibilidad'` (nota `21-call-consultar-disponibilidad.md`):
 pasa `dentista_id`, `tratamiento_id`, `fecha` y los opcionales `hora_deseada`,
@@ -335,6 +343,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 
 | Nodo | Workflow llamado (ID) | Para qué |
 |---|---|---|
+| `Call 'Consultar precios'` (tool) | Consultar precios (`8zsPQItpmQqBjxc6`) | Precios por tratamiento con importes escritos, cobertura general y por dentista, y rango; `sin_precio` si no hay |
 | `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Generar la respuesta cuando quien escribe es un dentista |
 | `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Atender al paciente mientras tiene una renegociación de turno pendiente |
 | `Call 'Agendar turno'` (tool) | Agendar turno (`mzjO31ZGj9opz0d4`) | Agendar un turno nuevo |
@@ -350,7 +359,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 
 - **Implementados**: resolución de identidad, enrutamiento
   paciente/dentista, enrutamiento a renegociación, generación de la
-  respuesta con 7 tools, sanitizado y envío por WhatsApp — 39 nodos
+  respuesta con 8 tools, sanitizado y envío por WhatsApp — 40 nodos
   funcionales documentados en `nodos/2-Paciente/Cerebro del agente/` (más 1
   Sticky Note, resumida arriba).
 - **En desarrollo**: N/A.
@@ -372,6 +381,8 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
     `29-ai-agent-reintento.md`.
 
 ## Historial de cambios
+
+- 2026-10-18: AI Agent con prompt v40 y nueva tool Consultar precios, enlazada a los dos agentes; publicado = borrador, `updatedAt` 2026-10-18T17:21:11.434Z. Solo se releyeron los dos nodos y las conexiones que los involucran.
 
 - 2026-07-24 y siguientes: versiones previas de este índice
   (`index/index-Cerebro del agente.md`), reemplazadas por esta.

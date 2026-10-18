@@ -23,7 +23,7 @@ arman la lista de compra.
 | Grupo | Qué hace | Índice |
 |---|---|---|
 | `1-Entrada` | Punto único de entrada de mensajes desde Chatwoot (WhatsApp): filtra, agrupa por debounce, normaliza texto/audio y entrega al Cerebro | `index/1-Entrada/_grupo.md` |
-| `2-Paciente` | Agente conversacional del paciente ("Cerebro del agente") y sus 5 tools (agendar, reagendar, cancelar, consultar turnos, guardar nombre) | `index/2-Paciente/_grupo.md` |
+| `2-Paciente` | Agente conversacional del paciente ("Cerebro del agente") y sus 6 tools del grupo (agendar, reagendar, cancelar, consultar turnos y precios, guardar nombre) | `index/2-Paciente/_grupo.md` |
 | `3-Dentista` | Agente conversacional del dentista ("Asesor dentista"), sus tools de agenda/bloqueo, y los 3 clones "(dentista)" de agendar/cancelar/reagendar | `index/3-Dentista/_grupo.md` |
 | `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad`, `Derivar a dentista`, `Avisar derivación a dentista` y `Avisar al paciente` (publicado) | `index/4-Compartidas/_grupo.md` |
 | `5-Renegociación` | Fase 3 del plan maestro: negocia con el paciente afectado cuando un dentista bloquea una franja que pisa turnos confirmados | `index/5-Renegociación/_grupo.md` |
@@ -42,6 +42,7 @@ arman la lista de compra.
 | Cerebro del agente → `Avisar dentista (verificación)` | Derivar a dentista (`z976901fyjbuhaBy`) | Execute Workflow — **desconectada** (cadena de grounding apagada, `today's plan/hallazgos-documentacion.md`, tema 3) |
 | Cerebro del agente → `Call 'Agendar turno'` | Agendar turno (`mzjO31ZGj9opz0d4`) | toolWorkflow |
 | Cerebro del agente → `Call 'Consultar mis turnos'` | Consultar mis turnos (`SuvpnwCy2yUryDpF`) | toolWorkflow |
+| Cerebro del agente → `Call 'Consultar precios'` | Consultar precios (`8zsPQItpmQqBjxc6`) | toolWorkflow |
 | Cerebro del agente → `Call 'Cancelar turno'` | Cancelar turno (`PG4C3sSwatVgIMjx`) | toolWorkflow |
 | Cerebro del agente → `Call 'Consultar disponibilidad'` | Consultar disponibilidad (`O0HPAy2gzbT3uveh`) | toolWorkflow |
 | Cerebro del agente → `Call 'Reagendar turno'` | Reagendar turno (`ffX2QZ5G98mx0J4U`) | toolWorkflow |
@@ -113,9 +114,10 @@ sí lo tienen seteado; Agendar turno confirmó que no). El resto no se releyó
 solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 (fila del 2026-09-25, `Notificación de error / Error Trigger`). Avisar derivación a dentista sumó la cuarta relación confirmada. En esta documentación se confirmaron otras tres: Avisar a dentistas del consultorio, Registrar compra y Avisar críticos. Avisar al paciente y Enviar recordatorios de turnos también lo tienen configurado; el segundo solo en borrador. Las demás no se releyeron.
 
-**Conteo**: 62 llamadas por nodo (35 Execute Workflow + 27 toolWorkflow) + 9 relaciones errorWorkflow = 71 filas. Las llamadas de Generar lista de compra y Enviar recordatorios de turnos describen sus borradores sin publicar. Las filas anteriores fuera del alcance conservan su última verificación; los crons mantienen sus condiciones de salida.
+**Conteo**: 63 llamadas por nodo (35 Execute Workflow + 28 toolWorkflow) + 9 relaciones errorWorkflow = 72 filas (18/10: +1, `Call 'Consultar precios'`). Las llamadas de Generar lista de compra y Enviar recordatorios de turnos describen sus borradores sin publicar. Las filas anteriores fuera del alcance conservan su última verificación; los crons mantienen sus condiciones de salida.
 
 ## Historial de cambios
+- 2026-10-18: nueva llamada del Cerebro a Consultar precios, contrastada con n8n-nativo publicado; consulta de lectura sin llamadas a otros workflows.
 - 2026-09-25: `index/_sistema.md` creado en el L9, juntando las tablas "Cómo
   se llaman entre sí" de los 8 `_grupo.md` ya escritos (L1-L8) y el tipo de
   cada nodo (Execute Workflow / toolWorkflow) verificado contra las notas de

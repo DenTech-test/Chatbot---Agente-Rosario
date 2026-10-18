@@ -65,15 +65,14 @@
 >   Todos van antes de la salida. En orden:
 >   ✅ Cerrados (detalle en `archivo/handoff-hasta-2026-10-16.md` y en cada
 >   plan archivado): Stock 42/43, Recordatorios, tema 48 y **tema 46 + nombre
->   del asistente** (`Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`).
->   3. Precios: **plan escrito (13/10)** en `today's plan/precio-tratamientos.md`
->      (L, etapa 1: tabla `precios_tratamientos` + sub-workflow `Consultar
->      precios` + prompt del Cerebro v38). Nada construido. Decisiones de
->      Dueño: precio solo si preguntan, rango si cambia según el dentista,
->      aclaración solo en "desde". Revisión de Codex (13/10) incorporada
->      (13 hallazgos). Sigue: OK de Dueño (todavía no lo dio) →
->      construir. Ver `## Próximos pasos` del plan. **Ojo (16/10):** su
->      prompt pasa a ser **v40**, sobre la v39 del tema 46 (aviso arriba del plan).
+>   del asistente** (`Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`)
+>   y **Precios (18/10)**: tabla `precios_tratamientos`, `Consultar precios`
+>   (`8zsPQItpmQqBjxc6`) y Cerebro v40 publicados con la tabla **vacía** (el
+>   bot deriva hasta que la clínica mande la C2); 25/25 por la bandeja
+>   (`Archivo/cerebro del agente/planes/2026-10-18-precios.md`). Cargar los
+>   precios reales: manual de instalación, paso 2.11. Mensaje real de Dueño
+>   por WhatsApp ✅ (derivó; el aviso va a Telegram mientras el 9 tenga
+>   número falso).
 >   4. Horario por dentista desde la base (hoy copiado en 5 lugares):
 >      `futuras mejoras/horario-de-atencion-configurable.md`, "Actualización
 >      2026-10-12".
@@ -141,10 +140,11 @@
 > consultorio** (stock devuelve 0 insumos; para leer stock usar el 9; para
 > escribir, preguntarle a Dueño). El número de Dueño está en la ficha
 > **paciente 13**: antes de cualquier prueba con su número real, preguntarle
-> en qué ficha está. **⚠️ Desde el 13/10 su número está en la ficha 9
-> (Dentista A, consultorio 1)**; la 10 (Dentista B) y la 13 tienen
-> números falsos. Así los avisos de Stock 42/43 no les llegan a los
-> dentistas reales. Mientras dure, Dueño le escribe al bot como dentista.
+> en qué ficha está. **⚠️ Desde el 18/10 su número volvió a la ficha 13
+> (paciente)**: Dueño le escribe al bot como paciente. La 9 (Dentista A) y
+> la 10 (Dentista B) siguen con números falsos (`sin-numero-…`), así los
+> avisos de Stock 42/43 no les llegan a los dentistas reales; tampoco a
+> Dueño. (Del 13/10 al 18/10 su número estuvo en la 9.)
 > Para volver atrás: `config/revertir-numeros-dentistas.local.md`. El turno 114 (cliente 7) es de antes: no tocarlo.
 > `ritmo_tratamientos` tiene una semilla de prueba y `proxima_compra` está en
 > NULL.

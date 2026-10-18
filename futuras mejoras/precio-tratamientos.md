@@ -1,5 +1,10 @@
 # Precio de los tratamientos — pendiente
 
+> **Histórico (18/10):** construido y publicado. Plan archivado en
+> `Archivo/cerebro del agente/planes/2026-10-18-precios.md` (tabla
+> `precios_tratamientos`, sub-workflow `Consultar precios`, Cerebro v40).
+> Lo de abajo queda solo como antecedente.
+
 Este archivo es solo referencia. No forma parte del plan activo (ver
 `today's plan/latest.md`).
 
@@ -30,7 +35,7 @@ documentado (no en el prompt ni en Supabase) hasta que se resuelva.
    solo cuando el paciente pregunta explícitamente (decisión de tono/negocio
    para Dueño, no técnica).
 
-> **2026-10-13: plan escrito** en `today's plan/precio-tratamientos.md`
+> **2026-10-13: plan escrito** en `Archivo/cerebro del agente/planes/2026-10-18-precios.md`
 > (L, nada construido). Lo de abajo queda como historia.
 
 ## Decisión 2026-10-12 — el bot da precios (plan a crear)
