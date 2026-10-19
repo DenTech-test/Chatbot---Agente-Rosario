@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (inicio 15:28 UTC; V1-V5c, V10, V6-V8 hechos, todo publicado, sigue V8b)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (todo publicado; V y repeticiones ✅; falta R, el 20/10)
 > - [x] 1 Planificar (OK Dueño 2026-10-19)
 > - [x] 2 Construir (Codex, 19/10 15:14-15:23 UTC; nuevo `Devolver charla al bot` = `bT36b1QCEpSZhNfr`, webhook `/webhook/d8b3c24f-6a91-4e07-9c52-f1538b7d062a`; decisiones fuera del encargo: ninguna; la nota del nodo del Cambio F no se pudo editar por `update_workflow`) · [x] 3 Validar (vuelta 1: `n8n_validate_workflow` solo con falsos positivos de `typeVersion`; revisor Sonnet "Coincide"; riesgo menor anotado: `¿Se resolvió?` es estricto y daría error de tipo si faltara `event` o `status`, no pasa porque el webhook se suscribe solo a `conversation_status_changed`) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -507,6 +507,36 @@ cargado (es el dentista de prueba); la limpieza de `casos.md`.
   gate: pregunta "qué tratamiento" en vez de asumir consulta.
 - **V8** ✅ — Dueño contestó en la charla (ejec. 15901 marca el flag); `gracias`
   → sin respuesta (ejec. 15902: `flag_humano: "1"` → callar).
+- **V8b** ✅ — el envío programado de las 19:25 no salió (se cerró la sesión).
+  Repetido: Dueño escribió en la #211 a las 20:46:51 UTC (ejec. 15905, `Marcar
+  humano activo`); `otra cosa` a las 21:03:02 → "Contame qué tratamiento
+  necesitás y te busco un horario a la mañana." (22 s). El silencio venció solo.
+- **V9** ✅ — Dueño escribió (ejec. 15911, 21:22:19) y resolvió (`Devolver charla
+  al bot` 15912, 21:22:21: 9/9 nodos, sacó asignación y `necesita-dentista`,
+  `payload: []`); `una pregunta más` a las 21:22:37 → "Dale, decime." (22 s).
+- **V11** ✅ — 21:23:33, P12 → "No tengo el precio cargado de la placa para
+  bruxismo, así que le pasé esa consulta a un dentista. Para el turno, con cuál
+  preferís atenderte: …?" (28 s). Aviso ejec. 15921: etiqueta leída, #211
+  asignada al usuario 1, sin Telegram. `con Dentista A` → siguió con el turno (no
+  se calló).
+- **V12** ✅ — dentista 36, 21:25:24, `qué turnos tengo esta semana?` →
+  "Viernes 23: • 11:00 - Juan - Limpiezas" (19 s; es el turno 251).
+- **V6 (2/3)** ✅ — resolver 15933; 21:33:07 → "Le pasé tu consulta a un
+  dentista para que la vea. Querés que sigamos buscando el turno para la placa
+  de bruxismo con Dentista A?" (retoma lo de V11). Aviso 15938: etiqueta leída,
+  asignó, sin Telegram (15,9 s en total, la mayor parte antes de Chatwoot).
+- **V7 (2/3)** ✅ — `sí, buscame uno` y `a la mañana si puede ser`: contestó
+  los dos.
+- **V6 (3/3)** ✅ — resolver 15948; 21:37:37, misma respuesta que la 2/3. Aviso
+  15953: 11/11 nodos, asignó, sin Telegram (2,1 s).
+- **V7 (3/3)** ✅ — contestó los dos mensajes.
+- **Críticos ×3** ✅ — sacar (A3/A4), reagendar (A7) y cancelar (A8) con
+  Dentista A (id 9), 22/10 10:00 → 29/10 10:00, cada vuelta en conversación nueva
+  (216, 217, 218; desde 21:40 UTC). Turnos 252, 253 y 254: `creado/paciente,
+  reprogramado/paciente, cambio_estado/paciente`, los tres `cancelado`. Las
+  100 ejecuciones desde las 21:30 en `success` (Cancelar ×3, Reagendar ×3,
+  Agendar ×3, Sincronizar con Calendar ×9). En la 3ª, para cancelar listó
+  también el turno 251 del 36 y preguntó por el de Dentista A (bien).
 
 ## Próximos pasos
 
@@ -515,11 +545,10 @@ cargado (es el dentista de prueba); la limpieza de `casos.md`.
 2. ✅ OK de Dueño → `[x] 1 Planificar`.
 3. ✅ Construir (Codex) y Validar.
 4. Probar — **hecho hasta V8 (19/10); los 3 workflows publicados.** Falta:
-   - **V8b:** se dejó un `otra cosa` programado por `probar.py` para ~19:25
-     UTC (silencio de V8 vencía 19:22:42). Si la sesión se cerró antes, no
-     salió: mirar ejecuciones de la Recepción (`v0AU0ExcDt4flZK9`) después de
-     19:22 UTC; si no hay, repetir V8 (Dueño escribe en la #211) y esperar
-     16 min.
+   - ✅ **V8b** (19/10, 21:03 UTC, repetido), **V9**, **V11**, **V12** y las
+     repeticiones (V6/V7 ×3, sacar/reagendar/cancelar ×3). Falta solo **R**
+     (Dueño: el 20/10, junto con H7 de `horario-por-dentista.md`).
+   - Charlas de prueba que quedaron asignadas/etiquetadas: #211 (V6 3/3).
    - **Estado de la #211 al cerrar:** asignada a Dueño, con
      `necesita-dentista`, flag `_humano` de V8 (vence solo).
    - Después: V9 → V11 → V12 → repeticiones (V6 y V7 dos veces más, con

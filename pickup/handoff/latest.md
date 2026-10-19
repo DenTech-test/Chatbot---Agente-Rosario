@@ -57,8 +57,11 @@
 > - Plan B si OpenAI no responde (capas 2 y 3, prioridad baja: mensaje fijo
 >   + aviso, y Sonnet de respaldo): `today's plan/pase-a-produccion.md`,
 >   decisión 8, Monitoreo, bloque "Si OpenAI no responde".
-> - Dueño: cambiar la contraseña de `claude_pruebas` (Supabase +
->   `config/pruebas.local.json`).
+> - **⚠️ Importante (19/10): cambiar la contraseña de `claude_pruebas`**
+>   (Supabase + `config/pruebas.local.json`). El 19/10 la cadena de conexión
+>   entera, con la contraseña, quedó impresa en una conversación de Claude.
+>   Dueño lo dejó para después. Al cambiarla, Claude prueba que `db.py` y
+>   `probar.py` sigan conectando.
 > - **Mods de Claude Code (al 11/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
 >   (fila naranja "Claude Code:" con gasto, límite de 5 h en tiempo y reloj
 >   del caché de Claude con aviso a los 5 min) construido, **falta la prueba
@@ -92,13 +95,15 @@
 >      el paso 5 de `## Próximos pasos`: Cambio G (borrar las columnas viejas
 >      de `clientes`, **con OK de Dueño**), patrón nuevo de la Ronda 1,
 >      documentación por Codex y archivo.
->   5. **Aviso de derivación por Chatwoot — etapa 4 Probar a mitad (19/10),
->      los 3 workflows PUBLICADOS** y webhook de cuenta en Chatwoot creado.
->      Plan `today's plan/aviso-derivacion-chatwoot.md`: encabezado de estado,
->      `## Resultados de Probar (19/10, inicio 15:28 UTC)` (P0-V8 ✅, V3b solo
->      por lectura) y paso 4 de `## Próximos pasos` (qué falta y en qué
->      estado quedó la charla #211). Después de esto: caso 8 de
->      `respuesta-rapida-dentista.md`.
+>   5. **Aviso de derivación por Chatwoot — Probar casi terminado (19/10
+>      noche), los 3 workflows PUBLICADOS.** Todos los V ✅ (V3b solo por
+>      lectura) y las repeticiones ✅ (V6/V7 ×3; sacar/reagendar/cancelar
+>      ×3). **Falta solo R (`casos.md` entero), para el 20/10, en la misma
+>      sentada que H7.** Plan `today's plan/aviso-derivacion-chatwoot.md`:
+>      `## Resultados de Probar (19/10, inicio 15:28 UTC)` y paso 4 de
+>      `## Próximos pasos` (R, limpieza y estado de la #211, que quedó
+>      asignada con etiqueta). Después: Monitorear y Cerrar (paso 5), y el
+>      caso 8 de `respuesta-rapida-dentista.md`.
 >   ✅ **Tema 49 CERRADO (19/10):** R5 final sin errores de conexión (494
 >      ejecuciones), patrón 36, documentado y archivado en
 >      `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`. Queda
