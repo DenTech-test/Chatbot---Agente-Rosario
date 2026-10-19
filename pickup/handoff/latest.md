@@ -12,8 +12,7 @@
 >
 >
 > **(19/10) OpenAI con crédito de nuevo** (se había cortado el 18/10, Cerebro
-> 15570). La bandeja del plan de horarios puede seguir, en una conversación
-> nueva. Las pruebas gratis por compartir datos quedaron descartadas: la
+> 15570). La bandeja del plan de horarios se terminó el 19/10. Las pruebas gratis por compartir datos quedaron descartadas: la
 > cuenta es elegible, pero el cupo no cubre Terra
 > (`futuras mejoras/pruebas-gratis-openai.md`).
 >
@@ -84,15 +83,15 @@
 >   tema 48, tema 46 + nombre del asistente y Precios (18/10, tabla vacía
 >   hasta la C2; carga en el paso 2.11 del manual;
 >   `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).
->   4. **Horario por dentista — PUBLICADO (18/10), falta terminar la
->      bandeja, monitorear y cerrar.** Plan `today's plan/horario-por-dentista.md`:
->      encabezado de estado y `## Resultados de Probar (18/10)` (al final,
->      la lista "Falta"). Tabla `horarios_atencion` + vista + columna
->      `mostrar_a_pacientes` aplicadas; `Consultar disponibilidad`, Cerebro
->      v41, Asesor v29 y Renegociación v13 publicados. Ronda 1 hecha. La
->      bandeja se frenó en A7 por el crédito de OpenAI. Al cerrar: Cambio G
->      (borrar las columnas viejas de `clientes`), patrón nuevo (nodo antes
->      de un AI Agent cambia el `$json` de la memoria) y documentación.
+>   4. **Horario por dentista — bandeja y monitoreo ✅ (19/10), falta H7 y
+>      cerrar.** Plan `today's plan/horario-por-dentista.md`: encabezado de
+>      estado y, al final de `## Resultados de Probar (18/10)`, "Bandeja,
+>      segunda tanda", "Parte de monitoreo" y "Falta". Todo ✅ salvo B2 (pide
+>      el "sí" dos veces: memoria que pierde llamadas, preexistente). Sigue:
+>      **H7 un día martes a jueves** (fila H7 de `## Verificación`) y después
+>      el paso 5 de `## Próximos pasos`: Cambio G (borrar las columnas viejas
+>      de `clientes`, **con OK de Dueño**), patrón nuevo de la Ronda 1,
+>      documentación por Codex y archivo.
 >   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
 >      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
 >      🟡 del 12/10.

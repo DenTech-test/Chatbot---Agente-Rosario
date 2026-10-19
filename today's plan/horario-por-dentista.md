@@ -1,5 +1,5 @@
 > **Tamaño:** L · **Construye:** Codex (nodos) + Claude (prompts y repo) ·
-> **Etapa actual:** 2. Construir
+> **Etapa actual:** 5. Monitorear (Codex desde 19/10; falta H7, un día martes a jueves)
 > - [x] 1 Planificar (OK Dueño 2026-10-18; Dueño autorizó además que Claude
 >   corra el SQL de este plan en la base, porque está fuera de casa)
 > - **(18/10) Cambio 0 aplicado por Claude** (`apply_migration`
@@ -31,8 +31,10 @@
 >   Bandeja: H1-H4, A3-A5, A7e ✅; **frenada en A7 porque OpenAI se quedó
 >   sin crédito** (no es del cambio). **Sigue:** con crédito, el resto de la
 >   bandeja (lista al final de "Resultados de Probar") → monitoreo → cierre.
-> - [ ] 4 Probar
-> - [ ] 5 Monitorear · [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 4 Probar (inicio 18/10 19:25 UTC; 2ª tanda de la bandeja 19/10
+>   14:04 UTC, todo ✅ salvo B2 ⚠️ conocido; H7 pendiente)
+> - [x] 5 Monitorear (Codex, 19/10: todo ✅; B2 ❌ por la memoria que pierde
+>   llamadas, preexistente, ver el parte) · [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > - `updatedAt` al planificar (18/10, 19:20 UTC):
 >   `Consultar disponibilidad` (`O0HPAy2gzbT3uveh`) 2026-10-16T20:54:57.210Z ·
 >   `Cerebro del agente` (`5ap95dap1xBGUVTw`) 2026-10-18T17:21:11.434Z ·
@@ -709,12 +711,11 @@ S7.
    11 hallazgos, todos incorporados (ver "Revisión de Codex").
 2. ✅ (18/10) OK de Dueño.
 3. ✅ (18/10) Etapa 2: Cambio 0, E, F; Codex construyó A-D.
-4. 🟡 Validar ✅; S1-S7 ✅; Ronda 1 ✅; publicados los 4 (18/10).
-   Bandeja a medias: **en cuanto Dueño cargue crédito en OpenAI**, en
-   conversaciones nuevas, lo de la lista "Falta" al final de "Resultados de
-   Probar" (A7 en adelante), con la limpieza de `pruebas/casos.md` al
-   terminar → Codex monitorea desde la hora de inicio de esa tanda.
-5. Cerrar: Cambio G; casos H a `pruebas/casos.md`; patrón si hubo falla;
+4. ✅ Validar; S1-S7; Ronda 1; publicados los 4 (18/10). Bandeja
+   terminada y monitoreada el 19/10 (todo ✅ salvo B2, preexistente).
+   **Falta H7**, solo un día martes a jueves (fila H7 de "Verificación"),
+   con la limpieza de `pruebas/casos.md` al terminar.
+5. Cerrar (después de H7): Cambio G con OK de Dueño; casos H a `pruebas/casos.md`; patrón si hubo falla;
    Codex documenta (`nodos/` de los 4 workflows: nodos nuevos y cambiados,
    los tres `AI Agent`; `index/` de los 3 que cambian conexiones;
    `node-list-sistema.md`); tema nuevo en `hallazgos-documentacion.md`
@@ -836,3 +837,46 @@ sábado 24/10; limpieza = tratamiento 1 (60 min).
 **Falta (cuando haya crédito en OpenAI), en conversación nueva:** A7, A7b,
 A7d, B2, B11, B15, H5, H5b, H5c, H5d, D1-D3, D5, D6, H6 (H7 solo un día
 martes a jueves). Después: monitoreo (Codex) y cierre.
+
+**Bandeja, segunda tanda (19/10, inicio 14:04 UTC, `<M>` = martes 27/10;
+conversaciones 204-215):**
+- A3/A4 ✅ (turno 247 con el 9, 27/10 10:00), A7 ✅ (al 3/11, `reprogramado/paciente`,
+  evento intacto), A8 ✅ (cancelado por el bot).
+- H5 ✅ 5 bloqueos lunes 26 a viernes 30, sin preguntar por el fin de semana.
+- H5b ✅ (36 solo lunes y jueves): "Bloqueo el lunes 26 y el jueves 29", una
+  sola confirmación, 2 filas.
+- H5c ✅ "El sábado 24 no atendés. Atendés de lunes a viernes", no agenda.
+- H5d ✅ con detalle: "Ese día no atendés. Además, no tenés el horario de
+  atención cargado…; habría que cargarlo". No inventa; el "ese día no
+  atendés" sobra (sin franjas, `atiende_ese_dia` da `false`). Menor, no se
+  corrige ahora.
+- B2 ⚠️ agendó (turno 248, 36, 27/10 11:00, con evento) pero pidió el "sí"
+  **dos veces**: en el primer mensaje solo llamó a `Consultar
+  disponibilidad`; recién al "sí" buscó al paciente por nombre y volvió a
+  preguntar (Asesor 15708). No es de este cambio (pasó igual el 02/10).
+- A7b ✅ (conversación nueva, al 3/11 11:00, `creado/dentista,
+  reprogramado/paciente`), A7d ✅ (a las 11:30 mismo día), B11 ✅ al primer
+  "sí" (al 4/11 11:00).
+- B15 ✅ (turnos sembrados 249 y 250 el 5/11): pidió solo la hora, mostró
+  solo el de las 15, bloqueo 14-19, renegociación solo del 250.
+- H6 ✅ (en esa renegociación): "El dentista atiende hasta las 19:30. Qué
+  día te queda mejor para reprogramar el turno?"
+- D1 ✅ (4/11, renegociación 61), D2 ✅, D5 ✅ (al 11/11, mismo
+  `google_event_id`, `resuelta`), D6 ✅ ("justo se ocupó… tengo a las 10, 12
+  o 12:15"), D3 ✅ (con la renegociación de D6: turno y fila `cancelada`).
+- 226 ejecuciones desde las 14:04, ninguna en error. Limpieza hecha: 0
+  renegociaciones, 0 turnos vivos, 17 franjas, 36 sin consultorio.
+
+**Parte de monitoreo (Codex, 19/10, `medium`, 87.935 tokens), desde 14:04 UTC:**
+A3/A4 15624/15628, A7 15633/15638/15640, A8 15649/15650, H5 15655/15661,
+H5b 15671/15679, H5c 15687, H5d 15697, A7b 15719/15721/15724, A7d
+15730/15732/15735, B11 15741/15747, B15 15761/15768/15771, H6 15775/15776,
+D1 15788/15791, D2 15795/15796, D5 15800/15805, D6 15831/15832, D3
+15840/15841: todos ✅. B2 ❌ (15708): Codex vio que en el primer mensaje
+(15702) **sí** buscó al paciente; la memoria guardó solo la última
+herramienta (`Consultar disponibilidad`), así que al "sí" lo volvió a
+buscar y volvió a preguntar. Es el patrón conocido "la memoria del chat
+pierde llamadas" (memoria del 10-08, tema 37), no de este plan. 15713 agendó
+una sola vez. Errores sueltos: ninguno.
+
+**Falta:** H7 (un día martes a jueves, desde mañana 20/10) y cierre.
