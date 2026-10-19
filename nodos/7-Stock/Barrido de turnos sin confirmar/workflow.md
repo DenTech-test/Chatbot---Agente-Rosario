@@ -39,6 +39,7 @@ dentista (decisión 19: minimizar fricción).
   de día prendido (`hora_cierre_dia IS NOT NULL`). Es el mismo filtro de los
   otros crons de stock, sin teléfono ni conversación porque no hacen falta.
 - **Parámetros / query / expresiones**: `executeQuery`, sin `queryReplacement`:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```sql
 SELECT d.id::int AS dentista_id

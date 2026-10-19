@@ -96,20 +96,12 @@
 >   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
 >      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
 >      🟡 del 12/10.
->   8. **Tema 49 — reintento publicado (16/10) y probado (18/10): falta la
->      pasada final de R5 y cerrar.** Plan
->      `today's plan/tema-49-reintentos-postgres.md`, `## Resultados de
->      Probar (18/10)` y `## Próximos pasos` (puntos 4 y 5). 87 nodos
->      Postgres con 3 intentos y 3 s de espera (77 publicados en los 31
->      activos; 10 en borrador en los 5 crons apagados). R2, R3 y R4 ✅
->      por la bandeja; R5 a las 42 h: 179 ejecuciones, todas en verde, 4
->      nodos Postgres lentos en crons de madrugada (posibles reintentos).
->      **Sigue (después de 2026-10-18T21:05Z):** `python
->      scripts/tema49_r5.py scripts 2026-10-16T21:05:00Z` → si sigue en
->      verde, cerrar como dice el punto 5 del plan (Codex documenta, patrón,
->      tema 49 ✅, archivar `ZZ Prueba reintento` y el plan, borrar el script).
->      Aparte, con Dueño: cada conexión nueva a Supabase tarda ~4 s (red del
->      VPS lenta, además de los cortes): mirarlo en Hostinger/Easypanel.
+>   ✅ **Tema 49 CERRADO (19/10):** R5 final sin errores de conexión (494
+>      ejecuciones), patrón 36, documentado y archivado en
+>      `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`. Queda
+>      de Dueño: archivar `ZZ Prueba reintento` (`JrclguBIqG5NFYWB`) en la UI
+>      y mirar la red del VPS en Hostinger/Easypanel (cada conexión nueva a
+>      Supabase tarda ~4 s).
 >   ✅ Decidido (16/10): si el paciente pide un turno con todos los datos
 >   (tratamiento, dentista, día y hora), el bot lo agenda sin pedir "sí".
 >   Dueño lo quiere así (caso A15 de `pruebas/casos.md`, actualizado).

@@ -17,6 +17,7 @@
 - **Entradas**: Respuesta HTTP (o error) de la nota privada; usa `cliente_id` directamente del trigger para la consulta.
 
 - **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

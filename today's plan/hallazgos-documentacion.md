@@ -924,9 +924,18 @@ de la prueba salió bien; queda un tema nuevo.
   tomarlos al reagendar. Tamaño M (sub-workflow + prompt del Cerebro).
   Antes de la salida.
 
-### 49. 🟡 Cortes de la conexión n8n → Supabase pierden mensajes de pacientes
+### 49. ✅ Cortes de la conexión n8n → Supabase pierden mensajes de pacientes
 
-> **16/10: reintento publicado** (plan `today's plan/tema-49-reintentos-postgres.md`):
+> **✅ 19/10: cerrado** (plan archivado en
+> `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`; patrón 36
+> de `auditoria nocturna/patrones.md`). Monitoreo de 63 h: 494 ejecuciones,
+> ningún error de conexión; las 4 en error tienen otra causa (falta de
+> crédito de OpenAI y una prueba en borrador del plan de horarios). Sigue
+> abierto aparte: la red del VPS (cada conexión nueva tarda ~4 s), con Dueño
+> en Hostinger/Easypanel, y que `Recepción anterior` avise al paciente si
+> falla igual después de los reintentos.
+>
+> **16/10: reintento publicado** (plan archivado arriba):
 > 87 nodos Postgres con 3 intentos y 3 s de espera (77 en los 31 activos,
 > publicados; 10 en crons apagados, en borrador). Causa vista en los
 > registros de Supabase: los pedidos no llegan al pooler durante el corte.

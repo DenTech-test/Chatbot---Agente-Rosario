@@ -41,6 +41,7 @@ inventarlos.
   solo esos con `coincide_nombre = true`; si no matchea ninguno, devuelve
   todos con `coincide_nombre = false`.
 - **Parámetros / query / expresiones**: operación `executeQuery`.
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```sql
 WITH base AS (

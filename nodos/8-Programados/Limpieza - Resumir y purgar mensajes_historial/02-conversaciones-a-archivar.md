@@ -24,6 +24,7 @@
   N/A (dispara sin datos de entrada relevantes, solo la señal del trigger)
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query
   - Query:
     ```sql

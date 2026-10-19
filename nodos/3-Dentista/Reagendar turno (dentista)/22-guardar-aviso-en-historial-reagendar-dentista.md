@@ -21,6 +21,7 @@
 - **Entradas**: `{ conversationId, mensajeReagendado, ... }`. Viene de: `Avisar al paciente (reagendar dentista)`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query: `INSERT INTO mensajes_historial (conversation_id, telefono, rol, contenido) VALUES ($1, $2, 'assistant', $3)`.
   - Query Replacement: `={{ [$('Preparar mensaje de reagendado').item.json.conversationId, $('Traer turno').item.json.telefono_paciente, $('Preparar mensaje de reagendado').item.json.mensajeReagendado] }}`.
 

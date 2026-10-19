@@ -22,6 +22,7 @@
 - **Entradas**: `{ ocupado: false }` (rama false de `If: ¿Slot libre?`). Viene de: `If: ¿Slot libre?`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query: `SELECT duracion_minutos FROM tratamientos WHERE id = $1`.
   - Query Replacement: `={{ [$('Traer turno').item.json.tratamiento_id] }}`.
 

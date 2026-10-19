@@ -21,6 +21,7 @@
     rama "no existe turno error previo" de `¿existe turno error previo?`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query
   - Query: `SELECT duracion_minutos, nombre FROM tratamientos WHERE id = $1`
   - Query Replacement: `={{$('Agendar turno').item.json.tratamiento_id}}`

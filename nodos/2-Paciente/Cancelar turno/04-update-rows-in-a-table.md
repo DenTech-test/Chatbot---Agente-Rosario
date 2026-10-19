@@ -21,6 +21,7 @@
   - `turno_id` — viene de `When Executed by Another Workflow` (trigger).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - `schema`: `public`; `table`: `turnos`; `operation`: `update`.
   - `columns.mappingMode`: `defineBelow`; `matchingColumns`: ["id"].
   - `columns.value` completo:

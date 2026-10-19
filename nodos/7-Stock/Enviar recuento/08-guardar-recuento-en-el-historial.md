@@ -18,6 +18,7 @@
 - **Entradas**: El ítem de `Enviar recuento al dentista1` (Output 0); los datos salen de `Loop Over Items1` y `Armar mensaje de recuento`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operación `executeQuery`:
 
 ```sql

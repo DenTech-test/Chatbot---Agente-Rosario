@@ -24,6 +24,7 @@
   en paralelo con `Responder éxito`. Los IDs se leen del trigger `Agendar turno`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query:
     ```sql
     SELECT cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,

@@ -20,6 +20,7 @@
   - Recibe la salida de `Guardar en buffer`; el teléfono se lee desde `Edit Fields`, campo `Número de teléfono` (valor de ejemplo: `<tel-redactado>`).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - `operation`: `executeQuery`.
   - `query`:
 

@@ -42,6 +42,7 @@ de Stock no podría traducir "faltó Juan" a un `turno_id` (regla dura 6).
   la hora actual de {{CIUDAD}}), con paciente y tratamiento, y dos banderas
   calculadas sobre `mensajes_historial`.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```sql
 SELECT t.id::int AS turno_id,

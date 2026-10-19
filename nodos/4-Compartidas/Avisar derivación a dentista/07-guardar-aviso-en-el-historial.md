@@ -17,6 +17,7 @@
 - **Entradas**: Respuesta HTTP del envío exitoso; el INSERT lee `conversation_id`, `telefono` y `mensaje` del ítem enlazado de Armar avisos.
 
 - **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

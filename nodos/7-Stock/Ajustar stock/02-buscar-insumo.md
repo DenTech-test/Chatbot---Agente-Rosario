@@ -22,6 +22,7 @@
   by Another Workflow`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operación `executeQuery`:
 
 ```sql

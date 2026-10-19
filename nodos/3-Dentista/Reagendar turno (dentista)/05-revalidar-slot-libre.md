@@ -22,6 +22,7 @@
   - Recibe el ítem desde `¿Turno es futuro?` (output 0, rama true).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery` (Execute Query).
   - Query:
     ```sql

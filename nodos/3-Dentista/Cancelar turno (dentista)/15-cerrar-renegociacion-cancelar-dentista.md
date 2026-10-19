@@ -17,6 +17,7 @@
 - **Entradas**: Resultado de Update rows in a table; obtiene `turno_id` de When Executed by Another Workflow, no de `$json`.
 
 - **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

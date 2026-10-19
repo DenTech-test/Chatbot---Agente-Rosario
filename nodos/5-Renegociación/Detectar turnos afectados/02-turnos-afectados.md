@@ -18,6 +18,7 @@
 - **Entradas**: `{ dentista_id, fecha, hora_inicio, hora_fin, motivo, account_id }`, de `When Executed by Another Workflow`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery`.
   - Query:
     ```sql

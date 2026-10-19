@@ -41,6 +41,7 @@ vez que un paciente pregunta "¿qué turnos tengo?".
   con los IDs numéricos del turno, dentista y tratamiento, además del nombre
   del tratamiento y del dentista.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   SELECT t.id::int AS id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id::int AS dentista_id, t.tratamiento_id::int AS tratamiento_id, tr.nombre AS tratamiento, d.nombre AS dentista
   FROM turnos t

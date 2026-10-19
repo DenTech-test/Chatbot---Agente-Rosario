@@ -1,7 +1,7 @@
-> **Tamaño:** L (87 nodos en 36 workflows, solo settings y una opción) · **Construye:** Codex · **Etapa actual:** 4. Probar — **publicado** (16/10, ~21:05 UTC, OK de Dueño: "solo publica… las pruebas no las corras"); faltan R2-R5 y cerrar
+> **Tamaño:** L (87 nodos en 36 workflows, solo settings y una opción) · **Construye:** Codex · **Etapa actual:** ✅ CERRADO (19/10) — publicado el 16/10, R2-R5 ✅, documentado y archivado
 > - [x] 1 Planificar (OK Dueño 2026-10-16: "yo confío en tu criterio… mandale nomás", sobre qué reintentar; revisión de Codex incorporada)
-> - [x] 2 Construir (Codex, 87/87 en 36 workflows; decisiones fuera del encargo: ninguna; el MCP sumó `meta.aiBuilderAssisted` en 14) · [x] 3 Validar (vuelta 1: script R1a sobre los 36 borradores contra la foto `-1739`: 87 nodos con los 4 ajustes, nada más cambiado, los 23 de "Sin reintento" intactos; `n8n_validate_workflow` Cerebro sin errores, Recepción con el falso positivo de `typeVersion` 3.5 de `Recuperar mensajes`, nodo no tocado) · [ ] 4 Probar (R6 ❌ → Ronda 1 → R6 ✅ 15120; R1a ✅; **31 activos publicados**, R1b ✅: 77 nodos con reintento y sin timeout en lo publicado; los 5 apagados, 10 nodos, en borrador. **18/10: R2 ✅, R3 ✅, R4 ✅**, ver `## Resultados de Probar (18/10)`) · [ ] 5 Monitorear (R5 parcial ✅ a las 42 h; falta la pasada final después de 2026-10-18T21:05Z)
-> - [x] 6 Corregir (ronda 1: Codex sacó `connectionTimeout` de los 87, decisiones fuera del encargo: ninguna; R1a repetido ✅: 87 con reintento, ninguno con timeout, nada más cambiado, 23 sin reintento intactos) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (Codex, 87/87 en 36 workflows; decisiones fuera del encargo: ninguna; el MCP sumó `meta.aiBuilderAssisted` en 14) · [x] 3 Validar (vuelta 1: script R1a sobre los 36 borradores contra la foto `-1739`: 87 nodos con los 4 ajustes, nada más cambiado, los 23 de "Sin reintento" intactos; `n8n_validate_workflow` Cerebro sin errores, Recepción con el falso positivo de `typeVersion` 3.5 de `Recuperar mensajes`, nodo no tocado) · [x] 4 Probar (R6 ❌ → Ronda 1 → R6 ✅ 15120; R1a ✅; **31 activos publicados**, R1b ✅: 77 nodos con reintento y sin timeout en lo publicado; los 5 apagados, 10 nodos, en borrador. **18/10: R2 ✅, R3 ✅, R4 ✅**, ver `## Resultados de Probar (18/10)`) · [x] 5 Monitorear (R5 final ✅ 19/10: 494 ejecuciones, ningún error de conexión)
+> - [x] 6 Corregir (ronda 1: Codex sacó `connectionTimeout` de los 87, decisiones fuera del encargo: ninguna; R1a repetido ✅: 87 con reintento, ninguno con timeout, nada más cambiado, 23 sin reintento intactos) · [x] 7 Cerrar y aprender (19/10)
 > **Workflows del encargo:** los 36 de la tabla "Nodos con reintento". Antes
 > de construir, Claude los respalda (`respaldar_n8n.py`) y anota en
 > `## Foto antes de construir` el `updatedAt` de cada uno: esa es la
@@ -333,6 +333,18 @@ quedado en error; no se puede confirmar desde n8n.
 Hubo poco tráfico real (fin de semana), así que la prueba de fuego son los
 cortes con pacientes reales.
 
+**R5 final ✅ (19/10, ~63 h, mismo script):** 494 ejecuciones
+(16/10 22:00Z → 19/10 13:00Z), 490 `success` y 4 `error`, **ninguna por la
+conexión**:
+
+| Ejecución | Workflow | Error | Causa |
+|---|---|---|---|
+| 15506 / 15507 | `ZZ Probar sub-workflow` → `Cerebro del agente` | `Postgres Chat Memory`: "Key parameter is empty" | Prueba en borrador del plan de horarios (H1, su Ronda 1) |
+| 15569 / 15570 | `Recepción anterior` → `Cerebro del agente` | "OpenAI: Rate limit reached" | Sin crédito en OpenAI (18/10) |
+
+Ningún nodo Postgres lento nuevo desde el 17/10 01:00Z: siguen los mismos 4
+de la tabla de arriba.
+
 ## Próximos pasos
 
 1. ✅ (16/10) Causa verificada y plan escrito.
@@ -344,7 +356,14 @@ cortes con pacientes reales.
    la pasada final de R5 después de 2026-10-18T21:05Z, con el mismo script:
    `python scripts/tema49_r5.py scripts 2026-10-16T21:05:00Z` (esperado:
    todas `success`; los Postgres lentos nuevos, anotarlos en la tabla de R5).
-5. Monitorear 48 h (R5), cerrar: tema 49 ✅ en hallazgos; patrón en
+   ✅ (19/10) R5 final: ver el bloque "R5 final" de los resultados.
+5. ✅ (19/10) Cerrado: tema 49 en hallazgos, patrón 36, documentación de
+   Codex (87 notas de nodo + 32 filas de `node-list-sistema.md`; Cerebro,
+   Asesor, Renegociación y Consultar disponibilidad sin cambiar el
+   `updatedAt`, lo documenta el plan de horarios), diff revisado,
+   `check_datos.py` limpio, script borrado y plan archivado. Queda de Dueño:
+   archivar `ZZ Prueba reintento` en la UI (el MCP no archiva). Lo pedido
+   originalmente: tema 49 ✅ en hallazgos; patrón en
    `auditoria nocturna/patrones.md` ("nodo Postgres sin reintento");
    documentar los settings en `nodos/` (una línea por nodo) y `updatedAt` en
    `node-list-sistema.md`; archivar `ZZ Prueba reintento`

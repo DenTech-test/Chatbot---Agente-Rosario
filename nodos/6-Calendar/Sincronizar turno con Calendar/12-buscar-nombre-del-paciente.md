@@ -24,6 +24,7 @@
   (rama false) **y** de `Actualizar evento` (salida de error).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query.
   - Query: `SELECT nombre FROM clientes WHERE id = $1`.
   - Query Replacement: `={{ [$('Traer turno completo').item.json.cliente_id] }}`.

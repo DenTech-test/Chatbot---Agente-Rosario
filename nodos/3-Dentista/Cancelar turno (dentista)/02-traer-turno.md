@@ -27,6 +27,7 @@
   - Viene de: `When Executed by Another Workflow`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query:
     ```sql
     SELECT t.id, t.dentista_id, t.cliente_id, t.tratamiento_id, t.fecha, t.hora_inicio,

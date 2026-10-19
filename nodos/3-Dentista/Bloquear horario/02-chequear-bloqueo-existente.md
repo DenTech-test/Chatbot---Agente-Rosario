@@ -30,6 +30,7 @@
   - Viene de: `When Executed by Another Workflow`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query:
     ```sql
     SELECT b.id, to_char(b.fecha, 'YYYY-MM-DD') AS fecha, b.hora_inicio, b.hora_fin, b.motivo

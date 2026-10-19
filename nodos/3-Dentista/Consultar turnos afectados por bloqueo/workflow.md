@@ -43,6 +43,7 @@ ciegas sin saber cuántos turnos mueve la cascada de renegociación.
   + `CASE WHEN` por primer/último día que usa "Chequear bloqueo existente"
   en "Bloquear horario").
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   SELECT t.id AS turno_id,
          to_char(t.fecha, 'YYYY-MM-DD') AS fecha,

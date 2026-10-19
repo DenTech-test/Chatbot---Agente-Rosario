@@ -25,6 +25,7 @@
   - Viene de: `Insertar bloqueo`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query: `SELECT google_calendar_id FROM clientes WHERE id = $1`.
   - Query Replacement: `={{ $json.dentista_id }}`.
 

@@ -26,6 +26,7 @@
   - Viene de: `Crear evento bloque en google calendar`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Query: `UPDATE bloqueos_agenda SET google_event_id = $1 WHERE id = $2`.
   - Query Replacement: `={{ [$json.id, $('Insertar bloqueo').item.json.id] }}`.
 

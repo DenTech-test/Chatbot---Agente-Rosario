@@ -135,6 +135,20 @@ un bug, sumarla a "Decisiones intencionales".
     `get_advisors` (lints 0028/0029). Tema 31, arreglado el 03/10.
 24. **Datos personales que se le devuelven al agente sin necesidad**
     (teléfono, email).
+36. **Nodo Postgres sin reintento.** La red entre el VPS de n8n y el pooler
+    de Supabase tiene microcortes de pocos segundos (`ECONNRESET`, "socket
+    disconnected before secure TLS connection"): sin reintento, el primer
+    corte tira la ejecución, y en un mensaje de paciente el mensaje se pierde
+    sin aviso. Arreglo estándar: `retryOnFail: true`, `maxTries: 3`,
+    `waitBetweenTries: 3000`, **sin** `connectionTimeout` (con 10 s no
+    conectaba). Va en lecturas, historial y `UPDATE`/`DELETE` que dejan un
+    valor fijo. **No** va en los `INSERT` de registros de negocio, en lo que
+    suma o resta stock, ni en un `UPDATE` con guarda de estado cuyo
+    `RETURNING` decide la rama siguiente (si la base guardó y se perdió la
+    respuesta, el reintento devuelve 0 filas). Tampoco en `Postgres Chat
+    Memory`: n8n no reintenta sub-nodos. Al revisar un nodo Postgres nuevo,
+    mirar que lleve el reintento o que caiga en una de esas excepciones.
+    Tema 49 (16/10, `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`).
 
 ### Agentes
 25. **`$fromAI` con tipo `json` para listas**: rechaza `[]`. La forma correcta

@@ -40,6 +40,7 @@ agendar un turno nuevo (pipeline 6).
   sin distinguir tildes ni mayúsculas, más la fecha de la última consulta de
   cada uno.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   SELECT c.id, c.nombre, c.nombre_completo, c.numero,
          (SELECT t.fecha FROM turnos t

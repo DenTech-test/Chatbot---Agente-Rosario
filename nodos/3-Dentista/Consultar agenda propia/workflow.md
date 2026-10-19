@@ -41,6 +41,7 @@ llaman directo (pipeline 1) y como paso previo obligatorio de cancelar
 - **Qué hace**: trae todos los turnos confirmados y futuros del dentista,
   con el nombre del tratamiento y del paciente.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, tr.nombre AS tratamiento, p.nombre AS paciente
   FROM turnos t

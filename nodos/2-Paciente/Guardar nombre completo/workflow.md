@@ -43,6 +43,7 @@ muestre (ej. el título de eventos de Google Calendar en "Agendar turno").
 - **Qué hace**: actualiza `nombre_completo` y `nombre` (el nombre corto)
   del cliente.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   UPDATE clientes
   SET nombre_completo = $1, nombre = $2

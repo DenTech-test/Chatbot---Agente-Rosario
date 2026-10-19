@@ -17,6 +17,7 @@
 - **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
 - **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

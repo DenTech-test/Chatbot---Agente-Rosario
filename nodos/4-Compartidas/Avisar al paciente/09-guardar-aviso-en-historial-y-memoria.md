@@ -17,6 +17,7 @@
 - **Entradas**: Éxito de Mandar mensaje; conversation_id de Elegir conversación, teléfono y mensaje del trigger.
 
 - **Parámetros técnicos** (versión publicada = borrador; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

@@ -22,6 +22,7 @@
   de recepción`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery`.
   - `alwaysOutputData: true` — para que `Cliente existe` siempre reciba un
     ítem, aunque la query no devuelva filas.

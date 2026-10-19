@@ -20,6 +20,7 @@
   - `dentista_id`, `fecha`, `hora_inicio`, `tratamiento_id`, del trigger `Agendar turno`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery` (Execute Query).
   - Query:
     ```sql

@@ -26,6 +26,7 @@
     vienen de `Agendar turno` (trigger).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query
   - `alwaysOutputData`: `true` (tiene que pasar un item, aunque vacío, al
     `IF` siguiente — si no, cortaría la ejecución en vez de seguir por la

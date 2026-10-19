@@ -24,6 +24,7 @@
   - Viene de `¿Sync exitosa?` (rama false).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - `operation`: `executeQuery`.
   - Query completa:
 

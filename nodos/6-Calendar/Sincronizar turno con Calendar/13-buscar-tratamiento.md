@@ -23,6 +23,7 @@
   referenciado por nombre de nodo). Viene de: `Buscar nombre del paciente`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query.
   - Query: `SELECT nombre FROM tratamientos WHERE id = $1`.
   - Query Replacement: `={{ [$('Traer turno completo').item.json.tratamiento_id] }}`.

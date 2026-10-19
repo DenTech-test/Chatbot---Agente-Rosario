@@ -38,6 +38,7 @@ de decir "no hay disponibilidad", si la causa es un bloqueo propio.
 - **Qué hace**: trae los bloqueos de `bloqueos_agenda` de ese dentista, desde
   hoy en adelante.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
   SELECT id, to_char(fecha, 'YYYY-MM-DD') AS fecha, hora_inicio, hora_fin, motivo
   FROM bloqueos_agenda

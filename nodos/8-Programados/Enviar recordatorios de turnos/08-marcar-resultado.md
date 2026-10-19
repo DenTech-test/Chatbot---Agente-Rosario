@@ -17,6 +17,7 @@
 - **Entradas**: Resultado o error de la llamada; reserva_id del ítem enlazado de Armar recordatorio.
 
 - **Parámetros técnicos** (borrador; no existe versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

@@ -18,6 +18,7 @@
 - **Entradas**: El dentista actual, de `Loop Over Items1` (Output 1); lee `$json.consultorio_id`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operación `executeQuery`:
 
 ```sql

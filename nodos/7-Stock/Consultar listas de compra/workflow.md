@@ -47,6 +47,7 @@ Entrega a Stock las listas pendientes y compras recientes del consultorio del de
 
 - **Qué hace**: Resuelve el consultorio del dentista y consulta listas pendientes con item_id y cantidades en unidad de compra; incluye compras confirmadas en los últimos 7 días con quién y cuándo.
 - **Parámetros / query / expresiones**:
+- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {

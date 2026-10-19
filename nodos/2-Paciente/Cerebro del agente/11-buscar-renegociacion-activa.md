@@ -24,6 +24,7 @@
 - **Entradas**: ítem de `If: ¿es dentista?` (rama false); lee `clienteId` de `Preparar entrada`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery`.
   - `alwaysOutputData: true` — para que el `If` siguiente siempre reciba un ítem, aunque la query no devuelva filas (mismo patrón que `Buscar cliente por telefono`).
   - Query:

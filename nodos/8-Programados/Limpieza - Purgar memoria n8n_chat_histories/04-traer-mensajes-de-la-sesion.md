@@ -23,6 +23,7 @@
   - Item actual de `Loop sesiones`: `{ session_id, cantidad }`.
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: Execute Query
   - Query:
     ```sql

@@ -18,6 +18,7 @@
 - **Entradas**: `{ output: string }`, de `Filtrar cierre` (nota 09) — en paralelo a `Sanitizar formato`, **no** después de dividir/enviar. Solo recibe el ítem si `output` no fue `NO_RESPONDER` (si el `AI Agent` cerró la charla, `Filtrar cierre` lo descarta antes de llegar acá).
 
 - **Parámetros técnicos**:
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   - Operation: `executeQuery`.
   - Query:
     ```sql

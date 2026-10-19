@@ -17,6 +17,7 @@
 - **Entradas**: Ítem del trigger; $1 recibe $now.toISO(). Lee turnos, clientes (paciente y dentista), recordatorios_config, recordatorios_ajustes, turnos_eventos, renegociaciones_activas y recordatorios_enviados.
 
 - **Parámetros técnicos** (borrador; no existe versión publicada; datos de clínica sustituidos por marcadores):
+  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
 
 ```json
 {
