@@ -72,6 +72,9 @@ create table public.clientes (
     -- false = no aparece en los horarios que ven los pacientes (dentista de
     -- prueba, de licencia o que solo atiende derivados)
     mostrar_a_pacientes boolean not null default true,
+    -- Id del usuario de Chatwoot del dentista: se le asignan las charlas
+    -- derivadas (plan aviso-derivacion-chatwoot, 19/10). NULL en pacientes.
+    chatwoot_agent_id integer,
     constraint clientes_numero_key unique (numero),
     constraint clientes_rol_check check (rol = any (array['cliente', 'dentista'])),
     constraint clientes_consultorio_fk foreign key (consultorio_id) references public.consultorios(id)

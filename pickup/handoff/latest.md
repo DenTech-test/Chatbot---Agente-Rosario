@@ -92,9 +92,13 @@
 >      el paso 5 de `## Próximos pasos`: Cambio G (borrar las columnas viejas
 >      de `clientes`, **con OK de Dueño**), patrón nuevo de la Ronda 1,
 >      documentación por Codex y archivo.
->   5. Aviso de derivación por Chatwoot (asignar la charla y texto "contestale
->      desde la app"): `today's plan/pase-a-produccion.md`, decisión 5, bloque
->      🟡 del 12/10.
+>   5. **Aviso de derivación por Chatwoot — etapa 4 Probar a mitad (19/10),
+>      los 3 workflows PUBLICADOS** y webhook de cuenta en Chatwoot creado.
+>      Plan `today's plan/aviso-derivacion-chatwoot.md`: encabezado de estado,
+>      `## Resultados de Probar (19/10, inicio 15:28 UTC)` (P0-V8 ✅, V3b solo
+>      por lectura) y paso 4 de `## Próximos pasos` (qué falta y en qué
+>      estado quedó la charla #211). Después de esto: caso 8 de
+>      `respuesta-rapida-dentista.md`.
 >   ✅ **Tema 49 CERRADO (19/10):** R5 final sin errores de conexión (494
 >      ejecuciones), patrón 36, documentado y archivado en
 >      `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`. Queda
