@@ -27,8 +27,9 @@ orden y no hagas nada que no esté acá.
   `python scripts/avisar_telegram.py fallo "Paso: <paso>. <detalle corto sin datos reales>"`
   y terminá ahí.
 - Antes de empezar, chequeá que existan las variables `N8N_API_URL`,
-  `N8N_API_KEY`, `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` y `DATOS_CLINICA` (solo
-  si existen; **nunca imprimas sus valores**). Si falta alguna de Telegram, no
+  `N8N_API_KEY`, `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` y `DATOS_CLINICA` o
+  `DATOS_CLINICA_B64` (alcanza con una de las dos; solo si existen, **nunca
+  imprimas sus valores**). Si falta alguna de Telegram, no
   hay a quién avisar: terminá diciendo cuál falta. Si falta otra, avisá el
   fallo por Telegram.
 

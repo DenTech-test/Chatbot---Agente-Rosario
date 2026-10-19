@@ -4,14 +4,16 @@ Con un argumento (`check_datos.py <archivo>`) revisa ese archivo entero en vez d
 
 Los valores reales salen de config/datos-clinica.local.md (columna "Valor real",
 entre backticks), o de la variable DATOS_CLINICA con su contenido entero (en la
-nube). Ese archivo no está en git: si no hay ninguno de los dos, solo se
+nube; o DATOS_CLINICA_B64, el mismo contenido comprimido con zlib y en base64). Ese archivo no está en git: si no hay ninguno de los dos, solo se
 chequean los patrones genéricos y se avisa.
 """
+import base64
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import zlib
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 LOCAL = RAIZ / "config" / "datos-clinica.local.md"
@@ -29,6 +31,10 @@ GENERICOS = [
 def valores_reales():
     # En la nube, DATOS_CLINICA trae el contenido entero del .local.md.
     contenido = os.environ.get("DATOS_CLINICA")
+    if not contenido and os.environ.get("DATOS_CLINICA_B64"):
+        # El campo de variables de la nube no acepta el .local.md tal cual (#, comillas,
+        # largo): va comprimido con zlib y en base64.
+        contenido = zlib.decompress(base64.b64decode(os.environ["DATOS_CLINICA_B64"])).decode("utf-8")
     if contenido and "\n" not in contenido:
         # Las variables de la nube van en un renglón: los saltos llegan como "\n" literal.
         contenido = contenido.replace("\\n", "\n")
