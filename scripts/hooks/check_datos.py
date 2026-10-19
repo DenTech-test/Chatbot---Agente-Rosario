@@ -29,6 +29,9 @@ GENERICOS = [
 def valores_reales():
     # En la nube, DATOS_CLINICA trae el contenido entero del .local.md.
     contenido = os.environ.get("DATOS_CLINICA")
+    if contenido and "\n" not in contenido:
+        # Las variables de la nube van en un renglón: los saltos llegan como "\n" literal.
+        contenido = contenido.replace("\\n", "\n")
     if not contenido:
         if not LOCAL.exists():
             return []
