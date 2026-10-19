@@ -224,7 +224,8 @@ que es compartido, y por eso nunca se hizo el paso 7. Dueño tiene unos
 **US$100 de crédito regalado por Anthropic "para correr en GitHub"**. La idea
 es que la auditoría use esa plata y no el plan. La auditoría no usa OpenAI:
 solo lee n8n. Las pruebas del bot van por otro lado
-(`pruebas-gratis-openai.md`, plan aparte).
+(`futuras mejoras/pruebas-gratis-openai.md`, descartado el 19/10 porque el
+cupo gratis no cubre Terra).
 
 ### Qué es "la instancia correcta"
 

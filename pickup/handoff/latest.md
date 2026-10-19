@@ -11,9 +11,11 @@
 > agente desde acá.
 >
 >
-> **⚠️ (18/10, 20:00 UTC) OpenAI SIN CRÉDITO: el bot no contesta a nadie**
-> ("You have no credits remaining", Cerebro 15570). Dueño tiene que cargar
-> crédito o subir el tope; recién ahí sigue la bandeja del plan de horarios.
+> **(19/10) OpenAI con crédito de nuevo** (se había cortado el 18/10, Cerebro
+> 15570). La bandeja del plan de horarios puede seguir, en una conversación
+> nueva. Las pruebas gratis por compartir datos quedaron descartadas: la
+> cuenta es elegible, pero el cupo no cubre Terra
+> (`futuras mejoras/pruebas-gratis-openai.md`).
 >
 > **De Dueño (sin fecha):** activar la recarga automática y revisar el tope de gasto de OpenAI (hoy US$20/mes,
 > alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
@@ -53,11 +55,6 @@
 >   `## Que lo nuevo no rompa lo viejo` (regresión completa, casos
 >   inestables, orden de publicación, aviso de tanda): pasado al ciclo el 18/10;
 >   queda abierto solo el DEV (punto 3).
-> - Pruebas gratis con OpenAI (18/10): Dueño se fija si la cuenta es elegible
->   para los tokens diarios gratis por compartir datos (Data Controls →
->   Sharing). Si lo es, se configura un proyecto "pruebas"; si no, pasa a
->   futuras mejoras. Plan `today's plan/pruebas-gratis-openai.md`, paso 0 de
->   `## Próximos pasos`.
 > - Plan B si OpenAI no responde (capas 2 y 3, prioridad baja: mensaje fijo
 >   + aviso, y Sonnet de respaldo): `today's plan/pase-a-produccion.md`,
 >   decisión 8, Monitoreo, bloque "Si OpenAI no responde".
