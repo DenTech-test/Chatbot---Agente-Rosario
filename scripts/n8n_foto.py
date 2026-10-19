@@ -4,13 +4,15 @@ Uso:
   python scripts/n8n_foto.py preparar <carpeta_corrida>   baja la foto, elige qué se lee y arma el contexto
   python scripts/n8n_foto.py confirmar <carpeta_corrida>  marca como auditado lo elegido (al terminar bien)
 
-La URL y la llave de n8n salen de la misma config que usa el MCP n8n-mcp
-(~/.claude.json, proyecto actual → mcpServers → n8n-mcp → env); no se copian.
+La URL y la llave de n8n salen de las variables de entorno N8N_API_URL y
+N8N_API_KEY (en la nube) o, si no están, de la misma config que usa el MCP
+n8n-mcp (~/.claude.json, proyecto actual → mcpServers → n8n-mcp → env); no se copian.
 La foto tiene datos reales: vive fuera del repo (ver auditoria_nocturna.ps1).
 Plan: today's plan/auditoria-nocturna.md.
 """
 import datetime as dt
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -34,7 +36,13 @@ CONTEXTO_FIJO = [
 
 
 def credenciales():
-    config = json.loads((pathlib.Path.home() / ".claude.json").read_text(encoding="utf-8"))
+    # En la nube no hay ~/.claude.json: las variables de entorno tienen prioridad.
+    if os.environ.get("N8N_API_URL") and os.environ.get("N8N_API_KEY"):
+        return os.environ["N8N_API_URL"].rstrip("/"), os.environ["N8N_API_KEY"]
+    archivo = pathlib.Path.home() / ".claude.json"
+    if not archivo.exists():
+        sys.exit("Faltan N8N_API_URL y N8N_API_KEY (variables de entorno o n8n-mcp en ~/.claude.json).")
+    config = json.loads(archivo.read_text(encoding="utf-8"))
     for ruta, proyecto in config.get("projects", {}).items():
         if pathlib.Path(ruta).resolve() == RAIZ:
             env = proyecto.get("mcpServers", {}).get("n8n-mcp", {}).get("env", {})

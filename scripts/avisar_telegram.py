@@ -5,12 +5,14 @@ Uso:
   python scripts/avisar_telegram.py fallo "<paso>: <detalle>"  aviso de corrida fallida
   python scripts/avisar_telegram.py prueba                 mensaje de prueba
 
-El token del bot sale de config/auditoria.local.json ({"telegram_token": "..."}).
+En la nube, token y chat salen de las variables TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
+Si no están, el token del bot sale de config/auditoria.local.json ({"telegram_token": "..."}).
 El chat sale de la fila `<TELEGRAM_CHAT_ID>` de config/datos-clinica.local.md,
 salvo que auditoria.local.json traiga "telegram_chat_id".
 El mensaje nunca lleva datos reales: solo conteos y el nombre del reporte.
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -24,8 +26,11 @@ DATOS = RAIZ / "config" / "datos-clinica.local.md"
 
 
 def destino():
+    # En la nube no hay config/*.local.*: las variables de entorno tienen prioridad.
+    if os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
+        return os.environ["TELEGRAM_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     if not CONFIG.exists():
-        sys.exit('Falta config/auditoria.local.json con {"telegram_token": "..."}.')
+        sys.exit('Faltan TELEGRAM_TOKEN y TELEGRAM_CHAT_ID (variables de entorno o config/auditoria.local.json con {"telegram_token": "..."}).')
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     chat = config.get("telegram_chat_id")
     if not chat and DATOS.exists():

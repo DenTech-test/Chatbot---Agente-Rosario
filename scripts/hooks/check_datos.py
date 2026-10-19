@@ -3,9 +3,11 @@
 Con un argumento (`check_datos.py <archivo>`) revisa ese archivo entero en vez del commit.
 
 Los valores reales salen de config/datos-clinica.local.md (columna "Valor real",
-entre backticks). Ese archivo no está en git: si no existe (por ejemplo, en una
-sesión en la nube) solo se chequean los patrones genéricos y se avisa.
+entre backticks), o de la variable DATOS_CLINICA con su contenido entero (en la
+nube). Ese archivo no está en git: si no hay ninguno de los dos, solo se
+chequean los patrones genéricos y se avisa.
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -25,10 +27,14 @@ GENERICOS = [
 
 
 def valores_reales():
-    if not LOCAL.exists():
-        return []
+    # En la nube, DATOS_CLINICA trae el contenido entero del .local.md.
+    contenido = os.environ.get("DATOS_CLINICA")
+    if not contenido:
+        if not LOCAL.exists():
+            return []
+        contenido = LOCAL.read_text(encoding="utf-8")
     valores = []
-    for linea in LOCAL.read_text(encoding="utf-8").splitlines():
+    for linea in contenido.splitlines():
         celdas = [c.strip() for c in linea.split("|")]
         if len(celdas) > 3 and celdas[2].startswith("`") and celdas[2].endswith("`"):
             v = celdas[2].strip("`")
@@ -58,7 +64,7 @@ def main():
         ).stdout
     reales = valores_reales()
     if not reales:
-        print("[pre-commit] aviso: no está config/datos-clinica.local.md; solo se chequean patrones genéricos.", file=sys.stderr)
+        print("[pre-commit] aviso: no está config/datos-clinica.local.md ni DATOS_CLINICA; solo se chequean patrones genéricos.", file=sys.stderr)
     chequeos = [(patron(v), "dato real de la clínica") for v in reales]
     chequeos += [(re.compile(p), d) for p, d in GENERICOS]
     excepciones = re.compile("|".join(EXCEPCIONES))

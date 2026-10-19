@@ -276,20 +276,37 @@ cupo gratis no cubre Terra).
 
 ### Escalones (encadenados)
 
-0. **Confirmar de dónde son los US$100** (Dueño, 2 minutos). Es lo único que
-   cambia el armado:
+0. ✅ (19/10) **Es crédito de sesiones en la nube de Claude Code** (app →
+   Uso → "Créditos de sesión en la nube": US$100, caduca el 5/11 a las 4:59
+   ART). Va por **rutina programada**, no por GitHub Action. Ojo: cuando se
+   agota o caduca, las sesiones en la nube pasan a gastar el plan de Dueño,
+   así que la rutina se pausa el 5/11 o al acabarse el crédito, salvo que
+   Dueño decida otra cosa. Del 20/10 al 5/11 entran ~7 corridas (lunes,
+   miércoles y viernes): tope de ~US$14 por corrida. Opciones que había:
    - **claude.ai/code** (configuración/facturación de Claude Code en la web) →
      la auditoría es una **rutina programada** de Claude Code en la nube
      (skill `schedule`) y los secretos van en el *environment* de la nube;
    - **console.anthropic.com** (saldo de API) → **GitHub Action** con
      `anthropics/claude-code-action`, una API key en los *secrets* del repo y un
      cron en `.github/workflows/auditoria.yml`.
-1. Commit + push del estado actual.
-2. Lectura por variables de entorno en los 3 scripts (tamaño S, construye
-   Claude). Probar en la laptop que con las variables puestas y sin los
-   archivos anda igual.
-3. Cargar los 5 secretos donde corresponda según el escalón 0.
-4. Escribir `auditoria nocturna/prompt-nube.md`.
+1. 🟡 Commit + push del estado actual. (19/10) Los 40 commits sin subir pasan
+   `check_datos.py` y no tienen llaves; el repo es privado. **El push falló**:
+   "Repository not found" en `DenTech-test/Chatbot---Agente-Rosario`. La
+   cuenta de GitHub guardada en la laptop no ve el repo, o cambió de nombre.
+   Lo resuelve Dueño.
+2. ✅ (19/10) Lectura por variables de entorno en los 3 scripts. Probado con
+   `HOME` apuntando a una carpeta vacía: la foto bajó (49 workflows del bot, se
+   leen 4), `check_datos.py` rechazó un reporte con un dato inventado puesto en
+   `DATOS_CLINICA` y aceptó uno con marcadores, el Telegram de prueba salió y,
+   sin las variables de n8n, la foto falla con un mensaje claro.
+3. Dueño crea el entorno en claude.ai/code con las 5 variables y **acceso de
+   red** a `<N8N_HOST>` y `api.telegram.org`. Con la opción de red por defecto
+   la nube no llega a n8n ni a Telegram.
+4. ✅ (19/10) `auditoria nocturna/prompt-nube.md`. Cambios contra el diseño:
+   - las ramas son `claude/auditoria-<fecha>` y `claude/auditoria-estado`,
+     porque la nube por defecto solo sube a ramas que empiezan con `claude/`;
+   - con un solo lector, el verificador revisa cada hallazgo contra la foto;
+   - si hay más de 6 workflows, los lee más de un subagente, en paralelo.
 5. **Primera corrida a mano, sin programar** (puede ser el mismo día). Dueño
    mira el reporte. Se anota cuánto costó en dólares, para saber cuántas
    corridas entran en los US$100. Si una corrida de los 41 workflows sale cara,
