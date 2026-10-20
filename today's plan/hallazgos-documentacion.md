@@ -989,6 +989,11 @@ del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-
 
 ### 50. 🟠 Agendar (los dos): si falla la sync con Calendar, el agente recibe la respuesta de Telegram
 
+- **En plan (20/10):** `today's plan/respuesta-subworkflows-y-horario.md`.
+  Ampliado a 6 workflows: también Cancelar (los dos) y las ramas de éxito de
+  Agendar y Reagendar (dentista). `Cancelar turno (dentista)` hoy devuelve
+  `{success: true}` del historial (ejec. 16519).
+
 - **Qué pasa:** `Marcar turno con error de sync` sale en paralelo a
   `Responder error de sincronización` y a `Send a text message` (Telegram).
   Con `executionOrder: v1`, las ramas corren de arriba hacia abajo según su
@@ -1071,6 +1076,10 @@ Salieron de las pruebas de los dos planes, archivados en
 `Archivo/derivación/planes/2026-10-20.md`. Ninguno rompió una prueba.
 
 ### 54. 🟡 Agendar y Reagendar no validan el horario de atención
+
+- **En plan (20/10):** `today's plan/respuesta-subworkflows-y-horario.md`.
+  Solo en los dos del paciente: el dentista puede agendar fuera de su horario
+  (decisión de Dueño).
 
 - **Qué pasa:** `Agendar turno` y `Reagendar turno` (y sus versiones del
   dentista) confían en que el agente consultó `Consultar disponibilidad`

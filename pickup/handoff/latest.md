@@ -24,9 +24,17 @@
 > (la 7 quedó resuelta el 20/10; si tiene `prueba`, sacarla). Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
-> **▶️ PRÓXIMO (20/10, noche):** cubo 1, #5 de ideas de reuniones (seguridad:
-> servidor y credenciales), en una conversación nueva. Horario por dentista y
-> aviso de derivación quedaron CERRADOS hoy (ver "SIGUE" abajo).
+> **▶️ PRÓXIMO (20/10, noche): temas 50 y 54, en etapa 1 (Planificar, L).**
+> Plan escrito: `today's plan/respuesta-subworkflows-y-horario.md`; seguir
+> por `## Próximos pasos` (falta la revisión de Codex, lanzada y sin
+> resultado al cerrar, y el OK de Dueño). Nada tocado en n8n. El 50 se amplió
+> a 6 workflows: `Cancelar turno (dentista)` hoy devuelve el dato equivocado
+> (ejec. 16519). Decisión de Dueño: el dentista puede agendar fuera de su
+> horario. Después: cubo 1, #5 (seguridad: servidor y credenciales), ya
+> leído y con el enfoque de 3 pasos propuesto (inventario por MCP en lectura
+> → lista para los paneles de Hostinger/Easypanel → sección en
+> `defensa-de-seguridad.md`). Horario por dentista y aviso de derivación
+> quedaron CERRADOS hoy (ver "SIGUE" abajo).
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
