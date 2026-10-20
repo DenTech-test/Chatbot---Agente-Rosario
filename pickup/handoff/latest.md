@@ -101,8 +101,8 @@
 >      V a `casos.md`, patrón 38, temas 54 y 55 nuevos en
 >      `hallazgos-documentacion.md`, documentación de Codex (40 archivos) y
 >      planes archivados en `Archivo/Consultar disponibilidad/planes/2026-10-20.md`
->      y `Archivo/derivación/planes/2026-10-20.md`. Queda de Dueño: 1 mensaje
->      real por WhatsApp que derive (ver que la charla le llegue asignada) y,
+>      y `Archivo/derivación/planes/2026-10-20.md`. Prueba real de Dueño por
+>      WhatsApp ✅ (derivar → asignada → callado → Resolver → contesta). Queda,
 >      para otras clínicas, un usuario admin de Chatwoot propio del sistema
 >      (manual 2.8). Sigue: el caso 8 de `respuesta-rapida-dentista.md`.
 >      **Menor:** B5 falló 2 veces por DNS del VPS (tema 55, va con la red del
