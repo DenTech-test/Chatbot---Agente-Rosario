@@ -38,8 +38,21 @@ Todas usan `$('Nombre del nodo')` (`Traer turno`, `Traer datos de contacto`,
 nodo anterior de la misma cadena, que no cambia. Recablear la entrada de la
 cadena no rompe ningún dato.
 
+`Avisar al paciente…` (los tres) también lee `$json.conversationId` y el
+mensaje de `Preparar mensaje…`, que sigue siendo su nodo anterior.
+
 Los `Responder…` son Set v3.4 sin `includeOtherFields`: devuelven solo sus
-dos campos, sin importar qué les entre.
+propios campos (dos en general; tres el de tratamiento inexistente, uno el de
+turno pasado), sin importar qué les entre.
+
+## Revisión de Codex del plan (20/10)
+
+Resultado completo en el scratchpad de esa sesión (`codex-revision-plan.md`).
+Lo que cambió el plan: hallazgo 1 (tratamiento inexistente + día sin franjas
+daba "no disponible": el `COALESCE(duración, 0)` no lo evitaba, porque
+`range_agg` sin filas da NULL) y hallazgo 2 (el prompt del Asesor y el caso
+H5c ya rechazan los días sin atención). El resto: casos de prueba nuevos y
+quién valida.
 
 ## Horario de atención: pruebas en Supabase (solo lectura, Postgres 17.6)
 

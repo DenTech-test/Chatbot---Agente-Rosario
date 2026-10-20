@@ -24,10 +24,11 @@
 > (la 7 quedó resuelta el 20/10; si tiene `prueba`, sacarla). Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
-> **▶️ PRÓXIMO (20/10, noche): temas 50 y 54, en etapa 1 (Planificar, L).**
-> Plan escrito: `today's plan/respuesta-subworkflows-y-horario.md`; seguir
-> por `## Próximos pasos` (falta la revisión de Codex, lanzada y sin
-> resultado al cerrar, y el OK de Dueño). Nada tocado en n8n. El 50 se amplió
+> **▶️ PRÓXIMO (20/10, noche): temas 50 y 54, arrancar la etapa 2
+> (Construir, L, Codex).** Plan aprobado:
+> `today's plan/respuesta-subworkflows-y-horario.md`; seguir por
+> `## Próximos pasos`, paso 3 (aviso de tanda, `updatedAt` completos del
+> paso 1, respaldo, lanzar a Codex). Nada tocado en n8n todavía. El 50 se amplió
 > a 6 workflows: `Cancelar turno (dentista)` hoy devuelve el dato equivocado
 > (ejec. 16519). Decisión de Dueño: el dentista puede agendar fuera de su
 > horario. Después: cubo 1, #5 (seguridad: servidor y credenciales), ya

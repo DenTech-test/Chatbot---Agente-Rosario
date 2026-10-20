@@ -1,5 +1,5 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar (falta revisión de Codex y OK de Dueño)
-> - [ ] 1 Planificar
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir (sin arrancar)
+> - [x] 1 Planificar (OK Dueño 2026-10-20; decisión 5 queda como está, sin cambio de prompt)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-20):
@@ -94,9 +94,10 @@ la rama de "no disponible" que ya existe. **Por qué:**
   zona horaria).
 
 Si el dentista no tiene franjas ese día, da "no disponible", como
-`Consultar disponibilidad`. Si el tratamiento no existe, la duración cuenta
-como 0 y deja pasar la comprobación, así `Agendar turno` sigue respondiendo
-"tratamiento no encontrado" (tema 17) y no "no disponible".
+`Consultar disponibilidad`. Si el tratamiento no existe, la comprobación de
+horario no se hace, así `Agendar turno` sigue respondiendo "tratamiento no
+encontrado" (tema 17) y no "no disponible", aunque además caiga en un día
+sin franjas (corregido tras la revisión de Codex).
 
 ### 4. Mismo texto "Ese horario ya no está disponible"
 
@@ -110,6 +111,15 @@ Los dos workflows `(dentista)` no suman la comprobación. **Por qué:** el
 dentista decide su agenda ("agendale el sábado"), igual que hoy ya puede
 agendar encima de sus propios bloqueos.
 
+**⚠️ Dato nuevo (revisión de Codex, hallazgo 2), falta que Dueño lo vea:** en
+la conversación esto no cambia nada, porque el **prompt del Asesor** ya
+rechaza los días que el dentista no atiende (`prompt-asesor-dentista.md`,
+desde la línea 609) y el caso H5c de `pruebas/casos.md` lo exige ("ese día no
+atendés", sin turno nuevo). La decisión 5 solo deja abierta la puerta en el
+workflow. Si Dueño quiere que el dentista pueda agendar fuera de su horario
+**por WhatsApp**, es un cambio de prompt aparte (y cambia H5c); si no, queda
+como está y el caso 11 se prueba solo por ZZ.
+
 ## Encargo para el constructor
 
 **Reglas para los 6 workflows:** cambiar solo lo que está escrito acá. No
@@ -119,7 +129,10 @@ lista. Lo que haga falta y no esté escrito va a "Decisiones fuera del
 encargo".
 
 **Terminó cuando:** los 6 borradores tienen exactamente las conexiones de
-abajo, `n8n_validate_workflow` da 0 errores en los 6, y nada está publicado.
+abajo y nada está publicado. La validación (`n8n_validate_workflow` de
+`n8n-mcp`) la corre Claude en la etapa 3: Codex no tiene `n8n-mcp`, y el
+`validate_workflow` de `n8n-nativo` valida código SDK, no un workflow
+guardado (hallazgo 7 de Codex).
 
 ### W1 — `Agendar turno` (`mzjO31ZGj9opz0d4`)
 
@@ -129,18 +142,26 @@ segundo `EXISTS` y `AS ocupado`. `queryReplacement` queda igual
 (`$1` dentista_id, `$2` fecha, `$3` hora_inicio, `$4` tratamiento_id).
 
 ```sql
-OR NOT COALESCE((
-  SELECT range_agg(int4range((extract(epoch FROM ha.hora_inicio)/60)::int,
-                             (extract(epoch FROM ha.hora_fin)/60)::int))
-  FROM horarios_atencion ha
-  WHERE ha.dentista_id = $1
-    AND ha.dia_semana = extract(isodow FROM $2::date)
-) @> int4range(
-  (extract(epoch FROM $3::time)/60)::int,
-  (extract(epoch FROM $3::time)/60)::int
-    + COALESCE((SELECT duracion_minutos FROM tratamientos WHERE id = $4), 0)
-), false)
+OR (
+  (SELECT duracion_minutos FROM tratamientos WHERE id = $4) IS NOT NULL
+  AND NOT COALESCE((
+    SELECT range_agg(int4range((extract(epoch FROM ha.hora_inicio)/60)::int,
+                               (extract(epoch FROM ha.hora_fin)/60)::int))
+    FROM horarios_atencion ha
+    WHERE ha.dentista_id = $1
+      AND ha.dia_semana = extract(isodow FROM $2::date)
+  ) @> int4range(
+    (extract(epoch FROM $3::time)/60)::int,
+    (extract(epoch FROM $3::time)/60)::int
+      + (SELECT duracion_minutos FROM tratamientos WHERE id = $4)
+  ), false)
+)
 ```
+
+(Ronda de revisión de Codex, hallazgo 1: con el `COALESCE(duración, 0)`
+anterior, un tratamiento inexistente **en un día sin franjas** daba "no
+disponible" en vez de "tratamiento no encontrado". Ahora, sin tratamiento, la
+comprobación de horario no se hace.)
 
 **Cambio 2 — `Send a text message`** (Telegram): sin cambios de parámetros;
 ya tiene `onError: continueRegularOutput`.
@@ -176,17 +197,20 @@ Sin cambios en `Revalidar slot libre` (decisión 5).
 `$5` el tratamiento_id):
 
 ```sql
-OR NOT COALESCE((
-  SELECT range_agg(int4range((extract(epoch FROM ha.hora_inicio)/60)::int,
-                             (extract(epoch FROM ha.hora_fin)/60)::int))
-  FROM horarios_atencion ha
-  WHERE ha.dentista_id = $1
-    AND ha.dia_semana = extract(isodow FROM $2::date)
-) @> int4range(
-  (extract(epoch FROM $3::time)/60)::int,
-  (extract(epoch FROM $3::time)/60)::int
-    + COALESCE((SELECT duracion_minutos FROM tratamientos WHERE id = $5), 0)
-), false)
+OR (
+  (SELECT duracion_minutos FROM tratamientos WHERE id = $5) IS NOT NULL
+  AND NOT COALESCE((
+    SELECT range_agg(int4range((extract(epoch FROM ha.hora_inicio)/60)::int,
+                               (extract(epoch FROM ha.hora_fin)/60)::int))
+    FROM horarios_atencion ha
+    WHERE ha.dentista_id = $1
+      AND ha.dia_semana = extract(isodow FROM $2::date)
+  ) @> int4range(
+    (extract(epoch FROM $3::time)/60)::int,
+    (extract(epoch FROM $3::time)/60)::int
+      + (SELECT duracion_minutos FROM tratamientos WHERE id = $5)
+  ), false)
+)
 ```
 
 Sin cambios de conexiones.
@@ -243,14 +267,17 @@ para que el lienzo se lea en orden. Es cosmético.
 
 ## Próximos pasos
 
-1. **Revisión de Codex del plan** (lanzada el 2026-10-20 a la noche, `high`,
-   `read-only`; resultado en el scratchpad de esa sesión,
-   `codex-revision-plan.md`). Si no llegó o se perdió con el `/clear`,
-   relanzarla con el texto de `.claude/skills/ciclo/encargos.md`, "Revisión
-   del plan", sumando los puntos (a), (b) y (c): orden de ramas en v1, que
-   todo camino termine en un `Responder…`, y que ninguna cadena recableada
-   lea `$json` de un nodo que se mueve.
-2. Incorporar lo que encuentre y pedirle a Dueño el OK (marca la etapa 1).
+1. ✅ **Revisión de Codex del plan** (20/10). Confirmó el orden de las ramas
+   en v1, que después del recableado los 22 caminos terminan en un
+   `Responder…` y que ninguna cadena lee `$json` de un nodo que se mueve.
+   Incorporado: el SQL sin tratamiento (hallazgo 1), los casos 10-11 y
+   13-16 (hallazgos 3-5), la preparación de fallas como pendiente de la
+   etapa 4 (6) y quién valida (7). Los `updatedAt` coinciden; para la
+   comparación de la etapa 2 usar los completos: W1 `20:54:51.606Z`, W2
+   `20:54:52.209Z`, W3 `20:55:03.344Z`, W4 `20:55:03.968Z`, W5
+   `20:54:55.588Z`, W6 `20:54:55.889Z` (todos del 2026-10-16).
+2. ✅ OK de Dueño (20/10). La decisión 5 queda como está: el workflow del
+   dentista no frena por horario, el prompt del Asesor sí (H5c sigue igual).
 3. Etapa 2: aviso de tanda abierta (los 6 workflows), re-listar `updatedAt`
    contra el encabezado, `python scripts/respaldar_n8n.py` con los 6 ids, y
    lanzar a Codex a construir (`encargos.md`, "Construir").
@@ -279,9 +306,22 @@ etapa 4 con datos de prueba; nada con datos reales).
 | 7 | paciente | pedir un turno un día que el dentista no atiende, dando la hora (`probar.py`) | El bot no lo agenda y ofrece otros horarios | nada en `turnos` | nuevo |
 | 8 | — | W1 por ZZ con hora fuera de horario (ej. martes 19:00, 60 min, cierre 19:30) | `Responder no dispobible` | nada en `turnos` | nuevo |
 | 9 | — | W3 por ZZ con nueva hora fuera de horario | `horario no disponible` | turno sin cambios | nuevo |
-| 10 | — | W1 por ZZ, tratamiento inexistente | `Responder tratamiento no encontrado` (no "no disponible") | nada en `turnos` | no romper (tema 17) |
-| 11 | dentista | agendar fuera de su horario ("el sábado a las 10") | Lo agenda | turno + evento | no romper (decisión 5) |
+| 10 | — | W1 por ZZ, tratamiento inexistente, en un día con franjas **y** en uno sin franjas | `Responder tratamiento no encontrado` en los dos (no "no disponible") | nada en `turnos` | no romper (tema 17) |
+| 11 | — | W2 y W4 por ZZ, fuera de horario | Agenda / reagenda (decisión 5). Por WhatsApp sigue valiendo H5c (el Asesor lo rechaza) | turno + evento | no romper (decisión 5) |
 | 12 | todos | `pruebas/casos.md` entero (son 6 workflows) | según cada caso | según cada caso | no romper |
+| 13 | — | W1 y W3 por ZZ, límites: empieza justo a la apertura; termina justo al cierre; cruza un corte entre franjas; franjas que se tocan o se pisan; dentista sin ninguna franja | pasa / pasa / no disponible / pasa / no disponible | según el caso | nuevo (hallazgo 4) |
+| 14 | — | W5 y W6 por ZZ: Calendar falla **y** Telegram falla | Igual llega a `Responder cancelación confirmada` | turno `cancelado` | nuevo (hallazgo 3) |
+| 15 | — | W2, W4 y W6 por ZZ: Chatwoot o el historial fallan; W2 con `Traer datos de contacto` sin filas | Igual llega al `Responder…` con el resultado correcto | turno según el caso; sin aviso | nuevo (hallazgo 3) |
+| 16 | — | W3 y W4 por ZZ: Calendar falla al reagendar | `Responder error de sincronización` con `disponible: false`; turno vuelve al horario anterior; W4 **no** avisa al paciente | turno sin cambios | nuevo (hallazgo 5) |
+
+**Preparación pendiente para los casos de fallas (hallazgo 6, se arma en la
+etapa 4):** W1 y W2 no reciben `turno_id` (reciben `cliente_id`,
+`dentista_id`, `tratamiento_id`, `fecha`, `hora_inicio`), y un turno
+inexistente en los otros cuatro termina en `Edit Fields` sin llegar a
+Calendar. Hace falta un turno válido de prueba (cliente 35, dentista 36)
+con un calendario que no exista, los inputs exactos de cada caso y cómo se
+restaura al final. Para forzar fallas de Telegram, Chatwoot o el historial,
+lo mismo: definir cómo sin tocar credenciales reales.
 
 Sacar, cancelar y reagendar son críticos: de los casos 1 a 6 y los de
 `casos.md` que los tocan, 2-3 corridas cada uno.
