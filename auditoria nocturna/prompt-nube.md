@@ -68,13 +68,15 @@ de ids):
 
 > Tu carpeta de trabajo es `<CORRIDA>`. Leé `<CORRIDA>/contexto/instrucciones.md`
 > y seguilas al pie de la letra. Sos el lector Opus. [Leé solo estos workflows
-> de `seleccion.json`: <ids>.] Escribí el reporte en
-> `<CORRIDA>/salida/lector-<n>.md`. No leas nada fuera de `<CORRIDA>` y no
-> escribas nada fuera de ese archivo.
+> de `seleccion.json`: <ids>.] No escribas archivos: tu respuesta final es el
+> reporte completo en el formato de las instrucciones, sin nada antes ni
+> después. No leas nada fuera de `<CORRIDA>`.
 
-Cuando terminen todos, uní los reportes en `$CORRIDA/salida/opus.md` (uno
-detrás del otro, con un solo encabezado). Si ninguno dejó un reporte con
-contenido, es un fallo del paso "lectores".
+En la nube los subagentes no pueden escribir archivos: guardá vos cada
+respuesta, tal cual, en `$CORRIDA/salida/lector-<n>.md`. Cuando terminen
+todos, si hubo un solo lector, renombrá su archivo a `salida/opus.md`; si hubo
+varios, unilos ahí (uno detrás del otro, con un solo encabezado). Si ninguno
+devolvió un reporte con contenido, es un fallo del paso "lectores".
 
 ## Paso 4. Verificador
 
@@ -84,11 +86,11 @@ pensaron los lectores:
 > Tu carpeta de trabajo es `<CORRIDA>`. Leé `<CORRIDA>/contexto/verificador.md`
 > y seguilo al pie de la letra. Esta noche no hubo lector Codex: trabajá solo
 > con `salida/opus.md` y verificá **cada** hallazgo contra la foto, como si lo
-> hubiera encontrado uno solo. Escribí el reporte final en
-> `<CORRIDA>/salida/reporte.md`. La fecha de esta auditoría es <FECHA>. No
-> escribas nada fuera de ese archivo.
+> hubiera encontrado uno solo. No escribas archivos: tu respuesta final es el
+> reporte final completo, en el formato de `verificador.md`, sin nada antes ni
+> después. La fecha de esta auditoría es <FECHA>.
 
-Chequeá que `salida/reporte.md` exista y que su última línea sea el
+Guardá su respuesta, tal cual, en `$CORRIDA/salida/reporte.md`. Chequeá que exista y que su última línea sea el
 `CONTEO: …`. Si no, es un fallo del paso "verificador".
 
 ## Paso 5. Chequeo de datos reales

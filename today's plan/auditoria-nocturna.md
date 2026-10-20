@@ -299,15 +299,29 @@ cupo gratis no cubre Terra).
    leen 4), `check_datos.py` rechazó un reporte con un dato inventado puesto en
    `DATOS_CLINICA` y aceptó uno con marcadores, el Telegram de prueba salió y,
    sin las variables de n8n, la foto falla con un mensaje claro.
-3. Dueño crea el entorno en claude.ai/code con las 5 variables y **acceso de
-   red** a `<N8N_HOST>` y `api.telegram.org`. Con la opción de red por defecto
-   la nube no llega a n8n ni a Telegram.
+3. ✅ (19/10) Push hecho (el remoto lleva el usuario `DenTech-test` en la URL,
+   porque la laptop tenía guardada otra cuenta de GitHub). Dueño creó el
+   entorno `auditoria` (pestaña Nube) con las 5 variables (`DATOS_CLINICA` en
+   un renglón, con `\n` en los saltos) y acceso de red "Limitado" a
+   `<N8N_HOST>` y `api.telegram.org`. Mejora para después: pasar la llave de
+   n8n a "Secretos de red", así la sesión no la puede leer.
 4. ✅ (19/10) `auditoria nocturna/prompt-nube.md`. Cambios contra el diseño:
    - las ramas son `claude/auditoria-<fecha>` y `claude/auditoria-estado`,
      porque la nube por defecto solo sube a ramas que empiezan con `claude/`;
    - con un solo lector, el verificador revisa cada hallazgo contra la foto;
    - si hay más de 6 workflows, los lee más de un subagente, en paralelo.
-5. **Primera corrida a mano, sin programar** (puede ser el mismo día). Dueño
+5. ✅ (19/10) **Primera corrida a mano: US$6 de crédito** (100 → 94) por 4
+   workflows de rotación + 4 ejecuciones con error. Salió entera: 4 hallazgos
+   (🟠 2 · 🟡 1 · 🟢 1), todos verificados contra la foto; 8 notas
+   desfasadas. Reporte en la rama `claude/auditoria-2026-10-19`, estado en
+   `claude/auditoria-estado`, Telegram enviado. Una corrida anterior frenó
+   bien en el chequeo de variables: el campo de la nube no tomó `DATOS_CLINICA`
+   y se pasó a `DATOS_CLINICA_B64` (zlib + base64). Ajuste: en la nube los
+   subagentes no escriben archivos, así que devuelven el reporte como texto y
+   lo guarda el orquestador (`prompt-nube.md` corregido). Con ~US$6 por
+   corrida, el crédito alcanza hasta el 5/11; una noche con muchos workflows
+   cambiados va a salir más cara. Texto original del escalón:
+   **Primera corrida a mano, sin programar** (puede ser el mismo día). Dueño
    mira el reporte. Se anota cuánto costó en dólares, para saber cuántas
    corridas entran en los US$100. Si una corrida de los 41 workflows sale cara,
    la nube audita por tandas: solo los workflows que cambiaron desde la última
