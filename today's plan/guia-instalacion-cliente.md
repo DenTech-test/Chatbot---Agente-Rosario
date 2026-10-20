@@ -134,7 +134,11 @@ dos mails al email del paso 3:
    los turnos que da el asistente.
 2. **Una invitación a Chatwoot**: entran al link y eligen una contraseña.
    Después instalan **la app de Chatwoot** en el celular (está en la tienda de
-   aplicaciones, es gratis) y entran con ese email y esa contraseña.
+   aplicaciones, es gratis) y entran con ese email y esa contraseña. Cuando
+   un paciente pregunta algo que el asistente no puede contestar, la charla
+   les aparece ahí, a su nombre, y además les llega un aviso por WhatsApp.
+   Contestan desde la app y, cuando terminan, tocan **"Resolver"** para que
+   el asistente siga con esa charla.
 
 Además, cada dentista **le manda un "hola" al número del asistente** (el del
 paso 1) desde su propio WhatsApp. Es una sola vez: así el asistente tiene un

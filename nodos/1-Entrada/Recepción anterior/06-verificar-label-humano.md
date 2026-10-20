@@ -1,56 +1,73 @@
 # Nodo 06: Verificar label humano
 
 - **ID en n8n**: `9fc1df10-ffbc-4023-9c40-a64fcbf6123b`
-- **Workflow / archivo**: `"Recepción anterior"` (`v0AU0ExcDt4flZK9`)
-- **Tipo**: If (`n8n-nodes-base.if`, v2.3)
+- **Workflow / archivo**: "Recepción anterior" (`v0AU0ExcDt4flZK9`).
+- **Tipo**: `n8n-nodes-base.if`, v2.3.
 - **Nombre visible**: Verificar label humano
-- **Grupo funcional**: Handoff bot-humano (gate combinado Opción A + Opción C)
-- **Estado**: Productivo
-
-- **Descripción**:
-  Gate final del handoff: decide si el bot tiene permiso para responder, combinando dos chequeos independientes.
-
-- **Rol en el sistema**:
-  Es el punto único donde se decide "el bot puede hablar o no". Si no existiera, el bot podría pisarle la respuesta a un agente humano que ya está atendiendo la conversación (manualmente asignada, o que acaba de escribir).
-
+- **Grupo funcional**: 1-Entrada — Recepción anterior.
+- **Estado**: Productivo.
+- **Descripción**: Permite seguir si no hay asignado O la charla tiene necesita-dentista, Y no hay flag de silencio en Redis.
+- **Rol en el sistema**: La asignación de una derivación no silencia al bot por sí sola; cuando el humano escribe, Redis lo silencia. La nota interna publicada del nodo todavía describe la condición anterior sin la excepción de etiqueta: está desactualizada.
 - **Credenciales**: N/A.
+- **Entradas**: `Leer flag humano` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-- **Entradas**:
-  - Body del webhook + `flag_humano` leído de Redis.
-  - Viene de: `Leer flag humano`.
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
-- **Parámetros técnicos**:
-  - Dos condiciones combinadas con `and`:
-    1. (boolean, `true`, singleValue) `{{ !$('Webhook').item.json.body.conversation.meta.assignee }}` → true si NO hay agente asignado.
-    2. (string, `empty`, singleValue) `{{ $('Leer flag humano').item.json.flag_humano }}` → true si el flag de Redis está vacío (nadie escribió como humano recientemente).
+```json
+{
+  "conditions": {
+    "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 3
+    },
+    "conditions": [
+      {
+        "id": "beed43a6-b82e-44cc-a858-409243df9c6a",
+        "leftValue": "={{ !$('Webhook').item.json.body.conversation.meta.assignee || ($('Webhook').item.json.body.conversation.labels || []).includes('necesita-dentista') }}",
+        "rightValue": "",
+        "operator": {
+          "type": "boolean",
+          "operation": "true",
+          "singleValue": true
+        }
+      },
+      {
+        "id": "c7f1a2b3-0002-4000-8000-000000000002",
+        "leftValue": "={{ $('Leer flag humano').item.json.flag_humano }}",
+        "rightValue": "",
+        "operator": {
+          "type": "string",
+          "operation": "empty",
+          "singleValue": true
+        }
+      }
+    ],
+    "combinator": "and"
+  },
+  "options": {}
+}
+```
 
-- **Expresiones clave**:
-  - `{{ !$('Webhook').item.json.body.conversation.meta.assignee }}` → true si `meta.assignee` es null/vacío (Opción A).
-  - `{{ $('Leer flag humano').item.json.flag_humano }}` → vacío/null si no hay silencio activo (Opción C).
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Permite seguir si no hay asignado O la charla tiene necesita-dentista, Y no hay flag de silencio en Redis.
+- **Salidas**: Mismo ítem; true (0) a Edit Fields, false (1) sin conexión: el bot calla.
 
-- **Comportamiento**:
-  - TRUE solo si se cumplen las DOS condiciones: no hay assignee Y no hay flag de silencio activo → el bot puede responder, sigue el flujo.
-  - FALSE si cualquiera de las dos falla (hay agente asignado, o hay flag de silencio activo) → el bot se calla, rama sin conectar.
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
-- **Salidas**:
-  - Output TRUE: mismo body de entrada, sin modificar.
-  - A qué nodo(s) va: `Edit Fields` (solo rama TRUE conectada).
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Leer flag humano` | main / 0 | `Verificar label humano` / 0 |
+| `Verificar label humano` | main / 0 | `Edit Fields` / 0 |
 
-- **Conexiones**:
-  - Nodo(s) anterior(es): `Leer flag humano`.
-  - Nodo(s) siguiente(s):
-
-    | Rama / output | Condición | Nodo destino |
-    |---|---|---|
-    | TRUE | sin assignee Y sin flag humano activo | `Edit Fields` |
-    | FALSE | hay assignee O hay flag humano activo | (sin conectar — bot se calla) |
-
-- **Manejo de errores (configuración)**: N/A.
-
-- **Notas / gotchas**:
-  - Nota del propio nodo en n8n: "Gate handoff (Opción A + C). Deja pasar (TRUE) SOLO si se cumplen las DOS: (A) NO hay agente asignado (meta.assignee vacío) Y (C) NO hay flag de silencio activo en Redis. Si cualquiera falla -> FALSE -> el bot se calla (rama FALSE sin conectar = fin)."
-  - Ver sticky note "Handoff bot -> humano (Opción A + C)" del canvas para el resumen completo del mecanismo.
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=false`; `alwaysOutputData=false`.
+- **Notas / gotchas**: La asignación de una derivación no silencia al bot por sí sola; cuando el humano escribe, Redis lo silencia. La nota interna publicada del nodo todavía describe la condición anterior sin la excepción de etiqueta: está desactualizada.
+- **Versión consultada**: `updatedAt=2026-10-19T15:21:30.383Z`; `activeVersionId=ec46a592-81f2-42cc-a0e5-18f85eb2baa5`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
-  - 2026-07-15: Nota creada a partir del flow.json exportado (con el ID de un workflow anterior, "Agente rosario").
+  - 2026-10-20: documentación del publicado de aviso y devolución por Chatwoot; Permite seguir si no hay asignado O la charla tiene necesita-dentista, Y no hay flag de silencio en Redis.
+
+### Historial anterior
+- 2026-07-15: Nota creada a partir del flow.json exportado (con el ID de un workflow anterior, "Agente rosario").
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-17T16:28:05.740Z); corregido el ID en n8n y la referencia `Webhook1` → `Webhook`; movida a `nodos/1-Entrada/Recepción anterior/`.

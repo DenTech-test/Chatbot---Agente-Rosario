@@ -107,7 +107,7 @@ pueden ir a entrenamiento de OpenAI.
 2. Claude lista qué workflows usan la credencial de OpenAI actual. Con el OK de
    Dueño, crea o cambia la credencial en n8n por `n8n-nativo` (o lo hace Dueño
    en la UI si la key no se puede pasar por el MCP).
-3. Retomar la bandeja del plan de horarios (`horario-por-dentista.md`).
+3. Retomar la bandeja del plan de horarios (`Archivo/Consultar disponibilidad/planes/2026-10-20.md`, cerrado 20/10).
 4. Al otro día, mirar en Usage que el proyecto "pruebas" dio US$0, o que el
    campo payer de las respuestas dice OPENAI.
 5. Sumar a `today's plan/pase-a-produccion.md` el paso de cambiar a una key de

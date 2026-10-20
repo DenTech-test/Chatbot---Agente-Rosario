@@ -6,7 +6,7 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
-**2026-10-18 — v29, horario desde la base (`today's plan/horario-por-dentista.md`, Cambio E):** el contexto trae
+**2026-10-18 — v29, horario desde la base (`Archivo/Consultar disponibilidad/planes/2026-10-20.md`, Cambio E):** el contexto trae
 "Horario de atención de este dentista" (`horario_atencion`, de la vista
 `horarios_atencion_texto`) en vez de `dias_atencion`/`hora_atencion_*`;
 fechas ambiguas lo usan en vez de "martes a jueves, 19:30"; regla nueva "Día

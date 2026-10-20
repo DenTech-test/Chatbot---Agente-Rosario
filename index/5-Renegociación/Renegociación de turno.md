@@ -2,11 +2,13 @@
 
 ## Visión global
 
-Negocia reagendar o cancelar un turno afectado, con prompt v12 y tres tools. Filtra el cierre, guarda la respuesta y envía sus fragmentos en serie: loop, espera, HTTP y vuelta al loop.
+Negocia reagendar o cancelar un turno afectado, con prompt v13 y tres tools. Filtra el cierre, guarda la respuesta y envía sus fragmentos en serie: loop, espera, HTTP y vuelta al loop.
 
-ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-16T20:23:45.705Z` · versión publicada = borrador, verificado con n8n-nativo.
+ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-18T19:24:55.129Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
+
+- [17-traer-horario-del-dentista.md](<../../nodos/5-Renegociación/Renegociación de turno/17-traer-horario-del-dentista.md>) → horario propio desde horarios_atencion_texto, entre trigger y Contexto temporal.
 
 - [01-when-executed-by-another-workflow-renegociacion.md](<../../nodos/5-Renegociación/Renegociación de turno/01-when-executed-by-another-workflow-renegociacion.md>) → When Executed by Another Workflow.
 - [02-contexto-temporal.md](<../../nodos/5-Renegociación/Renegociación de turno/02-contexto-temporal.md>) → Contexto temporal.
@@ -29,14 +31,20 @@ ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-16T20:23:45.705Z` · versión publ
 
 ### When Executed by Another Workflow
 
-- **`When Executed by Another Workflow` → `Contexto temporal`** (`main`, output 0 → input 0).
+- **`When Executed by Another Workflow` → `Traer horario del dentista`** (`main`, output 0 → input 0).
   - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
   - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+
+### Traer horario del dentista
+
+- **`Traer horario del dentista` → `Contexto temporal`** (`main`, output 0 → input 0).
+  - **Razón**: incorporar el horario sin perder los campos del pedido.
+  - **Lógica**: devuelve una fila horario_atencion, o 'sin horario cargado'; Contexto temporal recupera el trigger por nombre y suma este campo y contextoTemporal. El agente v13 interpola el horario en el bloque variable final, sin {{HORARIO}}.
 
 ### Contexto temporal
 
 - **`Contexto temporal` → `AI Agent`** (`main`, output 0 → input 0).
-  - **Razón**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+  - **Razón**: Negocia reagendar o cancelar el turno identificado. Prompt v13: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
   - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
 ### Postgres Chat Memory
@@ -55,7 +63,7 @@ ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-16T20:23:45.705Z` · versión publ
 
 - **`AI Agent` → `Filtrar cierre`** (`main`, output 0 → input 0).
   - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Negocia reagendar o cancelar el turno identificado. Prompt v12: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
+  - **Lógica**: Negocia reagendar o cancelar el turno identificado. Prompt v13: apertura sin afirmar que el turno ya se movió, motivo general y datos fijos de la clínica; no promete averiguar datos en un rato.
 
 ### Call 'Consultar disponibilidad'
 
@@ -127,6 +135,7 @@ ID `qaIjHARdOqVI2nIt` · `updatedAt` `2026-10-16T20:23:45.705Z` · versión publ
 - **Pendientes / límites**: N/A para esta tanda; este mantenimiento documenta la configuración publicada y no ejecuta pruebas.
 
 ## Historial de cambios
+  - 2026-10-20: 17 nodos reales. Horario del dentista antes de Contexto temporal; prompt v13 y restauración del trigger para memoria y tools.
 
 - 2026-08-11: diseño y construcción completa (plan
   `today's plan/renegociacion-turnos.md`, archivado).

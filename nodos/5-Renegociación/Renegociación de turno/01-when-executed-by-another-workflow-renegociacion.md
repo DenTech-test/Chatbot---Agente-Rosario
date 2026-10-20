@@ -22,13 +22,13 @@
 
 - **Expresiones clave**: N/A.
 
-- **Comportamiento**: Pasa el ítem completo a `Contexto temporal`, sin transformación.
+- **Comportamiento**: Pasa el ítem completo a `Traer horario del dentista`, sin transformación.
 
 - **Salidas**: los 10 campos de entrada tal cual.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `None` (nodo de inicio).
-  - Nodo(s) siguiente(s): `Contexto temporal`.
+  - Nodo(s) siguiente(s): `Traer horario del dentista` (main 0 → input 0).
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -37,6 +37,7 @@
   - `dentista_id`/`tratamiento_id` se agregaron en el paso 7 del plan (2026-08-11), no estaban en el diseño original del paso 4 — ver la nota 08 de "Detectar turnos afectados" y la nota 06 de este workflow para el resto de la cadena de ese fix.
 
 - **Historial de cambios**:
+  - 2026-10-20: Salida publicada a Traer horario del dentista; Contexto temporal recupera los diez campos del trigger por nombre.
   - 2026-08-11: workflow y nodo creados (paso 4 del plan), 8 Workflow Inputs iniciales.
   - 2026-08-11: sumados `dentista_id`/`tratamiento_id` (paso 7).
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 09 a 01, referencias cruzadas corregidas, sin más cambios de contenido.

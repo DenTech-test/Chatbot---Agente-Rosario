@@ -1,36 +1,33 @@
 # Nodo 02: Traer agenda del dentista
 
 - **ID en n8n**: `b2c203f0-4113-43ff-8b58-0f5d79b17a3b`
-- **Workflow / archivo**: Asesor dentista (`ATCmt3cnHKezcwZw`).
-- **Tipo**: `n8n-nodes-base.postgres` (v2.7).
+- **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
+- **Tipo**: `n8n-nodes-base.postgres`, v2.7.
 - **Nombre visible**: Traer agenda del dentista
-- **Grupo funcional**: Clasificación stock/agenda.
-- **Estado**: Productivo; versión publicada `9c00d238-9ab7-4147-91ba-83e427598553`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
+- **Grupo funcional**: 3-Dentista — Asesor dentista.
+- **Estado**: Productivo.
+- **Descripción**: Lee el texto del horario del dentista desde horarios_atencion_texto y conserva los indicadores de cierre y lista pendientes.
+- **Rol en el sistema**: Sin fila de clientes y sin alwaysOutputData, la consulta devuelve 0 ítems y el recorrido no sigue. COALESCE cubre la falta del horario, no la falta del cliente.
+- **Credenciales**: Postgres account (`BxgCJtUlvqAcshZQ`, postgres).
+- **Entradas**: `When Executed by Another Workflow` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-14T22:58:07.724Z`. Productivo; versión publicada `9c00d238-9ab7-4147-91ba-83e427598553`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
-
-- **Descripción**: Consulta horario y cierre_pendiente y agrega lista_pendiente con EXISTS de listas pendientes del consultorio y avisos_stock_activos. El dato permite clasificar respuestas a listas enviadas por cron, ausentes de la memoria del agente.
-- **Rol en el sistema**: Consulta horario y cierre_pendiente y agrega lista_pendiente con EXISTS de listas pendientes del consultorio y avisos_stock_activos. El dato permite clasificar respuestas a listas enviadas por cron, ausentes de la memoria del agente.
-- **Credenciales**: Postgres account (id `BxgCJtUlvqAcshZQ`, tipo `postgres`).
-- **Entradas**: `When Executed by Another Workflow` (main, output 0 → entrada 0)
-
-## Parámetros técnicos
-
-- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
 ```json
 {
   "operation": "executeQuery",
+  "query": "SELECT COALESCE((SELECT v.texto FROM horarios_atencion_texto v WHERE v.dentista_id = c.id), 'sin horario cargado') AS horario_atencion,\n  EXISTS (\n    SELECT 1 FROM turnos t\n    WHERE t.dentista_id = c.id AND t.estado = 'confirmado'\n      AND t.fecha >= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date - 3\n      AND (t.fecha + t.hora_fin) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')\n  ) AS cierre_pendiente,\n  EXISTS (\n    SELECT 1 FROM listas_compra l\n    JOIN consultorios co ON co.id = l.consultorio_id\n    WHERE l.consultorio_id = c.consultorio_id\n      AND l.estado = 'pendiente'\n      AND co.avisos_stock_activos\n  ) AS lista_pendiente\nFROM clientes c WHERE c.id = $1",
   "options": {
     "queryReplacement": "={{ [$json.dentista_id] }}"
   }
 }
 ```
 
-**`query` literal:**
+
+Consulta SQL completa (`parameters.query`):
 
 ```sql
-SELECT c.dias_atencion, c.hora_atencion_inicio, c.hora_atencion_fin,
+SELECT COALESCE((SELECT v.texto FROM horarios_atencion_texto v WHERE v.dentista_id = c.id), 'sin horario cargado') AS horario_atencion,
   EXISTS (
     SELECT 1 FROM turnos t
     WHERE t.dentista_id = c.id AND t.estado = 'confirmado'
@@ -47,43 +44,20 @@ SELECT c.dias_atencion, c.hora_atencion_inicio, c.hora_atencion_fin,
 FROM clientes c WHERE c.id = $1
 ```
 
-## Expresiones clave
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Lee el texto del horario del dentista desde horarios_atencion_texto y conserva los indicadores de cierre y lista pendientes.
+- **Salidas**: { horario_atencion: string, cierre_pendiente: boolean, lista_pendiente: boolean }. Sin texto: 'sin horario cargado'.
 
-**`options.queryReplacement`**:
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
-```text
-={{ [$json.dentista_id] }}
-```
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `When Executed by Another Workflow` | main / 0 | `Traer agenda del dentista` / 0 |
+| `Traer agenda del dentista` | main / 0 | `Edit Fields` / 0 |
 
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=true`; `maxTries=3`; `waitBetweenTries=3000` ms; `alwaysOutputData=false`.
+- **Notas / gotchas**: Sin fila de clientes y sin alwaysOutputData, la consulta devuelve 0 ítems y el recorrido no sigue. COALESCE cubre la falta del horario, no la falta del cliente.
+- **Versión consultada**: `updatedAt=2026-10-18T19:24:54.858Z`; `activeVersionId=f8bc3048-f8b3-49fa-b744-ff5517e31a3b`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
-## Comportamiento
-
-Consulta horario y cierre_pendiente y agrega lista_pendiente con EXISTS de listas pendientes del consultorio y avisos_stock_activos. El dato permite clasificar respuestas a listas enviadas por cron, ausentes de la memoria del agente.
-
-## Salidas
-
-Un ítem `{dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente, lista_pendiente}`; booleanos por EXISTS. Si no existe el cliente y el SELECT no emite ítems, no corre Edit Fields ni responde el sub-workflow.
-
-`Edit Fields` (main, output 0 → entrada 0)
-
-Sin `alwaysOutputData`: si la operación devuelve 0 ítems, se corta esta rama y no corre el siguiente nodo. Un UPDATE sin filas puede devolver `{success: true}` en Postgres; los Code posteriores filtran o conservan ese ítem según su código literal. No confundir 0 filas afectadas con 0 ítems de salida.
-
-## Conexiones
-
-- **Nodo(s) anterior(es)**: `When Executed by Another Workflow` (main, output 0 → entrada 0)
-- **Nodo(s) siguiente(s)**: `Edit Fields` (main, output 0 → entrada 0)
-
-## Manejo de errores (configuración)
-
-N/A (falla y detiene el workflow con el comportamiento por defecto; sin reintentos explícitos).
-
-- **Error del workflow**: Sin `settings.errorWorkflow`.
-
-## Notas / gotchas
-
-Sin `alwaysOutputData`: si la operación devuelve 0 ítems, se corta esta rama y no corre el siguiente nodo. Un UPDATE sin filas puede devolver `{success: true}` en Postgres; los Code posteriores filtran o conservan ese ítem según su código literal. No confundir 0 filas afectadas con 0 ítems de salida.
-
-## Historial de cambios
-
-- 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-14T22:58:07.724Z`.
+- **Historial de cambios**:
+  - 2026-10-20: documentación del publicado de horario por dentista; Lee el texto del horario del dentista desde horarios_atencion_texto y conserva los indicadores de cierre y lista pendientes.

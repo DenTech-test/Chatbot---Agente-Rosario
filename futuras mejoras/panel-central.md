@@ -70,7 +70,7 @@ instalación cuesta plata por mes aunque la clínica solo esté probando).
 | 1 | Web con el cuestionario | Nada. Es un proyecto aparte, no este repo |
 | 2 | Agenda de la llamada | Nada (herramienta tipo Calendly) |
 | 3 | Ficha de la clínica: lo que llena el cuestionario | `config/datos-clinica.example.md` ya es, en la práctica, la lista de preguntas |
-| 4 | Los datos de la clínica viven en tablas de la base, no escritos en prompts ni en nodos | Parcial: `clientes.dias_atencion` / `hora_atencion_*`, `tratamientos`. Todavía escrito a mano: `HORARIO_ATENCION` en "Calcular slots libres" (`horario-de-atencion-configurable.md`) y datos dentro de los prompts |
+| 4 | Los datos de la clínica viven en tablas de la base, no escritos en prompts ni en nodos | Parcial: `horarios_atencion` (una fila por franja, desde el 18/10), `precios_tratamientos`, `tratamientos`. Todavía escrito a mano: datos dentro de los prompts (la lista de dentistas del Cerebro) |
 | 5 | Plantillas iguales para todas las clínicas (prompts y workflows) | Marcadores `{{…}}` + `scripts/armar-prompt.py` |
 | 6 | Alta automática: un script toma la ficha y arma la instalación; una persona revisa | Manual: `today's plan/manual-instalacion.md`, parte 2 |
 | 7 | Panel: login con Google + quién ve qué | Nada |

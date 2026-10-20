@@ -40,7 +40,7 @@ construye con parámetros, la clínica elige el valor).
 | 1 | Turnos cada 30 min | P, C | 3 | — | Con pinzas: parámetro por clínica |
 | 2 | "Estoy demorado" | D, P | 3 | — | Definir alcance |
 | 3 | Derivar a otro dentista | P, C | 3 | `futuras mejoras/derivacion-a-dentistas.md` | Depende de familiar/comercial |
-| 12 | Preferencias y "mañas" de la clínica | D, C | 3 | Horarios: `horario-por-dentista.md` (en Monitorear) | Lo de horarios ya está; lo demás, diseñar |
+| 12 | Preferencias y "mañas" de la clínica | D, C | 3 | Horarios: `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (cerrado 20/10) | Lo de horarios ya está; lo demás, diseñar |
 | 9 | Planilla de stock más prolija | D | 3 | Planilla de Google Sheets de stock | Diseñar |
 | 10 | PDF mensual de movimientos | D | 3 | — | Diseñar |
 | 18 | Confirmación de insumos configurable | D, C | 3 | Pregunta 15 min después del turno siguiente (stock) | Sumar la opción "todo al final del día" |
@@ -135,7 +135,7 @@ tipo de clínica: en una familiar el paciente quiere a "su" dentista; en una
 comercial, el primer horario libre. Sería un parámetro por clínica.
 
 **12. Preferencias y "mañas".** Los horarios (la guitarra de los miércoles) ya
-los cubre `horario-por-dentista.md`. Lo nuevo es que la clínica le pase
+los cubre `Archivo/Consultar disponibilidad/planes/2026-10-20.md`. Lo nuevo es que la clínica le pase
 costumbres al bot sin que toquemos el sistema. Riesgo: texto libre que entra
 al prompt puede contradecir las reglas o servir para prompt injection. Lo más
 seguro es un menú de opciones cerradas que crece con lo que pidan las

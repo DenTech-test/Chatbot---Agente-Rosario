@@ -196,6 +196,18 @@ un bug, sumarla a "Decisiones intencionales".
     mismo mensaje del "sí". Visto en el Asesor (tema 37, `turno_id`
     inventado; arreglado en la tanda 3, 09/10, `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`).
 
+38. **Nodo nuevo justo antes de un `AI Agent` cambia el `$json` de sus
+    nodos colgados.** La memoria y las herramientas colgadas del agente
+    leen `$json` del item que **entra al agente**. Si se mete un nodo entre
+    el que armaba ese item y el agente, `$json` pasa a ser la salida del nodo
+    nuevo y las claves desaparecen: `Postgres Chat Memory` falla con "Key
+    parameter is empty" y las herramientas reciben vacíos. Al revisar un
+    encargo que mete un nodo antes de un agente: buscar `$json.` en el
+    agente **y en cada nodo colgado**. El nodo nuevo va antes del que arma el
+    item (si ese lee todo por nombre, `$('Nodo')`), o se lee por nombre.
+    Visto en el Cerebro con `Traer horarios de atención` (horario por
+    dentista, Ronda 1, 18/10, `Archivo/Consultar disponibilidad/planes/2026-10-20.md`).
+
 ## Decisiones intencionales (no son bugs)
 
 - **El buffer de Redis usa `LPUSH`** a propósito: es parte del debounce. Los

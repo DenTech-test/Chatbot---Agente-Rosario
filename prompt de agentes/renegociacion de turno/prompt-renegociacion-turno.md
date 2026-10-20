@@ -6,7 +6,7 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
-**2026-10-18 — v13, horario desde la base (`today's plan/horario-por-dentista.md`, Cambio E):** la regla 11 ya no
+**2026-10-18 — v13, horario desde la base (`Archivo/Consultar disponibilidad/planes/2026-10-20.md`, Cambio E):** la regla 11 ya no
 dice `{{HORARIO}}`: usa "Horario de atención de este dentista" del
 contexto (nodo nuevo `Traer horario del dentista`). Regla 10:
 `atiende_ese_dia: false` → buscar en `dias_que_atiende`; vacío → no buscar

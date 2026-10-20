@@ -174,8 +174,8 @@ planes se crean en conversaciones aparte (anotados en el handoff):
 | E7, E9-E10 ("Cómo va a funcionar") | Pasos 42 (lista de compra con confirmación) y 43 (aviso de críticos). **Primero en la cola** | `control-de-stock.md`, lista de pasos 41-43 |
 | D1 | ✅ (16/10) Flujo de recordatorios con cantidad y horario como parámetros: construido y probado | `Archivo/Recordatorios/planes/2026-10-16.md` |
 | C2 | ✅ (18/10) Tabla `precios_tratamientos` + `Consultar precios` + Cerebro v40: construido, probado y publicado con la tabla vacía (el bot deriva hasta que se carguen los precios) | `Archivo/cerebro del agente/planes/2026-10-18-precios.md` |
-| B4 | 🟡 (18/10) Tabla `horarios_atencion` (varias franjas por día) aplicada; `Consultar disponibilidad` y los tres agentes leyendo de ahí, en construcción | `today's plan/horario-por-dentista.md` |
-| Texto de D ("Cómo funciona…") | El aviso de derivación tiene que decir "contestale desde la app de Chatwoot" | `pase-a-produccion.md`, decisión 5 |
+| B4 | ✅ (20/10) Tabla `horarios_atencion` (varias franjas por día): `Consultar disponibilidad` y los tres agentes leen de ahí; construido, probado y publicado | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` |
+| Texto de D ("Cómo funciona…") | ✅ (20/10) El aviso dice "contestale desde la app de Chatwoot" y la charla se le asigna al dentista | `Archivo/derivación/planes/2026-10-20.md` |
 | A7-A8, C5 | Obra social (ítem E) y cirugías a primera hora: sin diseñar. Se pregunta igual; mientras tanto el bot deriva | `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 1 |
 
 ### Lo que tiene Dueño (no se le pregunta a la clínica)

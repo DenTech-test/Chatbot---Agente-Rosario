@@ -2,58 +2,48 @@
 
 - **ID en n8n**: `4d348453-4ffe-45f2-ae4a-0ac42db1da34`
 - **Workflow / archivo**: "Consultar disponibilidad" (`O0HPAy2gzbT3uveh`).
-- **Tipo**: Merge (`n8n-nodes-base.merge`, v3.2)
+- **Tipo**: `n8n-nodes-base.merge`, v3.2.
 - **Nombre visible**: Merge
-- **Grupo funcional**: consulta de disponibilidad
-- **Estado**: Productivo
-
-- **Descripción**:
-  Une en un solo punto de ejecución las dos ramas paralelas (`Turnos
-  ocupados del día` y `Duración del tratamiento`) antes de pasar a
-  `Calcular slots libres`.
-
-- **Rol en el sistema**:
-  No combina datos campo a campo — su función real es sincronizar: asegurar
-  que ambas queries terminaron antes de que corra el nodo de cálculo, que
-  necesita los resultados de las dos.
-
+- **Grupo funcional**: 4-Compartidas — Consultar disponibilidad.
+- **Estado**: Productivo.
+- **Descripción**: Sincroniza ocupados y duración antes de consultar el horario de atención.
+- **Rol en el sistema**: El Code sigue leyendo por nombre las fuentes originales. Horario de atención ejecuta una vez.
 - **Credenciales**: N/A.
+- **Entradas**: `Turnos ocupados del día` (main, output 0 → input 0); `Duración del tratamiento` (main, output 0 → input 1) Los campos leídos figuran completos en los parámetros.
 
-- **Entradas**:
-  - Input 0: salida de `Turnos ocupados del día`.
-  - Input 1: salida de `Duración del tratamiento`.
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
-- **Parámetros técnicos**:
-  - Mode: Combine.
-  - Combine By: Combine By Position.
-  - Options → Include Unpaired Items: true.
+```json
+{
+  "mode": "combine",
+  "combineBy": "combineByPosition",
+  "options": {
+    "includeUnpaired": true
+  }
+}
+```
 
-- **Expresiones clave**: N/A.
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Sincroniza ocupados y duración antes de consultar el horario de atención.
+- **Salidas**: Combina por posición con includeUnpaired=true y envía los ítems a Horario de atención.
 
-- **Comportamiento**:
-  Con `combineByPosition` e `includeUnpaired: true`, el resultado combinado
-  de este nodo no se usa directamente — `Calcular slots libres` vuelve a
-  leer los datos originales por nombre de nodo (`$('Turnos ocupados del
-  día')`, `$('Duración del tratamiento')`) en vez de depender del output de
-  `Merge`. El Merge acá cumple un rol de barrera de sincronización, no de
-  fuente de datos.
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
-- **Salidas**: va a `Calcular slots libres`.
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Turnos ocupados del día` | main / 0 | `Merge` / 0 |
+| `Duración del tratamiento` | main / 0 | `Merge` / 1 |
+| `Merge` | main / 0 | `Horario de atención` / 0 |
 
-- **Conexiones**:
-  - Nodo(s) anterior(es): `Turnos ocupados del día` (input 0), `Duración del
-    tratamiento` (input 1).
-  - Nodo(s) siguiente(s): `Calcular slots libres`.
-
-- **Manejo de errores (configuración)**: N/A.
-
-- **Notas / gotchas**:
-  Si `Turnos ocupados del día` no devuelve filas (día sin turnos ocupados),
-  `includeUnpaired: true` evita que el Merge se "trabe" esperando un par —
-  deja pasar igual el resultado de `Duración del tratamiento`.
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=false`; `alwaysOutputData=false`.
+- **Notas / gotchas**: El Code sigue leyendo por nombre las fuentes originales. Horario de atención ejecuta una vez.
+- **Versión consultada**: `updatedAt=2026-10-18T19:19:52.205Z`; `activeVersionId=c4c5bba8-3cf2-43f2-b03b-157aedf7588d`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
-  - 2026-08-07: Documentación inicial en
+  - 2026-10-20: documentación del publicado de horario por dentista; Sincroniza ocupados y duración antes de consultar el horario de atención.
+
+### Historial anterior
+- 2026-08-07: Documentación inicial en
     `Archivo/Consultar disponibilidad/nodes/04-merge.md`.
   - 2026-09-24: nota escrita en `nodos/4-Compartidas/Consultar disponibilidad/`
     (estructura nueva del L4), sin cambios de comportamiento respecto al

@@ -24,6 +24,9 @@
 > 136 y 7. Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
+> **(20/10, tarde) Cerrados horario por dentista y aviso de derivación**
+> (ver "SIGUE" abajo). **Próximo:** cubo 1, #5 de ideas de reuniones.
+>
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
 > `today's plan/ideas-de-reuniones.md`, `## Tabla resumen` y `## Pendientes
@@ -92,24 +95,18 @@
 >   tema 48, tema 46 + nombre del asistente y Precios (18/10, tabla vacía
 >   hasta la C2; carga en el paso 2.11 del manual;
 >   `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).
->   4. **Horario por dentista — Probar y Monitorear ✅ (H7 ✅ 20/10), falta
->      cerrar.** Plan `today's plan/horario-por-dentista.md`: final de
->      `## Resultados de Probar (18/10)` (H7 del 20/10). Sigue el paso 5 de
->      `## Próximos pasos`: Cambio G (borrar las columnas viejas de
->      `clientes`, **con OK de Dueño, pedido el 20/10, sin contestar**),
->      casos H a `casos.md`, patrón nuevo de la Ronda 1, documentación por
->      Codex y archivo.
->   5. **Aviso de derivación por Chatwoot — Probar ✅ (R corrida el 20/10:
->      `casos.md` entero, todo ✅), los 3 workflows PUBLICADOS.** Dueño ya
->      resolvió las charlas de prueba. Plan
->      `today's plan/aviso-derivacion-chatwoot.md`, paso 4 (R) y paso 5:
->      Monitorear (Codex) y Cerrar (casos nuevos a `casos.md`, documentos,
->      documentación de nodos por Codex, archivar en
->      `Archivo/derivación/planes/`). Después, el caso 8 de
->      `respuesta-rapida-dentista.md`. **Menor (20/10):** B5 falló 2 veces
->      por DNS del VPS hacia Chatwoot (ejec. 16453/16459, `EAI_AGAIN`): el
->      nodo `HTTP Request` de envío del Cerebro no reintenta; va con lo de la
->      red del VPS de abajo.
+>   ✅ **(20/10) Horario por dentista y Aviso de derivación por Chatwoot
+>      CERRADOS**: monitoreo de Codex todo ✅, columnas viejas de horario
+>      borradas de `clientes` (Cambio G, lo corrió Dueño; probado), casos H y
+>      V a `casos.md`, patrón 38, temas 54 y 55 nuevos en
+>      `hallazgos-documentacion.md`, documentación de Codex (40 archivos) y
+>      planes archivados en `Archivo/Consultar disponibilidad/planes/2026-10-20.md`
+>      y `Archivo/derivación/planes/2026-10-20.md`. Queda de Dueño: 1 mensaje
+>      real por WhatsApp que derive (ver que la charla le llegue asignada) y,
+>      para otras clínicas, un usuario admin de Chatwoot propio del sistema
+>      (manual 2.8). Sigue: el caso 8 de `respuesta-rapida-dentista.md`.
+>      **Menor:** B5 falló 2 veces por DNS del VPS (tema 55, va con la red del
+>      VPS de abajo).
 >   ✅ **Tema 49 CERRADO (19/10):** R5 final sin errores de conexión (494
 >      ejecuciones), patrón 36, documentado y archivado en
 >      `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`. Queda

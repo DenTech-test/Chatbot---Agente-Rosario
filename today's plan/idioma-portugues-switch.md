@@ -35,7 +35,7 @@ Pero su supuesto central ya no aplica, y tiene datos vencidos. Correcciones:
 | 2 | 3 prompts, ~1.530 líneas | Son **4** (apareció `prompt de agentes/stock/`). Y las 1.530 incluyen changelog, que nunca se pega en n8n. Cuerpo real: cerebro 605, asesor 500, renegociación ~157, stock 181 |
 | 3 | 9 workflows | Hoy hay **~26 activos** |
 | 4 | Modelo `gpt-4.1-mini` | Hoy es **`gpt-5.6-terra`** |
-| 5 | `HORARIO_ATENCION` hardcodeado | Parcialmente resuelto: ya hay `dias_atencion` / `hora_atencion_inicio` / `hora_atencion_fin` por dentista en `clientes` |
+| 5 | `HORARIO_ATENCION` hardcodeado | Resuelto (18/10): el horario sale de la tabla `horarios_atencion`, por dentista y por franja; el texto lo arma una vista |
 | 6 | — | **El Cerebro tiene DOS nodos AI Agent** (`AI Agent` y `AI Agent(reintento)`) con el prompt duplicado. Todo cambio va dos veces |
 | 7 | — | **`Verificar grounding`** (Code, Cerebro) detecta alucinaciones con regex en español (`/(qued[oó]\|ya est[aá]) (agendad\|reservad\|confirmad)/`, `['disponible','no hay','ocupad',…]`). Hoy está **desconectado** del agente principal, pero si se reconecta en portugués deja de detectar nada, en silencio |
 | 8 | — | **`Armar mensaje de fallback`** (Code, Cerebro) tiene 3 mensajes fijos al paciente en español |

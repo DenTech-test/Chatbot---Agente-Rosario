@@ -222,15 +222,16 @@ Drive.
    callado en esa charla, con la lógica que ya existe (`¿Es agente humano?`).
 4. Cuando el dentista toca **"Resolver"**, el bot retoma la charla.
 
-> 🟡 **(2026-10-12) Lo construido no cumple todavía los puntos 1 y 2.** El
-> aviso publicado el 11/10 (`Avisar derivación a dentista`) dice "Escribile
-> cuando puedas", trae el teléfono del paciente y no asigna la charla en
-> Chatwoot. Dueño reconfirmó el 12/10 que el dentista contesta **desde
-> Chatwoot**. Falta alinearlo: el texto del aviso tiene que decir "contestale
-> desde la app de Chatwoot", sin el teléfono del paciente, y la charla se
-> asigna al dentista. Plan aparte, en otra conversación (anotado en el
-> handoff). El cuestionario de la clínica ya lo explica así
-> (`cuestionario-clinica.md`, bloque D).
+> ✅ **(2026-10-20) Construido, probado y publicado** (plan archivado en
+> `Archivo/derivación/planes/2026-10-20.md`). El aviso dice "contestale desde
+> la app de Chatwoot", sin el teléfono del paciente, y la charla se asigna al
+> dentista (`clientes.chatwoot_agent_id`). **Cambio sobre el punto 3:** la
+> asignación sola no calla al bot. El bot sigue atendiendo al paciente hasta
+> que el dentista escribe en la charla. Desde ese momento se calla, y vuelve
+> a contestar si el dentista no escribe más por 15 minutos o cuando toca
+> "Resolver" (workflow `Devolver charla al bot`). El plan B por WhatsApp (un
+> dentista sin `chatwoot_agent_id`) y cada falla de Chatwoot avisan por
+> Telegram. Falta la plantilla de Meta del aviso, con el integrador.
 
 Cada clínica tiene **su propia cuenta dentro de Chatwoot**. Dueño es
 administrador en todas.

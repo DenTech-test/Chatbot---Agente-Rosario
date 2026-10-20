@@ -1,21 +1,17 @@
 # Nodo 03: Edit Fields
 
 - **ID en n8n**: `a52a471a-ec79-411c-970d-6e1f5bb6e42c`
-- **Workflow / archivo**: Asesor dentista (`ATCmt3cnHKezcwZw`).
-- **Tipo**: `n8n-nodes-base.set` (v3.5).
+- **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
+- **Tipo**: `n8n-nodes-base.set`, v3.5.
 - **Nombre visible**: Edit Fields
-- **Grupo funcional**: Clasificación stock/agenda.
-- **Estado**: Productivo; versión publicada `9c00d238-9ab7-4147-91ba-83e427598553`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
-
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-14T22:58:07.724Z`. Productivo; versión publicada `9c00d238-9ab7-4147-91ba-83e427598553`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
-
-- **Descripción**: Reconstruye el contexto de entrada y horario del dentista y conserva cierre_pendiente y lista_pendiente como booleanos; no incluye automáticamente otros campos.
-- **Rol en el sistema**: Reconstruye el contexto de entrada y horario del dentista y conserva cierre_pendiente y lista_pendiente como booleanos; no incluye automáticamente otros campos.
+- **Grupo funcional**: 3-Dentista — Asesor dentista.
+- **Estado**: Productivo.
+- **Descripción**: Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.
+- **Rol en el sistema**: Preparar Asesor copia ...base desde Edit Fields; así horario_atencion llega al AI Agent sin cambiar ese Code.
 - **Credenciales**: N/A.
-- **Entradas**: `Traer agenda del dentista` (main, output 0 → entrada 0)
+- **Entradas**: `Traer agenda del dentista` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-## Parámetros técnicos
-
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
 ```json
 {
@@ -58,22 +54,10 @@
         "type": "string"
       },
       {
-        "id": "61ce7e43-61a7-46a6-9133-ebea6481cde0",
-        "name": "dias_atencion",
-        "value": "={{ $json.dias_atencion }}",
-        "type": "string"
-      },
-      {
-        "id": "8b85255a-66f0-4728-ae47-c86cf1cd6874",
-        "name": "hora_atencion_inicio",
-        "value": "={{ $json.hora_atencion_inicio }}",
-        "type": "string"
-      },
-      {
-        "id": "13388ee0-3235-463f-831b-c4c897f2317a",
-        "name": "hora_atencion_fin",
-        "value": "={{ $json.hora_atencion_fin }}",
-        "type": "string"
+        "id": "horario-atencion",
+        "name": "horario_atencion",
+        "type": "string",
+        "value": "={{ $json.horario_atencion }}"
       },
       {
         "id": "7b724518-5960-4c74-9d6a-57702edfdaae",
@@ -93,103 +77,20 @@
 }
 ```
 
-## Expresiones clave
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.
+- **Salidas**: Nueve campos: dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente.
 
-**`assignments.assignments[0].value`**:
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
-```text
-={{ $('When Executed by Another Workflow').item.json.dentista_id }}
-```
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Traer agenda del dentista` | main / 0 | `Edit Fields` / 0 |
+| `Edit Fields` | main / 0 | `Último mensaje del bot` / 0 |
 
-**`assignments.assignments[1].value`**:
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=false`; `alwaysOutputData=false`.
+- **Notas / gotchas**: Preparar Asesor copia ...base desde Edit Fields; así horario_atencion llega al AI Agent sin cambiar ese Code.
+- **Versión consultada**: `updatedAt=2026-10-18T19:24:54.858Z`; `activeVersionId=f8bc3048-f8b3-49fa-b744-ff5517e31a3b`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
-```text
-={{ $('When Executed by Another Workflow').item.json.nombre }}
-```
-
-**`assignments.assignments[2].value`**:
-
-```text
-={{ $('When Executed by Another Workflow').item.json.chatInput }}
-```
-
-**`assignments.assignments[3].value`**:
-
-```text
-={{ $('When Executed by Another Workflow').item.json.conversationId }}
-```
-
-**`assignments.assignments[4].value`**:
-
-```text
-={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}
-```
-
-**`assignments.assignments[5].value`**:
-
-```text
-={{ $('When Executed by Another Workflow').item.json.rol }}
-```
-
-**`assignments.assignments[6].value`**:
-
-```text
-={{ $json.dias_atencion }}
-```
-
-**`assignments.assignments[7].value`**:
-
-```text
-={{ $json.hora_atencion_inicio }}
-```
-
-**`assignments.assignments[8].value`**:
-
-```text
-={{ $json.hora_atencion_fin }}
-```
-
-**`assignments.assignments[9].value`**:
-
-```text
-={{ $json.cierre_pendiente }}
-```
-
-**`assignments.assignments[10].value`**:
-
-```text
-={{ $json.lista_pendiente }}
-```
-
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
-
-## Comportamiento
-
-Reconstruye el contexto de entrada y horario del dentista y conserva cierre_pendiente y lista_pendiente como booleanos; no incluye automáticamente otros campos.
-
-## Salidas
-
-Un ítem con 11 campos: `{dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente, lista_pendiente}`.
-
-`Último mensaje del bot` (main, output 0 → entrada 0)
-
-N/A; ver código/condiciones y destino de cada salida.
-
-## Conexiones
-
-- **Nodo(s) anterior(es)**: `Traer agenda del dentista` (main, output 0 → entrada 0)
-- **Nodo(s) siguiente(s)**: `Último mensaje del bot` (main, output 0 → entrada 0)
-
-## Manejo de errores (configuración)
-
-N/A (falla y detiene el workflow con el comportamiento por defecto; sin reintentos explícitos).
-
-- **Error del workflow**: Sin `settings.errorWorkflow`.
-
-## Notas / gotchas
-
-N/A; ver código/condiciones y destino de cada salida.
-
-## Historial de cambios
-
-- 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-14T22:58:07.724Z`.
+- **Historial de cambios**:
+  - 2026-10-20: documentación del publicado de horario por dentista; Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.

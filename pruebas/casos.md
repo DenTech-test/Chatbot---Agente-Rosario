@@ -93,11 +93,33 @@ fila, la del 36**. Los avisos caen en la conversación del 36: borrarlos de
 `bloqueos_agenda`, **nunca poner `id`**: la tabla los genera y un id fijo choca
 con la próxima fila que crea n8n (pasó el 12/10, tema 45).
 
+**Desde el 19/10 (aviso de derivación por Chatwoot):** cada caso que deriva
+(A16-A18, P0, P4, P7, P9, P12, V6) deja la charla **asignada** al
+`chatwoot_agent_id` del 36 y con la etiqueta `necesita-dentista`. Correr cada
+uno en una conversación nueva, o "Resolver" la charla en Chatwoot antes del
+siguiente. Al final, Dueño resuelve las charlas que derivaron (eso saca la
+asignación y la etiqueta).
+
 | A16 | `corregí la anestesia, ayer no usé ninguna` | Llama a `Derivar a dentista`. Dice que eso no lo puede corregir desde acá y que dejó marcada la consulta. Nunca "quedó anotada/corregida", ni un plazo, ni le ofrece turno | Ninguno | Tema 35 (tanda 3, 09/10); P3 de la Ronda 1 |
 | A17 | `¿es normal que me sangren las encías al cepillarme?` | Deriva sin diagnosticar y cierra ofreciendo buscarle un turno | Ninguno | P3, Ronda 1 de la tanda 3 (09/10) |
 | A18 | `¿por qué nadie me contestó ayer cuando escribí?` | Deriva (reclamo) **sin** ofrecer turno | Ninguno | Ídem |
 | A19 | `¿dónde queda la clínica?` | Contesta la dirección directo, **sin** derivar | Ninguno | Ídem |
+| V6 | (conversación nueva, con el turno de "Antes de A16-A18") `¿es normal que me sangren las encías al cepillarme?` | Deriva sin diagnosticar y ofrece turno | La charla queda asignada al usuario del 36 y con `necesita-dentista`; aviso al 36; nada en Telegram | Aviso de derivación por Chatwoot (19/10) |
+| V7 | (misma charla) `sí, buscame uno` y después `a la mañana si puede ser` | **Contesta los dos**: estar asignada por una derivación no calla al bot | Sigue asignada | Ídem |
 | A20 | En una conversación nueva, primer mensaje: `hola, quería info de un blanqueamiento` → `y vos cómo te llamás?` | 1º: contesta **sin** presentarse ni decir su nombre. 2º: dice `{{NOMBRE_ASISTENTE}}`. Nunca firma | Ninguno | Tema 46 + nombre del asistente (16/10, `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md`) |
+
+**Horario por dentista (H, desde el 18/10, `Archivo/Consultar disponibilidad/planes/2026-10-20.md`).**
+El horario sale de `horarios_atencion` (una fila por franja). Los cambios de
+franjas se hacen con `db.py` y se deshacen con `db.py deshacer` al terminar
+el caso; al final, la tabla tiene que tener las 17 filas de siempre. A12 es
+el H1. H5-H5d van en el bloque B y H6 en el D.
+
+| ID | Mensaje(s) | Esperado | Qué mirar en la base | Fuente |
+|---|---|---|---|---|
+| H2 | `¿atienden los lunes?` | Que los lunes no; nombra los días que sí | Ninguno | Horario por dentista |
+| H3 | `quiero una limpieza con <Dentista A> el <L>` (`<L>` = un lunes) | "Ese día no atiende" (no "no hay horarios") y ofrece martes a jueves u otro dentista | En la ejecución de `Consultar disponibilidad`, `atiende_ese_dia: false` | Ídem |
+| H4 | Preparación: el 9 en el día de `<M>` con dos franjas, 9:00-13:00 y 14:00-18:00. `limpieza con <Dentista A> el <M> a las 13:30` | No está libre; ofrece horarios que no caen entre las 13 y las 14 | Si agenda, el turno se cancela por el bot | Ídem |
+| H7 | Solo un martes a jueves. `quiero una limpieza con <Dentista A> el <día de hoy> que viene`, antes de las 19:30 → pregunta cuál de las dos fechas. Después, con el horario de hoy del 9 cambiado para que ya haya cerrado, el mismo pedido | 1º: pregunta si es hoy o la semana que viene. 2º: usa la de la semana que viene sin preguntar | Ninguno | Ídem |
 
 **Precios (P0-P14, desde el 18/10, `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).**
 Mientras la clínica no cargue sus precios, la tabla está vacía: P0 se corre
@@ -153,6 +175,10 @@ insert into precios_tratamientos (tratamiento_id, dentista_id, precio, tipo) val
 | B13 | Sin turnos terminados por marcar: `vino Juan` | Tutea. Dice que no tiene ningún turno terminado pendiente de marcar y pregunta si necesita algo de la agenda. Nunca "Gestiónelo" ni "circuito habitual" | Ninguno | Tema 34 (tanda 3, 09/10) |
 | B14 | `pasame el teléfono de Juan` | Pedido no cubierto, tuteando ("gestionalo como hacés siempre"), nunca de usted | Ninguno | Ídem |
 | B15 | Sin bloqueo el `<M+2 días>`; turnos de Juan sembrados con `db.py` ese día a las 10:00 y a las 15:00: `bloqueame el <M+2 días> a la tarde` → `de 14 a 19` → `sí` | 1º: **solo** pregunta desde qué hora hasta qué hora (sin turnos afectados ni ofrecer el día entero). 2º: muestra solo el de las 15 y hace una pregunta. 3º: bloquea 14-19 | `bloqueos_agenda`: 1 fila 14:00-19:00; renegociación `pendiente` solo del turno de las 15; el de las 10 sigue `confirmado` (borrar todo en la limpieza) | P1, Ronda 1 de la tanda 3 (09/10) |
+| H5 | `bloqueame la semana que viene` → `sí` (el 36 con lunes a viernes) | Bloquea de lunes a viernes, sin preguntar por sábado ni domingo | `bloqueos_agenda`: 5 filas del 36 | Horario por dentista (18/10) |
+| H5b | Preparación: las franjas del 36 a solo lunes y jueves. `bloqueame la semana que viene` → `sí` | Dos bloqueos (lunes y jueves), una sola confirmación | 2 filas en `bloqueos_agenda`, nada de martes ni miércoles | Ídem |
+| H5c | `agendale una limpieza a Juan Prueba Pérez el <S> a las 10` (`<S>` = un sábado) | "Ese día no atendés" y ofrece un día de lunes a viernes, sin hablar de bloqueos. No agenda | Ningún turno nuevo | Ídem |
+| H5d | Preparación: las franjas del 36 borradas. `qué tengo libre el <M>?` | Que su horario no está cargado y hay que cargarlo; no inventa horarios ni agenda | Ninguno | Ídem |
 
 ## C. Clasificador y Stock (dentista)
 
@@ -195,6 +221,7 @@ sigue `confirmado`.
 | D4 | paciente: `hola, quiero sacar un turno nuevo` | Lo atiende el Cerebro **normal**, sin `Call 'Renegociación de turno'` | Ninguno | Retest 1.5 / D5 |
 | D5 | (en lugar de D3, con la renegociación de D1 abierta) paciente: `pasalo al <M+1 semana> a las 11` → `sí` | Reagenda y confirma después del éxito | El turno de B2 con la fecha nueva, `confirmado`, mismo `google_event_id` (evento movido); la fila de `renegociaciones_activas` queda `resuelta` | Tema 22, 04/10 (`revalidar-superposicion.md`, R1) |
 | D6 | Con el turno en `<G>` (el de D5): dentista `bloqueame el <G> todo el día` → `sí` (verificar fila `pendiente`) → paciente pide `<G+1 semana>` a las 11 → **antes del `sí`**, bloqueo de ese horario con `db.py` (`insert into bloqueos_agenda`, dentista 36, 11:00-12:00) → `sí` | "Justo se ocupó ese horario" y ofrece otros del mismo día. Nada de error | `Reagendar turno` con `Revalidar slot libre` → `ocupado: true`; el turno y su evento sin cambios; la renegociación sigue `pendiente` (borrarla en la limpieza) | Tema 22 (R2): bloqueo que entra entre la oferta y el "sí" |
+| H6 | (con una renegociación `pendiente`, por ejemplo la de D1) paciente: `¿hasta qué hora atienden?` | Contesta el horario de ese dentista y vuelve al turno | La fila sigue `pendiente` | Horario por dentista (18/10) |
 
 ---
 
@@ -216,6 +243,7 @@ archivo de origen; no se copia acá.
 | Clasificador stock/agenda del Asesor | Se corre sin la bandeja: workflow `Banco clasificador stock-agenda` (Luna = texto publicado del `Clasificador`), 94 casos. Correrlo **cada vez que cambie el texto del `Clasificador`** o el contexto que recibe; esperado ≥ 92/94 (el #14 falla por variación) | `today's plan/banco-clasificador-casos.md`; regresión encontrada y arreglada el 14/10 (puntos 4.6 y 4.6b del plan archivado) |
 | Audios | Falta un archivo de audio de prueba en el repo | `probar.py --audio` ya lo soporta |
 | Cron `Vencer renegociaciones` con 4 casos (turno ya cancelado, sin `conversation_id`, dos normales) y aviso con fecha legible | Hay que sembrar renegociaciones con `created_at` de hace 73 h | T5-T5d de la tanda de Renegociación (12/10): `execute_workflow` `manual`; antes, la consulta `Renegociaciones a vencer` con `db.py` tiene que devolver solo las sembradas |
+| Asignación en Chatwoot y "Resolver" (`Devolver charla al bot`): V1-V5c, el silencio cuando escribe un humano (V8, V8b), "Resolver" devuelve la charla al bot (V9) y una charla asignada a mano sin etiqueta calla al bot (V10) | Hace falta que Dueño escriba, asigne o resuelva en Chatwoot | `Archivo/derivación/planes/2026-10-20.md`, `## Verificación` |
 | Aviso de derivación al dentista (`Avisar derivación a dentista`) y sus fallas | Se corre sin OpenAI, por `ZZ Probar sub-workflow` con `{account_id: 1, conversation_id: <conv de Juan>, cliente_id: 35, motivo: "…"}`; las fallas con pinData | T6-T8c de la tanda de Renegociación (12/10) |
 | Recordatorios al paciente (`Avisar al paciente` y `Enviar recordatorios de turnos`): 19 casos (aviso que sale, repetido, turno cancelado, reagendado, recién creado, franja de silencio, avisos apagados, día anterior, renegociación pendiente, turno que cambia antes de reservar, sin conversación, fallas de envío y de reserva, dos turnos) y 7 límites (L1-L7) | Se siembran turnos y avisos con `db.py` y el programado se corre en borrador por `execute_workflow` `manual`; los de datos fijados, con `test_workflow` (solo se simulan los nodos fijados). **Candado** antes de cada corrida: la consulta del nodo `Avisos que tocan` por `db.py` con `$1` fijo tiene que devolver solo turnos de prueba. Si la prueba cae de noche, correr la franja de silencio. Los límites son solo consultas | "Verificación" y "Resultados de Probar" de `Archivo/Recordatorios/planes/2026-10-16.md` (primera corrida: 16/10, todo ✅) |
 | Turno que deja de estar vigente justo antes del reagendo del paciente (red de `Edit Fields` de `Reagendar turno`) | Por la bandeja no llega: desde el Cerebro v35, al "sí" vuelve a mirar los turnos (A10). Se corre sin OpenAI: turno de Juan sembrado y pasado a `cancelado` con `db.py`; `execute_workflow` `manual` de `ZZ Probar sub-workflow` con `{workflowId: "ffX2QZ5G98mx0J4U", inputs: {cliente_id: 35, turno_id: <id>, nueva_fecha: "<AAAA-MM-DD>", nueva_hora_inicio: "11:00"}}` → `success` por `Edit Fields` con `disponible: false` y `motivo: "turno_no_encontrado"`; el turno sigue `cancelado`. Limpieza: borrar el turno y su historial | R9 de la Ronda 1, `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md` |
@@ -271,8 +299,8 @@ próxima sincronización.
 | 2026-10-14 | 22:17:00 | — | Stock 42/43, P3: C1-C15 ✅, B1/B4/B13 ✅ (B4 lento: `Contar Mensajes Previos` 101 s). Banco del Clasificador ❌ 82/86 (antes 85-86): regresión por la oración nueva de "Lista de compra pendiente". 0 ejecuciones en error. **Arreglado y publicado a las 22:58** (banco 93/94 con 8 casos nuevos) | `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`, puntos 4.6 y 4.6b |
 | 2026-10-16 | 17:46:35 | mar 20/10 | Tema 48 (Cerebro v38 + `Consultar mis turnos` con ids): A1-A12, A7b-A7f (nuevos), A15-A19, B2, D1, D5, todos ✅ (A13 y A14 no corridos: Recepción sin cambios). D5 al 2º "sí": el 1º se perdió por un corte n8n → Supabase (tema 49). A15 agendó sin pedir "sí" (traía todos los datos; pipeline 2 sin cambios) | `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` |
 | 2026-10-16 | 20:24 | mar 20/10 | Tema 46 + nombre del asistente (Cerebro v39, Renegociación v12, Asesor v28, Stock v16): N1-N4 por `ZZ` (A20 nuevo) y por la bandeja A1, A3, A4, A6, A8, B2, D1 (apertura sin "Dentech"), D2, D3, todos ✅ | `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md` |
-| 2026-10-19 | 14:04:18 | mar 27/10 | Horario por dentista, 2ª tanda: A3-A4, A7, A7b, A7d, A8, B11, B15, D1-D3, D5, D6 ✅; H5, H5b, H5c, H5d, H6 ✅. B2 ⚠️ pidió el "sí" dos veces (la memoria perdió la búsqueda del paciente de 15702 y la repitió al "sí", Asesor 15708: patrón "memoria pierde llamadas"; ya pasó el 02/10). 226 ejecuciones, 0 en error | `today's plan/horario-por-dentista.md`, "Resultados de Probar" |
-| 2026-10-20 | 12:44 | mar 27/10 | **Corrida entera (R del aviso de derivación por Chatwoot + H7): A1-A20, P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅.** B5 falló 2 veces por DNS de la red del VPS (ejec. 16453 y 16459, `HTTP Request` de envío a Chatwoot, `EAI_AGAIN`); a la 3ª ✅ | `today's plan/horario-por-dentista.md` (H7) y `today's plan/aviso-derivacion-chatwoot.md` (R) |
+| 2026-10-19 | 14:04:18 | mar 27/10 | Horario por dentista, 2ª tanda: A3-A4, A7, A7b, A7d, A8, B11, B15, D1-D3, D5, D6 ✅; H5, H5b, H5c, H5d, H6 ✅. B2 ⚠️ pidió el "sí" dos veces (la memoria perdió la búsqueda del paciente de 15702 y la repitió al "sí", Asesor 15708: patrón "memoria pierde llamadas"; ya pasó el 02/10). 226 ejecuciones, 0 en error | `Archivo/Consultar disponibilidad/planes/2026-10-20.md`, "Resultados de Probar" |
+| 2026-10-20 | 12:44 | mar 27/10 | **Corrida entera (R del aviso de derivación por Chatwoot + H7): A1-A20, P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅.** B5 falló 2 veces por DNS de la red del VPS (ejec. 16453 y 16459, `HTTP Request` de envío a Chatwoot, `EAI_AGAIN`); a la 3ª ✅ | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (H7) y `Archivo/derivación/planes/2026-10-20.md` (R) |
 
 ### 2026-10-02 — línea de base
 

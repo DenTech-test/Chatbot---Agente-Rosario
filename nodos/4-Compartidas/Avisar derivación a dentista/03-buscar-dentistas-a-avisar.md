@@ -6,29 +6,25 @@
 - **Nombre visible**: Buscar dentistas a avisar
 - **Grupo funcional**: 4-Compartidas — Avisar derivación a dentista.
 - **Estado**: Productivo.
+- **Descripción**: Selecciona el dentista del próximo turno confirmado o del último turno no erróneo; si no hay vínculo, selecciona todos. Incluye chatwoot_agent_id.
+- **Rol en el sistema**: Armar avisos filtra ítems sin dentista_id y produce sin_dentistas. Los IDs de usuario de Chatwoot se obtienen en ejecución, nunca se fijan en la documentación.
+- **Credenciales**: Postgres account (`BxgCJtUlvqAcshZQ`, postgres).
+- **Entradas**: `Nota privada en la conversación` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-- **Descripción**: Selecciona al dentista del próximo turno confirmado comparando fecha y hora en Argentina; en su defecto, el último turno no error; sin turnos, todos los dentistas. Toma su conversación más reciente del historial.
-
-- **Rol en el sistema**: Decisión 3: guardar el motivo en una nota privada y avisar por WhatsApp al dentista del próximo turno confirmado, luego al del último turno no error; sin turnos, avisar a todos. El historial permite que el Asesor entienda una respuesta del dentista. Los fallos de envío tienen contención por Telegram.
-
-- **Credenciales**:
-  - `Postgres account` (id `BxgCJtUlvqAcshZQ`, tipo `postgres`).
-
-- **Entradas**: Respuesta HTTP (o error) de la nota privada; usa `cliente_id` directamente del trigger para la consulta.
-
-- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
-  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
 ```json
 {
   "operation": "executeQuery",
+  "query": "WITH proximo AS (\r\n  SELECT dentista_id FROM turnos\r\n  WHERE cliente_id = $1 AND estado = 'confirmado'\r\n    AND (fecha + hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')\r\n  ORDER BY fecha, hora_inicio\r\n  LIMIT 1\r\n), ultimo AS (\r\n  SELECT dentista_id FROM turnos\r\n  WHERE cliente_id = $1 AND estado <> 'error'\r\n  ORDER BY fecha DESC, hora_inicio DESC\r\n  LIMIT 1\r\n), elegido AS (\r\n  SELECT COALESCE((SELECT dentista_id FROM proximo),\r\n                  (SELECT dentista_id FROM ultimo)) AS dentista_id\r\n)\r\nSELECT d.id::int AS dentista_id,\r\n       d.nombre  AS dentista_nombre,\r\n       d.numero  AS telefono,\r\n       d.chatwoot_agent_id AS chatwoot_agent_id,\r\n       (SELECT h.conversation_id FROM mensajes_historial h\r\n         WHERE h.telefono = d.numero\r\n         ORDER BY h.created_at DESC LIMIT 1) AS conversation_id,\r\n       p.nombre          AS paciente_nombre,\r\n       p.nombre_completo AS paciente_nombre_completo,\r\n       p.numero          AS paciente_telefono,\r\n       (SELECT dentista_id FROM elegido) IS NOT NULL AS es_su_dentista\r\nFROM clientes d\r\nLEFT JOIN clientes p ON p.id = $1\r\nWHERE d.rol = 'dentista'\r\n  AND ((SELECT dentista_id FROM elegido) IS NULL\r\n       OR d.id = (SELECT dentista_id FROM elegido))\r\nORDER BY d.id",
   "options": {
     "queryReplacement": "={{ [ Number($('When Executed by Another Workflow').item.json.cliente_id) || 0 ] }}"
   }
 }
 ```
 
-`query` completo:
+
+Consulta SQL completa (`parameters.query`):
 
 ```sql
 WITH proximo AS (
@@ -49,6 +45,7 @@ WITH proximo AS (
 SELECT d.id::int AS dentista_id,
        d.nombre  AS dentista_nombre,
        d.numero  AS telefono,
+       d.chatwoot_agent_id AS chatwoot_agent_id,
        (SELECT h.conversation_id FROM mensajes_historial h
          WHERE h.telefono = d.numero
          ORDER BY h.created_at DESC LIMIT 1) AS conversation_id,
@@ -64,35 +61,23 @@ WHERE d.rol = 'dentista'
 ORDER BY d.id
 ```
 
-- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
-```text
-={{ [ Number($('When Executed by Another Workflow').item.json.cliente_id) || 0 ] }}
-```
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Selecciona el dentista del próximo turno confirmado o del último turno no erróneo; si no hay vínculo, selecciona todos. Incluye chatwoot_agent_id.
+- **Salidas**: Una fila por dentista, con conversación propia, datos del paciente y es_su_dentista. Con 0 filas, alwaysOutputData=true emite un ítem vacío.
 
-- **Comportamiento**: Selecciona al dentista del próximo turno confirmado comparando fecha y hora en Argentina; en su defecto, el último turno no error; sin turnos, todos los dentistas. Toma su conversación más reciente del historial.
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
-- **Salidas**: Filas devueltas por la consulta o resultado de escritura. Con 0 filas emite un ítem vacío y los sucesores pueden correr. Los destinos y sus índices figuran uno por uno abajo.
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Nota privada en la conversación` | main / 0 | `Buscar dentistas a avisar` / 0 |
+| `Buscar dentistas a avisar` | main / 0 | `Armar avisos` / 0 |
 
-- **Conexiones**:
-  - Nodo(s) anterior(es):
-
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Nota privada en la conversación` | `main` / 0 | `Buscar dentistas a avisar` / 0 |
-
-  - Nodo(s) siguiente(s):
-
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Buscar dentistas a avisar` | `main` / 0 | `Armar avisos` / 0 |
-
-- **Manejo de errores (configuración)**:
-  - {"alwaysOutputData": true}
-  - `retryOnFail` no configurado: no hay reintento explícito en el nodo.
-
-- **Notas / gotchas**:
-  - Workflow asíncrono con `settings.errorWorkflow = GauPCQRT2vpzfG9C` (Notificación de error); el llamador no espera su resultado. Sin turnos del paciente, el aviso puede llegar a todos los dentistas.
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=true`; `maxTries=3`; `waitBetweenTries=3000` ms; `alwaysOutputData=true`.
+- **Notas / gotchas**: Armar avisos filtra ítems sin dentista_id y produce sin_dentistas. Los IDs de usuario de Chatwoot se obtienen en ejecución, nunca se fijan en la documentación.
+- **Versión consultada**: `updatedAt=2026-10-19T15:54:12.670Z`; `activeVersionId=9f06d430-5814-4086-9b3b-e072c28d0e38`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
+  - 2026-10-20: documentación del publicado de aviso y devolución por Chatwoot; Selecciona el dentista del próximo turno confirmado o del último turno no erróneo; si no hay vínculo, selecciona todos. Incluye chatwoot_agent_id.
 
-  - 2026-10-12: tanda-renegociacion; Selecciona al dentista del próximo turno confirmado comparando fecha y hora en Argentina; en su defecto, el último turno no error; sin turnos, todos los dentistas. Toma su conversación más reciente del historial. Decisión 3: guardar el motivo en una nota privada y avisar por WhatsApp al dentista del próximo turno confirmado, luego al del último turno no error; sin turnos, avisar a todos. El historial permite que el Asesor entienda una respuesta del dentista. Los fallos de envío tienen contención por Telegram. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:29:04.325Z`.
+### Historial anterior
+- 2026-10-12: tanda-renegociacion; Selecciona al dentista del próximo turno confirmado comparando fecha y hora en Argentina; en su defecto, el último turno no error; sin turnos, todos los dentistas. Toma su conversación más reciente del historial. Decisión 3: guardar el motivo en una nota privada y avisar por WhatsApp al dentista del próximo turno confirmado, luego al del último turno no error; sin turnos, avisar a todos. El historial permite que el Asesor entienda una respuesta del dentista. Los fallos de envío tienen contención por Telegram. Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:29:04.325Z`.

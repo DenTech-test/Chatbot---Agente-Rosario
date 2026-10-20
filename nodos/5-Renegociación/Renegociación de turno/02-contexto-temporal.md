@@ -2,38 +2,63 @@
 
 - **ID en n8n**: `8c22a3d6-41a1-442f-b174-a43d469defde`
 - **Workflow / archivo**: "Renegociación de turno" (`qaIjHARdOqVI2nIt`).
-- **Tipo**: Code (`n8n-nodes-base.code`, v2, JavaScript)
+- **Tipo**: `n8n-nodes-base.code`, v2.
 - **Nombre visible**: Contexto temporal
-- **Grupo funcional**: Agente de renegociación conversacional (Fase 3)
-- **Estado**: Productivo, probado en producción el 2026-08-11.
-
-- **Descripción**:
-  Calcula la fecha/hora actual en formato legible (español argentino, huso horario de {{CIUDAD}}) y la agrega al ítem como `contextoTemporal`, para que el `AI Agent` la use como única fuente de verdad al resolver fechas relativas.
-
-- **Rol en el sistema**:
-  Sin este nodo, el `AI Agent` no tendría forma confiable de saber qué día es "hoy" — mismo mecanismo que ya usan "Cerebro del agente" (`Preparar entrada`) y "Asesor Dentista", adaptado acá como nodo propio en vez de venir ya resuelto de otro workflow.
-
+- **Grupo funcional**: 5-Renegociación — Renegociación de turno.
+- **Estado**: Productivo.
+- **Descripción**: Recupera por nombre el trigger y suma horario_atencion y contextoTemporal.
+- **Rol en el sistema**: Lee el trigger por nombre porque el $input ahora es la fila del horario. Así memoria y tools conservan conversation_id, account_id y los IDs del turno.
 - **Credenciales**: N/A.
+- **Entradas**: `Traer horario del dentista` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-- **Parámetros técnicos**:
-  - Lenguaje: JavaScript.
-  - Resumen del código: toma la hora actual del servidor (`new Date()`), la formatea con `toLocaleDateString`/`toLocaleTimeString` en locale `es-AR` y timezone `America/Argentina/Buenos_Aires`, arma el string `"Hoy es {fecha}, son las {hora} (hora {{CIUDAD}}, Argentina)."` y lo agrega al ítem original como `contextoTemporal`, preservando el resto de los campos (`...trigger`).
+- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
 
-- **Expresiones clave**: N/A (código JS, no expresiones n8n).
+```json
+{}
+```
 
-- **Comportamiento**: Determinístico, no depende del input salvo para preservar los campos existentes.
+Código completo (`jsCode`; JavaScript, runOnceForAllItems (por defecto)):
 
-- **Salidas**: ítem del trigger + `{ contextoTemporal: string }`.
+```js
+const trigger = $('When Executed by Another Workflow').first().json;
 
-- **Conexiones**:
-  - Nodo(s) anterior(es): `When Executed by Another Workflow`.
-  - Nodo(s) siguiente(s): `AI Agent` (conexión `main`).
+const ahora = new Date();
+const fechaContexto = ahora.toLocaleDateString('es-AR', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+  timeZone: 'America/Argentina/Buenos_Aires'
+});
+const horaContexto = ahora.toLocaleTimeString('es-AR', {
+  hour: '2-digit', minute: '2-digit',
+  timeZone: 'America/Argentina/Buenos_Aires'
+});
 
-- **Manejo de errores (configuración)**: N/A.
+return [{
+  json: {
+    ...trigger,
+    horario_atencion: $input.first().json.horario_atencion,
+    contextoTemporal: `Hoy es ${fechaContexto}, son las ${horaContexto} (hora {{CIUDAD}}, Argentina).`
+  }
+}];
+```
 
-- **Notas / gotchas**:
-  - El timezone está hardcodeado en `America/Argentina/Buenos_Aires`, no `America/Montevideo` (el que usan los eventos de Google Calendar) — incidental, ambos comparten el mismo huso horario real, pero si la clínica cambiara de país habría que revisar este nodo.
+- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Comportamiento**: Recupera por nombre el trigger y suma horario_atencion y contextoTemporal.
+- **Salidas**: Los diez campos del trigger, horario_atencion y contextoTemporal.
+
+- **Conexiones** (una fila por conexión; incluye entradas y salidas):
+
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Traer horario del dentista` | main / 0 | `Contexto temporal` / 0 |
+| `Contexto temporal` | main / 0 | `AI Agent` / 0 |
+
+- **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=false`; `alwaysOutputData=false`.
+- **Notas / gotchas**: Lee el trigger por nombre porque el $input ahora es la fila del horario. Así memoria y tools conservan conversation_id, account_id y los IDs del turno.
+- **Versión consultada**: `updatedAt=2026-10-18T19:24:55.129Z`; `activeVersionId=0f0ef299-f921-4070-9ca5-36e5786c4dad`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
-  - 2026-08-11: nodo creado (paso 4 del plan).
+  - 2026-10-20: documentación del publicado de horario por dentista; Recupera por nombre el trigger y suma horario_atencion y contextoTemporal.
+
+### Historial anterior
+- 2026-08-11: nodo creado (paso 4 del plan).
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-17T01:14:49.727Z); renumerada de 10 a 02, sin cambios de contenido.

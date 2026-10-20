@@ -35,9 +35,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: ítem con los campos de `Preparar entrada` y de `Buscar
-  renegociación activa` (o `{}` si esta última no trajo fila). Viene de:
-  `If: ¿tiene renegociación activa?` (rama false).
+- **Entradas**: fila `{ horarios: string }` de `Traer horarios de atención` (main 0 → input 0). Las cuatro asignaciones recuperan por nombre `Preparar entrada` y `Buscar renegociación activa`; no consumen ese `$json`.
 
 - **Parámetros técnicos**:
   - Assignments (modo no "keep all fields" — solo declara estos 4 campos, el resto del ítem se descarta):
@@ -66,7 +64,7 @@
   Va a: `AI Agent`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `If: ¿tiene renegociación activa?` (rama false).
+  - Nodo(s) anterior(es): `Traer horarios de atención` (main 0 → input 0).
   - Nodo(s) siguiente(s): `AI Agent`.
 
 - **Manejo de errores (configuración)**: N/A.
@@ -88,6 +86,7 @@
     ... : ''`) — cosmético, se cita literal tal cual está en n8n.
 
 - **Historial de cambios**:
+  - 2026-10-20: Ronda 1: recibe Traer horarios de atención y sigue directo a AI Agent. Conserva los cuatro assignments y restaura los IDs requeridos por memoria y herramientas.
   - 2026-08-10: nodo creado (assignments `conversationId`/`accountId`),
     como parte de la integración de "Asesor dentista" a "Cerebro del
     agente"; confirmado en la verificación posterior de la misma fecha.

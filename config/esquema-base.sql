@@ -66,9 +66,7 @@ create table public.clientes (
     google_calendar_id text,
     nombre_completo text,
     consultorio_id integer,
-    dias_atencion text,
-    hora_atencion_inicio time,
-    hora_atencion_fin time,
+    -- El horario de cada dentista está en horarios_atencion (una fila por franja).
     -- false = no aparece en los horarios que ven los pacientes (dentista de
     -- prueba, de licencia o que solo atiende derivados)
     mostrar_a_pacientes boolean not null default true,

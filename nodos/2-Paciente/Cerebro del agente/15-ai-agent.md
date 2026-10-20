@@ -71,6 +71,7 @@
   - N/A.
 
 - **Historial de cambios**:
+  - 2026-10-20: Horarios por dentista desde horarios_atencion, mediante la vista horarios_atencion_texto y Traer horarios de atención. Solo mostrar_a_pacientes; si no atiende el día, lo distingue de agenda sin lugar. Sin días cargados deriva. Publicado v41; horario variable y sin {{HORARIO}}. Actualización documental, sin modificar prompt.
   - 2026-10-08 (tanda 3; publicado el 09/10): v35. Pipelines 0/1 piden
     nombre completo solo si falta. Pipeline 5 incluye pedidos de stock o
     corrección interna y distingue derivar de haber resuelto o guardado el
@@ -115,3 +116,17 @@
   "contextWindowLength": 15
 }
 ```
+
+## Horario por dentista — publicado v41
+
+Horarios por dentista desde horarios_atencion, mediante la vista horarios_atencion_texto y Traer horarios de atención. Solo mostrar_a_pacientes; si no atiende el día, lo distingue de agenda sin lugar. Sin días cargados deriva. El horario está en el bloque variable final, `Contexto de esta conversación`; `{{HORARIO}}` salió del cuerpo publicado. La ausencia de ese marcador se comprobó en el `systemMessage` real.
+
+Línea literal del bloque variable:
+
+```text
+Horarios de atención (por dentista): {{ $('Traer horarios de atención').first().json.horarios }}
+```
+
+- **Referencia del prompt**: `prompt de agentes/cerebro/prompt-cerebro.md` (v41). n8n no incluye el encabezado de versión; la identificación se cruza con el contenido del publicado y la referencia. El cuerpo coincide con la copia local preparada en _para-pegar (comparación de checksum del texto completo, sin modificarla).
+- **Lectura**: n8n-nativo, 2026-10-20; `updatedAt` `2026-10-18T19:29:03.895Z`; `activeVersionId` `c2cf24db-1dd7-4a8f-999b-b0a4a470d50c`; publicado = borrador.
+- **Ronda 1**: el orden es If sin renegociación (main 1) → Traer horarios de atención → Edit Fields → AI Agent. Edit Fields restaura conversationId/accountId y notas; Postgres Chat Memory usa `={{ $json.conversationId.toString() }}` y Derivar a dentista usa esos IDs desde `$json`. Colocar la consulta justo antes del agente deja solo horarios y rompe esos subnodos.

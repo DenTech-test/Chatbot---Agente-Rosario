@@ -3,7 +3,7 @@
 - **ID del workflow**: `5ap95dap1xBGUVTw`
 - **Grupo**: `2-Paciente`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-10-18T17:21:11.434Z (mantenimiento puntual: AI Agent v40 y Call 'Consultar precios'; sin auditoría completa).
+- **`updatedAt` documentado**: 2026-10-18T19:29:03.895Z; publicado = borrador; 42 nodos reales (incluye Sticky Note), 41 notas de nodos funcionales. Mantenimiento de horario por dentista y Ronda 1, leído el 2026-10-20.
 
 ## Visión global
 
@@ -48,6 +48,7 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error`
 - `13-call-renegociacion-de-turno.md` → ejecuta "Renegociación de turno" (rama lateral, terminal).
 
 **Generación de la respuesta (agente de pacientes)**
+- [41-traer-horarios-de-atencion.md](<../../nodos/2-Paciente/Cerebro del agente/41-traer-horarios-de-atencion.md>) → consulta horarios visibles antes de Edit Fields.
 - `14-edit-fields.md` → arma `conversationId`/`accountId` + notas de renegociación.
 - `15-ai-agent.md` → genera la respuesta del agente de pacientes.
 - `16-openai-chat-model.md` → modelo de lenguaje (compartido con el reintento).
@@ -178,11 +179,20 @@ Renegociación o seguir el flujo normal de pacientes:
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
 | true | `estado === 'pendiente'` | `Call 'Renegociación de turno'` (terminal) |
-| false | sin fila `pendiente` (vacío, o `vencida`) | `Edit Fields` |
+| false / main 1 | sin fila `pendiente` (vacío, o `vencida`) | `Traer horarios de atención` (input 0) |
 
 ### Generación de la respuesta (agente de pacientes)
 
-- **`Edit Fields` → `AI Agent`**
+- **`If: ¿tiene renegociación activa?` → `Traer horarios de atención`** (`main`, output 1 → input 0).
+  - **Razón**: la rama sin negociación activa carga el horario variable de los dentistas visibles.
+  - **Lógica**: agrega horarios_atencion_texto con mostrar_a_pacientes; siempre devuelve una fila, incluso 'sin horarios cargados'.
+- **`Traer horarios de atención` → `Edit Fields`** (`main`, output 0 → input 0).
+  - **Razón**: Ronda 1: restaurar los campos del contexto antes del agente.
+  - **Lógica**: Edit Fields recupera por nombre conversationId, accountId y las notas de renegociación. El systemMessage v41 lee horarios por nombre desde Traer horarios de atención.
+
+Un nodo justo antes del AI Agent cambia el `$json` que ven sus subnodos: la consulta solo emite horarios, pero Postgres Chat Memory exige conversationId y Derivar a dentista exige conversationId/accountId. Por eso el orden publicado es consulta → Edit Fields → AI Agent; poner consulta después de Edit Fields produjo 'Key parameter is empty'.
+
+- **`Edit Fields` → `AI Agent`** (`main`, output 0 → input 0)
   - **Razón**: antes de entrar al agente, arma un contexto seguro
     (`conversationId`/`accountId`) y las notas de renegociación
     pendiente/vencida que el `systemMessage` interpola.
@@ -387,6 +397,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
     `29-ai-agent-reintento.md`.
 
 ## Historial de cambios
+  - 2026-10-20: Horario por dentista: nodo 41 y conexiones de Ronda 1 verificadas contra publicado; el horario se lee por nombre y Edit Fields mantiene el $json de memoria/tools.
 
 - 2026-10-08 (tanda 3, tema 28; publicado el 09/10): envío en serie.
   Retirada `Esperar 2 segundos` output 0 → `Loop Over Items` input 0;

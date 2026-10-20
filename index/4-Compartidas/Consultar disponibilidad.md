@@ -2,76 +2,65 @@
 
 ## Visión global
 
-Sub-workflow compartido, invocado como tool por "Cerebro del agente"
-(pacientes), "Asesor dentista" y "Renegociación de turno", para responder
-qué horarios están libres para un dentista, tratamiento y fecha dados.
-Compara el horario de atención de la clínica contra los turnos ya
-confirmados ese día (propios y de cualquier dentista que comparta
-consultorio) y contra los bloqueos de agenda, y devuelve la lista de slots
-disponibles del dentista principal. Con `hora_deseada` y
-`otros_dentistas_ids` comprueba esa hora con los demás en la misma llamada
-(`hora_deseada_en_otros`). Es el único lugar del sistema donde se calcula disponibilidad
-— ningún otro workflow duplica esta lógica.
+Calcula disponibilidad por dentista y fecha a partir de turnos, bloqueos, duración y franjas de horarios_atencion. Devuelve slots, atiende_ese_dia y, cuando corresponde, dias_que_atiende y la disponibilidad de la hora deseada en otros dentistas.
+
+- **ID**: `O0HPAy2gzbT3uveh` · **Grupo**: `4-Compartidas` · **Estado**: Productivo.
+- **Versión consultada**: `updatedAt=2026-10-18T19:19:52.205Z`; `activeVersionId=c4c5bba8-3cf2-43f2-b03b-157aedf7588d`; publicado = borrador, leído con n8n-nativo el 2026-10-20.
+- **Nodos reales**: 6. Sin errorWorkflow configurado.
 
 ## Nodos principales
 
-- `01-trigger.md` → recibe `dentista_id`, `tratamiento_id`, `fecha`,
-  `hora_deseada`, `excluir_turno_id` y `otros_dentistas_ids` desde quien lo invoque.
-- `02-turnos-ocupados-del-dia.md` → trae los turnos confirmados y los
-  bloqueos de la fecha pedida, etiquetados por `para_dentista`.
-- `03-duracion-del-tratamiento.md` → trae la duración del tratamiento
-  solicitado.
-- `04-merge.md` → sincroniza las dos consultas en paralelo antes de
-  calcular.
-- `05-calcular-slots-libres.md` → calcula los horarios libres (código JS) y,
-  si se pidió, si una hora está libre para el principal y los otros IDs.
+- [01-trigger.md](<../../nodos/4-Compartidas/Consultar disponibilidad/01-trigger.md>) → Consultar disponibilidad.
+- [02-turnos-ocupados-del-dia.md](<../../nodos/4-Compartidas/Consultar disponibilidad/02-turnos-ocupados-del-dia.md>) → Turnos ocupados del día.
+- [03-duracion-del-tratamiento.md](<../../nodos/4-Compartidas/Consultar disponibilidad/03-duracion-del-tratamiento.md>) → Duración del tratamiento.
+- [04-merge.md](<../../nodos/4-Compartidas/Consultar disponibilidad/04-merge.md>) → Merge.
+- [06-horario-de-atencion.md](<../../nodos/4-Compartidas/Consultar disponibilidad/06-horario-de-atencion.md>) → Horario de atención.
+- [05-calcular-slots-libres.md](<../../nodos/4-Compartidas/Consultar disponibilidad/05-calcular-slots-libres.md>) → Calcular slots libres.
 
 ## Conexiones y lógica
 
-### Consulta en paralelo
+### Consultar disponibilidad
 
-- **`Consultar disponibilidad` → `Turnos ocupados del día`** (output `main` 0 → input 0)
-  - **Razón**: obtener ocupados para todos los IDs consultados.
-  - **Lógica**: recibe `dentista_id`, `fecha`, `excluir_turno_id` y el texto
-    opcional `otros_dentistas_ids`. Devuelve `para_dentista`, `hora_inicio`,
-    `hora_fin`; cruza turnos por consultorio para cada ID, pero no bloqueos.
+- **`Consultar disponibilidad` → `Turnos ocupados del día`** (`main`, output 0 → input 0).
+  - **Razón y lógica**: Consulta ocupados por dentista, con cruce de consultorio y bloqueos.
+- **`Consultar disponibilidad` → `Duración del tratamiento`** (`main`, output 0 → input 0).
+  - **Razón y lógica**: Consulta la duración para calcular el fin de cada slot.
 
-- **`Consultar disponibilidad` → `Duración del tratamiento`** (output `main` 0 → input 0)
-  - **Razón**: consultar la duración en paralelo.
-  - **Lógica**: usa `tratamiento_id` para traer `duracion_minutos`.
+### Turnos ocupados del día
 
-- **`Turnos ocupados del día` → `Merge`** (output `main` 0 → input 0)
-  - **Razón**: sincronizar ocupados y duración.
-  - **Lógica**: puede devolver 0 filas; no tiene `alwaysOutputData`.
-    `Merge` incluye ítems sin pareja (`includeUnpaired: true`).
+- **`Turnos ocupados del día` → `Merge`** (`main`, output 0 → input 0).
+  - **Razón y lógica**: Sincroniza ocupados y duración antes de consultar el horario de atención.
 
-- **`Duración del tratamiento` → `Merge`** (output `main` 0 → input 1)
-  - **Razón**: completar la sincronización.
-  - **Lógica**: `combineByPosition`; el cálculo relee los nodos originales.
+### Duración del tratamiento
 
-### Cálculo de disponibilidad
+- **`Duración del tratamiento` → `Merge`** (`main`, output 0 → input 1).
+  - **Razón y lógica**: Sincroniza ocupados y duración antes de consultar el horario de atención.
 
-- **`Merge` → `Calcular slots libres`** (output `main` 0 → input 0)
-  - **Razón**: calcular una vez resueltas ambas consultas.
-  - **Lógica**: separa ocupados por `para_dentista` y genera slots solo del
-    principal, en pasos de 15 minutos dentro de `{{HORARIO}}`. Con hora
-    pedida calcula `hora_deseada_disponible`; con otros IDs, también
-    `hora_deseada_en_otros: [{ dentista_id, disponible }]`.
-    Sin hora o sin otros IDs conserva los cuatro campos originales.
-    Sin atención, slots vacíos y booleanos evaluados en `false`.
+### Merge
+
+- **`Merge` → `Horario de atención`** (`main`, output 0 → input 0).
+  - **Razón y lógica**: Consulta todas las franjas de los dentistas pedidos en horarios_atencion y calcula el día ISO de la fecha en Postgres.
+
+### Horario de atención
+
+- **`Horario de atención` → `Calcular slots libres`** (`main`, output 0 → input 0).
+  - **Razón y lógica**: Calcula slots por franjas de horarios_atencion, une las que se tocan o superponen y descuenta ocupados; pasos de 15 minutos y duración del tratamiento.
+
+### Ramas terminales y casos sin datos
+
+La agregación de Horario de atención devuelve una fila aun sin franjas. Calcular slots libres termina con un ítem; si no atiende ese día, slots=[] y dias_que_atiende indica otros días (o [] si no hay horario). Horario de atención ejecuta una vez aunque Merge emita varios ítems. Los dos Postgres previos no tienen alwaysOutputData; la agregación nueva no modifica ese comportamiento y el Merge conserva includeUnpaired=true.
 
 ## Estado actual del flujo
 
-- **Implementados**: los 5 nodos, activo y en producción en n8n (id
-  `O0HPAy2gzbT3uveh`).
-- **En desarrollo**: ninguno.
-- **Pendientes**:
-  - `Call 'Consultar disponibilidad'` del workflow "Asesor dentista" no
-    mapea `hora_deseada` ni cita `hora_deseada_disponible` en su
-    `description` — pendiente, documentado en `nodos/3-Dentista/Asesor
-    dentista/` (L5).
+- **Implementados**: todos los nodos y conexiones anteriores, publicados y activos.
+- **En desarrollo**: N/A en este mantenimiento documental.
+- **Pendientes**: N/A para estos cambios; no se ejecutaron pruebas en esta tarea.
 
 ## Historial de cambios
+
+- 2026-10-20: documentación del publicado de horario por dentista; conexiones verificadas una por una contra n8n-nativo.
+
+### Historial anterior
 
 - 2026-08-07: documentación inicial (en `Archivo/Consultar disponibilidad/`).
 - 2026-08-09/11: agregado el `UNION ALL` contra `bloqueos_agenda` (con un

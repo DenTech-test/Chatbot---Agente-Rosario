@@ -6,7 +6,7 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
-**2026-10-18 — v41, horario por dentista desde la base (`today's plan/horario-por-dentista.md`, Cambio E):** el
+**2026-10-18 — v41, horario por dentista desde la base (`Archivo/Consultar disponibilidad/planes/2026-10-20.md`, Cambio E):** el
 horario deja de estar escrito (`{{HORARIO}}` y "martes, miércoles o jueves…
 19:30"): sale de la tabla `horarios_atencion` por el nodo nuevo `Traer
 horarios de atención` y entra en "Contexto de esta conversación" como

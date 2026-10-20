@@ -1064,6 +1064,40 @@ bloqueo entre revalidar e insertar); agendar en el pasado; el cruce por
 consultorio en `Agendar turno (dentista)`; y si el cron de la planilla manda
 el aviso de críticos todos los días cuando se prenda (paso 46).
 
+## Agregado 2026-10-20: cierre de horario por dentista y aviso de derivación
+
+Salieron de las pruebas de los dos planes, archivados en
+`Archivo/Consultar disponibilidad/planes/2026-10-20.md` y
+`Archivo/derivación/planes/2026-10-20.md`. Ninguno rompió una prueba.
+
+### 54. 🟡 Agendar y Reagendar no validan el horario de atención
+
+- **Qué pasa:** `Agendar turno` y `Reagendar turno` (y sus versiones del
+  dentista) confían en que el agente consultó `Consultar disponibilidad`
+  antes. `Revalidar slot libre` (tema 22) solo mira superposiciones con
+  otros turnos, no `horarios_atencion`.
+- **En la práctica:** si el agente se saltea la consulta (o el dentista pide
+  una hora a mano), puede quedar un turno fuera del horario del dentista. En
+  las pruebas del 18 al 20/10 no pasó: los agentes siempre consultaron antes.
+- **Arreglo sugerido:** en la misma revalidación, comprobar que el turno
+  entero cae dentro de una franja de ese dentista ese día de la semana. Si
+  no, la misma respuesta que "no está libre". Tamaño M (4 workflows).
+
+### 55. 🟢 Detalles menores de los dos planes
+
+- **Punto doble en el aviso de derivación:** el motivo ya trae punto y
+  `Armar avisos` agrega otro (`cepillarse.".`). Sacar el punto final del
+  motivo antes de armar el texto. Tamaño S.
+- **"Ese día no atendés" de más (H5d):** si el dentista no tiene ninguna
+  franja cargada, el Asesor dice "ese día no atendés. Además, no tenés el
+  horario cargado". Con el horario vacío, `atiende_ese_dia` da `false`. Basta
+  con la segunda parte: ajustar el prompt cuando se toque por otra cosa.
+- **El envío del Cerebro no reintenta (B5, 20/10):** el `HTTP Request` que
+  manda la respuesta a Chatwoot falló 2 veces por DNS del VPS (`EAI_AGAIN`,
+  ejec. 16453/16459) y el mensaje se perdió. Va con lo de la red del VPS
+  (tema 49, pendiente de Dueño en Hostinger/Easypanel); si sigue pasando,
+  reintentos en ese nodo (patrón 36).
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.

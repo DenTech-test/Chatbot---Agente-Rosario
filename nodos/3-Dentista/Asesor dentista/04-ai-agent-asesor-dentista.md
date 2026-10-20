@@ -25,7 +25,7 @@
 - **Credenciales**: N/A directamente (usa la credencial del `OpenAI Chat Model` conectado).
 
 - **Entradas**:
-  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, dias_atencion, hora_atencion_inicio, hora_atencion_fin, cierre_pendiente, vino_de_stock }`
+  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente, vino_de_stock }`
     (main, de `Preparar Asesor`, que rearma el ítem de `Edit Fields`) + `OpenAI Chat Model` (`ai_languageModel`) +
     `Postgres Chat Memory` (`ai_memory`) + 9 tools (`ai_tool`, ver "Tools
     adjuntas").
@@ -38,10 +38,9 @@
 - **Expresiones clave**:
   - `{{ $json.chatInput }}` → mensaje actual del dentista (campo `text`).
   - Dentro del `systemMessage`: `{{ $json.nombre }}`, `{{ $json.contextoTemporal }}`,
-    `{{ $json.dias_atencion }}`, `{{ $json.hora_atencion_inicio }}`,
-    `{{ $json.hora_atencion_fin }}`, `{{ $json.cierre_pendiente ? 'sí' : 'no' }}`,
+    `{{ $json.horario_atencion }}`, `{{ $json.cierre_pendiente ? 'sí' : 'no' }}`,
     `{{ $json.chatInput }}` — todas referencian el ítem actual (`$json`), que
-    en este punto es la salida de `Preparar Asesor` (los 10 campos de
+    en este punto es la salida de `Preparar Asesor` (los 9 campos de
     `Edit Fields` más `vino_de_stock`, que el prompt no usa).
 
 - **Comportamiento**:
@@ -134,6 +133,7 @@
     nota 27).
 
 - **Historial de cambios**:
+  - 2026-10-20: Horario propio en horario_atencion desde horarios_atencion_texto (base horarios_atencion). Sustituye dias_atencion/hora_atencion_inicio/hora_atencion_fin. Acota fechas y bloqueos a días de atención; separa tramos no consecutivos. Sin horario cargado no agenda. Publicado v29; horario variable y sin {{HORARIO}}. Actualización documental, sin modificar prompt.
   - 2026-10-08 (tanda 3; publicado el 09/10): v26. Regla dura 7 y
     pipelines 4/5 exigen agenda en el mensaje de confirmación; pipeline 3
     reúne chequeos antes de una sola pregunta de bloqueo; pipelines 7/8
@@ -241,3 +241,17 @@
   - `Call 'Agendar turno (dentista)'` → sub-workflow `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`).
   - `Call 'Consultar turnos afectados por bloqueo'` → sub-workflow `Consultar turnos afectados por bloqueo` (`PNAjDFEmBDfemoZP`).
 - **Memoria / contexto**: `Postgres Chat Memory`, `sessionKey = {{ $json.conversationId }}`, `contextWindowLength = 15` (ver `06-postgres-chat-memory-asesor-dentista.md`).
+
+## Horario por dentista — publicado v29
+
+Horario propio en horario_atencion desde horarios_atencion_texto (base horarios_atencion). Sustituye dias_atencion/hora_atencion_inicio/hora_atencion_fin. Acota fechas y bloqueos a días de atención; separa tramos no consecutivos. Sin horario cargado no agenda. El horario está en el bloque variable final, `Contexto de esta conversación`; `{{HORARIO}}` salió del cuerpo publicado. La ausencia de ese marcador se comprobó en el `systemMessage` real.
+
+Línea literal del bloque variable:
+
+```text
+Horario de atención de este dentista: {{ $json.horario_atencion }}. Usá esto para acotar los bloqueos de rango (pipeline 3): nunca bloquees ni preguntes por días en los que no atiende.
+```
+
+- **Referencia del prompt**: `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (v29). n8n no incluye el encabezado de versión; la identificación se cruza con el contenido del publicado y la referencia. El cuerpo coincide con la copia local preparada en _para-pegar (comparación de checksum del texto completo, sin modificarla).
+- **Lectura**: n8n-nativo, 2026-10-20; `updatedAt` `2026-10-18T19:24:54.858Z`; `activeVersionId` `f8bc3048-f8b3-49fa-b744-ff5517e31a3b`; publicado = borrador.
+- **Contexto**: Traer agenda del dentista → Edit Fields → recorrido existente → Preparar Asesor copia `...base` y entrega horario_atencion al AI Agent; memoria conserva conversationId.

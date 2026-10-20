@@ -18,11 +18,13 @@ al dentista por Chatwoot (cierre de día, pregunta por turno terminado y
 recuento), uno cierra turnos sin avisar (barrido) y dos refrescan la planilla y
 arman la lista de compra.
 
+Al resolver una charla, Chatwoot dispara `Devolver charla al bot` (`bT36b1QCEpSZhNfr`, grupo `1-Entrada`): quita el silencio de Redis, la asignación y necesita-dentista. No invoca al Cerebro; el próximo mensaje vuelve a entrar por Recepción. La asignación de una derivación permite continuar al bot mientras exista la etiqueta y no haya silencio humano.
+
 ## Grupos
 
 | Grupo | Qué hace | Índice |
 |---|---|---|
-| `1-Entrada` | Punto único de entrada de mensajes desde Chatwoot (WhatsApp): filtra, agrupa por debounce, normaliza texto/audio y entrega al Cerebro | `index/1-Entrada/_grupo.md` |
+| `1-Entrada` | Entrada desde Chatwoot: Recepción filtra y entrega mensajes al Cerebro; Devolver charla al bot libera la charla al resolverla | `index/1-Entrada/_grupo.md` |
 | `2-Paciente` | Agente conversacional del paciente ("Cerebro del agente") y sus 6 tools del grupo (agendar, reagendar, cancelar, consultar turnos y precios, guardar nombre) | `index/2-Paciente/_grupo.md` |
 | `3-Dentista` | Agente conversacional del dentista ("Asesor dentista"), sus tools de agenda/bloqueo, y los 3 clones "(dentista)" de agendar/cancelar/reagendar | `index/3-Dentista/_grupo.md` |
 | `4-Compartidas` | Sub-workflows que usa más de un agente: `Consultar disponibilidad`, `Derivar a dentista`, `Avisar derivación a dentista` y `Avisar al paciente` (publicado) | `index/4-Compartidas/_grupo.md` |
@@ -36,6 +38,7 @@ arman la lista de compra.
 | Desde (workflow → nodo) | Llama a (workflow, ID) | Tipo (Execute Workflow / toolWorkflow / errorWorkflow) |
 |---|---|---|
 | Recepción anterior → `Call 'Cerebro del agente'` | Cerebro del agente (`5ap95dap1xBGUVTw`) | Execute Workflow |
+| Devolver charla al bot → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Recepción anterior → `Call 'Cerebro del agente'1` | Cerebro del agente (`5ap95dap1xBGUVTw`) | Execute Workflow |
 | Cerebro del agente → `Call 'Asesor dentista'` | Asesor dentista (`ATCmt3cnHKezcwZw`) | Execute Workflow |
 | Cerebro del agente → `Call 'Renegociación de turno'` | Renegociación de turno (`qaIjHARdOqVI2nIt`) | Execute Workflow |
@@ -135,3 +138,5 @@ solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 - 2026-10-15: stock-lista-y-criticos: 4 workflows nuevos, 9 llamadas nuevas (2 tools de Stock, 1 de Sincronizar, 2 de Registrar compra, 1 de Avisar críticos y 3 del cron en borrador); 3 errorWorkflow propios nuevos. Generar lista de compra sigue sin publicar hasta paso 46.
 
 - 2026-10-16: recordatorios-configurables; Avisar al paciente publicado y Enviar recordatorios de turnos en borrador apagado hasta salida. Llamada y errorWorkflow de ambos contrastados con n8n-nativo.
+
+- 2026-10-20: entrada externa Chatwoot → Devolver charla al bot, y su errorWorkflow, confirmados en el publicado; no agrega Execute Workflow ni toolWorkflow.

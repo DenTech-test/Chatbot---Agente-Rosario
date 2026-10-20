@@ -1,5 +1,10 @@
 # Horario de atención configurable (en vez de hardcodeado) — pendiente
 
+> **Histórico (20/10).** Resuelto por el plan "Horario por dentista": el
+> horario sale de la tabla `horarios_atencion`, una fila por franja y por
+> dentista (`Archivo/Consultar disponibilidad/planes/2026-10-20.md`). Este
+> archivo queda solo como antecedente.
+
 Este archivo es solo referencia. No forma parte del plan activo (ver
 `today's plan/latest.md`, flujo `Calendario`).
 

@@ -418,7 +418,19 @@ clínica (2.11) ni se activa nada (2.12).
   - su bandeja de WhatsApp (conectada al número del integrador);
   - el Agent Bot apuntando a **su** n8n;
   - el webhook con secreto;
-  - los dentistas como agentes de **esa** cuenta.
+  - los dentistas como agentes de **esa** cuenta;
+  - el `chatwoot_agent_id` de cada dentista en `clientes`, cuando acepta la
+    invitación. Así la charla que el bot deriva se le asigna a él. Se saca
+    asignándole una charla de prueba y leyendo
+    `body.conversation.meta.assignee.id` en la ejecución de la Recepción. Sin
+    ese dato, el aviso igual sale por WhatsApp y llega un Telegram;
+  - el webhook de "Resolver" de la cuenta: Ajustes → Integraciones →
+    Webhooks, con la URL de producción de `Devolver charla al bot` y solo el
+    evento "Conversation Status Changed";
+  - la credencial de Chatwoot de n8n con el token de un **usuario admin
+    propio del sistema**, no el de una persona. Chatwoot firma las
+    asignaciones y los "Resolver" automáticos con ese usuario (en la clínica
+    actual quedaron firmados por Dueño).
 - **Valores**: URL del webhook =
   `https://<clinica>.n8n.<DOMINIO>/webhook/<WEBHOOK_PATH>`.
 - **Espera al cliente**: C3 (emails de los dentistas, para invitarlos) y C5
