@@ -961,6 +961,94 @@ de la prueba salió bien; queda un tema nuevo.
   barato: `retryOnFail` (2 intentos, 1-2 s) en los nodos Postgres de
   `Recepción anterior` antes del Cerebro. Tamaño S-M. Antes de la salida.
 
+## Agregado 2026-10-19: primera auditoría en la nube
+
+Primera corrida de la auditoría en la nube (rutina a mano, plan
+`today's plan/auditoria-nocturna.md`). Leyó por rotación 4 workflows sin cambios:
+`Agendar turno` (`mzjO31ZGj9opz0d4`), `Agendar turno (dentista)`
+(`2LPXRyLlHfLdU4lH`), `Agregar insumo` (`8vA87uY3ucUcZoJ7`) y `Actualizar
+planilla de stock` (`Dr5qi021lbslILWt`). Hubo un solo lector (Opus) y el
+verificador revisó los 4 hallazgos contra la foto. Ninguno está probado en n8n
+todavía: al tomar cada uno, primero se confirma leyendo el workflow (etapa 1
+del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-10-19.md`.
+
+### 50. 🟠 Agendar (los dos): si falla la sync con Calendar, el agente recibe la respuesta de Telegram
+
+- **Qué pasa:** `Marcar turno con error de sync` sale en paralelo a
+  `Responder error de sincronización` y a `Send a text message` (Telegram).
+  Con `executionOrder: v1`, las ramas corren de arriba hacia abajo según su
+  posición en el lienzo: Telegram queda más abajo y corre último. Un
+  sub-workflow devuelve lo del último nodo que corrió, así que al Cerebro o al
+  Asesor no le llega `disponible: false`, le llega el objeto de Telegram.
+- **En la práctica:** cuando falla Calendar (por ejemplo, una credencial de
+  Google desconectada, como en el tema 27), el bot puede contestar "error del
+  sistema" o hasta dar el turno por hecho, cuando en la base quedó en `error`.
+- **Arreglo sugerido:** poner el aviso en serie (`Marcar…` → Telegram →
+  `Responder error…`). Telegram ya tiene `onError: continueRegularOutput`.
+  En `Agendar turno (dentista)`, poner también en serie la rama de éxito, que
+  hoy anda solo porque la cadena de aviso quedó dibujada más arriba. Tamaño
+  S, probar forzando `sync_exitosa: false`.
+- **Patrón:** 5, con una variante nueva: el orden de las ramas paralelas lo
+  decide la posición en el lienzo.
+
+### 51. 🟠 Agendar (los dos): cuenta de Chatwoot y chat de Telegram escritos a mano
+
+- **Qué pasa:** las tres URL de Chatwoot de `Agendar turno (dentista)` tienen
+  fijos el host y `accounts/1`. El `chatId` de `Send a text message` está fijo
+  en los dos Agendar.
+- **En la práctica:** hoy anda. Con una segunda clínica, el aviso al paciente
+  se busca en la cuenta 1 y no sale, sin que nadie se entere (toda la cadena
+  sigue con `continueRegularOutput`), y las fallas de todas las clínicas
+  llegan al mismo chat de Telegram.
+- **Arreglo sugerido:** sacar la cuenta de Chatwoot y el chat de avisos de
+  `consultorios` (o de una variable por instancia). **Va con el tema 15**
+  (multi-clínica), que no lo incluía. Revisar también los avisos de Cancelar y
+  Reagendar (dentista).
+
+### 52. 🟡 `Agendar turno (dentista)`: si el aviso al paciente no sale, el historial lo guarda como enviado
+
+- **Qué pasa:** los seis nodos de la cadena de aviso tienen
+  `onError: continueRegularOutput` y ningún If revisa si el paso anterior
+  funcionó. Si el `POST` a Chatwoot falla, `Guardar aviso en historial` igual
+  inserta el mensaje en `mensajes_historial`.
+- **En la práctica:** el dentista oye "turno agendado", el paciente no se
+  entera y el historial dice que se le avisó. No hay plan B por Telegram, como
+  sí tienen `Avisar derivación a dentista` (tema 41) y Renegociación.
+- **Arreglo sugerido:** un If después de `Avisar al paciente…`: si vino el `id`
+  del mensaje, guarda el historial; si no, Telegram "no pude avisarle al
+  paciente del turno N". Revisar si Cancelar y Reagendar (dentista) tienen la
+  misma cadena. Se puede juntar con el tema 47 (avisos por `Avisar al
+  paciente`).
+
+### 53. 🟢 `Agregar insumo`: sin stock inicial, o con un mínimo que no es número, el "no se pudo" no dice por qué
+
+- **Qué pasa:** el `INSERT` exige `$4::numeric >= 0`. Si `stock_inicial` llega
+  vacío, cae en el mensaje genérico "No se pudo agregar el insumo.". Si
+  `stock_minimo` (sin tipo en el trigger) llega como "2 cajas", el `::numeric`
+  tira un error y el agente dice "error del sistema".
+- **En la práctica:** "agregá guantes" sin cantidad termina en un "no se pudo"
+  sin explicación. No se pierden datos.
+- **Arreglo sugerido:** un `resultado` propio (`stock_inicial_invalido`) con un
+  mensaje que diga qué falta, y tipar `stock_minimo` como `number` en el
+  trigger. Tamaño S.
+
+**Documentación desfasada (sin tema propio, va al próximo lote de Codex):** el
+reporte lista 8 notas de `nodos/` que no coinciden con n8n. En los dos Agendar:
+los "Pendientes" del `_index` (ya resueltos), `07` (`modificado_por`), `15` y
+`02` (dicen "sin reintentos", pero tienen 3), `18` y `23` del dentista. En Stock:
+el `updatedAt` en `workflow.md` de `Actualizar planilla de stock` y de `Agregar
+insumo`. Según el reporte, también queda resuelto el 13b de
+`hallazgos-auditoria-final.md` (y la pregunta 8b): confirmarlo al documentar.
+
+**Sospechas sin confirmar (para la próxima auditoría o al tomar el 50):** qué
+pasa si `Sincronizar turno con Calendar` tira error en vez de devolver
+`sync_exitosa: false` (el `Call` no tiene `onError`); si `Sincronizar
+pantalla de stock` puede devolver 0 ítems (el `Call` de `Agregar insumo` no
+tiene `alwaysOutputData`); dos "sí" simultáneos para el mismo horario (no hay
+bloqueo entre revalidar e insertar); agendar en el pasado; el cruce por
+consultorio en `Agendar turno (dentista)`; y si el cron de la planilla manda
+el aviso de críticos todos los días cuando se prenda (paso 46).
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.
@@ -980,5 +1068,9 @@ de la prueba salió bien; queda un tema nuevo.
    Dueño (reconectar la credencial). El 23 y el 26 son tamaño S. El 24 y el 25
    son cambios de prompt (M). El 28 y el 29 son menores. Al cerrar cada uno, se
    vuelve a correr su caso en `pruebas/casos.md`.
+5d. Temas 50 a 53 (primera auditoría en la nube, 19/10): el 50 es el más
+   importante (tamaño S, antes de la salida). El 51 va con el tema 15. El 52
+   se puede juntar con el 47. El 53 es menor. La documentación desfasada va
+   al próximo lote de Codex.
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).
