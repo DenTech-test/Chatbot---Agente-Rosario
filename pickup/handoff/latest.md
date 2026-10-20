@@ -46,11 +46,14 @@
 >   (con el plan de tokens), 30 (webhook viejo), 8 (preguntas sueltas a, b,
 >   c, d, e, g), 13 de auditoría final (menores) y lo menor de `unaccent` del 31.
 > - Caso 8 de los audios (`respuesta-rapida-dentista.md`, bloque de abajo).
-> - **Auditoría en la nube (18/10, planificada, nada construido):** correrla con
->   los ~US$100 de crédito regalado por Anthropic en vez del plan compartido.
->   Primero Dueño confirma si el crédito está en claude.ai/code o en
->   console.anthropic.com (escalón 0). Plan `today's plan/auditoria-nocturna.md`,
->   sección `## Etapa 2: correr en la nube`. En el mismo archivo, sección
+> - **✅ Auditoría en la nube LISTA (19/10):** rutina a mano "Auditoría de n8n
+>   (a mano)" (claude.ai/code/routines/trig_01RnJzZZxxJ8dMMfriVubVeo, botón
+>   "Ejecutar ahora", en pausa y sin conectores). Primera corrida: US$6,
+>   hallazgos 50-53 en `hallazgos-documentacion.md` (el **50** es el que
+>   importa antes de la salida). Crédito: US$94, vence el 5/11; después gasta
+>   el plan. Falta confirmar en el primer uso que el botón anda con la rutina
+>   en pausa. Plan `today's plan/auditoria-nocturna.md`, escalones 5 y 6 de
+>   `## Etapa 2: correr en la nube`. En el mismo archivo, sección
 >   `## Que lo nuevo no rompa lo viejo` (regresión completa, casos
 >   inestables, orden de publicación, aviso de tanda): pasado al ciclo el 18/10;
 >   queda abierto solo el DEV (punto 3).
@@ -131,7 +134,7 @@
 > | Caso 8 (dos audios seguidos como dentista) y archivar el plan en `Archivo/recepción de mensajes/planes/2026-10-05.md` | `today's plan/respuesta-rapida-dentista.md`, fila **8** de `## Verificación` |
 > | Hallazgo aparte de `armar-prompt.py` (no reemplaza "Dentista A-D") | `today's plan/reduccion-tokens-openai.md`, `#### Escalón 5`, bloque `**Hallazgo aparte**` |
 > | Banco del Asesor `low` contra `high` (planificado, nada armado) y escalón 6 (banco de modelos baratos para el Cerebro; sumar Haiku 5.5 como candidato para Stock y Asesor) | `today's plan/modelo-por-agente.md`, `## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`; `reduccion-tokens-openai.md`, `#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)` |
-> | Auditoría nocturna: pasa a la nube (18/10); la versión de la laptop queda en pausa | `today's plan/auditoria-nocturna.md`, `## Etapa 2: correr en la nube` (escalón 0: Dueño confirma dónde está el crédito) |
+> | Auditoría: en la nube y a mano (19/10, lista); la versión de la laptop queda en pausa | `today's plan/auditoria-nocturna.md`, `## Etapa 2: correr en la nube` (escalones 5 y 6) |
 > | Pase a producción: trámites, integrador (falta que Twilio confirme por escrito los cargos de Meta), lecciones de agentkit (BSUID primero), piezas previas del manual | `today's plan/pase-a-produccion.md` (`## Próximos pasos`); `integrador-whatsapp.md` (`## Próximos pasos`); `lecciones-agentkit.md` (`## Próximos pasos`); `manual-instalacion.md` (`## Parte 0 — Lo que tiene que existir antes de la primera instalación`) |
 > | ~~Mensaje para los dentistas del 26/09~~: **no mandar**, lo reemplaza el cuestionario (12/10) | `today's plan/cuestionario-clinica.md` |
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |
