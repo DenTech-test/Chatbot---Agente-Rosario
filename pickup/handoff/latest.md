@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-18)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-19)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -29,6 +29,11 @@
 >   notas/index/node-list, publicados hoy Cerebro v41 y Asesor v29), temas
 >   25, 28, 34, 35 y 37 ✅, patrón 37 nuevo (el 33 ya estaba). Plan en
 >   `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+>   Sin cruzar: Codex subió el Cerebro de 41 a 42 nodos en
+>   `node-list-sistema.md` (dice que lo leyó de n8n).
+> - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice
+>   que faltaban notas de nodo, index y node-list; el handoff no lo nombra):
+>   `today's plan/no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`.
 > - Tanda 4, crons de Stock (temas 21, 19, resto del 18, 14, mitades
 >   pendientes del 16 y del 17): solo hace falta antes de prenderlos (paso 46
 >   de `control-de-stock.md`).
