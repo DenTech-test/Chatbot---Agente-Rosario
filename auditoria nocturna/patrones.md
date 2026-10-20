@@ -187,6 +187,15 @@ un bug, sumarla a "Decisiones intencionales".
     ni `tratamiento_id`): el paciente no podía mover un turno que cargó el
     dentista (tema 48, arreglado el 16/10, `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md`).
 
+37. **La memoria del chat pierde llamadas de un mismo mensaje.**
+    `Postgres Chat Memory` guarda solo la última herramienta de cada
+    mensaje: si el agente consultó la agenda y después llamó a otra, la
+    consulta no queda. Un id que el prompt deja tomar "de un mensaje
+    anterior" puede no estar, y el agente lo inventa. Al revisar un
+    prompt: todo id para una acción sale de una herramienta llamada en el
+    mismo mensaje del "sí". Visto en el Asesor (tema 37, `turno_id`
+    inventado; arreglado en la tanda 3, 09/10, `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`).
+
 ## Decisiones intencionales (no son bugs)
 
 - **El buffer de Redis usa `LPUSH`** a propósito: es parte del debounce. Los

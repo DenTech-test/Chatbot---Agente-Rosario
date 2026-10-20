@@ -7,7 +7,7 @@
 - **Grupo funcional**: 2-Paciente — Cerebro del agente.
 - **Estado**: Productivo.
 
-- **Descripción**: Genera la respuesta del paciente. Prompt v40: incorpora el pipeline 10 «Consultar precios» y su herramienta; informa precios solo cuando el paciente los pide. Conserva las reglas de reagendar y derivar de v39.
+- **Descripción**: Genera la respuesta del paciente. Prompt publicado actual: **v41**. Incluye el pipeline 10 «Consultar precios» y su herramienta; informa precios solo cuando el paciente los pide. Conserva las reglas de reagendar y derivar de v39. Las reglas incorporadas por la tanda 3 y la Ronda 1 figuran en el historial.
 
 - **Rol en el sistema**: Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte.
 
@@ -23,7 +23,7 @@
   "promptType": "define",
   "text": "={{ $('Preparar entrada').item.json.chatInput }}",
   "options": {
-    "systemMessage": "Referencia: prompt de agentes/cerebro/prompt-cerebro.md (v40)"
+    "systemMessage": "Referencia: prompt de agentes/cerebro/prompt-cerebro.md (v41)"
   }
 }
 ```
@@ -33,7 +33,7 @@
 ={{ $('Preparar entrada').item.json.chatInput }}
 ```
 
-- **Comportamiento**: Genera la respuesta del paciente. Prompt v40, pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
+- **Comportamiento**: Genera la respuesta del paciente con el prompt v41. Conserva la consulta del nombre solo cuando falta y la confirmación conjunta del reagendo, incorporadas por la tanda 3. Pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
 
 - **Salidas**: `{ output: string }`, que puede contener `NO_RESPONDER`. Los destinos y sus índices figuran uno por uno abajo.
 
@@ -71,6 +71,22 @@
   - N/A.
 
 - **Historial de cambios**:
+  - 2026-10-08 (tanda 3; publicado el 09/10): v35. Pipelines 0/1 piden
+    nombre completo solo si falta. Pipeline 5 incluye pedidos de stock o
+    corrección interna y distingue derivar de haber resuelto o guardado el
+    pedido, sin prometer plazos. Pipeline 4 chequea disponibilidad antes de
+    una sola confirmación conjunta del turno y el nuevo horario; con un
+    único turno y destino ya indicado no pregunta aparte cuál mover.
+  - 2026-10-09 (Ronda 1): v36. Pipeline 5 ofrece buscar turno al derivar una
+    pregunta por un dato faltante o una duda clínica; omite esa pregunta
+    ante reclamos o pedidos ajenos al paciente. Pipeline 6 manda los datos
+    no cargados al pipeline 5 sin inventarlos. Es el alcance histórico de
+    esta ronda: el texto vigente incorpora cambios posteriores con cierre
+    propio. Leído el publicado el 2026-10-19 con n8n-nativo: prompt **v41**,
+    publicado = borrador, `updatedAt` `2026-10-18T19:29:03.895Z`. Versión
+    identificada por cotejo del cuerpo con el texto armado local; n8n no
+    incluye el encabezado de versión. Solo se documenta aquí esta tanda y
+    la Ronda 1; no se audita el resto del workflow.
   - 2026-10-18: prompt v40 y tool `Call 'Consultar precios'` (nota 40). Leídos ambos nodos y sus conexiones con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-18T17:21:11.434Z`. Mantenimiento puntual, sin auditoría del resto del workflow.
   - 2026-10-16 (tema 46 + nombre del asistente): prompt v39. Incorpora {{NOMBRE_ASISTENTE}}: solo lo dice si el paciente pregunta cómo se llama; no se presenta ni firma, para evitar un saludo de contestador automático. Verificado el `systemMessage` con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-16T20:23:45.429Z`.
   - 2026-10-16: `Archivo/cerebro del agente/planes/2026-10-16-reagendar-sin-ids.md` (tema 48); prompt v38, pipeline 4 paso 4: los tres IDs para consultar disponibilidad salen de "Consultar mis turnos" de ese mismo mensaje, nunca de la memoria. Nodo leído del respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-16-1328.json`, igual al publicado según el encargo; `updatedAt` de n8n-nativo: 2026-10-16T16:27:20.540Z.
@@ -88,7 +104,7 @@
 
 - **Modelo**: `gpt-5.6-terra`, vía OpenAI Chat Model.
 - **Temperature / parámetros de generación**: `{"promptCacheKey": "cerebro"}`.
-- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md` (v40). Pipeline 10 y reglas de precios descritos arriba; texto completo en ese archivo de referencia.
+- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md` (**v41**, publicado leído el 2026-10-19). Texto completo en ese archivo de referencia; los cambios posteriores a la tanda 3 tienen su propio cierre.
 - **Tools adjuntas**: `Call 'Agendar turno'` (reservar), `Call 'Consultar mis turnos'` (turnos vigentes), `Call 'Cancelar turno'` (cancelar), `Call 'Consultar disponibilidad'` (horarios libres), `Call 'Reagendar turno'` (mover turno), `Call 'Derivar a dentista'` (derivar), `Call 'Guardar nombre completo'` (guardar nombre), `Call 'Consultar precios'` (importes por tratamiento); consultar cada nota para su contrato.
 - **Memoria / contexto**: `Postgres Chat Memory`, configuración publicada:
 

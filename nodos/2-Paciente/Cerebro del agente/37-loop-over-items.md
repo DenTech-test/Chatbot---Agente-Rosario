@@ -20,8 +20,8 @@
 - **Credenciales**: N/A.
 
 - **Entradas**: N ítems `{ mensaje, conversationId, accountId }` de
-  `Limpiar mensajes` (primera pasada) o de `Esperar 2 segundos` (vuelta del
-  loop). Viene de: `Limpiar mensajes`, `Esperar 2 segundos`.
+  `Limpiar mensajes` en la primera pasada; en las siguientes recibe la
+  respuesta de `HTTP Request`, que habilita avanzar al próximo mensaje.
 
 - **Parámetros técnicos**:
   - `options: {}` (tamaño de batch por defecto: 1 ítem por vuelta).
@@ -35,21 +35,29 @@
 - **Salidas**: un ítem por vez (output "loop") hasta agotar el lote.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Limpiar mensajes`, `Esperar 2 segundos`.
+  - Nodo(s) anterior(es): `Limpiar mensajes` (main, output 0 → input 0),
+    `HTTP Request` (main, output 0 → input 0).
   - Nodo(s) siguiente(s):
 
     | Rama / output | Condición | Nodo destino |
     |---|---|---|
     | done (output 0) | lote agotado | (sin conexión) |
-    | loop (output 1) | quedan ítems | `Esperar 2 segundos` |
+    | loop (output 1) | quedan ítems | `Esperar 2 segundos` (main, input 0) |
 
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
+  - El retorno del loop sale de `HTTP Request`, después del envío. Así cada
+    mensaje espera 2 segundos y se envía antes de pedir el siguiente; el
+    orden no depende de la posición de los nodos en el lienzo.
   - El output "done" queda sin conectar a propósito — el workflow no
     necesita hacer nada más una vez enviados todos los mensajes, cada envío
     ya ocurrió dentro del loop (vía `HTTP Request`, nodo 39).
 
 - **Historial de cambios**:
+  - 2026-10-08 (tanda 3, tema 28; publicado el 09/10): el retorno pasa de
+    `Esperar 2 segundos` a `HTTP Request`. Parámetros sin cambios. Verificado
+    el 2026-10-19 con n8n-nativo: publicado = borrador, `updatedAt`
+    `2026-10-18T19:29:03.895Z`; conexiones comprobadas una por una.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

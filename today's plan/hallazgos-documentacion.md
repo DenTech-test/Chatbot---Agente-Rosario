@@ -415,7 +415,10 @@ nombran como R1 a R7. Nada aplicado.
   ruteo del prompt (cierre contra ajuste) antes de tocar nada. Cambio de
   prompt, tamaño M.
 
-### 25. (R1) 🟡 El Cerebro pide el nombre completo aunque ya lo tiene
+### 25. (R1) ✅ (09/10) ~~🟡 El Cerebro pide el nombre completo aunque ya lo tiene~~
+> **Arreglado en la tanda 3** (publicada el 09/10; Cerebro v35/v36, Asesor
+> v26/v27, prueba real de Dueño ✅). Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+
 
 - Caso A1: primer mensaje de Juan ("hola / quería hacer una consulta"). El
   Cerebro recibió `tieneNombreCompleto: true` (ejec. 10128) y aun así
@@ -458,7 +461,10 @@ nombran como R1 a R7. Nada aplicado.
 - **Dueño:** reconectar la credencial en n8n. Es la misma familia de OAuth
   en modo Testing que la de Calendar (`futuras mejoras/google-oauth-produccion.md`).
 
-### 28. (R7) 🟢 Asesor: doble confirmación y mensajes desordenados
+### 28. (R7) ✅ (09/10) ~~🟢 Asesor: doble confirmación y mensajes desordenados~~
+> **Arreglado en la tanda 3** (publicada el 09/10; Cerebro v35/v36, Asesor
+> v26/v27, prueba real de Dueño ✅). Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+
 
 - Caso D1: el bloqueo pidió confirmación dos veces. En la primera respuesta,
   los 3 mensajes partidos llegaron al revés (la pregunta primero, la
@@ -593,7 +599,10 @@ Redis, ni el disco del servidor.
   devuelve como número, se cae. **Arreglo (S):** activar "Convert types where
   required" (`looseTypeValidation`) o comparar `String($json.dentista_id)`.
 
-### 34. 🟢 "Vino Juan" sin turnos por marcar: el Asesor contesta de usted y sin el motivo
+### 34. ✅ (09/10) ~~🟢 "Vino Juan" sin turnos por marcar: el Asesor contesta de usted y sin el motivo~~
+> **Arreglado en la tanda 3** (publicada el 09/10; Cerebro v35/v36, Asesor
+> v26/v27, prueba real de Dueño ✅). Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+
 
 - Visto en la ronda 1 del tema 24 (03/10, caso R5, ejec. 11169 de `Asesor
   dentista`). Con "Turnos sin marcar: no", "vino Juan" va a agenda (por
@@ -606,7 +615,10 @@ Redis, ni el disco del servidor.
   turno por marcar" en vez de mandarlo al pipeline 8; y en el pipeline 8
   pedir el tuteo de forma explícita. No urgente.
 
-### 35. 🟠 El Cerebro (pacientes) confirma una corrección de stock que no hizo
+### 35. ✅ (09/10) ~~🟠 El Cerebro (pacientes) confirma una corrección de stock que no hizo~~
+> **Arreglado en la tanda 3** (publicada el 09/10; Cerebro v35/v36, Asesor
+> v26/v27, prueba real de Dueño ✅). Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+
 
 - Visto el 04/10 00:59 UTC (`mensajes_historial`, conversación 7). El número de
   Dueño estaba en la ficha de paciente 13; escribió "corregí la anestesia. ayer
@@ -645,7 +657,10 @@ Redis, ni el disco del servidor.
   `{ ok: false, motivo: "tratamiento_no_encontrado" }`, o validar el
   tratamiento al principio.
 
-### 37. 🟠 El Asesor le pasa a `Reagendar turno (dentista)` un `turno_id` inventado
+### 37. ✅ (09/10) ~~🟠 El Asesor le pasa a `Reagendar turno (dentista)` un `turno_id` inventado~~
+> **Arreglado en la tanda 3** (publicada el 09/10; Cerebro v35/v36, Asesor
+> v26/v27, prueba real de Dueño ✅). Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
+
 
 - Visto el 06/10 (pruebas de la tanda 1 por la bandeja, conv. 69). El dentista
   pidió pasar el turno de Juan del 14 al 15/10. `Consultar agenda propia`
@@ -736,7 +751,7 @@ Plan: `Archivo/Agendar turno/planes/2026-10-08-tanda-2-turnos-reales.md`.
 
 ## Agregado 2026-10-08: planificación de la tanda 3 (prompts)
 
-Plan: `today's plan/tanda-3-prompts.md`. Al buscar las ejecuciones de los
+Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`. Al buscar las ejecuciones de los
 temas 25, 28, 34, 35 y 37 cambió el diagnóstico de dos: el 35 sí derivó (lo
 que estuvo mal fue la respuesta) y el 37 no había consultado la agenda. El 28
 tiene dos causas: el orden de los mensajes es del flujo (y también afecta al
@@ -767,7 +782,7 @@ en la tabla "Contexto" del plan.
 
 ## Agregado 2026-10-09: Ronda 1 de la tanda 3 (P1, P2, P3, P5)
 
-Plan: `today's plan/tanda-3-prompts.md`, "## Ronda 1". Salieron dos temas
+Plan: `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`, "## Ronda 1". Salieron dos temas
 nuevos, ninguno roto por la ronda.
 
 ### 42. 🟡 `Consultar agenda propia` le pasa al Asesor todos los turnos futuros

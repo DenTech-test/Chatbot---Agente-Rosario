@@ -28,20 +28,23 @@
 
 - **Comportamiento**: Pausa fija de 2 segundos, sin condición.
 
-- **Salidas**: mismo ítem, sin transformar. Va a: `HTTP Request` **y**
-  `Loop Over Items` (fan-out — dispara el envío y a la vez vuelve a pedir
-  el próximo ítem del loop).
+- **Salidas**: mismo ítem, sin transformar. Va solo a `HTTP Request`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Loop Over Items` (rama loop).
-  - Nodo(s) siguiente(s): `HTTP Request`, `Loop Over Items`.
+  - Nodo(s) anterior(es): `Loop Over Items` (main, output 1 → input 0).
+  - Nodo(s) siguiente(s): `HTTP Request` (main, output 0 → input 0).
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: el fan-out a `HTTP Request` y de vuelta a `Loop Over
-  Items` corre en paralelo — no espera a que termine el envío HTTP antes de
-  pedir el próximo ítem del loop.
+- **Notas / gotchas**: no vuelve directamente al loop. La secuencia es
+  `Esperar 2 segundos` → `HTTP Request` → `Loop Over Items`: primero espera,
+  después envía y recién entonces pide el siguiente mensaje. Evita que los
+  envíos salgan juntos o invertidos por el orden de ejecución de las ramas.
 
 - **Historial de cambios**:
+  - 2026-10-08 (tanda 3, tema 28; publicado el 09/10): retirada la conexión
+    directa al loop; queda solo el envío HTTP. `amount: 2` sin cambios.
+    Verificado el 2026-10-19 con n8n-nativo: publicado = borrador, `updatedAt`
+    `2026-10-18T19:29:03.895Z`.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

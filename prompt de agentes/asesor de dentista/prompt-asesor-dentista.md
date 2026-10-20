@@ -20,7 +20,7 @@ dentistas, pregunta A1b del cuestionario): si el dentista lo llama así, le
 habla a él.
 
 **2026-10-09 — v27, Ronda 1 de la tanda 3 (P1 y P2 de
-`today's plan/tanda-3-prompts.md`, "Pendientes que dejó la bandeja"):**
+`Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`, "Pendientes que dejó la bandeja"):**
 (1) pipeline 3, paso 1: con una franja sin horas ("a la tarde"), primero se
 consulta el día entero con el paso 2. Si ya está bloqueado, se anuncia sin
 preguntar horas; si no, se preguntan las horas sin mostrar todavía turnos
@@ -31,7 +31,7 @@ ejec. 13107: a "mañana" contestó con el turno del 21). El paso 3 viejo pasa a
 ser el 4.
 
 **2026-10-08 — v26, tanda 3 de hallazgos (temas 37, 28 y 34 de
-`today's plan/hallazgos-documentacion.md`, plan `today's plan/tanda-3-prompts.md`):**
+`today's plan/hallazgos-documentacion.md`, plan `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`):**
 (1) regla dura 7 nueva + pipelines 4 y 5: con el "sí", primero "Consultar
 agenda propia" y después cancelar/reagendar con el `id` de ese resultado. La
 memoria del chat puede no guardar la llamada a la agenda de un mensaje

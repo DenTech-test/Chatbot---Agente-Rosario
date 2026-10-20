@@ -4,7 +4,7 @@
 - **Workflow / archivo**: "Asesor dentista" (`ATCmt3cnHKezcwZw`).
 - **Tipo**: Call n8n Sub-Workflow Tool (`@n8n/n8n-nodes-langchain.toolWorkflow`, v2.2)
 - **Nombre visible**: Call 'Consultar agenda propia'
-- **Grupo funcional**: Tool del `AI Agent` — pipeline 1 (consultar agenda propia)
+- **Grupo funcional**: Tool del `AI Agent` — pipelines 1 (agenda), 4 (cancelar) y 5 (reagendar).
 - **Estado**: Productivo. Reconectada desde "Cerebro del agente" sin cambios en su contenido.
 
 - **Descripción**:
@@ -16,20 +16,27 @@
   agente tendría que inventar la agenda, algo explícitamente prohibido en
   el `systemMessage`. También es un prerrequisito de los pipelines 4 y 5
   (cancelar/reagendar), que la llaman primero para identificar el `turno_id`
-  real antes de actuar.
+  real antes de actuar, consultando otra vez en el mismo mensaje en que el
+  dentista confirma la cancelación o el reagendo.
 
 - **Credenciales**: N/A directamente (las tiene el sub-workflow).
 
 - **Entradas**: recibe el ítem actual del `AI Agent` (`$json.dentista_id`).
 
 - **Parámetros técnicos**:
-  - `description`: "Devuelve los turnos vigentes del dentista que está
-    escribiendo (id, fecha, hora, tratamiento, paciente). Usar solo cuando
-    quien escribe es rol=dentista y pregunta por su propia agenda/turnos. No
-    pedir dentista_id, se completa solo."
+  - `description` (literal publicado):
+
+    ```text
+    Devuelve los turnos vigentes del dentista que está escribiendo (id, fecha, hora, tratamiento, paciente). Usar cuando el dentista pregunta por su propia agenda/turnos, y siempre antes de cancelar o reagendar un turno, en el mismo mensaje en que el dentista lo confirma, para tener el id real. No pedir dentista_id, se completa solo.
+    ```
+
   - `workflowId`: `OiYh8KSPIoyxcnIX` ("Consultar agenda propia").
   - `workflowInputs` → `dentista_id`: `={{ $json.dentista_id }}` (fijo, no
     `$fromAI` — el modelo nunca decide este valor).
+  - `workflowInputs.mappingMode: defineBelow`; `matchingColumns: ["dentista_id"]`;
+    schema de `dentista_id`: `type: number`, `required: false`, `defaultMatch: false`,
+    `display: true`, `canBeUsedToMatch: true`, `removed: false`.
+    `attemptToConvertTypes: false`, `convertFieldsToString: false`.
 
 - **Expresiones clave**:
   - `{{ $json.dentista_id }}` → toma el `dentista_id` real del trigger del
@@ -46,11 +53,15 @@
 
 - **Conexiones**:
   - Nodo(s) anterior(es): N/A (tool, se conecta por `ai_tool`).
-  - Nodo(s) siguiente(s): `AI Agent` (vía `ai_tool`).
+  - Nodo(s) siguiente(s): `AI Agent` (`ai_tool`, output 0 → input 0).
 
 - **Manejo de errores (configuración)**: N/A (default de n8n).
 
 - **Notas / gotchas**:
+  - Una llamada del mensaje anterior no sirve como fuente del `id`: la
+    memoria puede omitir resultados cuando se encadenan varias tools. Con
+    el "sí", primero se consulta agenda y después se cancela o reagenda con
+    el `id` recién recibido, incluso si el propio agente agendó ese turno.
   - El sub-workflow en sí (`OiYh8KSPIoyxcnIX`) no se tocó en esta
     iniciativa — ya estaba construido y probado con datos reales desde el
     2026-08-07 (ver contexto en `asesor-dentista.md`). El único cambio acá
@@ -63,6 +74,11 @@
     2026-08-11, ver `04-ai-agent-asesor-dentista.md`).
 
 - **Historial de cambios**:
+  - 2026-10-08 (tanda 3, tema 37; publicado el 09/10): `description` deja de
+    limitar el uso a consultas de agenda y exige consultar en el mensaje de
+    confirmación de cancelar/reagendar. Workflow invocado, mapeo y conexión
+    sin cambios. Verificado el 2026-10-19 con n8n-nativo: publicado = borrador,
+    `updatedAt` `2026-10-18T19:24:54.858Z`.
   - 2026-08-09/10: nodo creado (paso 6.3), apuntando al sub-workflow ya
     existente, `dentista_id` fijo.
   - 2026-09-24 (L5): nota revisada, renumerada de 05 a 07 (el `systemMessage`

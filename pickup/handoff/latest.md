@@ -25,18 +25,10 @@
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
-> - **Documentar y archivar la tanda 3 + Ronda 1** (baja prioridad, pedido
->   de Dueño el 09/10). Codex, `workspace-write`, con el texto de
->   `encargos.md`, "Documentar": paso 6 de `## Próximos pasos` de
->   `today's plan/tanda-3-prompts.md` (notas de los dos `AI Agent`, `Esperar 2
->   segundos`, `HTTP Request`, `Loop Over Items`, `Call 'Consultar agenda
->   propia'`; `index/2-Paciente/Cerebro del agente.md`; filas de
->   `node-list-sistema.md`) **más la Ronda 1**: prompts v27/v36, `updatedAt`
->   publicados Asesor 2026-10-09T22:59:39.123Z y Cerebro
->   2026-10-09T22:59:40.249Z. Después: Claude revisa el `git diff`, corre
->   `check_datos.py`, marca ✅ los temas 25, 28, 34, 35 y 37 en hallazgos, suma
->   los dos patrones del paso 5 a `auditoria nocturna/patrones.md` y archiva
->   el plan en `Archivo/<flujo>/planes/`.
+> - ✅ **Tanda 3 + Ronda 1 CERRADA (19/10):** documentada por Codex (8
+>   notas/index/node-list, publicados hoy Cerebro v41 y Asesor v29), temas
+>   25, 28, 34, 35 y 37 ✅, patrón 37 nuevo (el 33 ya estaba). Plan en
+>   `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`.
 > - Tanda 4, crons de Stock (temas 21, 19, resto del 18, 14, mitades
 >   pendientes del 16 y del 17): solo hace falta antes de prenderlos (paso 46
 >   de `control-de-stock.md`).

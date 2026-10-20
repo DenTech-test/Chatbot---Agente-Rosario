@@ -305,7 +305,7 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
   - **Razón**: separar el texto en párrafos, cada uno un mensaje.
   - **Lógica**: `split(/\n\n+/)`.
 
-- **`Limpiar mensajes` → `Loop Over Items`**
+- **`Limpiar mensajes` → `Loop Over Items`** (main, output 0 → input 0)
   - **Razón**: última limpieza antes de iterar.
   - **Lógica**: `.trim()` + filtra vacíos.
 
@@ -314,16 +314,22 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
 | done (output 0) | lote agotado | (sin conexión) |
-| loop (output 1) | quedan ítems | `Esperar 2 segundos` |
+| loop (output 1) | quedan ítems | `Esperar 2 segundos` (main, input 0) |
 
-- **`Esperar 2 segundos` → `HTTP Request`, `Loop Over Items`** (fan-out)
-  - **Razón**: pausar 2s antes de enviar cada mensaje, y a la vez seguir
-    pidiendo el próximo ítem del loop.
+- **`Esperar 2 segundos` → `HTTP Request`** (main, output 0 → input 0)
+  - **Razón**: pausar 2 segundos antes de enviar cada mensaje.
   - **Lógica**: `Wait` fijo de 2 segundos.
 
-- **`HTTP Request`** (nodo hoja)
-  - **Razón**: envío real del mensaje a Chatwoot (WhatsApp).
-  - **Lógica**: `POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`.
+- **`HTTP Request` → `Loop Over Items`** (main, output 0 → input 0)
+  - **Razón**: completar el envío a Chatwoot antes de pedir el siguiente
+    mensaje. La tanda 3 quitó el retorno directo de la espera al loop:
+    ese fan-out podía recorrer todas las esperas antes de enviar y terminar
+    mandando los mensajes juntos y al revés, según la posición de los nodos.
+  - **Lógica**: `POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`;
+    su respuesta vuelve al loop. La secuencia espera → envío → siguiente
+    ítem conserva el orden y una pausa de 2 segundos antes de cada envío,
+    para pacientes y dentistas. Si falla el HTTP, se detiene el loop en ese
+    mensaje y aplica `errorWorkflow: GauPCQRT2vpzfG9C`.
 
 - **`Execute a SQL query`** (nodo hoja, recibe de `Filtrar cierre1` y
   `Filtrar cierre`)
@@ -381,6 +387,15 @@ aportan un ítem en una ejecución real, porque nada dispara ese subgrafo.
     `29-ai-agent-reintento.md`.
 
 ## Historial de cambios
+
+- 2026-10-08 (tanda 3, tema 28; publicado el 09/10): envío en serie.
+  Retirada `Esperar 2 segundos` output 0 → `Loop Over Items` input 0;
+  conservada `Esperar 2 segundos` output 0 → `HTTP Request` input 0;
+  agregada `HTTP Request` output 0 → `Loop Over Items` input 0 (todas main).
+  Loop output 1 → espera input 0; done (output 0) sin conexión. Verificado
+  el 2026-10-19 con n8n-nativo: publicado = borrador, `updatedAt`
+  `2026-10-18T19:29:03.895Z`. Lectura puntual de los nodos del encargo y sus
+  conexiones; sin cambios de llamadas entre workflows en esta tanda.
 
 - 2026-10-18: AI Agent con prompt v40 y nueva tool Consultar precios, enlazada a los dos agentes; publicado = borrador, `updatedAt` 2026-10-18T17:21:11.434Z. Solo se releyeron los dos nodos y las conexiones que los involucran.
 

@@ -45,6 +45,26 @@
     `Edit Fields` más `vino_de_stock`, que el prompt no usa).
 
 - **Comportamiento**:
+  En la tanda 3 (v26), el `turno_id` para cancelar/reagendar se toma de
+  `Consultar agenda propia` llamada en el mismo mensaje del "sí" (regla
+  dura 7, pipelines 4/5), aunque el turno lo haya agendado este agente. Si
+  ya no aparece, informa la agenda actual sin actuar sobre un id viejo.
+  Antes de confirmar un bloqueo consulta afectados y bloqueos propios;
+  pide una sola confirmación y con el "sí" llama a `Bloquear horario`.
+  Si el rango ya está enteramente bloqueado, lo informa con los datos
+  recién consultados. Un aviso de asistencia sin turnos pendientes se
+  responde explicando que no queda nada por marcar, sin derivar a Stock;
+  los pedidos no cubiertos mantienen el voseo, nunca el trato de usted.
+
+  La Ronda 1 (v27) suma dos reglas: ante una franja sin horas consulta el
+  día completo solo para saber si está bloqueado; si lo está, informa sin
+  preguntar horas, y si no, pide las horas sin mostrar afectados ni ofrecer
+  bloquear todo el día, y vuelve a consultar con el rango exacto. Al
+  consultar agenda filtra por el día o período pedido; si ese rango está
+  vacío pero hay turnos futuros, informa el próximo con el `dia_semana`
+  devuelto por la tool, sin listar el resto. Agenda totalmente vacía usa
+  el mensaje de la herramienta; sin período pedido muestra todos.
+
   Genera una respuesta en texto siguiendo el `systemMessage` (identidad,
   seguridad, tablas de referencia, resolución de fechas, tono, 10 pipelines
   de acción). No tiene lógica condicional propia en n8n — toda la lógica de
@@ -114,6 +134,20 @@
     nota 27).
 
 - **Historial de cambios**:
+  - 2026-10-08 (tanda 3; publicado el 09/10): v26. Regla dura 7 y
+    pipelines 4/5 exigen agenda en el mensaje de confirmación; pipeline 3
+    reúne chequeos antes de una sola pregunta de bloqueo; pipelines 7/8
+    explican la ausencia de turnos por marcar y mantienen el voseo.
+    También cambia la descripción de `Call 'Consultar agenda propia'`
+    (nota 07), sin cambiar su contrato ni conexiones.
+  - 2026-10-09 (Ronda 1): v27. Pipeline 3 consulta si el día entero ya
+    está bloqueado antes de pedir horas de una franja; pipeline 1 filtra
+    agenda por día/período y, si ese rango está vacío, informa el próximo
+    turno. Leído el publicado el 2026-10-19 con n8n-nativo: prompt **v29**,
+    publicado = borrador, `updatedAt` `2026-10-18T19:24:54.858Z`. Versión
+    identificada por cotejo del cuerpo con el texto armado local; el
+    encabezado de versión no se carga en n8n. Documentación limitada a la
+    tanda 3 y la Ronda 1; cambios posteriores con cierre propio.
   - 2026-10-16 (tema 46 + nombre del asistente): prompt v28. Reconoce {{NOMBRE_ASISTENTE}} como su nombre cuando el dentista lo usa, para que pueda dirigirse al asistente como a una persona; no hace falta repetirlo ni firmar. Verificado el `systemMessage` con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-16T20:23:45.973Z`.
   - 2026-08-09/10: nodo creado (paso 6.1-6.2), `systemMessage` real cargado.
   - 2026-08-10: corregidos los 3 bugs de configuración y reforzadas las
@@ -165,7 +199,7 @@
   y `options.promptCacheKey: "asesor"` (en `05-openai-chat-model-asesor-dentista.md`).
 - **System prompt**: puntero a
   `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (no se
-  copia acá completo, ~45.000 caracteres). Versión publicada actual: **v28**.
+  copia acá completo). Versión publicada actual: **v29**, leída el 2026-10-19.
   - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
     (v24) armado con `python scripts/armar-prompt.py` y el `systemMessage`
     real (leído por la API de n8n) se compararon **línea por línea desde

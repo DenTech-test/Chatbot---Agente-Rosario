@@ -48,7 +48,7 @@ dice que la consulta se le pasó a un dentista (la herramienta ahora avisa),
 sin prometer plazo.
 
 **2026-10-09 — v36, Ronda 1 de la tanda 3 (P3 de
-`today's plan/tanda-3-prompts.md`, "Pendientes que dejó la bandeja"):**
+`Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`, "Pendientes que dejó la bandeja"):**
 (1) pipeline 5, paso 3: si lo derivado era una pregunta (dato de la clínica
 que no está cargado o duda clínica), cierra con una pregunta para sacar
 turno; con un reclamo o un pedido que no le corresponde, no (A2 del 09/10:
@@ -57,7 +57,7 @@ está cargado (obras sociales, precios, formas de pago) va al pipeline 5,
 nunca se inventa (revisión de Codex de la Ronda 1, punto 8).
 
 **2026-10-08 — v35, tanda 3 de hallazgos (temas 25, 35 y 28 de
-`today's plan/hallazgos-documentacion.md`, plan `today's plan/tanda-3-prompts.md`):**
+`today's plan/hallazgos-documentacion.md`, plan `Archivo/cerebro del agente/planes/2026-10-09-tanda-3-prompts.md`):**
 (1) pipeline 0 y pipeline 1: el nombre completo se pide en el primer mensaje
 solo si "Tiene nombre completo guardado" es falso (tema 25: lo pedía aunque
 ya estaba); (2) pipeline 5: suma como disparador los pedidos que no le
