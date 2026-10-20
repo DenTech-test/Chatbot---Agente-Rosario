@@ -30,6 +30,14 @@ def fecha(texto):
     return dt.datetime.fromisoformat(texto.replace("Z", "+00:00"))
 
 
+def local(momento, formato):
+    """Hora local; antepone el día (dd/mm) si no es de hoy, para no mezclar días."""
+    momento = momento.astimezone()
+    if momento.date() != dt.datetime.now().astimezone().date():
+        formato = "%d/%m " + formato
+    return momento.strftime(formato)
+
+
 def nombres(base, llave, ids):
     try:
         cache = json.loads(CACHE_NOMBRES.read_text(encoding="utf-8"))
@@ -82,7 +90,7 @@ def main(args):
     nombre = nombres(base, llave, {e["workflowId"] for e in lista})
     print(json.dumps({
         "ahora": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "desde_hora": desde.astimezone().strftime("%H:%M") if desde else None,
+        "desde_hora": local(desde, "%H:%M") if desde else None,
         "ejecuciones": [
             {
                 "id": str(e["id"]),
@@ -92,7 +100,7 @@ def main(args):
                 "modo": e.get("mode"),
                 "inicio": e.get("startedAt"),
                 "fin": e.get("stoppedAt"),
-                "hora": fecha(e["startedAt"]).astimezone().strftime("%H:%M:%S") if e.get("startedAt") else "",
+                "hora": local(fecha(e["startedAt"]), "%H:%M:%S") if e.get("startedAt") else "",
             }
             for e in lista
         ],

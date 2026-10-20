@@ -334,6 +334,25 @@ WhatsApp oficial de punta a punta sin ninguna clínica.
     programado cada 30 minutos que hace una llamada liviana a la API de
     Chatwoot, a OpenAI y a Supabase, y avisa por Telegram si alguna falla
     (token vencido, tope de gasto alcanzado, clave rotada).
+  - **Si OpenAI no responde (18/10).** El 18/10 se acabó el crédito y el bot
+    dejó de contestar sin avisarle a nadie. La alerta de OpenAI sola no
+    alcanza: avisa, pero si Dueño no puede cargar, el bot queda mudo.
+    Tres capas:
+    1. **Recarga automática + tope con margen** (de Dueño, antes de la
+       salida). Cubre casi todo.
+    2. *Prioridad baja, después de lo importante:* si el Cerebro da error
+       por la causa que sea, el paciente recibe un mensaje fijo sin IA
+       ("estamos con un problema técnico, en un rato te respondemos"), llega
+       un aviso por Telegram y la conversación queda etiquetada en Chatwoot
+       para que conteste una persona. No gasta tokens y cubre también
+       OpenAI caído o un bug nuestro.
+    3. *Prioridad baja:* modelo de respaldo en el AI Agent del Cerebro (n8n
+       admite uno solo). Claude Sonnet 5, el candidato de reserva del 07/09,
+       por una cuenta de Anthropic con su propio saldo (~US$10, se usa solo
+       si falla Terra). Antes de prenderlo, una ronda de `pruebas/casos.md`
+       del Cerebro con Sonnet. Nunca un modelo gratis: pasan datos de
+       pacientes, los límites se agotan justo con carga y la calidad no está
+       probada. Cubre la tarjeta sin fondos o caída y OpenAI caído.
 - Legal (Ley 25.326, los datos de salud son datos sensibles):
   - política de privacidad y términos publicados en el dominio;
   - un aviso al paciente en el primer contacto;
@@ -347,7 +366,11 @@ WhatsApp oficial de punta a punta sin ninguna clínica.
   auditar todas las tools para confirmar que ninguna toma `cliente_id`,
   `dentista_id` o `consultorio_id` de un `$fromAI`.
 - Límite de mensajes por número en la entrada (por ejemplo, 30 por hora).
-- Tope de gasto mensual en OpenAI, con alerta.
+- Tope de gasto mensual en OpenAI, con alerta. (18/10) El tope tiene que
+  dejar margen sobre el gasto estimado (~US$80-135/mes, no los US$20 de
+  hoy), porque al alcanzarlo el bot se corta igual que sin saldo. Además,
+  **recarga automática** del saldo. Ver "Si OpenAI no responde" en
+  Monitoreo.
 - Límite de pasos por agente.
 - Al principio, revisar una muestra de conversaciones por semana.
 
@@ -555,6 +578,11 @@ de Supabase.
    dentista), y el cambio a plantilla en el nodo `Mandar mensaje` de `Avisar
    al paciente` cuando esté el integrador; (4) publicar `Enviar recordatorios
    de turnos` (eso lo prende) y probar con un turno de Dueño.
+7. **(18/10, prioridad baja) Plan B si OpenAI no responde.** Capa 1, de
+   Dueño, antes de la salida: recarga automática y tope con margen. Capas 2
+   (mensaje fijo + aviso + Chatwoot) y 3 (Sonnet de respaldo): después de lo
+   importante. Detalle en la decisión 8, "Monitoreo", bloque "Si OpenAI no
+   responde".
 
 ## Verificación
 - Un mensaje al número de prueba agenda, reprograma y cancela. El turno
