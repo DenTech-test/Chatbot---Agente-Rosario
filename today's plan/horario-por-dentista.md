@@ -713,8 +713,7 @@ S7.
 3. ✅ (18/10) Etapa 2: Cambio 0, E, F; Codex construyó A-D.
 4. ✅ Validar; S1-S7; Ronda 1; publicados los 4 (18/10). Bandeja
    terminada y monitoreada el 19/10 (todo ✅ salvo B2, preexistente).
-   **Falta H7**, solo un día martes a jueves (fila H7 de "Verificación"),
-   con la limpieza de `pruebas/casos.md` al terminar.
+   ✅ H7 (20/10, ver el final de "Resultados de Probar").
 5. Cerrar (después de H7): Cambio G con OK de Dueño; casos H a `pruebas/casos.md`; patrón si hubo falla;
    Codex documenta (`nodos/` de los 4 workflows: nodos nuevos y cambiados,
    los tres `AI Agent`; `index/` de los 3 que cambian conexiones;
@@ -879,4 +878,19 @@ buscar y volvió a preguntar. Es el patrón conocido "la memoria del chat
 pierde llamadas" (memoria del 10-08, tema 37), no de este plan. 15713 agendó
 una sola vez. Errores sueltos: ninguno.
 
-**Falta:** H7 (un día martes a jueves, desde mañana 20/10) y cierre.
+**H7 (20/10, martes, 09:40 hora de la clínica, conversaciones 219 y 220):**
+- Parte 1 ✅ (Cerebro 16094), con el 9 abierto hasta las 19:30: "quiero una
+  limpieza con <Dentista A> el martes que viene" → "Con el martes que viene te
+  referís a hoy, 20/10, o al martes 27/10?".
+- Parte 2 ✅ (Cerebro 16097, `Consultar disponibilidad` 16098), con el
+  martes del 9 cerrando a las 9:00 (`db.py` 2016, deshecho): mismo pedido →
+  consultó `fecha: 2026-10-27` sin preguntar. Contestó "no le quedan
+  horarios libres" porque el cambio también acortó el 27 (30 min, la
+  limpieza dura 60): efecto de la preparación, no del bot.
+- Limpieza: 17 franjas, martes del 9 de vuelta a 8:30-19:30.
+
+- Además el 20/10 se corrió `casos.md` entero (A, P, B, C, D): todos ✅
+  (ver su tabla de `## Corridas`), incluidos A7b-A7f, B2, B11, B15, D1-D6.
+  B2 pidió un solo "sí" esta vez.
+
+**Falta:** cierre (paso 5 de `## Próximos pasos`).

@@ -560,6 +560,15 @@ cargado (es el dentista de prueba); la limpieza de `casos.md`.
    - Mejoras anotadas (fuera del plan): punto doble en el aviso
      (`cepillarse.".`); el usuario admin de Chatwoot de otras clínicas
      (manual 2.8).
+   - ✅ **R corrida el 20/10** (desde 12:44 UTC, `casos.md` entero): A1-A20,
+     P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅; los 8 avisos de derivación
+     (A16-A18, P0, P4, P7, P12, P9) llegaron solo al 36. Cada caso que
+     deriva se corrió en conversación nueva, así no hizo falta "Resolver" entre
+     caso y caso. Único problema: B5 sin respuesta 2 veces (DNS de la red,
+     ejec. 16453/16459, ver `casos.md`). Base limpia (turno 251 borrado). Dueño
+     resolvió las charlas de prueba que derivaron (221, 232-241) el 20/10 y la
+     resolución les sacó `necesita-dentista` (confirmado por él); la #211
+     sigue como estaba.
 5. Monitorear (Codex) → Cerrar: casos nuevos a `casos.md`, documentos de
    arriba, documentación de nodos por Codex, archivar en
    `Archivo/derivación/planes/<fecha>.md`.

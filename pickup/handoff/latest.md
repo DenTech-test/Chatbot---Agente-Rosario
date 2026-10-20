@@ -1,4 +1,4 @@
-# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-19)
+# RETOMAR AQUÍ — planes previos a la salida (estado al 2026-10-20)
 
 > ## ⚠️ Cómo retomar — leer esto primero
 >
@@ -86,24 +86,24 @@
 >   tema 48, tema 46 + nombre del asistente y Precios (18/10, tabla vacía
 >   hasta la C2; carga en el paso 2.11 del manual;
 >   `Archivo/cerebro del agente/planes/2026-10-18-precios.md`).
->   4. **Horario por dentista — bandeja y monitoreo ✅ (19/10), falta H7 y
->      cerrar.** Plan `today's plan/horario-por-dentista.md`: encabezado de
->      estado y, al final de `## Resultados de Probar (18/10)`, "Bandeja,
->      segunda tanda", "Parte de monitoreo" y "Falta". Todo ✅ salvo B2 (pide
->      el "sí" dos veces: memoria que pierde llamadas, preexistente). Sigue:
->      **H7 un día martes a jueves** (fila H7 de `## Verificación`) y después
->      el paso 5 de `## Próximos pasos`: Cambio G (borrar las columnas viejas
->      de `clientes`, **con OK de Dueño**), patrón nuevo de la Ronda 1,
->      documentación por Codex y archivo.
->   5. **Aviso de derivación por Chatwoot — Probar casi terminado (19/10
->      noche), los 3 workflows PUBLICADOS.** Todos los V ✅ (V3b solo por
->      lectura) y las repeticiones ✅ (V6/V7 ×3; sacar/reagendar/cancelar
->      ×3). **Falta solo R (`casos.md` entero), para el 20/10, en la misma
->      sentada que H7.** Plan `today's plan/aviso-derivacion-chatwoot.md`:
->      `## Resultados de Probar (19/10, inicio 15:28 UTC)` y paso 4 de
->      `## Próximos pasos` (R, limpieza y estado de la #211, que quedó
->      asignada con etiqueta). Después: Monitorear y Cerrar (paso 5), y el
->      caso 8 de `respuesta-rapida-dentista.md`.
+>   4. **Horario por dentista — Probar y Monitorear ✅ (H7 ✅ 20/10), falta
+>      cerrar.** Plan `today's plan/horario-por-dentista.md`: final de
+>      `## Resultados de Probar (18/10)` (H7 del 20/10). Sigue el paso 5 de
+>      `## Próximos pasos`: Cambio G (borrar las columnas viejas de
+>      `clientes`, **con OK de Dueño, pedido el 20/10, sin contestar**),
+>      casos H a `casos.md`, patrón nuevo de la Ronda 1, documentación por
+>      Codex y archivo.
+>   5. **Aviso de derivación por Chatwoot — Probar ✅ (R corrida el 20/10:
+>      `casos.md` entero, todo ✅), los 3 workflows PUBLICADOS.** Dueño ya
+>      resolvió las charlas de prueba. Plan
+>      `today's plan/aviso-derivacion-chatwoot.md`, paso 4 (R) y paso 5:
+>      Monitorear (Codex) y Cerrar (casos nuevos a `casos.md`, documentos,
+>      documentación de nodos por Codex, archivar en
+>      `Archivo/derivación/planes/`). Después, el caso 8 de
+>      `respuesta-rapida-dentista.md`. **Menor (20/10):** B5 falló 2 veces
+>      por DNS del VPS hacia Chatwoot (ejec. 16453/16459, `EAI_AGAIN`): el
+>      nodo `HTTP Request` de envío del Cerebro no reintenta; va con lo de la
+>      red del VPS de abajo.
 >   ✅ **Tema 49 CERRADO (19/10):** R5 final sin errores de conexión (494
 >      ejecuciones), patrón 36, documentado y archivado en
 >      `Archivo/base de datos/planes/2026-10-19-reintentos-postgres.md`. Queda
