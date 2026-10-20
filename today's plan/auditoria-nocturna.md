@@ -326,7 +326,16 @@ cupo gratis no cubre Terra).
    corridas entran en los US$100. Si una corrida de los 41 workflows sale cara,
    la nube audita por tandas: solo los workflows que cambiaron desde la última
    corrida (`estado.json` → pasa a la rama `auditoria/estado`).
-6. Ajustar el ruido (`patrones.md`/`instrucciones.md`) y programar lunes,
+6. ✅ (19/10) **Dueño decidió correrla a mano, sin horario.** Rutina "Auditoría
+   de n8n (a mano)" (`trig_01RnJzZZxxJ8dMMfriVubVeo`,
+   claude.ai/code/routines/trig_01RnJzZZxxJ8dMMfriVubVeo): entorno
+   `auditoria`, Opus 5.5, herramientas Bash/Read/Write/Edit/Glob/Grep/Agent,
+   **sin conectores** (el servidor le enganchó Supabase y los demás solos al
+   crearla; se sacaron con `clear_mcp_connections`). Queda **en pausa** con
+   `run_once_at` 2027-12-31 porque el horario es obligatorio: nunca corre
+   sola, se dispara con "Ejecutar ahora". Falta confirmar, en el primer uso,
+   que el botón anda con la rutina en pausa. Texto original del escalón:
+   Ajustar el ruido (`patrones.md`/`instrucciones.md`) y programar lunes,
    miércoles y viernes a las 3:00 de Argentina. Ojo con la zona horaria del cron
    (GitHub usa UTC: 3:00 ART = 6:00 UTC).
 7. Primera mañana real: leer el reporte y pasar los arreglos por el ciclo.
