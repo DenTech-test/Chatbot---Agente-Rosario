@@ -24,6 +24,12 @@
 > 136 y 7. Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
+> **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
+> tres cubos (bloquea la salida / la venta / después).
+> `today's plan/ideas-de-reuniones.md`, `## Tabla resumen` y `## Pendientes
+> de la discusión`. Sigue: cubo 1, empezando por la parte de servidor y
+> credenciales del #5 (seguridad) y después la pasada de avisos del #15.
+>
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
 > - ✅ **Tanda 3 + Ronda 1 CERRADA (19/10):** documentada por Codex (8
 >   notas/index/node-list, publicados hoy Cerebro v41 y Asesor v29), temas

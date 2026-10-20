@@ -1,0 +1,183 @@
+# Ideas de reuniones: clasificación y prioridad
+
+> Abierto 20/10. Índice de los 23 temas anotados en reuniones anteriores.
+> Cada tema dice a quién va dirigido, qué hay ya en el repo, en qué cubo de
+> prioridad cae y qué falta decidir. Cuando un tema necesita diseño propio,
+> se abre un sub-plan (o se amplía el archivo que ya existe) y acá queda solo
+> el puntero.
+
+## Contexto
+
+Horizonte (Dueño, 20/10): salir a producción con la clínica actual a fin de
+octubre y cerrar 5 o 6 clínicas para poder constituir la SAS. La prioridad se
+ordena contra ese horizonte, en tres cubos:
+
+- **Cubo 1, bloquea la salida** (antes de fin de octubre).
+- **Cubo 2, bloquea o empuja la venta** (de la 2ª a la 6ª clínica).
+- **Cubo 3, suma valor después** (con clínicas andando y datos reales).
+
+Destinatarios: **P** paciente · **D** dentista/clínica · **A** administrador
+(Dueño) · **N** negocio (Dueño y socio) · **C** lo decide cada clínica (se
+construye con parámetros, la clínica elige el valor).
+
+## Tabla resumen
+
+| # | Tema | Para | Cubo | Ya existe | Estado |
+|---|---|---|---|---|---|
+| 5 | Seguridad: agente + VPS + credenciales | A | 1 | `defensa-de-seguridad.md` (solo guardrails del agente) | Falta la parte VPS/credenciales |
+| 15 | Avisos de todo cambio de agenda | P, D | 1 | `notificacion-acciones-dentista.md`, avisos de cancelar/reagendar | Falta auditar qué cambio no avisa |
+| 13 | Base de datos | A | — | Decidido en `pase-a-produccion.md`: un Supabase Pro (São Paulo) por clínica | Cerrado |
+| 22 | Actualizar clínicas en producción | A | 2 | `estrategia-entornos-dev-prod.md` (una sola clínica) | Falta el proceso para N clínicas |
+| 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
+| 11 | La clínica contrata un dentista | A, D | 2 | `agendar-turno-nuevo-dentista.md`, tabla `horarios_atencion` | Falta el procedimiento de alta |
+| 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica) | Falta la versión para clientes |
+| 6 | ¿HighLevel? | N | 2 | — | Investigar |
+| 16 | ¿"Agent" de Hostinger? | N, A | 2 | — | Investigar (charlarlo aparte) |
+| 8 | Obra social guardada una vez | P, C | 2 | — | Diseñar |
+| 4 | Revivir pacientes perdidos | P, C | 2 | — | Diseñar (ver costo de plantillas) |
+| 20 | Seguimiento de consultas sin turno | P | 2 | — | Diseñar junto con el 4 |
+| 23 | Asistente de instalación | D | 3 | `guia-instalacion-cliente.md` (C1-C7) | Primero revisar qué hace la clínica |
+| 1 | Turnos cada 30 min | P, C | 3 | — | Con pinzas: parámetro por clínica |
+| 2 | "Estoy demorado" | D, P | 3 | — | Definir alcance |
+| 3 | Derivar a otro dentista | P, C | 3 | `futuras mejoras/derivacion-a-dentistas.md` | Depende de familiar/comercial |
+| 12 | Preferencias y "mañas" de la clínica | D, C | 3 | Horarios: `horario-por-dentista.md` (en Monitorear) | Lo de horarios ya está; lo demás, diseñar |
+| 9 | Planilla de stock más prolija | D | 3 | Planilla de Google Sheets de stock | Diseñar |
+| 10 | PDF mensual de movimientos | D | 3 | — | Diseñar |
+| 18 | Confirmación de insumos configurable | D, C | 3 | Pregunta 15 min después del turno siguiente (stock) | Sumar la opción "todo al final del día" |
+| 17 + 7 | Estadísticas + recomendaciones | D | 3 | `futuras mejoras/panel-central.md` | Va con el panel web |
+| 21 | RAG o herramientas de consulta | A | 3 | `futuras mejoras/precio-tratamientos.md`, `faq-info-general-cerebro.md` | Herramientas antes que RAG |
+
+## Temas
+
+### Cubo 1: bloquea la salida
+
+**5. Seguridad.** El plan existente cubre solo los guardrails del agente
+(prompt injection). Falta la mitad del servidor: firewall y puertos del VPS,
+acceso SSH, dónde viven las credenciales (variables de entorno de Easypanel,
+no en workflows ni en el repo), quién puede entrar a n8n y a Supabase, y
+copias de seguridad. Es la única pieza de esta lista que puede costar caro si
+sale mal con datos de salud de pacientes. → Sub-plan: ampliar
+`defensa-de-seguridad.md` con una sección "Servidor y credenciales".
+
+**15. Avisos de cambios de agenda.** Casi todo existe. Lo que falta es una
+pasada que liste cada forma de cambiar un turno (paciente, dentista,
+renegociación, bloqueo, cron) y marque quién recibe aviso. Es corta y evita
+que la primera queja real sea "me cancelaron y nadie me avisó".
+
+**13. Base de datos.** Cerrado: un proyecto Supabase Pro en São Paulo por
+clínica, fuera del VPS. No se reabre salvo que el costo por clínica no cierre
+con el abono.
+
+### Cubo 2: bloquea o empuja la venta
+
+**22. Actualizar clínicas en producción.** Con 1 clínica se edita a mano. Con
+6, cada cambio es 6 veces el riesgo y 6 veces el trabajo. Hace falta decidir
+antes de la 2ª clínica cómo viaja un cambio (exportar workflow → importar en
+cada n8n, migraciones de Supabase numeradas, prompts armados por script por
+clínica). Es la base del 14.
+
+**14. Clonar.** El manual existe. La 1ª instalación nueva lo pone a prueba;
+se corrige ahí.
+
+**11. Dentista nuevo.** Con la tabla de horarios ya armada, el alta es cargar
+filas y un calendario. Falta escribir el procedimiento (qué cargamos nosotros,
+qué datos pide la clínica) y decidir si más adelante lo puede hacer el bot.
+
+**19. Acciones para vender.** Barato y suma directo a la venta: tomar la lista
+técnica y pasarla a lenguaje de cliente ("el bot agenda, reagenda, avisa…").
+Va con el criterio de "documentos por audiencia". Reparto (20/10): el socio
+vende y es quien sabe qué argumento pesa, así que él define el enfoque y el
+orden; Dueño (con Claude) aporta la lista de lo que el sistema hace de verdad
+hoy, para no prometer algo que no está construido.
+
+**6 y 16. HighLevel y Hostinger Agent.** Conviene mirarlos antes de salir a
+vender, para saber cómo nos posicionamos: si alguno hace lo mismo más barato,
+el argumento de venta cambia. Investigación corta, no un cambio de dirección.
+
+**8. Obra social.** En Argentina casi todas las clínicas la piden, así que es
+argumento de venta. Diseño tentativo: se pregunta la primera vez y se guarda
+en el paciente; en cada turno nuevo el bot la menciona ("¿seguís con X?") en
+vez de volver a preguntarla. Si cambió, se actualiza y queda el cambio en el
+historial. Falta definir qué hace la clínica con la obra social (¿cambia
+precio, cobertura, qué dentista atiende?).
+
+**4 y 20. Leads perdidos.** Los dos son leads perdidos, por distintas
+circunstancias: el 4 es alguien que ya fue paciente (canceló, no vino o no
+vuelve hace tiempo) y el 20, alguien que escribió y no agendó. Es el argumento
+de venta más fuerte ("el sistema te recupera pacientes"). **Costo a tener en
+cuenta:** pasadas 24 h de silencio, WhatsApp solo deja escribir con plantillas
+aprobadas por Meta, que se pagan por mensaje (las de marketing son las más
+caras). Como el abono es fijo con WhatsApp incluido, ese costo lo pagamos
+nosotros: hay que ponerle tope o cobrarlo aparte. El descuento lo decide cada
+clínica.
+
+### Cubo 3: suma valor después
+
+**23. Asistente de instalación.** Antes de pensar el asistente hay que cerrar
+qué hace la clínica y qué no (sacar la línea, escanear el QR del integrador,
+pasar datos). Eso ya está escrito en `guia-instalacion-cliente.md` (C1-C7):
+se revisa en la 1ª instalación nueva. El asistente tiene sentido recién si
+esa guía genera muchas preguntas.
+
+**1. Turnos cada 30 min (solo cambia la hora de inicio).** Con pinzas: ordena
+la agenda, pero ofrece menos horarios y deja huecos. Ejemplo: un turno de 45
+min a las 10:00 termina 10:45; el siguiente recién puede empezar 11:00, así
+que esos 15 min quedan sin uso. Se hace como parámetro por clínica (15 por
+defecto), no como cambio fijo.
+
+**2. "Estoy demorado".** Decidido (20/10): se avisa solo a los pacientes
+cuyo turno cae dentro de la demora y el calendario no se mueve. Ejemplo: el
+dentista avisa a las 15:30 que va 40 min atrasado → se avisa al de las 16:00
+(y al de las 16:30 si la demora llega), no al de las 18:00.
+
+**3. Derivación.** Ya hay un archivo en futuras mejoras. Depende de definir el
+tipo de clínica: en una familiar el paciente quiere a "su" dentista; en una
+comercial, el primer horario libre. Sería un parámetro por clínica.
+
+**12. Preferencias y "mañas".** Los horarios (la guitarra de los miércoles) ya
+los cubre `horario-por-dentista.md`. Lo nuevo es que la clínica le pase
+costumbres al bot sin que toquemos el sistema. Riesgo: texto libre que entra
+al prompt puede contradecir las reglas o servir para prompt injection. Lo más
+seguro es un menú de opciones cerradas que crece con lo que pidan las
+clínicas, en vez de un campo libre. Se diseña con el panel web.
+
+**9. Planilla de stock.** Mejorar la planilla de Google Sheets que ven las
+clínicas: colores para faltantes y críticos, una pestaña de movimientos, filtros.
+
+**10. PDF mensual.** Para el dueño de la clínica y para el contador. Guardado:
+lo más simple es mandarlo y que la clínica lo guarde donde quiera; lo más
+cómodo, dejarlo además en una carpeta de Drive de la clínica (ya tiene
+Workspace).
+
+**18. Confirmación de insumos.** Hoy el bot pregunta 15 min después del turno
+siguiente. Sumar una opción por dentista: "de a uno" (como hoy) o "todo junto
+al final del día".
+
+**17 + 7. Estadísticas y recomendaciones.** Una cosa en dos capas: primero los
+números del mes (con historial de meses anteriores) y encima las sugerencias.
+Las recomendaciones necesitan meses de datos reales, así que llegan tarde
+igual. Va dentro de `futuras mejoras/panel-central.md`.
+
+**21. RAG.** Para lo que usa hoy el bot (precios, horarios, obra social), las
+herramientas de consulta ("consultar precios") alcanzan y salen más baratas:
+el dato sale del prompt y se busca solo cuando hace falta. RAG sirve para
+documentos largos y sueltos, cosa que hoy no hay.
+
+## Pendientes de la discusión
+
+- [x] **2:** solo los turnos dentro de la demora; el calendario no se mueve (20/10).
+- [x] **Orden dentro del cubo 2:** confirmado por Dueño (20/10).
+- [ ] **1:** confirmar que va como parámetro por clínica y no como cambio fijo.
+- [ ] **4/20:** cómo se paga el costo de las plantillas de Meta (pasarlo por
+  el socio: toca el precio del abono).
+- [ ] **6/16:** investigar en una charla aparte; el resultado le sirve al
+  socio para posicionarse frente a la competencia.
+
+## Próximos pasos
+
+1. Cubo 1, #5: sumar a `defensa-de-seguridad.md` la sección "Servidor y
+   credenciales" (firewall, SSH, credenciales en Easypanel, accesos a n8n y
+   Supabase, backups), en una conversación nueva.
+2. Cubo 1, #15: pasada de avisos (cada forma de cambiar un turno → quién
+   recibe aviso).
+3. Cubo 2 en el orden de la tabla: 22, 19, 6/16, 4/20, 8, 11/14.
