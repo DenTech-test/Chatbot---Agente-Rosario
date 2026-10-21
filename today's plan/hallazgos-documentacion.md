@@ -1106,6 +1106,10 @@ Salieron de las pruebas de los dos planes, archivados en
   ejec. 16453/16459) y el mensaje se perdió. Va con lo de la red del VPS
   (tema 49, pendiente de Dueño en Hostinger/Easypanel); si sigue pasando,
   reintentos en ese nodo (patrón 36).
+- **`Clasificador` del Asesor sin reintento (21/10):** dos 503 de OpenAI
+  ("servers are currently overloaded", ejec. 17263 y 17355) cortaron el
+  nodo y el dentista no recibió respuesta. Activar `retryOnFail` (2-3
+  intentos) en el `Clasificador` y en su `OpenAI Chat Model1`. Tamaño S.
 
 ## Próximos pasos
 

@@ -26,12 +26,22 @@
 >
 > **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
-> paso 4 y `## Verificación`. (21/10) Todos los casos por ZZ ✅ (bloque
-> "Resultado por ZZ") y los 6 workflows **publicados** a las 15:07 UTC con
-> OK de Dueño; la tanda quedó cerrada (Dueño ya puede tocarlos). Falta: caso
-> 7 y `pruebas/casos.md` entero por la bandeja, con su limpieza (turnos
-> 272-282 del 35 con el 36). Después, etapas 5 a 7. Respaldos de antes en
-> `respaldos-n8n/<id>-2026-10-20-2000.json`.
+> paso 4 y `## Resultado por la bandeja (21/10, a medias)`. Los 6 workflows
+> están **publicados** (15:07 UTC, 21/10). Por la bandeja (`probar.py`,
+> `<M>` = martes 27/10) ya dieron ✅: caso 7, A1-A8 (reagendar y cancelar
+> con evento), A12, A19, H2, B1-B4, B6-B7 (con reintento), B11, B12. **Falta:**
+> B9 y B10 (el turno 285 está `cancelado`; hay que reactivarlo con `db.py`
+> o agendar otro y cancelarlo por `db.py` entre el pedido y el "sí"), B5,
+> B8, B13-B15, H3-H5d, bloque C (stock), bloque D (renegociación), A7b-A7f,
+> A9-A11, A13-A18, A20, P0-P14; críticos (cancelar/reagendar) 2-3 veces; y
+> la `## Limpieza` de `casos.md`. **Quedó sin limpiar:** turnos 283-285 y
+> 272-282 (35 con 36/9, todos `cancelado`/`error`), bloqueo 114 del 36
+> (28/10), avisos de las conversaciones 299-311 en `mensajes_historial`.
+> Antes de seguir, `probar.py nueva <rol>`. Etapas 5 a 7 según la skill
+> `ciclo`. Respaldos en `respaldos-n8n/<id>-2026-10-20-2000.json`.
+> **Dos 503 de OpenAI** (15:28 y 15:41 UTC, "servers overloaded") cortaron
+> el `Clasificador` del Asesor sin reintento: anotado como tema 55
+> (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
 >
 > **▶️ Seguridad (cubo 1, #5), en paralelo: inventario, paneles y tabla de
 > riesgos HECHOS (20-21/10, solo lectura, nada aplicado)** en

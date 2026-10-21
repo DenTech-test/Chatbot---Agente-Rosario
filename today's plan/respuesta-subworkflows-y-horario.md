@@ -317,6 +317,18 @@ en las pruebas de reagendar del paciente); `Revalidar slot libre` sin
    ramas paralelas lo decide la posición en el lienzo) y marcar ✅ los temas
    50 y 54 en `hallazgos-documentacion.md`.
 
+### Resultado por la bandeja (21/10, 15:11-15:45 UTC, a medias)
+
+Publicado; `<M>` = martes 27/10, dentista real 9 en A3-A8. ✅ caso 7
+(lunes: "<Dentista A> no atiende los lunes", nada en `turnos`), A1, A2, A3-A8
+(turno 283: creado, reprogramado al 3/11 con evento, cancelado), A12, A19,
+H2, B1-B4 (turno 284, aviso con fecha legible), B6 y B7 (bloqueo 114 con
+evento; B6 falló la 1ª vez por un 503 de OpenAI y anduvo al reintentar), B11
+y B12 (`origen = 'dentista'`, avisos "movió" y "tuvo que cancelar"). Las
+ejecuciones de los 6 workflows, en `success`. Los dos únicos errores (17261-17263
+y 17353-17355) son 503 de OpenAI en `Clasificador`. **Falta** la lista del
+handoff. Quedó sin limpiar lo que anota el handoff.
+
 ## Verificación
 
 Hora de inicio de las pruebas (UTC): 2026-10-21 14:58
