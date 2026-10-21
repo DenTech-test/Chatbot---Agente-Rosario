@@ -326,8 +326,39 @@ H2, B1-B4 (turno 284, aviso con fecha legible), B6 y B7 (bloqueo 114 con
 evento; B6 falló la 1ª vez por un 503 de OpenAI y anduvo al reintentar), B11
 y B12 (`origen = 'dentista'`, avisos "movió" y "tuvo que cancelar"). Las
 ejecuciones de los 6 workflows, en `success`. Los dos únicos errores (17261-17263
-y 17353-17355) son 503 de OpenAI en `Clasificador`. **Falta** la lista del
-handoff. Quedó sin limpiar lo que anota el handoff.
+y 17353-17355) son 503 de OpenAI en `Clasificador`.
+
+**Segunda sentada (21/10, 15:54-17:17 UTC, Opus).** Todo ✅, 0 ejecuciones
+en error hasta el corte:
+- **B:** B5 (muestra el bloqueo 114), B8, B13, B14; críticos del dentista
+  2ª y 3ª corrida (turnos 286 y 287: creado → reprogramado → cancelado,
+  `origen = 'dentista'`, avisos "agendó", "movió" y "tuvo que cancelar" con
+  fecha legible; en la 2ª, el 28 estaba bloqueado y lo dijo bien); B9 y B10
+  (turno 287 cancelado por `db.py` antes del "sí": "ya no figura"; el
+  Asesor vuelve a mirar la agenda y no llega a llamar al sub-workflow, igual
+  que anota B10); B15 (bloqueo 115 14-19, renegociación 66 solo del de las
+  15); H5 (5 bloqueos), H5b (2, lunes y jueves), H5c, H5d (antes pregunta el
+  tratamiento, después "no tenés horario cargado"). Franjas del 36
+  restauradas (17 filas).
+- **D**, sobre la renegociación 66 de B15 (la apertura le llegó a Juan, vale
+  como D1): D2, H6, D5 (turno 289 al 5/11 con evento, fila `resuelta`), D6
+  (bloqueo 117 por `db.py` → "justo se ocupó" y ofrece 10, 12 o 14), D3
+  (fila 67 `cancelada`, turno `cancelado`), D4.
+- **C:** C1-C15. Stock devuelto por el bot (anestesia 79, guantes 324 y los
+  4 de la receta), movimientos borrados, el 36 otra vez sin consultorio.
+- **A:** A11, A20, A16-A18, V6, V7, P0, P7 (6 avisos, todos al 36), P1-P5,
+  P8-P13, P6 y P14 (dentro de A3-A5; P14 preguntó cuál de los dos turnos,
+  correcto), A6, A7f (turno 292 del 36 al 28/10, el de <Dentista A> sin tocar);
+  críticos del paciente 2ª corrida (turno 293: creado → reprogramado →
+  cancelado, `origen = 'paciente'`).
+
+**Corte (17:17 UTC):** OpenAI sin crédito ("You have no credits remaining",
+ejecución 18053 del Cerebro, A7b sin respuesta). **Falta, con crédito:**
+A7b-A7e (sobre el turno 292), A9, A10, A13, A14, A15, H3, H4 y la 3ª corrida
+de los críticos del paciente (A3-A8). Después, la `## Limpieza` de
+`casos.md`. **Quedó vivo:** turno 292 (36, 28/10 11:00, `confirmado`, con
+evento en el calendario de pruebas), semilla de `precios_tratamientos` (5
+filas). Bloqueos del 36: ninguno (los de esta sentada ya se borraron).
 
 ## Verificación
 

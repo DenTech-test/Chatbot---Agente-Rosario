@@ -391,7 +391,7 @@ Cerebro anduvo peor que `gpt-4.1-mini` (`modelo-por-agente.md`, decisión 5).
 | Palanca 3: Stock con luna | Choca con la regla de Dueño y con su prueba de luna | **Se descarta por ahora** |
 | Jev para la palanca 1 | Contra luna ahorra centésimas de centavo; lo que importa es cuál acierta más | Se decide con **un banco de prueba de 4 candidatos**, no a ojo |
 | Bomba 1: "~30 mensajes, marcar humano" | Decidido por Dueño: **40 respuestas por hora por conversación**; al pasarlo, el bot se calla y avisa por Telegram | Escalón 2 |
-| Proyección por clínica (~US$135/mes) | Salió de suponer ~20 mil tokens por mensaje de paciente, un número sin medir | Hay que medir un mensaje de paciente real con el guion de la verificación |
+| Proyección por clínica (~US$135/mes) | Salió de suponer ~20 mil tokens por mensaje de paciente, un número sin medir | Hay que medir un mensaje de paciente real con el guion de la verificación. **(21/10) Se reemplaza por la medición de `costo-por-clinica.md`** |
 | (no estaba) | El nodo `OpenAI Chat Model` (v1.3, con la Responses API prendida por defecto) tiene la opción **`promptCacheKey`**. Ayuda a que OpenAI mande los pedidos del mismo agente a la misma copia del caché, que hoy acierta el 41 % | Es la palanca más barata: escalón 1 |
 | `maxIterations` "probablemente 10" | Confirmado: por defecto es 10 (`nodes-langchain.agent`, `options.maxIterations`) | No hay loops infinitos; no hace falta tocarlo |
 

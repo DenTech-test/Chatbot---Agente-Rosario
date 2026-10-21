@@ -28,15 +28,14 @@
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
 > paso 4 y `## Resultado por la bandeja (21/10, a medias)`. Los 6 workflows
 > están **publicados** (15:07 UTC, 21/10). Por la bandeja (`probar.py`,
-> `<M>` = martes 27/10) ya dieron ✅: caso 7, A1-A8 (reagendar y cancelar
-> con evento), A12, A19, H2, B1-B4, B6-B7 (con reintento), B11, B12. **Falta:**
-> B9 y B10 (el turno 285 está `cancelado`; hay que reactivarlo con `db.py`
-> o agendar otro y cancelarlo por `db.py` entre el pedido y el "sí"), B5,
-> B8, B13-B15, H3-H5d, bloque C (stock), bloque D (renegociación), A7b-A7f,
-> A9-A11, A13-A18, A20, P0-P14; críticos (cancelar/reagendar) 2-3 veces; y
-> la `## Limpieza` de `casos.md`. **Quedó sin limpiar:** turnos 283-285 y
-> 272-282 (35 con 36/9, todos `cancelado`/`error`), bloqueo 114 del 36
-> (28/10), avisos de las conversaciones 299-311 en `mensajes_historial`.
+> `<M>` = martes 27/10) ya dieron ✅ los bloques B, C y D enteros y casi
+> todo el A (detalle en `### Resultado por la bandeja`, "Segunda sentada").
+> **Cortó a las 17:17 UTC del 21/10 porque OpenAI se quedó sin crédito.**
+> **Falta, con crédito:** A7b-A7e (sobre el turno 292), A9, A10, A13, A14,
+> A15, H3, H4 y la 3ª corrida de los críticos del paciente (A3-A8); después
+> la `## Limpieza` de `casos.md`. **Quedó vivo:** turno 292 (36, 28/10,
+> `confirmado`), semilla de precios (5 filas), turnos 272-293 del 35 en
+> `cancelado`/`error`/`atendido`, avisos en `mensajes_historial`.
 > Antes de seguir, `probar.py nueva <rol>`. Etapas 5 a 7 según la skill
 > `ciclo`. Respaldos en `respaldos-n8n/<id>-2026-10-20-2000.json`.
 > **Dos 503 de OpenAI** (15:28 y 15:41 UTC, "servers overloaded") cortaron
@@ -136,6 +135,7 @@
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |
 > | Skills del proyecto: sigue la etapa B (Dueño cuenta su flujo) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)` |
 > | Portugués: arrancar por el escalón 2b | `today's plan/idioma-portugues-switch.md`, `## Escalones` |
+> | Costo de OpenAI por clínica: estimación con las pruebas del 21/10 y medición por clínica con la misma credencial (el escalón 1 no gasta crédito) | `today's plan/costo-por-clinica.md`, `## Próximos pasos` |
 > | Plan Omega (cerrar planes viejos) | `today's plan/plan-omega.md`, `## Fase 0` |
 > | Plan de seguridad del sistema entero (tabla de riesgos hecha 21/10; sigue etapa A) | `today's plan/defensa-de-seguridad.md`, `## Tabla de riesgo × probabilidad (propuesta, nada aplicado)` |
 >
