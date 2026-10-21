@@ -89,6 +89,123 @@ comparten la key, y las ejecuciones de n8n se borran por retención. Queda por
 confirmar en el diseño si el nodo `OpenAI Chat Model` devuelve también los
 tokens leídos del caché; si no, se reparte con el hit rate del mes.
 
+## Resultado del escalón 1 (21/10, sin gastar crédito)
+
+**Cómo se midió.** Un script de solo lectura (GET a la API de n8n, con la
+misma llave que `scripts/n8n_foto.py`) bajó las 994 ejecuciones del 21/10
+entre 15:00 y 17:20 UTC. 176 tienen llamadas al modelo. Cada llamada se sumó
+al mensaje de WhatsApp que la originó, subiendo por la ejecución padre hasta
+`Recepción anterior`, y cada mensaje se clasificó por los workflows que
+corrieron. Quedaron 147 mensajes. El script y los datos crudos (tienen texto
+de las conversaciones) quedaron fuera del repo, en el scratchpad de la sesión.
+
+**Hallazgo: n8n no guarda lo que cobra OpenAI.** En cada llamada guarda
+`tokenUsageEstimate`, una cuenta propia, y no el `usage` real. Eso trae tres
+huecos:
+- **No separa el caché.** No se sabe qué parte de la entrada costó US$0,20/M
+  (leída del caché), US$2/M (nueva) o US$2,50/M (escritura al caché).
+- **No cuenta el razonamiento.** Terra en `low` razona antes de contestar,
+  y esos tokens se cobran como salida (US$12/M). La salida que se ve es de
+  ~25 tokens por mensaje, pero la real es más.
+- **Las llamadas que solo piden una herramienta figuran con salida 0.**
+
+Por eso esta tabla mide bien **cuánta entrada** usa cada tipo de mensaje,
+que es casi todo el gasto, y el escalón 2 (panel de OpenAI) pasa a ser
+obligatorio para calibrar el caché y la salida.
+
+**Entrada por mensaje, según el tipo** (estimación de n8n, suma de todos los
+agentes y de las vueltas de herramienta de ese mensaje):
+
+| Tipo | Mensajes | Entrada promedio | Mediana | Rango | Llamadas al modelo | Costo de la entrada: todo leído del caché / todo nuevo |
+|---|---|---|---|---|---|---|
+| 1. Paciente, consulta simple | 34 | 19,0 mil | 21,3 mil | 10,6-40,2 mil | 1,6 | US$0,004 / US$0,038 |
+| 2. Paciente saca, mueve o cancela | 7 | 34,7 mil | 26,1 mil | 22,8-54,1 mil | 2,7 | US$0,007 / US$0,069 |
+| 3. Paciente que deriva | 10 | 25,5 mil | 21,2 mil | 21,2-32,1 mil | 2,4 | US$0,005 / US$0,051 |
+| 4. Dentista con agenda | 59 | 24,0 mil | 21,9 mil | 9,6-43,8 mil | 2,3 | US$0,005 / US$0,048 |
+| 5. Dentista con stock | 27 | 32,7 mil | 35,1 mil | 12,3-48,2 mil | 2,7 | US$0,007 / US$0,065 |
+| 6. Renegociación (paciente que responde) | 10 | 14,0 mil | 11,8 mil | 4,8-27,9 mil | 2,0 | US$0,003 / US$0,028 |
+
+Ejemplo de cómo leer la fila 4: un mensaje de dentista con agenda manda en
+promedio 24 mil tokens a OpenAI, en 2,3 llamadas (el agente pide una
+herramienta, recibe el resultado y contesta). Si todo viniera del caché
+costaría medio centavo; si todo fuera nuevo, casi 5 centavos. El costo real
+está en el medio, y el escalón 2 dice dónde.
+
+**Total del día medido:** ~3,59 millones de tokens de entrada (el
+`Clasificador` del Asesor suma solo 28 mil). Solo la entrada costó entre
+US$0,72 (todo del caché) y US$7,17 (todo nuevo), o hasta ~US$9 si todo fuera
+escritura al caché. Falta sumarle la salida con razonamiento.
+
+**Notas:**
+- El tipo 6 (renegociación) no estaba en la decisión 2. Se suma porque pasa
+  por otro agente y cuesta distinto.
+- El tipo 1 junta mensajes sueltos de un trámite largo. Por ejemplo, el
+  paciente pide horarios en un mensaje y el turno se crea en el "sí"
+  siguiente, que cae en el tipo 2. Para la fórmula sirve más **costo por
+  turno sacado** (≈ 3-4 mensajes de tipo 1 + 1 de tipo 2) que por mensaje
+  suelto.
+- El tipo 2 tiene 7 mensajes. Llega al mínimo de 3 de la verificación, pero
+  es el más chico.
+
+**Lo que cambia en la decisión 6.** El plan contaba con guardar los tokens de
+cada respuesta en la base de la clínica, y el nodo no da los reales. Camino
+recomendado para el escalón 5: **un proyecto de OpenAI por clínica**, con su
+propia key, dentro de la misma organización y del mismo pago. OpenAI separa el
+uso por proyecto en el panel y en su API de uso, con caché y razonamiento
+incluidos. Se decide en el diseño del escalón 5.
+
+## Resultado del escalón 2 (21/10, panel de OpenAI)
+
+**Lo que cobró OpenAI el 21/10 (UTC):** US$4,92 en total.
+
+| Concepto (Terra) | US$ | Precio | Tokens que salen |
+|---|---|---|---|
+| Escritura al caché | 4,25 | 2,50/M | ~1,70 M |
+| Entrada leída del caché | 0,46 | 0,20/M | ~2,30 M |
+| Entrada nueva sin caché | <0,01 | 2,00/M | ~0 |
+| Salida (con razonamiento) | 0,20 | 12/M | ~16,7 mil |
+| Luna (`Clasificador`), todo junto | ~0,01 | — | — |
+
+La escritura al caché de 12 horas dio US$0, o sea que no se usa (era la
+palanca del caché largo de `reduccion-tokens-openai.md`).
+
+**Contra n8n:** todas las llamadas al modelo del 21/10 cayeron en la ventana
+de las pruebas (el día entero da lo mismo que 15:00-17:20). n8n estimó
+**3,56 M** de entrada en Terra y OpenAI cobró **4,00 M**: n8n se queda ~11 %
+corto, dentro del ±20 % de la verificación. En salida, n8n vio 3,7 mil
+tokens y OpenAI cobró ~16,7 mil: el razonamiento multiplica la salida por
+~4,5. Igual pesa poco: US$0,20 de 4,92.
+
+**Tres cosas que salen de acá:**
+1. **El gasto es casi todo escritura al caché (86 %).** Lo que no se lee del
+   caché no se cobra como entrada normal (US$2/M) sino como escritura
+   (US$2,50/M). Con mensajes seguidos, el caché acertó **57 %** de la
+   entrada.
+2. **Precio efectivo medido:** US$1,32 por millón de tokens que estima n8n
+   (ya corregido por el 11 %), más ~US$0,0006 de salida por cada llamada al
+   modelo (327 llamadas, ~51 tokens cada una).
+3. **Peor caso, mensajes espaciados sin caché:** todo como escritura,
+   US$2,81 por millón estimado por n8n. Más o menos el doble.
+
+**Costo por mensaje, calibrado:**
+
+| Tipo | Ritmo de pruebas (caché 57 %) | Sin caché (peor caso) |
+|---|---|---|
+| 1. Paciente, consulta simple | US$0,026 | US$0,054 |
+| 2. Paciente saca, mueve o cancela | US$0,047 | US$0,099 |
+| 3. Paciente que deriva | US$0,035 | US$0,073 |
+| 4. Dentista con agenda | US$0,033 | US$0,069 |
+| 5. Dentista con stock | US$0,045 | US$0,094 |
+| 6. Renegociación | US$0,020 | US$0,040 |
+
+Control: los 147 mensajes a la columna del medio suman ~US$4,9, lo que cobró
+OpenAI.
+
+Una clínica real va a quedar entre las dos columnas, más cerca de la de la
+derecha en las horas tranquilas. El caché dura 30 minutos, así que solo
+ayuda si hay otro mensaje (de cualquier paciente, porque el prompt es el
+mismo) dentro de esa media hora.
+
 ## Próximos pasos
 
 Escalones encadenados (cada uno sigue al anterior sin pausa, salvo donde hace
@@ -96,18 +213,26 @@ falta un dato de Dueño):
 
 0. **Dueño:** cargar crédito en OpenAI. Hace falta recién en el escalón 2 y
    para terminar las pruebas de los temas 50 y 54.
-1. **Claude, sin gastar crédito:** un subagente Sonnet lee las ejecuciones del
+1. ✅ (21/10) Hecho con un script en vez de un subagente: ver `## Resultado
+   del escalón 1`. Era: **Claude, sin gastar crédito:** un subagente Sonnet lee las ejecuciones del
    21/10 entre 15:11 y 17:17 UTC (`n8n_executions`, solo los nodos de modelo)
    y arma la tabla de tokens y costo por tipo de mensaje, con los precios de
    Terra del plan de tokens (entrada, caché leído, escritura al caché,
    salida). Los mensajes de cada caso se identifican con `mensajes_historial`
    y con las corridas anotadas en `today's plan/respuesta-subworkflows-y-horario.md`,
    `### Resultado por la bandeja`.
-2. **Dueño:** en OpenAI → Usage, el gasto del 21/10 y el hit rate del caché de
-   ese día. Claude compara contra la tabla.
-3. **Claude:** suma a `cuestionario-clinica.md` las preguntas de volumen, con su
-   fila en "Cruce con lo que usa el sistema". Dueño da el dato aproximado de la
-   clínica actual.
+2. ✅ (21/10) Ver `## Resultado del escalón 2`. Era: **Dueño:** en OpenAI → Usage, del 21/10: el gasto en dólares y, si lo
+   muestra, los tokens separados en entrada nueva, entrada del caché y
+   salida. Claude compara contra los ~3,59 millones de la tabla y de ahí
+   saca el hit rate del caché y la salida real (con razonamiento) por
+   mensaje. Ahora es obligatorio (ver el hallazgo del escalón 1).
+3. 🟡 (21/10) Preguntas sumadas a `cuestionario-clinica.md`: B7 (pacientes
+   por día de cada dentista, ya estaba) y A9 nueva (de cada 10 turnos,
+   cuántos se piden por WhatsApp), con su fila en "Cruce con lo que usa el
+   sistema". Lo que le escribe cada dentista al bot no se pregunta: hoy no lo
+   saben; sale de la primera semana de producción y, mientras tanto, de un
+   supuesto. **Falta Dueño:** el dato aproximado de la clínica actual (B7 y
+   A9).
 4. **Claude:** arma la fórmula y la estimación (rango con y sin caché) para la
    clínica actual y para una clínica tipo. Sirve para el abono y para el tope
    de gasto de OpenAI (escalón 0 de `reduccion-tokens-openai.md`).

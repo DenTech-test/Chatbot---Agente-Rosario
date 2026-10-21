@@ -29,6 +29,8 @@ Historial:
   las derivaciones desde Chatwoot; el bot da precios; stock pasos 42 y 43 se
   construyen ya; recordatorios configurables. Principio: lo que la clínica
   elige ya está construido con parámetros, y su respuesta solo cambia valores.
+- 2026-10-21: A9 nueva y B7 también alimenta la estimación del gasto de OpenAI
+  (`costo-por-clinica.md`, escalón 3).
 -->
 
 # Cuestionario de datos de {{NOMBRE_CLINICA}}
@@ -52,6 +54,7 @@ Historial:
 | A6 | ¿Hay alguien que no sea dentista (recepción, administración) que tenga que ver la agenda o recibir avisos de pacientes? Nombre y email de Google | opción (sí / no) + tabla (nombre, email) | Invitaciones de Calendar y Chatwoot (manual 2.8 y 2.10); destinatarios de la pregunta D2 | Salida |
 | A7 | **Obra social:** ¿trabajan con obras sociales? ¿Con cuáles? ¿Se la piden a todos o solo para algunos tratamientos? ¿Es necesaria para dar el turno? ¿Cambia según el dentista? | opción (sí / no) + lista + opción (a todos / a algunos tratamientos) + opción (necesaria / el turno se da igual) + opción (cambia / no cambia) | Prompt del Cerebro ⚙ (pedir y guardar la obra social no está construido) | Salida (lo que el bot contesta); guardarla: Después |
 | A8 | Si piden la obra social, ¿para qué la usan? (facturación, autorización previa, otra cosa) | opción múltiple + texto | Diseño del ítem E ⚙ | Después |
+| A9 | Hoy, de cada 10 pacientes que piden turno, ¿cuántos lo piden por WhatsApp y cuántos por teléfono o en persona, más o menos? | número (de 0 a 10) | Estimación del gasto de OpenAI y del abono (`costo-por-clinica.md`, escalón 4) | Después |
 
 ## B. Cada dentista
 
@@ -65,7 +68,7 @@ Una fila por dentista.
 | B4 | ¿Qué días y en qué horario atiende? Si corta al mediodía o el horario cambia según el día, escríbanlo así (ej.: "lunes 9 a 13; miércoles 14 a 20"). **Precarga:** {{HORARIO}} (hoy se usa el mismo para todos) | tabla por dentista (día → desde / hasta, con más de una franja por día) | `horarios_atencion`, una fila por franja (manual, paso 2.11). Si un dentista no atiende pacientes, `clientes.mostrar_a_pacientes = false` | Salida |
 | B5 | ¿A qué se dedica? ¿Tiene alguna especialidad? **Precarga:** odontología general | tabla por dentista | Tabla de dentistas del prompt del Cerebro | Salida |
 | B6 | ¿Qué tratamientos hace de la lista del bloque C? (para que el asistente no le dé, por ejemplo, un conducto a quien no los hace). **Precarga:** todos; conductos solo Dentista C y Dentista D | tabla por dentista × tratamiento (sí / no) | "Quién hace cada tratamiento" del prompt del Cerebro | Salida |
-| B7 | ¿Cuántos pacientes atiende en un día normal, más o menos? | tabla por dentista (número) | Cálculo de mensajes de WhatsApp (`integrador-whatsapp.md`) y tamaño de la agenda | Después |
+| B7 | ¿Cuántos pacientes atiende en un día normal, más o menos? | tabla por dentista (número) | Cálculo de mensajes de WhatsApp (`integrador-whatsapp.md`), estimación del gasto de OpenAI (`costo-por-clinica.md`, escalón 4) y tamaño de la agenda | Después |
 
 ## C. Tratamientos
 
@@ -244,6 +247,7 @@ conoce la clínica tiene su pregunta:
 | `ritmo_tratamientos`, `consumo_diario_estimado` | E8 |
 | `consultorios` (`proxima_compra`, `dias_entre_compras`, `dias_colchon_compra`, `frecuencia_recuento`) | E4, E9, E10, E12 |
 | Hora del cierre del día | E13 |
+| Volumen de mensajes para estimar el gasto de OpenAI (`costo-por-clinica.md`). Lo que escribe cada dentista al bot no se pregunta: sale de la primera semana de producción | B7, A9 |
 
 Quedan afuera porque son del sistema, no de la clínica: zona horaria e idioma
 (sección "Instancia" de la ficha), calendarios de Google (los creamos

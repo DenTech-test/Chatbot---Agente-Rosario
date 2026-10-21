@@ -138,7 +138,7 @@
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |
 > | Skills del proyecto: sigue la etapa B (Dueño cuenta su flujo) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)` |
 > | Portugués: arrancar por el escalón 2b | `today's plan/idioma-portugues-switch.md`, `## Escalones` |
-> | Costo de OpenAI por clínica: estimación con las pruebas del 21/10 y medición por clínica con la misma credencial (el escalón 1 no gasta crédito) | `today's plan/costo-por-clinica.md`, `## Próximos pasos` |
+> | Costo de OpenAI por clínica: escalones 1 y 2 ✅ (21/10: costo calibrado por tipo de mensaje, US$0,02-0,10). Escalón 3 a medias: falta que Dueño dé B7 y A9 aproximados de la clínica actual; después, el 4 (estimación por mes) | `today's plan/costo-por-clinica.md`, `## Resultado del escalón 2` y `## Próximos pasos` |
 > | Plan Omega (cerrar planes viejos) | `today's plan/plan-omega.md`, `## Fase 0` |
 > | Plan de seguridad del sistema entero (tabla de riesgos hecha 21/10; sigue etapa A) | `today's plan/defensa-de-seguridad.md`, `## Tabla de riesgo × probabilidad (propuesta, nada aplicado)` |
 >
