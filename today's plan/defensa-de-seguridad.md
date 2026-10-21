@@ -245,3 +245,177 @@ decisiones con el porqué). Primero un inventario de lo que hay expuesto,
 revisado con el MCP en modo lectura y con lo que Dueño vea en los paneles de
 Hostinger y Easypanel. Después se arma una tabla con riesgo, probabilidad y
 orden de ataque para cada punto.
+
+## Inventario por MCP en lectura (2026-10-20, paso 1 del enfoque de 3 pasos)
+
+Solo lectura: advisors de Supabase, `list_tables`, `n8n_audit_instance` y
+`list_credentials`. No se tocó nada en n8n ni en la base.
+
+**Supabase**
+- Única tabla de `public` con RLS apagado: `n8n_chat_histories` (2654 filas;
+  cualquiera con la anon key la lee y la modifica). Ya anotado en
+  `futuras mejoras/rls-deshabilitado-n8n-chat-histories.md`. Ojo: n8n la
+  escribe por la conexión Postgres, así que prender RLS no la rompería, pero
+  se confirma antes.
+- Las otras 21 tablas tienen RLS prendido.
+- Advisor de seguridad: solo `unaccent` instalada en `public` (menor, ya
+  conocido).
+
+**n8n (81 workflows escaneados; 0 críticos, 2 altos, 79 medios, 302 bajos)**
+- Altos: webhooks sin autenticación en workflows activos:
+  `Devolver charla al bot` (nodo `Al resolver en Chatwoot`) y
+  `Recepción anterior`. Los otros 15 sin autenticación son medios (viejos,
+  de prueba o inactivos: `ZZ`, `Chatbot v0`, `Clinica`, `Recepción de
+  mensajes`, etc.).
+- Falta confirmar con qué webhook entra hoy WhatsApp en producción y si ese
+  tiene firma; el escaneo no lo distingue.
+- Instancia desactualizada: 2.37.10, faltan 8 versiones (última 2.44.4).
+- `executeCommand` ya está excluido (`nodesExclude`), bien.
+- 114 nodos SQL sin "Query Parameters" (posible inyección SQL si interpolan
+  texto del usuario): hay que revisar cuáles interpolan datos de pacientes.
+- 44 workflows sin manejo de errores (ruido para la mayoría; importa en los
+  activos).
+- Credenciales: 18 en total. 3 sin uso en ningún workflow, 9 sin uso en
+  workflows activos. Candidatas a borrar (revisar cuáles).
+- Workflows viejos con email/teléfono fijos en los nodos (ruido de PII, bajo).
+- Telemetría de diagnóstico prendida.
+
+**Avance del paso 1 (20/10, lectura):**
+- Webhook de entrada en producción: `Recepción anterior` (activo, sin
+  autenticación ni firma). Es el riesgo confirmado más alto. `Recepción de
+  mensajes` no está activo.
+- Inyección SQL: `Buscar paciente por nombre` y `Guardar nombre completo`
+  usan `$1`/`$2` con `queryReplacement`: bien. Los 114 avisos de n8n parecen
+  en buena parte falsos positivos (el aviso mira un campo distinto), pero
+  falta revisar los workflows grandes (Agendar, Cancelar, Reagendar, Stock,
+  Renegociación, Asesor dentista) buscando `{{ }}` dentro de la consulta.
+
+**Paso 1, cierre (20/10, subagente en lectura, sin verificar a mano):**
+- Inyección SQL: revisados 17 workflows activos grandes (55 nodos Postgres):
+  ninguno interpola `{{ }}` dentro del SQL; todos usan `$n` con
+  `queryReplacement`. Con los 2 chicos revisados antes, el aviso de n8n
+  (114 nodos) queda como falso positivo en lo revisado. Sin revisar todavía:
+  los ~17 sub-workflows chicos de consulta/sincronización/avisos.
+- Hallazgos que no son SQL (a priorizar en la tabla de riesgos):
+  1. `Bloquear horario`, nodo del evento de Google Calendar: `jsonBody`
+     armado a mano con `{{ motivo }}` (texto libre del LLM); una comilla lo
+     rompe o puede colar campos. Fix: `JSON.stringify`.
+  2. `Registrar recuento` no filtra por consultorio: un `insumo_id` ajeno
+     actualizaría el stock de otra clínica. Pesa con el multi-clínica. Los
+     otros workflows de stock sí filtran.
+  3. `Buscar turno error existente` (Agendar turno y su versión dentista):
+     `queryReplacement` como cadena separada por comas; un valor con coma
+     desplaza los parámetros. Fix: usar arreglo.
+  4. URLs de Chatwoot con el teléfono sin `encodeURIComponent` (bajo).
+- Ojo con los temas 50 y 54: 1 a 3 tocan flujos de turnos/stock; no
+  cambiar nada de esos hasta que cierren.
+
+## Paneles revisados por Dueño y pruebas desde afuera (2026-10-20/21)
+
+Lo que Dueño vio en los paneles (capturas) y lo que probé en lectura desde
+afuera (conexiones TCP, métodos de login de SSH, versión pública de Chatwoot).
+Sin valores reales: IP, dominios y correos van a marcadores.
+
+**Hostinger (VPS)**
+- Sin firewall creado. Sin escáner de malware. Sin 2FA en la cuenta. Un solo
+  usuario con acceso.
+- Backups automáticos desactivados; el único es del 12/05.
+- Filtro anti-DDoS presente, sin eventos.
+- Puertos abiertos a internet: 22, 80, 443 y **3000**. El 3000 responde la
+  pantalla de login de Easypanel por HTTP sin cifrar. Cerrados: bases de datos
+  (5432/3306), Redis (6379/6380), n8n directo (5678), 2375 y otros comunes.
+- SSH como `root` acepta clave **y contraseña**. Sin firewall que lo limite;
+  no se sabe si hay `fail2ban`.
+
+**Easypanel**
+- v2.37.0, sin 2FA, un solo usuario.
+- Sin copias de seguridad de volumen en n8n ni en Chatwoot.
+- Dominios publicados con HTTPS: n8n, Chatwoot, un Supabase propio
+  (**apagado**, nunca se prendió por consumo) y Evolution API (en uso solo
+  para pruebas; en producción irá otro integrador).
+- n8n no define `N8N_ENCRYPTION_KEY` en el entorno: la clave vive en el volumen
+  de n8n, que no tiene copia. Perder el volumen = perder las credenciales.
+- Dueño no encontró dónde ver puertos publicados por servicio; lo cubrió la
+  prueba desde afuera.
+
+**n8n:** un usuario, sin 2FA, contraseña repetida en otros servicios.
+**Chatwoot:** v4.18.0 (soporta 2FA desde 4.6), pero la opción no aparece:
+faltan variables `ACTIVE_RECORD_ENCRYPTION_*`. `ENABLE_ACCOUNT_SIGNUP=true`
+(registro abierto).
+**Supabase (proyecto web):** plan Free; backup diario no confirmado (documentos
+de Supabase se contradicen: mirar Database → Backups); Network Restrictions no
+encontrado. Las 23 políticas son todas de `claude_pruebas` (ninguna para
+`anon`/`authenticated`): con RLS prendido la anon key no ve nada; la única
+tabla abierta es `n8n_chat_histories`.
+**OpenAI:** tope mensual ~US$20 (ya anotado: cortaría el bot con pacientes
+reales).
+
+## Tabla de riesgo × probabilidad (propuesta, nada aplicado)
+
+Riesgo = qué se pierde si pasa; probabilidad = qué tan fácil/probable hoy.
+Orden de ataque = orden de la tabla.
+
+| # | Punto | Riesgo | Prob. | Cómo se arregla (propuesta) |
+|---|---|---|---|---|
+| 1 | Panel de Easypanel alcanzable por HTTP en el 3000, sin 2FA, un solo factor de contraseña | Crítico (controla todo el servidor) | Alta | Firewall de Hostinger (22/80/443), cerrar el 3000, 2FA |
+| 2 | SSH `root` con contraseña, sin firewall ni freno a intentos | Crítico | Alta | Entrar con clave, apagar contraseña, limitar por IP o `fail2ban` |
+| 3 | Sin backups: VPS (último 12/05), volúmenes de n8n y Chatwoot, base en Free sin confirmar; la clave de n8n vive en el volumen | Crítico (pérdida total) | Media | Activar backups de Hostinger, copia de volúmenes, respaldar la clave de n8n aparte, confirmar backup de Supabase / pasar a Pro |
+| 4 | Webhook de entrada (`Recepción anterior`) sin firma | Alto (mensajes falsos, gasto de OpenAI) | Media | Firma de Chatwoot (diseñada en `pase-a-produccion.md`, `### 8`) |
+| 5 | n8n con contraseña repetida y sin 2FA | Crítico (credenciales de todo) | Media | Contraseña nueva y única, 2FA |
+| 6 | Chatwoot con registro abierto y sin 2FA | Alto (cuentas ajenas ven conversaciones) | Media | `ENABLE_ACCOUNT_SIGNUP=false`, agregar las 3 claves y activar 2FA |
+| 7 | Tope de OpenAI de ~US$20 y sin límite por remitente | Alto (bot cortado o factura) | Media | Subir el tope con alertas; límite de mensajes (después de la salida) |
+| 8 | Prompt injection: pruebas de `## Verificación` nunca corridas, sin cubrir cambios de forma | Medio-alto | Media | Correr las pruebas; sumar los cambios de forma al guardarraíl |
+| 9 | `n8n_chat_histories` sin RLS | Alto (conversaciones legibles con la anon key) | Baja-media | Prender RLS (n8n entra por Postgres, no se rompe); confirmar antes |
+| 10 | `Registrar recuento` no filtra por consultorio | Alto con varias clínicas | Baja hoy | Filtro por consultorio (esperar temas 50/54 si toca el flujo) |
+| 11 | n8n 8 versiones atrás (2.37.10) | Medio | Media | Actualizar con respaldo previo |
+| 12 | Credenciales sin uso (3 sin ningún uso, 9 sin uso en activos) y workflows viejos con webhook abierto | Medio | Baja | Borrar/desactivar lo que no sirve |
+| 13 | `Bloquear horario` JSON a mano; parámetros por coma en Agendar; URLs sin `encodeURIComponent` | Bajo-medio | Baja | Fixes chicos (después de 50/54) |
+| 14 | Datos de salud: qué exige la ley, plazos de guarda | A evaluar | — | Sin revisar todavía |
+| 15 | Hook de pre-commit con huecos (13c), `unaccent` en `public`, dominio del Supabase apagado, Evolution API en producción | Bajo | Baja | Limpieza en sesión corta; Evolution se reemplaza por el integrador |
+
+**Etapa A (propuesta, sin tocar n8n, solo paneles, ~1 hora de Dueño):** 1, 2
+(parte clave/contraseña), 3 (activar backups), 5 y 6. Cuidado con el firewall:
+primero confirmar que se entra por clave y que 22/80/443 quedan abiertos, para
+no quedar afuera del servidor.
+**Etapa B:** 4 (firma del webhook) y 8 (pruebas de prompt injection), 7.
+**Etapa C:** 9 a 15, y la pasada de los 17 sub-workflows chicos pendiente.
+**Pendiente de la lectura:** SQL de los ~17 sub-workflows chicos de consulta,
+sincronización y avisos.
+
+## Etapa A — avance (2026-10-21, Dueño en los paneles)
+
+- ✅ Snapshot manual del VPS en Hostinger (21/10).
+- ✅ Gestor de contraseñas: Bitwarden. Reparto: gestor = todo; pendrive =
+  exportación **cifrada** del gestor (re-exportar tras cada cambio); hoja =
+  solo maestra + recuperación del 2FA de Bitwarden + códigos alternativos de
+  Google. 2FA de los servicios con Google Authenticator (app aparte).
+- ✅ Google: contraseña nueva, 2FA con app, códigos alternativos en hoja y
+  Bitwarden, dispositivos revisados. Es la cuenta clave: Hostinger entra con
+  Google y los "olvidé mi contraseña" de todo llegan a ese mail.
+- ✅ Hostinger: 2FA prendido; sin contraseña propia a propósito (entra con
+  Google, una puerta menos).
+- ✅ Easypanel: ya respondía por HTTPS en `<EASYPANEL_HOST>` (probado desde
+  afuera): Dueño entra por ahí y deja de usar `IP:3000`. Contraseña nueva y 2FA.
+- ✅ n8n: contraseña nueva y 2FA.
+- ✅ Supabase (cuenta): contraseña nueva / cuenta asegurada y 2FA.
+- Contexto: Hostinger, Easypanel, n8n y Supabase compartían contraseña
+  (riesgo #5 confirmado); ahora cada uno tiene la suya.
+- **Próximos pasos de la etapa A, en orden:**
+  1. Confirmar backups automáticos de Hostinger (semanales gratis: prender;
+     diarios pagos: consultar precio con Dueño antes).
+  2. Clave SSH: Dueño corre `ssh-keygen -t ed25519 -C "laptop-bruno"` en una
+     **PowerShell aparte** (el `!` del chat no acepta las preguntas; el
+     intento del 21/10 no creó nada). Frase de paso en Bitwarden (`Clave SSH
+     laptop`). Claude muestra la `.pub`, Dueño la carga en Hostinger → VPS →
+     Claves SSH, se prueba la entrada.
+  3. Recién con la clave probada: apagar `PasswordAuthentication` (revisar
+     también `/etc/ssh/sshd_config.d/`), con la terminal web de Hostinger
+     como salida de emergencia.
+  4. Firewall de Hostinger: solo 22/80/443 (cierra el 3000).
+  5. Chatwoot: `ENABLE_ACCOUNT_SIGNUP=false`, las 3 `ACTIVE_RECORD_ENCRYPTION_*`
+     (Claude las genera), redeploy, 2FA.
+  6. Copiar `N8N_ENCRYPTION_KEY` del volumen de n8n a Bitwarden (con SSH).
+  7. Re-exportar Bitwarden cifrado al pendrive.
+- Ojo: la credencial de Google Calendar de n8n podría haberse cortado por el
+  cambio de contraseña de Google (poco probable); confirmarlo en la próxima
+  prueba de turnos.
