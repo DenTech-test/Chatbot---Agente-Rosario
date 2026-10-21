@@ -1,6 +1,6 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir (sin arrancar)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (sin arrancar)
 > - [x] 1 Planificar (OK Dueño 2026-10-20; decisión 5 queda como está, sin cambio de prompt)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> - [x] 2 Construir (Codex, 2026-10-20 23:00-23:02 UTC) · [x] 3 Validar (vuelta 1, coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-20):
 > - `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-10-16T20:54:51)
@@ -265,6 +265,30 @@ para que el lienzo se lea en orden. Es cosmético.
 `¿Sync exitosa?` → (true) cadena de aviso · (false) Telegram → cadena de aviso
 → `Guardar aviso` → `Responder cancelación confirmada`.
 
+### Resultado de la construcción (2026-10-20)
+
+Codex (`gpt-6.1-sol`, `medium`) construyó W1 a W6 en borrador entre las 23:00
+y las 23:02 UTC. Los 6 `updatedAt` coincidían antes de escribir. Operaciones:
+W1 3, W2 6, W3 1, W4 3, W5 3, W6 9, sin advertencias. No pudo correr
+`validate_workflow` de `n8n-nativo` (solo acepta código SDK); los Postgres de
+W1 y W3 pasaron `validate_node_config`. Respaldos: antes
+`respaldos-n8n/<id>-2026-10-20-2000.json`, después (borrador)
+`respaldos-n8n/<id>-2026-10-20-2002.json`.
+
+**Decisiones fuera del encargo:**
+- Usó `updateNodeParameters` con todos los parámetros para cambiar las
+  consultas — `setNodeParameter` rechazó la ruta `query`; conservó los demás
+  valores.
+
+**Validación (etapa 3, 2026-10-20):** `n8n_validate_workflow` sin errores en
+W1, W3 y W5; en W2, W4 y W6 solo errores de `typeVersion` (falsos positivos,
+las versiones no cambiaron respecto del respaldo de antes). Revisor Sonnet:
+**coincide**, sin cambios fuera del encargo. Riesgos que anotó, ya existentes
+y fuera del encargo: en W3 `Cerrar renegociación si corresponde` (Postgres,
+sin `alwaysOutputData`) va antes de `Responder éxito` (patrones 1 y 5; mirarlo
+en las pruebas de reagendar del paciente); `Revalidar slot libre` sin
+`retryOnFail` (patrón 36).
+
 ## Próximos pasos
 
 1. ✅ **Revisión de Codex del plan** (20/10). Confirmó el orden de las ramas
@@ -278,10 +302,14 @@ para que el lienzo se lea en orden. Es cosmético.
    `20:54:55.588Z`, W6 `20:54:55.889Z` (todos del 2026-10-16).
 2. ✅ OK de Dueño (20/10). La decisión 5 queda como está: el workflow del
    dentista no frena por horario, el prompt del Asesor sí (H5c sigue igual).
-3. Etapa 2: aviso de tanda abierta (los 6 workflows), re-listar `updatedAt`
+3. ✅ (20/10) Etapas 2 y 3: construido por Codex y validado (ver
+   "Resultado de la construcción"). Era: aviso de tanda abierta (los 6 workflows), re-listar `updatedAt`
    contra el encabezado, `python scripts/respaldar_n8n.py` con los 6 ids, y
    lanzar a Codex a construir (`encargos.md`, "Construir").
-4. Etapas 3 a 7 según la skill `ciclo`. En la 7, sumar a
+4. **Sigue: etapa 4 (Probar).** Primero armar la preparación de fallas
+   (bloque "Preparación pendiente" de `## Verificación`), después los 16
+   casos y `casos.md` entero; anotar la hora de inicio en UTC. Publicar solo
+   con OK de Dueño. Etapas 5 a 7 según la skill `ciclo`. En la 7, sumar a
    `auditoria nocturna/patrones.md` la variante del patrón 5 (el orden de las
    ramas paralelas lo decide la posición en el lienzo) y marcar ✅ los temas
    50 y 54 en `hallazgos-documentacion.md`.

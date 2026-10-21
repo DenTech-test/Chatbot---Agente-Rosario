@@ -24,18 +24,17 @@
 > (la 7 quedó resuelta el 20/10; si tiene `prueba`, sacarla). Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
-> **▶️ PRÓXIMO (20/10, noche): temas 50 y 54, arrancar la etapa 2
-> (Construir, L, Codex).** Plan aprobado:
-> `today's plan/respuesta-subworkflows-y-horario.md`; seguir por
-> `## Próximos pasos`, paso 3 (aviso de tanda, `updatedAt` completos del
-> paso 1, respaldo, lanzar a Codex). Nada tocado en n8n todavía. El 50 se amplió
-> a 6 workflows: `Cancelar turno (dentista)` hoy devuelve el dato equivocado
-> (ejec. 16519). Decisión de Dueño: el dentista puede agendar fuera de su
-> horario. Después: cubo 1, #5 (seguridad: servidor y credenciales), ya
-> leído y con el enfoque de 3 pasos propuesto (inventario por MCP en lectura
-> → lista para los paneles de Hostinger/Easypanel → sección en
-> `defensa-de-seguridad.md`). Horario por dentista y aviso de derivación
-> quedaron CERRADOS hoy (ver "SIGUE" abajo).
+> **▶️ PRÓXIMO (21/10): temas 50 y 54, etapa 4 (Probar).** Plan
+> `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
+> paso 4 y `## Verificación` (16 casos + `casos.md` entero; primero armar la
+> preparación de fallas, bloque "Preparación pendiente"). Los 6 workflows
+> están construidos **en borrador, sin publicar** (Codex, 20/10 23:00 UTC) y
+> validados (revisor Sonnet: coincide). **Tanda abierta: Dueño no toca esos 6
+> en n8n hasta publicar.** Respaldos en `respaldos-n8n/<id>-2026-10-20-2000.json`
+> (antes) y `-2002.json` (borrador). Ojo en las pruebas: W3, riesgo anotado en
+> "Validación (etapa 3)". Después: cubo 1, #5 (seguridad: servidor y
+> credenciales, enfoque de 3 pasos: inventario por MCP en lectura → lista
+> para los paneles de Hostinger/Easypanel → sección en `defensa-de-seguridad.md`).
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
