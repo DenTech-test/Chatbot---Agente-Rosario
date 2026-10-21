@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (sin arrancar)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (casos por ZZ ✅; los 6 **publicados** 2026-10-21 15:07 UTC con OK de Dueño; falta la parte por la bandeja)
 > - [x] 1 Planificar (OK Dueño 2026-10-20; decisión 5 queda como está, sin cambio de prompt)
 > - [x] 2 Construir (Codex, 2026-10-20 23:00-23:02 UTC) · [x] 3 Validar (vuelta 1, coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -306,17 +306,20 @@ en las pruebas de reagendar del paciente); `Revalidar slot libre` sin
    "Resultado de la construcción"). Era: aviso de tanda abierta (los 6 workflows), re-listar `updatedAt`
    contra el encabezado, `python scripts/respaldar_n8n.py` con los 6 ids, y
    lanzar a Codex a construir (`encargos.md`, "Construir").
-4. **Sigue: etapa 4 (Probar).** Primero armar la preparación de fallas
-   (bloque "Preparación pendiente" de `## Verificación`), después los 16
-   casos y `casos.md` entero; anotar la hora de inicio en UTC. Publicar solo
-   con OK de Dueño. Etapas 5 a 7 según la skill `ciclo`. En la 7, sumar a
+4. **Etapa 4 (Probar), a medias.** ✅ (21/10) Preparación armada y todos
+   los casos por ZZ en verde ("Resultado por ZZ"). ✅ Los 6 publicados con
+   OK de Dueño (15:07 UTC; para volver atrás, `respaldos-n8n/<id>-2026-10-20-2000.json`
+   o `restore_workflow_version`). **Sigue:** caso 7 y `pruebas/casos.md`
+   entero por la bandeja (`probar.py`), con los críticos 2-3 veces, y la
+   `## Limpieza` de `casos.md` (quedan los turnos 272-282 del 35 con el 36,
+   en `cancelado`/`error`). Etapas 5 a 7 según la skill `ciclo`. En la 7, sumar a
    `auditoria nocturna/patrones.md` la variante del patrón 5 (el orden de las
    ramas paralelas lo decide la posición en el lienzo) y marcar ✅ los temas
    50 y 54 en `hallazgos-documentacion.md`.
 
 ## Verificación
 
-Hora de inicio de las pruebas (UTC): —
+Hora de inicio de las pruebas (UTC): 2026-10-21 14:58
 
 Cómo se fuerza la falla de Calendar sin romper la credencial: correr el
 borrador por `ZZ Probar sub-workflow` con un `turno_id` o un dentista cuyo
@@ -342,14 +345,64 @@ etapa 4 con datos de prueba; nada con datos reales).
 | 15 | — | W2, W4 y W6 por ZZ: Chatwoot o el historial fallan; W2 con `Traer datos de contacto` sin filas | Igual llega al `Responder…` con el resultado correcto | turno según el caso; sin aviso | nuevo (hallazgo 3) |
 | 16 | — | W3 y W4 por ZZ: Calendar falla al reagendar | `Responder error de sincronización` con `disponible: false`; turno vuelve al horario anterior; W4 **no** avisa al paciente | turno sin cambios | nuevo (hallazgo 5) |
 
-**Preparación pendiente para los casos de fallas (hallazgo 6, se arma en la
-etapa 4):** W1 y W2 no reciben `turno_id` (reciben `cliente_id`,
-`dentista_id`, `tratamiento_id`, `fecha`, `hora_inicio`), y un turno
-inexistente en los otros cuatro termina en `Edit Fields` sin llegar a
-Calendar. Hace falta un turno válido de prueba (cliente 35, dentista 36)
-con un calendario que no exista, los inputs exactos de cada caso y cómo se
-restaura al final. Para forzar fallas de Telegram, Chatwoot o el historial,
-lo mismo: definir cómo sin tocar credenciales reales.
+**Preparación de los casos por ZZ (armada 2026-10-21, hallazgo 6).** Todo
+con cliente 35 y dentista 36; los cambios de datos con `db.py` y se
+deshacen con `db.py deshacer <n>`. Los seis workflows leen el calendario del
+sub-workflow `Sincronizar turno con Calendar` (`EiYAShjmkhLNSSpj`), que toma
+`clientes.google_calendar_id` del dentista del turno. El aviso al paciente va
+a la conversación de Chatwoot del 35 (bandeja de pruebas, sin WhatsApp real).
+Los Telegram de falla le llegan a Dueño (avisado).
+
+Fechas: `<MAR>` = 2026-10-27 (martes, 36 atiende 8:30-19:30), `<JUE>` =
+2026-10-29 y `<SAB>` = 2026-10-31 (sin franjas). Tratamientos: 1 Limpieza
+(60 min), 8 Conducto (120 min), 99 inexistente.
+
+| Falla | Cómo se fuerza | Cómo se restaura |
+|---|---|---|
+| Calendar | `update clientes set google_calendar_id = '<calendario-inexistente>' where id = 36` (un id de calendario inventado con forma de grupo de Google, que empieza con `zz-no-existe`) | `deshacer` (el calendario de pruebas es descartable: los eventos que queden huérfanos no importan) |
+| Calendar + Telegram (caso 14) | turno sembrado del 35 con el 36 `confirmado` y `google_event_id` = 5.000 letras: el DELETE de Calendar falla y el texto del Telegram pasa el tope de 4.096 caracteres | borrar el turno en la limpieza |
+| Chatwoot + historial (caso 15) | `numero` del 35 cambiado a un teléfono falso sin contacto en Chatwoot: la búsqueda vuelve vacía, `conversationId` queda vacío y el INSERT del historial falla | `deshacer` |
+| Franjas (caso 13) | jueves del 36 cambiado a 9:00-13:00, más 14:00-16:00, 16:00-18:00 (se tocan) y 17:30-19:30 (se pisa) | `deshacer` de cada cambio |
+
+`Traer datos de contacto` sin filas (caso 15, W2) **no se puede provocar**:
+el turno ya se insertó con ese cliente y ese dentista (clave foránea), así
+que el SELECT siempre encuentra los dos. Queda cubierto por
+`alwaysOutputData` y por la falla de Chatwoot.
+
+Orden: bloque 1 con Calendar sano (casos 8, 9, 10, 11, 13, 3, 4 y W3, W5, W6
+con éxito) → bloque 2 con Calendar roto (1, 2, 5, 6-falla, 16) → bloque 3
+(14) → bloque 4 (15) → limpieza de `casos.md`. Después, con OK de Dueño,
+publicar los 6 y correr el caso 7 y `casos.md` entero por la bandeja (el bot
+llama a lo publicado).
 
 Sacar, cancelar y reagendar son críticos: de los casos 1 a 6 y los de
 `casos.md` que los tocan, 2-3 corridas cada uno.
+
+### Resultado por ZZ (2026-10-21, 15:00-15:05 UTC, borradores)
+
+Ejecuciones de ZZ (la del sub-workflow es la siguiente). Todas en `success`.
+
+| # | Resultado | Ejecuciones |
+|---|---|---|
+| 8 | ✅ martes 19:00, 60 min → `Responder no dispobible` | 17062 |
+| 10 | ✅ tratamiento 99, martes y sábado → `Responder tratamiento no encontrado` en los dos | 17066, 17068 |
+| 13 | ✅ jueves partido: 9:00 pasa, 12:00 pasa, 12:30 no, 15:00 con conducto (cruza franjas que se tocan) pasa, 17:00 (cruza franjas que se pisan) pasa, 18:30 (pasa el cierre) no; sábado sin franjas no | 17072-17086, 17070 |
+| 3 | ✅ W2 éxito → `Responder éxito` al final, con la cadena de aviso antes; turno con evento; historial "martes 27 de octubre a las 10:00" | 17088 |
+| 11 | ✅ W2 sábado 10:00 agenda; W4 a sábado 11:00 reagenda (decisión 5) | 17090, 17101 |
+| 9 | ✅ W3 a martes 19:00 → `horario no disponible`, turno sin cambios | 17093 |
+| — | ✅ W3 éxito: `Cerrar renegociación si corresponde` con 0 filas igual emite y llega a `Responder éxito` (el riesgo anotado en la validación no se dio) | 17096 |
+| 4 | ✅ W4 éxito → `Responder éxito` al final; aviso en historial | 17099 |
+| 6 (éxito) | ✅ W6 → `Responder cancelación confirmada` al final (antes devolvía `{success: true}` del historial); aviso | 17111 |
+| — | ✅ W5 éxito, 3 corridas | 17109, 17151, 17154 |
+| 1 | ✅ W1 con Calendar roto → `Responder error de sincronización`, turno en `error`, Telegram | 17116 |
+| 2 | ✅ W2, ídem | 17119 |
+| 16 | ✅ W3 y W4 con Calendar roto → `Responder error de sincronización`, turno vuelve al horario anterior; W4 sin aviso al paciente | 17121, 17125 |
+| 5 | ✅ W5 con Calendar roto → Telegram → `Responder cancelación confirmada`, turno `cancelado` | 17128 |
+| 6 (falla) | ✅ W6 con Calendar roto → Telegram → aviso → `Responder cancelación confirmada` | 17131 |
+| 14 | ✅ W5 y W6 con Calendar y Telegram fallando ("message is too long") → `Responder cancelación confirmada` | 17135, 17137 |
+| 15 | ✅ W2, W4 y W6 sin contacto en Chatwoot: fallan búsqueda, conversación, mensaje, aviso y el INSERT del historial, y los tres llegan a su `Responder…` | 17142, 17145, 17147 |
+
+Los sub-workflows no dependen del modelo, así que una corrida por camino
+alcanza; las 2-3 corridas de los críticos se hacen en la parte por la
+bandeja. Datos de prueba restaurados (`deshacer` 2162-2166 y 2172); quedan
+turnos `cancelado`/`error` del 35 con el 36 (ids 272-282) para la limpieza.

@@ -24,23 +24,31 @@
 > (la 7 quedó resuelta el 20/10; si tiene `prueba`, sacarla). Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
-> **▶️ PRÓXIMO (21/10): temas 50 y 54, etapa 4 (Probar).** Plan
+> **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
-> paso 4 y `## Verificación` (16 casos + `casos.md` entero; primero armar la
-> preparación de fallas, bloque "Preparación pendiente"). Los 6 workflows
-> están construidos **en borrador, sin publicar** (Codex, 20/10 23:00 UTC) y
-> validados (revisor Sonnet: coincide). **Tanda abierta: Dueño no toca esos 6
-> en n8n hasta publicar.** Respaldos en `respaldos-n8n/<id>-2026-10-20-2000.json`
-> (antes) y `-2002.json` (borrador). Ojo en las pruebas: W3, riesgo anotado en
-> "Validación (etapa 3)". Después: cubo 1, #5 (seguridad: servidor y
-> credenciales, enfoque de 3 pasos: inventario por MCP en lectura → lista
-> para los paneles de Hostinger/Easypanel → sección en `defensa-de-seguridad.md`).
+> paso 4 y `## Verificación`. (21/10) Todos los casos por ZZ ✅ (bloque
+> "Resultado por ZZ") y los 6 workflows **publicados** a las 15:07 UTC con
+> OK de Dueño; la tanda quedó cerrada (Dueño ya puede tocarlos). Falta: caso
+> 7 y `pruebas/casos.md` entero por la bandeja, con su limpieza (turnos
+> 272-282 del 35 con el 36). Después, etapas 5 a 7. Respaldos de antes en
+> `respaldos-n8n/<id>-2026-10-20-2000.json`.
+>
+> **▶️ Seguridad (cubo 1, #5), en paralelo: inventario, paneles y tabla de
+> riesgos HECHOS (20-21/10, solo lectura, nada aplicado)** en
+> `today's plan/defensa-de-seguridad.md` (`## Inventario por MCP`, `## Paneles
+> revisados`, `## Tabla de riesgo × probabilidad`). Sigue la **etapa A**
+> (paneles, ~1 h con Dueño): firewall de Hostinger 22/80/443 y cerrar el 3000
+> de Easypanel, SSH solo con clave, backups, contraseña nueva y 2FA en
+> Hostinger/Easypanel/n8n, registro de Chatwoot en `false`. Antes del
+> firewall, confirmar que se entra por clave. Pendiente de lectura: SQL de
+> ~17 sub-workflows chicos. Los hallazgos 1-3 que tocan flujos de turnos o
+> stock esperan a que cierren los temas 50 y 54.
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
 > `today's plan/ideas-de-reuniones.md`, `## Tabla resumen` y `## Pendientes
-> de la discusión`. Sigue: cubo 1, empezando por la parte de servidor y
-> credenciales del #5 (seguridad) y después la pasada de avisos del #15.
+> de la discusión`. Sigue: etapa A de seguridad (arriba) y después la pasada
+> de avisos del #15.
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
 > - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice
@@ -119,7 +127,7 @@
 > | Skills del proyecto: sigue la etapa B (Dueño cuenta su flujo) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)` |
 > | Portugués: arrancar por el escalón 2b | `today's plan/idioma-portugues-switch.md`, `## Escalones` |
 > | Plan Omega (cerrar planes viejos) | `today's plan/plan-omega.md`, `## Fase 0` |
-> | Plan de seguridad del sistema entero (anotado, sin diseñar) | `today's plan/defensa-de-seguridad.md`, `## Ampliación pedida (2026-09-29): plan de seguridad del sistema entero` |
+> | Plan de seguridad del sistema entero (tabla de riesgos hecha 21/10; sigue etapa A) | `today's plan/defensa-de-seguridad.md`, `## Tabla de riesgo × probabilidad (propuesta, nada aplicado)` |
 >
 > **Pendientes de Dueño (sueltos):** (15/10) generar una clave de API de n8n
 > nueva y reemplazarla en `~/.codex/config.toml` (`n8n-mcp`) y donde la use
