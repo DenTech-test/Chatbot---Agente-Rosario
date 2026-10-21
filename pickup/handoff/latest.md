@@ -60,9 +60,13 @@
 > tres cubos (bloquea la salida / la venta / después).
 > `today's plan/ideas-de-reuniones.md`, `## Tabla resumen` y `## Pendientes
 > de la discusión`. ✅ (21/10) Pasada de avisos del #15 hecha, solo lectura
-> (`## Pasada de avisos`): 5 huecos. Falta que Dueño decida cuándo avisarle
-> al dentista lo que hace el paciente (huecos 1 y 2); el hueco 3 (avisos que
-> fallan en silencio sin conversación en Chatwoot) va a plan propio (M).
+> (`## Pasada de avisos`): 5 huecos. Dueño eligió la opción b (avisar al
+> dentista solo si el turno es dentro de 24 h; renegociación siempre). Huecos
+> 1, 2 y 3 en plan nuevo `today's plan/avisos-cambios-de-turno.md` (L, etapa
+> 1: revisión de Codex hecha e incorporada, 16 hallazgos; **falta el OK de
+> Dueño**). **No se construye hasta que cierren los temas 50 y 54** (mismos 6
+> workflows). Ojo: hoy `Detectar turnos afectados` se corta entero si un
+> paciente afectado no tiene contacto en Chatwoot (lo arregla este plan).
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
 > - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice

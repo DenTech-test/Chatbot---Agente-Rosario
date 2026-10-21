@@ -224,6 +224,6 @@ la agenda de nadie.
    credenciales" (firewall, SSH, credenciales en Easypanel, accesos a n8n y
    Supabase, backups), en una conversación nueva.
 2. ✅ (21/10) Cubo 1, #15: pasada de avisos hecha (`## Pasada de avisos`).
-   Sigue: Dueño decide cuándo avisarle al dentista (huecos 1 y 2); el hueco
-   3 se arma como plan propio por el ciclo (M).
+   Dueño eligió la opción b (21/10). Huecos 1-3 en
+   `avisos-cambios-de-turno.md`.
 3. Cubo 2 en el orden de la tabla: 22, 19, 6/16, 4/20, 8, 11/14.
