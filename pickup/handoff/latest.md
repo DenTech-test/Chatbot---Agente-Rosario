@@ -63,8 +63,7 @@
 > (`## Pasada de avisos`): 5 huecos. Dueño eligió la opción b (avisar al
 > dentista solo si el turno es dentro de 24 h; renegociación siempre). Huecos
 > 1, 2 y 3 en plan nuevo `today's plan/avisos-cambios-de-turno.md` (L, etapa
-> 1: revisión de Codex hecha e incorporada, 16 hallazgos; **falta el OK de
-> Dueño**). **No se construye hasta que cierren los temas 50 y 54** (mismos 6
+> 1 ✅ con OK de Dueño 21/10, revisión de Codex incorporada; sigue la etapa 2). **No se construye hasta que cierren los temas 50 y 54** (mismos 6
 > workflows). Ojo: hoy `Detectar turnos afectados` se corta entero si un
 > paciente afectado no tiene contacto en Chatwoot (lo arregla este plan).
 >

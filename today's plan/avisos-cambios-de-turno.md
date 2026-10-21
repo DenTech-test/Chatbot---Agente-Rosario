@@ -1,5 +1,5 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar (revisión de Codex incorporada; falta el OK de Dueño)
-> - [ ] 1 Planificar (OK Dueño —)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir (esperando el cierre de los temas 50 y 54)
+> - [x] 1 Planificar (OK Dueño 2026-10-21)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 21/10; Codex confirmó los 7):
@@ -455,7 +455,7 @@ Conexiones:
 
 1. ✅ (21/10) Revisión del plan por Codex: 16 hallazgos, todos incorporados
    (detalle en `avisos-cambios-de-turno-proceso.md`).
-2. OK de Dueño.
+2. ✅ OK de Dueño (21/10).
 3. Esperar el cierre de los temas 50 y 54.
 4. Cambio 0 (migración) con OK de Dueño; después etapas 2 a 7 según la skill
    `ciclo`. Orden de publicación: `Avisar cambio al dentista` primero (nadie lo
