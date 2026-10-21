@@ -63,7 +63,15 @@
 > (`## Pasada de avisos`): 5 huecos. Dueño eligió la opción b (avisar al
 > dentista solo si el turno es dentro de 24 h; renegociación siempre). Huecos
 > 1, 2 y 3 en plan nuevo `today's plan/avisos-cambios-de-turno.md` (L, etapa
-> 1 ✅ con OK de Dueño 21/10, revisión de Codex incorporada; sigue la etapa 2). **No se construye hasta que cierren los temas 50 y 54** (mismos 6
+> 1 ✅ con OK de Dueño 21/10, revisión de Codex incorporada; sigue la etapa 2).
+> **Pregunta abierta a Dueño (sin respuesta al cerrar):** OK a la migración
+> (`clientes.aviso_cambios_horas`, Cambio 0) para adelantar, sin esperar a
+> 50/54 y sin OpenAI, el sub-workflow nuevo (casos S1-S14 por ZZ) y el
+> arreglo de `Detectar turnos afectados` (plan, `## Próximos pasos` paso 3b).
+> **Seguridad etapa A en pausa (21/10 tarde, Dueño fuera de casa):** al
+> volver, por el celular o la PC: backups de Hostinger → firewall 22/80/443 →
+> Chatwoot; Claude verifica desde la PC (puerto 3000 cerrado, n8n y Chatwoot
+> arriba). SSH con clave y lo que depende de él, solo con la laptop. **No se construye hasta que cierren los temas 50 y 54** (mismos 6
 > workflows). Ojo: hoy `Detectar turnos afectados` se corta entero si un
 > paciente afectado no tiene contacto en Chatwoot (lo arregla este plan).
 >

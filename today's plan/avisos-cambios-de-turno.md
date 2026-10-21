@@ -457,6 +457,11 @@ Conexiones:
    (detalle en `avisos-cambios-de-turno-proceso.md`).
 2. ✅ OK de Dueño (21/10).
 3. Esperar el cierre de los temas 50 y 54.
+3b. Propuesto a Dueño (21/10, sin respuesta todavía): adelantar, con OK a la
+   migración, lo que no toca esos 6 workflows ni usa OpenAI: el Cambio 0, el
+   workflow nuevo `Avisar cambio al dentista` (construido y probado suelto con
+   S1-S14 por ZZ) y los cambios T1-T3 de `Detectar turnos afectados`. Lo de
+   los 6 workflows se enchufa después de 50/54.
 4. Cambio 0 (migración) con OK de Dueño; después etapas 2 a 7 según la skill
    `ciclo`. Orden de publicación: `Avisar cambio al dentista` primero (nadie lo
    llama todavía; tiene que estar publicado para que lo llamen los borradores,
