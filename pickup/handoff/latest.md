@@ -11,8 +11,11 @@
 > agente desde acá.
 >
 >
-> **(19/10) OpenAI con crédito de nuevo** (se había cortado el 18/10, Cerebro
-> 15570). La bandeja del plan de horarios se terminó el 19/10. Las pruebas gratis por compartir datos quedaron descartadas: la
+> **⚠️ (21/10, 17:17 UTC) OpenAI SIN CRÉDITO otra vez** (ejecución 18053:
+> "You have no credits remaining"). Mientras no se cargue, el bot no le
+> contesta a nadie. Lo había recargado el 19/10 y se fue en las pruebas por la
+> bandeja de los temas 50 y 54. Antes de cualquier prueba con el bot, confirmar
+> con Dueño que haya crédito. La bandeja del plan de horarios se terminó el 19/10. Las pruebas gratis por compartir datos quedaron descartadas: la
 > cuenta es elegible, pero el cupo no cubre Terra
 > (`futuras mejoras/pruebas-gratis-openai.md`).
 >
