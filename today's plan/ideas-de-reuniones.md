@@ -163,6 +163,51 @@ herramientas de consulta ("consultar precios") alcanzan y salen más baratas:
 el dato sale del prompt y se busca solo cuando hace falta. RAG sirve para
 documentos largos y sueltos, cosa que hoy no hay.
 
+## Pasada de avisos (#15) — resultado (21/10, solo lectura, nada cambiado)
+
+Se leyeron en n8n (versión publicada) todos los caminos que cambian un turno.
+Los turnos de `Barrido de turnos sin confirmar` y `Registrar cierre de día`
+(pasan a `atendido`/`ausente` después de la hora) quedan afuera: no cambian
+la agenda de nadie.
+
+| Quién cambia el turno | Cómo | ¿Se entera el paciente? | ¿Se entera el dentista? |
+|---|---|---|---|
+| Paciente | agenda / mueve / cancela por el bot | Sí (es quien habla) | **No**: solo cambia el evento en su Google Calendar, sin notificación (hueco 1) |
+| Dentista | agenda / mueve / cancela por el Asesor | Sí: "agendó", "movió", "tuvo que cancelar" por WhatsApp y queda en `mensajes_historial` | Sí (es quien habla) |
+| Dentista | bloquea un horario con turnos adentro | Sí: el agente de renegociación le escribe | Sí (el Asesor le dice cuántos turnos pisa) |
+| Paciente, dentro de una renegociación | elige otro horario o cancela | Sí (es quien habla) | **No** (hueco 2) |
+| Sistema | vence una renegociación sin respuesta (72 h) | Sí: mensaje de cierre; si falla, Telegram | **No** (hueco 2) |
+| Falla de Google Calendar | en cualquiera de los anteriores | Según el caso | Telegram al chat fijo "Aviso de errores", no al dentista |
+| Secretaria o dentista a mano | mueve el evento en Google Calendar o escribe en Chatwoot | No | — (el sistema no se entera: la sincronización va de la base al calendario, nunca al revés; hueco 5) |
+
+**Huecos:**
+
+1. **El dentista no se entera de lo que hace el paciente.** Ejemplo: a las 8
+   un paciente cancela el turno de las 9; el dentista lo descubre cuando no
+   llega nadie, o si justo mira el calendario. Para Dueño: hay que elegir
+   cuándo avisar (siempre / solo si el turno es en las próximas X horas /
+   nunca, que mire el calendario). Es una preferencia de la clínica, así que
+   se construye como parámetro (memoria `feedback_clinica_elige_valores`).
+2. **El dentista no se entera de cómo terminó una renegociación** (el
+   paciente pasó al martes 10:00, canceló o no contestó y venció). Mismo
+   aviso que el 1, conviene resolverlos juntos.
+3. **Los avisos al paciente fallan en silencio si no tiene conversación en
+   Chatwoot.** En los 3 flujos del dentista y en `Detectar turnos afectados`,
+   si la búsqueda del contacto o de la conversación vuelve vacía, los nodos
+   siguen (`continueRegularOutput`) y el mensaje no sale, sin Telegram. Le
+   pasa, por ejemplo, a un paciente que la clínica cargó a mano y nunca
+   escribió. `Vencer renegociaciones` ya resuelve esto con `Avisar gap por
+   telegram`: copiar ese patrón. Técnico, sin decisión de Dueño; tamaño M
+   (4 workflows).
+4. **Ventana de 24 h de WhatsApp.** Los avisos "agendó", "movió", "tuvo que
+   cancelar" y el cierre por vencimiento salen como texto libre; con la API
+   oficial, si el paciente no escribió en las últimas 24 h, no llegan. La
+   regla general ya está en `pase-a-produccion.md` (mensajes por su cuenta →
+   plantillas); se sumaron estos 4 a la lista.
+5. **Cambios hechos fuera del bot** (en Google Calendar o en Chatwoot): ni la
+   base ni el paciente se enteran. Es de diseño; se anota para el panel web,
+   que sería el único lugar para tocar la agenda a mano.
+
 ## Pendientes de la discusión
 
 - [x] **2:** solo los turnos dentro de la demora; el calendario no se mueve (20/10).
@@ -178,6 +223,7 @@ documentos largos y sueltos, cosa que hoy no hay.
 1. Cubo 1, #5: sumar a `defensa-de-seguridad.md` la sección "Servidor y
    credenciales" (firewall, SSH, credenciales en Easypanel, accesos a n8n y
    Supabase, backups), en una conversación nueva.
-2. Cubo 1, #15: pasada de avisos (cada forma de cambiar un turno → quién
-   recibe aviso).
+2. ✅ (21/10) Cubo 1, #15: pasada de avisos hecha (`## Pasada de avisos`).
+   Sigue: Dueño decide cuándo avisarle al dentista (huecos 1 y 2); el hueco
+   3 se arma como plan propio por el ciclo (M).
 3. Cubo 2 en el orden de la tabla: 22, 19, 6/16, 4/20, 8, 11/14.

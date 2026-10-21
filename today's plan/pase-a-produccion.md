@@ -148,7 +148,9 @@ Por eso la respuesta escrita es la primera puerta.
   el número de prueba.
 - Los mensajes que el bot manda **por su cuenta** tienen que salir como
   **plantillas aprobadas por Meta**: renegociación, cierre de día, recuento,
-  aviso a dentistas y cualquier otro mensaje fuera de las 24 h desde el
+  aviso a dentistas, avisos al paciente cuando el dentista agenda, mueve o
+  cancela su turno, cierre por renegociación vencida (pasada de avisos del
+  21/10, `ideas-de-reuniones.md`) y cualquier otro mensaje fuera de las 24 h desde el
   último mensaje de la persona. Hoy salen como texto libre, así que esto
   obliga a cambiar n8n. Desde el 12/10 se suma el **aviso de derivación**
   (`Avisar derivación a dentista`, tema 41): "Hola <dentista>, <paciente>

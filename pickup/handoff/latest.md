@@ -59,8 +59,10 @@
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
 > `today's plan/ideas-de-reuniones.md`, `## Tabla resumen` y `## Pendientes
-> de la discusión`. Sigue: etapa A de seguridad (arriba) y después la pasada
-> de avisos del #15.
+> de la discusión`. ✅ (21/10) Pasada de avisos del #15 hecha, solo lectura
+> (`## Pasada de avisos`): 5 huecos. Falta que Dueño decida cuándo avisarle
+> al dentista lo que hace el paciente (huecos 1 y 2); el hueco 3 (avisos que
+> fallan en silencio sin conversación en Chatwoot) va a plan propio (M).
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
 > - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice
