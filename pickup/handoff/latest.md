@@ -19,6 +19,13 @@
 > cuenta es elegible, pero el cupo no cubre Terra
 > (`futuras mejoras/pruebas-gratis-openai.md`).
 >
+> **Para revisar Dueño (22/10):** dentistas por Telegram (pacientes siguen
+> por WhatsApp), evaluada y sin decidir:
+> `futuras mejoras/telegram-para-dentistas.md`, `## Qué falta decidir`.
+> Reservas por web tipo Calendly: **decidido NO ahora**, se sigue con el bot;
+> queda como posible "plan económico" para clínicas que lo quieran:
+> `futuras mejoras/plan-economico-reservas-web.md`.
+>
 > **De Dueño (sin fecha):** activar la recarga automática y revisar el tope de gasto de OpenAI (hoy US$20/mes,
 > alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
 > estimación ~US$80-135/mes; ajustarlo con la primera semana de producción,
