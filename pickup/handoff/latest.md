@@ -106,12 +106,14 @@
 >   entera, con la contraseña, quedó impresa en una conversación de Claude.
 >   Dueño lo dejó para después. Al cambiarla, Claude prueba que `db.py` y
 >   `probar.py` sigan conectando.
-> - **Mods de Claude Code (al 11/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
->   (fila naranja "Claude Code:" con gasto, límite de 5 h en tiempo y reloj
->   del caché de Claude con aviso a los 5 min) construido, **falta la prueba
->   real tras reiniciar**; Dueño iba a mandar captura de un "caché: none" que
->   ve en pantalla (no sale del mod ni de ccstatusline). Sigue el mod 5. Todo
->   en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-9.
+> - **Mods de Claude Code (al 22/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
+>   ✅ en pantalla (22/10, Dueño: la fila del caché y la sugerencia de modelo
+>   andan), **falta solo ver el aviso único con ~5 min de caché** (sesión
+>   quieta ~55 min, cuando se dé); sigue sin aclarar el "caché: none" (paso
+>   9). Mod 5 construido, falta su prueba real; con las dos, se archiva el
+>   plan. Todo en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-11.
+> - (22/10) Guía "Captain" evaluada: descartada; fila en
+>   `nutrición/bandeja.md`, `## Evaluadas`. Nada pendiente.
 >
 > **▶️ SIGUE (12/10, tarde): guía de instalación en marcha.** La prioridad 1
 > de arreglos está cerrada (salvo el punto 4, que es de Dueño).
