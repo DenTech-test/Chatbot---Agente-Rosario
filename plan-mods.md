@@ -29,7 +29,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 1 | `retomar-handoff` (`/seguir`) | Retomar después de `/clear` con lo justo, sin intermediarios | ✅ prueba real OK (10/10) |
 | 2 | `ejecuciones-n8n` (panel + `/revisa`) | "Ya mandé, revisá las ejecuciones" con los ids exactos | ✅ prueba real OK (10/10) |
 | 4a | Reloj del caché de OpenAI | Saber si conviene probar ya o esperar (el caché dura 30 min) | ✅ prueba real OK (11/10) |
-| 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 construido, falta prueba real (11/10) |
+| 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 probado en pantalla (22/10); falta ver el aviso de caché por vencer |
 | 3 | `cerrar-sesion` (`/cerrar`) | Cierre de sesión en un comando | ✅ prueba real OK (11/10) |
 | 5 | Candado entre sesiones + reglas fijas | Que dos sesiones no pisen el mismo archivo | 🟡 construido, falta prueba real (11/10) |
 
@@ -192,9 +192,10 @@ lo abarata.
      <etapa> conviene <modelo> (/model)": Planeando/Validando/Corrigiendo →
      Opus; Probando/Monitoreando/Documentando → Sonnet; Construyendo y el
      resto, nada (Claude construye solo lo S). Solo aviso: no cambia el modelo.
-   Validación, tipos y 11 tests ✅. Falta la prueba real: reiniciar Claude
-   Code y ver la fila después del primer turno; dejarla quieta ~55 min y ver
-   el aviso; con la etapa en "Probando" sobre Opus, ver la sugerencia.
+   Validación, tipos y 11 tests ✅. Prueba real: ✅ (22/10, lo confirmó
+   Dueño) la fila aparece al abrir sesión con el caché, el tiempo y "si vence
+   +US$ X", y en la etapa de pruebas sugiere Sonnet. **Falta solo:** dejarla
+   quieta ~55 min y ver el aviso único antes de que venza el caché.
    **Cambio 11/10 (tarde): uso y límites pasan a la línea de estado.** Dueño
    pidió verlos en ccstatusline. Segunda línea de
    `~/.config/ccstatusline/settings.json` (respaldo de antes:
