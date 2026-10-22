@@ -81,3 +81,7 @@ salvo que arregle algo del pase. Al terminar: borrar el texto evaluado de
 
 | Fecha | Fuente (título + link) | Idea | Veredicto | Destino |
 |---|---|---|---|---|
+| 2026-10-22 | Guía "Captain" de Stiles Dichter (https://stilesdichter.com/guides/captain) | Regla "Captain": Claude arranca cada respuesta con una palabra fija; si la deja de usar, perdió el hilo y toca chat nuevo | Descartada | Con el resumen automático, `CLAUDE.md` se recarga siempre: la palabra sigue apareciendo aunque se pierdan detalles de la charla (da verde justo cuando hay problema). En `AGENTS.md` la leería también Codex y ensuciaría encargos. Lo grave ya lo frenan el hook de pre-commit y el borrador de n8n |
+| 2026-10-22 | Ídem | Resumen de traspaso antes de cambiar de chat (en qué se trabaja, qué se decidió, qué falta) | Ya está | `pickup/handoff/latest.md` (más completo: apunta a la sección del plan) |
+| 2026-10-22 | Ídem | Mirar qué tan lleno está el chat (`/context`) | Ya está | Mod 4b de `plan-mods.md` (medidor de gasto con % de contexto); falta su prueba real |
+| 2026-10-22 | Ídem | Un chat nuevo por tema | Ya está | `AGENTS.md`, "Ahorro de contexto", punto 3 |
