@@ -85,9 +85,13 @@
 > - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice
 >   que faltaban notas de nodo, index y node-list; el handoff no lo nombra):
 >   `today's plan/no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`.
-> - Tanda 4, crons de Stock (temas 21, 19, resto del 18, 14, mitades
->   pendientes del 16 y del 17): solo hace falta antes de prenderlos (paso 46
->   de `control-de-stock.md`).
+> - **Tanda 4, crons de Stock: construida, validada y probada suelta (22/10,
+>   sin OpenAI).** Plan `today's plan/tanda-4-crons-stock.md`, `## Resultado
+>   de las pruebas` → "Falta": Dueño vuelve `hora_cierre_dia` del
+>   consultorio 1 a NULL y **reconecta la credencial de Google Sheets en n8n**
+>   (vencida: la planilla de stock no se actualiza para nadie); después S6;
+>   con crédito, OK para publicar los 4 sub-workflows → `casos.md` entero por
+>   la bandeja → etapas 5-7. Los 6 crons quedan en borrador hasta el paso 46.
 > - Segunda clínica: temas 15, 32 y 14 (con el pase a producción).
 > - Tema 38 (`modificado_por` mal escrito): con el panel web, opción b.
 > - Pospuestos y baja prioridad: tema 3 (grounding, después del 15/10), 4
