@@ -45,16 +45,18 @@
 > el `Clasificador` del Asesor sin reintento: anotado como tema 55
 > (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
 >
-> **▶️ Seguridad (cubo 1, #5), en paralelo: inventario, paneles y tabla de
-> riesgos HECHOS (20-21/10, solo lectura, nada aplicado)** en
-> `today's plan/defensa-de-seguridad.md` (`## Inventario por MCP`, `## Paneles
-> revisados`, `## Tabla de riesgo × probabilidad`). Sigue la **etapa A**
-> (paneles, ~1 h con Dueño): firewall de Hostinger 22/80/443 y cerrar el 3000
-> de Easypanel, SSH solo con clave, backups, contraseña nueva y 2FA en
-> Hostinger/Easypanel/n8n, registro de Chatwoot en `false`. Antes del
-> firewall, confirmar que se entra por clave. Pendiente de lectura: SQL de
-> ~17 sub-workflows chicos. Los hallazgos 1-3 que tocan flujos de turnos o
-> stock esperan a que cierren los temas 50 y 54.
+> **▶️ Seguridad (cubo 1, #5), en paralelo: etapa A casi cerrada (21/10,
+> noche).** Hecho: contraseñas propias + 2FA (Google, Hostinger, Easypanel,
+> n8n, Supabase), Bitwarden, snapshot, backups semanales, **SSH solo con
+> clave** y **firewall 22/80/443** (3000 cerrado, probado desde afuera).
+> Detalle y lo que falta en `today's plan/defensa-de-seguridad.md`,
+> `## Etapa A — avance`: **sigue el paso 5 (Chatwoot: registro en `false`,
+> 3 claves generadas en el servidor, 2FA)**, después 6 (clave de n8n a
+> Bitwarden), 7 (re-exportar Bitwarden) y 4b (actualizaciones de Ubuntu).
+> Ojo: la terminal web de Hostinger rompe los comandos **pegados**
+> (`^[[200~`). Pendiente de lectura: SQL de ~17 sub-workflows chicos. Los
+> hallazgos 1-3 que tocan flujos de turnos o stock esperan a que cierren los
+> temas 50 y 54.
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).

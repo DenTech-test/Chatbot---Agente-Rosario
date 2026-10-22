@@ -400,6 +400,31 @@ sincronización y avisos.
 - ✅ Supabase (cuenta): contraseña nueva / cuenta asegurada y 2FA.
 - Contexto: Hostinger, Easypanel, n8n y Supabase compartían contraseña
   (riesgo #5 confirmado); ahora cada uno tiene la suya.
+- ✅ (21/10, noche) Clave SSH `ed25519` de la laptop creada con frase de paso
+  (frase en Bitwarden, `Clave SSH laptop`; la clave no se copia al gestor),
+  cargada en Hostinger y probada con `-o PreferredAuthentications=publickey`.
+  El `known_hosts` de marzo tenía otra huella (el VPS se rearmó después):
+  se confirmó la huella ED25519 desde la terminal web antes de aceptarla.
+  El último login de `root` por consola era del 12/03 (sin señales de
+  entradas ajenas). Hay 82 actualizaciones pendientes (1 de seguridad, 1
+  fallida): van como paso 4b, después del firewall, a una hora sin
+  pacientes (Docker reinicia contenedores; el kernel pide reinicio).
+- ✅ (21/10, 23:48 UTC) SSH solo con clave. `50-cloud-init.conf` decía
+  `PasswordAuthentication yes` y ganaba (sshd usa el primer valor que lee);
+  se creó `/etc/ssh/sshd_config.d/00-solo-clave.conf` con
+  `PasswordAuthentication no`, `KbdInteractiveAuthentication no` y
+  `PermitRootLogin prohibit-password`, sin tocar los archivos de la nube.
+  Comprobado desde afuera: el servidor solo ofrece `publickey`. Ojo: la
+  terminal web de Hostinger le agrega `^[[200~` a lo que se **pega** y el
+  comando falla sin que se note; el primer `systemctl restart ssh` no corrió
+  por eso. Los comandos cortos, escribirlos a mano.
+- ✅ (21/10) Backups automáticos de Hostinger: semanales, gratis.
+- ✅ (22/10, ~00:00 UTC) Firewall de Hostinger activo: Accept TCP 22/80/443
+  desde cualquier origen + Drop del resto. Probado desde afuera: 22/80/443
+  abiertos; 3000, 5678 y 5432 cerrados; n8n (`/healthz`), Chatwoot y
+  Easypanel por dominio responden 200; SSH sigue ofreciendo solo
+  `publickey`. Falta ver un mensaje real del bot con crédito de OpenAI (el
+  webhook entra por 443, no debería cambiar nada).
 - **Próximos pasos de la etapa A, en orden:**
   1. Confirmar backups automáticos de Hostinger (semanales gratis: prender;
      diarios pagos: consultar precio con Dueño antes).
@@ -412,6 +437,8 @@ sincronización y avisos.
      también `/etc/ssh/sshd_config.d/`), con la terminal web de Hostinger
      como salida de emergencia.
   4. Firewall de Hostinger: solo 22/80/443 (cierra el 3000).
+  4b. Actualizaciones de Ubuntu (`apt upgrade` + reinicio), con snapshot
+     previo y a una hora sin pacientes.
   5. Chatwoot: `ENABLE_ACCOUNT_SIGNUP=false`, las 3 `ACTIVE_RECORD_ENCRYPTION_*`
      (Claude las genera), redeploy, 2FA.
   6. Copiar `N8N_ENCRYPTION_KEY` del volumen de n8n a Bitwarden (con SSH).
