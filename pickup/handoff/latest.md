@@ -45,6 +45,15 @@
 > el `Clasificador` del Asesor sin reintento: anotado como tema 55
 > (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
 >
+> **▶️ PRÓXIMA CONVERSACIÓN, sin OpenAI (pedido de Dueño, 22/10):** diseñar la
+> firma del webhook de entrada (riesgo 4 de `defensa-de-seguridad.md`, `##
+> Tabla de riesgo × probabilidad`; diseño en `pase-a-produccion.md`, `### 8.
+> Seguridad`), para dejarla lista para construir y probar con un mensaje
+> falso a mano. Alternativa: revisar si falta documentar "no atiendo ese día"
+> (`no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`). Hecho el 22/10 sin
+> OpenAI: S6 de la tanda 4 ✅, costo por clínica provisorio (escalón 4) y
+> lectura del SQL de todos los workflows.
+>
 > **▶️ Seguridad (cubo 1, #5), en paralelo: etapa A casi cerrada (21-22/10,
 > noche).** Hecho: contraseñas propias + 2FA (Google, Hostinger, Easypanel,
 > n8n, Supabase, Chatwoot), Bitwarden, snapshot, backups semanales, **SSH
@@ -57,7 +66,10 @@
 > Ubuntu, a una hora sin pacientes). Después, etapa B (firma del webhook,
 > pruebas de prompt injection, tope de OpenAI).
 > Ojo: la terminal web de Hostinger rompe los comandos **pegados**
-> (`^[[200~`). Pendiente de lectura: SQL de ~17 sub-workflows chicos. Los
+> (`^[[200~`). ✅ (22/10) SQL de todos los workflows leído: sin inyección y
+> con los datos ajenos protegidos; un menor nuevo (`dentista_id` sin chequear
+> en Agendar paciente). Detalle en `## Lectura del SQL de todos los
+> workflows (22/10)` del mismo plan. Los
 > hallazgos 1-3 que tocan flujos de turnos o stock esperan a que cierren los
 > temas 50 y 54.
 >
@@ -87,10 +99,8 @@
 >   `today's plan/no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`.
 > - **Tanda 4, crons de Stock: construida, validada y probada suelta (22/10,
 >   sin OpenAI).** Plan `today's plan/tanda-4-crons-stock.md`, `## Resultado
->   de las pruebas` → "Falta": Dueño vuelve `hora_cierre_dia` del
->   consultorio 1 a NULL y **reconecta la credencial de Google Sheets en n8n**
->   (vencida: la planilla de stock no se actualiza para nadie); después S6;
->   con crédito, OK para publicar los 4 sub-workflows → `casos.md` entero por
+>   de las pruebas` → "Falta": ✅ (22/10) credencial de Google Sheets
+>   reconectada, `hora_cierre_dia` en NULL y S6 ✅ por ZZ; con crédito, OK para publicar los 4 sub-workflows → `casos.md` entero por
 >   la bandeja → etapas 5-7. Los 6 crons quedan en borrador hasta el paso 46.
 > - Segunda clínica: temas 15, 32 y 14 (con el pase a producción).
 > - Tema 38 (`modificado_por` mal escrito): con el panel web, opción b.
@@ -163,7 +173,7 @@
 > | Stock: paso 42 sin diseñar; retest de la lista de compra con datos reales | `today's plan/control-de-stock.md`, `### Escalón 3 — listas de compra` (Etapa 2) y bloque `🟡 Pendiente (2026-09-28)` de `### Diseño de nodos — paso 41` |
 > | Skills del proyecto: sigue la etapa B (Dueño cuenta su flujo) | `today's plan/skills-del-proyecto.md`, `### Hoja de ruta del resto del plan (Dueño, 2026-09-28)` |
 > | Portugués: arrancar por el escalón 2b | `today's plan/idioma-portugues-switch.md`, `## Escalones` |
-> | Costo de OpenAI por clínica: escalones 1 y 2 ✅ (21/10: costo calibrado por tipo de mensaje, US$0,02-0,10). Escalón 3 a medias: falta que Dueño dé B7 y A9 aproximados de la clínica actual; después, el 4 (estimación por mes) | `today's plan/costo-por-clinica.md`, `## Resultado del escalón 2` y `## Próximos pasos` |
+> | Costo de OpenAI por clínica: escalones 1 y 2 ✅ (21/10: costo calibrado por tipo de mensaje, US$0,02-0,10). Escalón 4 provisorio (22/10): con 15 pacientes por día y supuestos míos da ~US$60-80 por mes (US$125 sin caché), tope sugerido US$150; se rehace cuando la clínica dé B7 y A9 | `today's plan/costo-por-clinica.md`, `## Resultado del escalón 4 (22/10, provisorio, con supuestos)` y `## Próximos pasos` |
 > | Plan Omega (cerrar planes viejos) | `today's plan/plan-omega.md`, `## Fase 0` |
 > | Plan de seguridad del sistema entero (tabla de riesgos hecha 21/10; sigue etapa A) | `today's plan/defensa-de-seguridad.md`, `## Tabla de riesgo × probabilidad (propuesta, nada aplicado)` |
 >

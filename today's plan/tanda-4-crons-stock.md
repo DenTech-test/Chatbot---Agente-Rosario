@@ -266,6 +266,7 @@ crons:
 | K1 | ✅ 9 y 10 sin pendientes → siguen; cierre al 36 con el turno 307 | 18177 |
 | R1 | ✅ (2ª corrida; la 1ª, 18182, no eligió a nadie por el recuento que dejó S1) un Telegram por dentista sin charla (9 y 10), no uno por insumo; mensaje con las dos listas al 36 | 18183 |
 | S6 | ❌ **no es de la tanda**: la credencial de Google Sheets ("…Agente Rosario") pide reconectar (`credential-invalid` en `Clear sheet`). La planilla no se actualiza hoy para nadie; los llamadores siguen de largo | 18170 (sub 18171) |
+| S6 (2ª) | ✅ (22/10, 03:31 UTC, con la credencial reconectada por Dueño) pestaña Stock reescrita y pestaña "Movimientos octubre 2026" escrita ("Sin movimientos este mes todavía.", porque la limpieza borró los de prueba); todos los nodos en `success` | 18185 (sub 18186) |
 | K2 | Revisado en Validar (no se puede forzar) | — |
 
 **Limpieza hecha:** recuentos 288, 289, 319 y 493 borrados (de prueba), 36 de
@@ -274,10 +275,9 @@ igual que al principio. Quedan en `mensajes_historial` los 3 mensajes al 36
 (charla 340).
 
 **Falta:**
-1. **Dueño:** volver `hora_cierre_dia` del consultorio 1 a NULL
-   (`UPDATE consultorios SET hora_cierre_dia = NULL WHERE id = 1;`) y reconectar
-   la credencial de Google Sheets en n8n.
-2. Con la credencial: S6 por ZZ.
+1. ✅ (22/10) Dueño volvió `hora_cierre_dia` a NULL (verificado: los dos
+   consultorios en NULL) y reconectó la credencial de Google Sheets.
+2. ✅ (22/10) S6 por ZZ (fila "S6 (2ª)").
 3. Con crédito: OK para publicar los 4 sub-workflows (Registrar recuento,
    Ajustar stock, Consultar stock, Sincronizar) → `pruebas/casos.md` entero
    por la bandeja → etapas 5 a 7. Los 6 crons quedan en borrador (paso 46).

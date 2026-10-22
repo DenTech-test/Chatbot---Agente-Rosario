@@ -206,6 +206,58 @@ derecha en las horas tranquilas. El caché dura 30 minutos, así que solo
 ayuda si hay otro mensaje (de cualquier paciente, porque el prompt es el
 mismo) dentro de esa media hora.
 
+## Resultado del escalón 4 (22/10, provisorio, con supuestos)
+
+Dueño todavía no tiene los datos de la clínica (B7 y A9). Pidió calcular con
+**15 pacientes por día** en total, "como para tener una idea", sabiendo que
+puede ser mucho. Todo lo que no es ese número es un supuesto mío, anotado
+abajo para cambiarlo cuando llegue el dato real.
+
+**Supuestos** (22 días hábiles por mes → 330 turnos por mes):
+
+| Qué | Supuesto | Mensajes por mes (tipo) |
+|---|---|---|
+| Turnos que se piden por WhatsApp (A9) | la mitad: 165 | cada uno ≈ 3,5 de tipo 1 + 1 de tipo 2 → 578 (1) + 165 (2) |
+| Reagendan o cancelan | 1 de cada 5 turnos: 66 | cada uno ≈ 1,5 de tipo 1 + 1 de tipo 2 → 99 (1) + 66 (2) |
+| Contestan el recordatorio | todos los turnos: 330 | 1 de tipo 1 cada uno → 330 (1) |
+| Consultas sin turno (precio, dirección) | 2 por día, de 2 mensajes | 88 (1) |
+| Derivan a un humano | 1 por día | 22 (3) |
+| Dentistas | 4, cada uno 4 mensajes de agenda y 2 de stock por día | 352 (4) + 176 (5) |
+| Renegociaciones | 10 por mes, de 2 mensajes | 20 (6) |
+
+Total ≈ **1.900 mensajes por mes** (~86 por día hábil).
+
+**Cuenta** (precios por mensaje del escalón 2):
+
+| Tipo | Mensajes | Con caché (57 %) | Sin caché |
+|---|---|---|---|
+| 1. Paciente, consulta simple | 1.095 | US$28,5 | US$59,1 |
+| 2. Paciente saca, mueve o cancela | 231 | US$10,9 | US$22,9 |
+| 3. Paciente que deriva | 22 | US$0,8 | US$1,6 |
+| 4. Dentista con agenda | 352 | US$11,6 | US$24,3 |
+| 5. Dentista con stock | 176 | US$7,9 | US$16,5 |
+| 6. Renegociación | 20 | US$0,4 | US$0,8 |
+| **Total** | **~1.900** | **~US$60** | **~US$125** |
+
+**Cómo leerlo:**
+- Con ~86 mensajes por día repartidos en ~10 horas, cae uno cada ~7 minutos.
+  El caché dura 30 minutos, así que la mayor parte del día queda "caliente":
+  lo más probable es **US$60-80 por mes**, y US$125 si casi nunca pega el
+  caché. Coincide con el ~US$80-135 que se venía usando.
+- **Lo que más pesa son los pacientes** (~2/3). Cada paciente por día suma
+  ~US$2,7 por mes con caché (~US$5,6 sin caché). Con 8 pacientes por día en
+  vez de 15: ~US$40-85.
+- **Los dentistas son un piso fijo** de ~US$20-40 por mes con 4 dentistas,
+  aunque haya pocos pacientes.
+- El supuesto que más mueve el número es el de los recordatorios: si solo
+  contesta 1 de cada 3, baja ~US$6 con caché (~US$12 sin).
+
+**Para el tope de gasto de OpenAI** (escalón 0 de
+`reduccion-tokens-openai.md`): con el tope actual de US$20 por mes, el bot
+se cortaría en la primera semana. Con esta estimación: **tope de ~US$150
+por mes por clínica** y alertas en US$60 y US$100. Se ajusta con la primera
+semana de producción (escalón 6).
+
 ## Próximos pasos
 
 Escalones encadenados (cada uno sigue al anterior sin pausa, salvo donde hace
@@ -233,7 +285,9 @@ falta un dato de Dueño):
    saben; sale de la primera semana de producción y, mientras tanto, de un
    supuesto. **Falta Dueño:** el dato aproximado de la clínica actual (B7 y
    A9).
-4. **Claude:** arma la fórmula y la estimación (rango con y sin caché) para la
+4. 🟡 (22/10) Estimación provisoria con 15 pacientes por día y supuestos
+   míos: ver `## Resultado del escalón 4`. Se rehace con B7 y A9 reales
+   (cambiar los supuestos de la tabla). Era: **Claude:** arma la fórmula y la estimación (rango con y sin caché) para la
    clínica actual y para una clínica tipo. Sirve para el abono y para el tope
    de gasto de OpenAI (escalón 0 de `reduccion-tokens-openai.md`).
 5. **Medición real por clínica** (decisión 6): diseño de nodos y tabla en la

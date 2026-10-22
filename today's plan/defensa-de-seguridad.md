@@ -379,8 +379,51 @@ primero confirmar que se entra por clave y que 22/80/443 quedan abiertos, para
 no quedar afuera del servidor.
 **Etapa B:** 4 (firma del webhook) y 8 (pruebas de prompt injection), 7.
 **Etapa C:** 9 a 15, y la pasada de los 17 sub-workflows chicos pendiente.
-**Pendiente de la lectura:** SQL de los ~17 sub-workflows chicos de consulta,
-sincronización y avisos.
+**Pendiente de la lectura:** ✅ (22/10) SQL de los sub-workflows chicos: ver
+`## Lectura del SQL de todos los workflows (22/10)`.
+
+## Lectura del SQL de todos los workflows (22/10)
+
+Solo lectura: script que bajó los 82 workflows por la API de n8n (GET) y
+revisó todos los nodos Postgres (100 en los 44 activos, 22 en los
+inactivos), más las herramientas de los 4 agentes. La foto se borró al
+terminar (tenía datos reales). Cubre lo que el paso 1 había dejado afuera.
+
+**1. Inyección SQL: no hay.** Ningún nodo Postgres, activo o inactivo, arma
+la consulta pegando `{{ }}`: todos pasan los valores como `$1`, `$2`… Las
+listas (ids de turnos, conteos, listas de compra) entran como JSON y se
+desarman dentro de la consulta (`jsonb_array_elements`), sin pegar texto. El
+aviso de n8n de los "114 nodos sin Query Parameters" queda como falso
+positivo en todo el sistema. Único caso de parámetros como cadena con comas:
+`Buscar turno error existente` de los dos Agendar (ya era el hallazgo 3).
+
+**2. Datos ajenos: protegidos.** Es lo que importa cuando el modelo elige un
+id (un paciente que pide "cancelá el turno 50").
+- **El id de quien escribe nunca lo pone el modelo.** En las 28
+  herramientas de Cerebro, Asesor, Stock y Renegociación, `cliente_id` y
+  `dentista_id` de quien escribe van fijos. La regla de la decisión 4 se
+  cumple.
+- **Los ids que sí pone el modelo se cruzan con el dueño en la consulta:**
+  Cancelar y Reagendar (`AND cliente_id` / `AND dentista_id`), Ajustar stock
+  (insumo del consultorio del dentista), Registrar cierre de día (solo turnos
+  del dentista), Registrar compra (listas e ítems del consultorio) y
+  Registrar recuento (insumos del consultorio). Lo de Registrar recuento es
+  el arreglo del tema 14 de la tanda 4, **en borrador**: el riesgo 10 de la
+  tabla queda cerrado al publicar esa tanda.
+- Lo que el modelo elige sin chequeo de dueño es información de la clínica
+  que puede ver cualquiera (precios, horarios ocupados sin nombres) o es así
+  a propósito (el dentista agenda para cualquier paciente).
+
+**3. Un menor nuevo (bajo, sin arreglar):** en `Agendar turno` (paciente),
+el `dentista_id` lo pone el modelo y nada chequea que sea un dentista. Si el
+modelo se equivoca o lo manipulan, se crea un turno con un id que no es de
+un dentista. No filtra datos: la sincronización con Calendar falla y el turno
+queda en `error`. Arreglo, si se quiere: `AND rol = 'dentista'` en `Revalidar
+slot libre`. Va con los fixes chicos del punto 13, después de 50/54.
+
+**Conclusión:** el SQL no tiene huecos. Lo que sigue pesando en seguridad
+es lo de afuera: la firma del webhook (riesgo 4) y las pruebas de prompt
+injection (riesgo 8), las dos de la etapa B.
 
 ## Etapa A — avance (2026-10-21, Dueño en los paneles)
 
