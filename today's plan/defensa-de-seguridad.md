@@ -425,6 +425,24 @@ sincronización y avisos.
   Easypanel por dominio responden 200; SSH sigue ofreciendo solo
   `publickey`. Falta ver un mensaje real del bot con crédito de OpenAI (el
   webhook entra por 443, no debería cambiar nada).
+- ✅ (22/10) Chatwoot: las 3 `ACTIVE_RECORD_ENCRYPTION_*` generadas en el
+  servidor (`openssl rand -hex 32`, no pasaron por el chat), guardadas en
+  Bitwarden (`Chatwoot claves de cifrado`; **no se cambian nunca**) y
+  cargadas iguales en `chatwoot` y `chatwoot-sidekiq`;
+  `ENABLE_ACCOUNT_SIGNUP=false`. Probado desde afuera: login 200 (tarda ~1-2
+  min en levantar tras el deploy), `signupEnabled: 'false'`, `POST
+  /api/v1/accounts` → 404.
+- ✅ (22/10) 2FA de Chatwoot prendido (códigos de respaldo en Bitwarden).
+  Falta que Dueño mire los logs de `chatwoot-sidekiq` tras el deploy.
+- ✅ (22/10) `encryptionKey` de n8n (`/home/node/.n8n/config` en el
+  contenedor `n8n_n8n`) copiada a Bitwarden como nota segura `n8n clave de
+  cifrado`, con el formato `N8N_ENCRYPTION_KEY=` listo para Easypanel. No
+  pasó por el chat.
+- **Quedan (al 22/10, madrugada):** paso 7 (re-exportar Bitwarden: Exportar
+  caja fuerte → `.json (Encrypted)` protegido por contraseña, la de la hoja;
+  borrar el export viejo del pendrive y la copia de Descargas), logs de
+  `chatwoot-sidekiq`, y 4b. Los pasos 1-6 de la lista de abajo ya están
+  hechos (ver los ✅ de arriba).
 - **Próximos pasos de la etapa A, en orden:**
   1. Confirmar backups automáticos de Hostinger (semanales gratis: prender;
      diarios pagos: consultar precio con Dueño antes).

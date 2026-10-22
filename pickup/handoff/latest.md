@@ -45,14 +45,17 @@
 > el `Clasificador` del Asesor sin reintento: anotado como tema 55
 > (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
 >
-> **▶️ Seguridad (cubo 1, #5), en paralelo: etapa A casi cerrada (21/10,
+> **▶️ Seguridad (cubo 1, #5), en paralelo: etapa A casi cerrada (21-22/10,
 > noche).** Hecho: contraseñas propias + 2FA (Google, Hostinger, Easypanel,
-> n8n, Supabase), Bitwarden, snapshot, backups semanales, **SSH solo con
-> clave** y **firewall 22/80/443** (3000 cerrado, probado desde afuera).
-> Detalle y lo que falta en `today's plan/defensa-de-seguridad.md`,
-> `## Etapa A — avance`: **sigue el paso 5 (Chatwoot: registro en `false`,
-> 3 claves generadas en el servidor, 2FA)**, después 6 (clave de n8n a
-> Bitwarden), 7 (re-exportar Bitwarden) y 4b (actualizaciones de Ubuntu).
+> n8n, Supabase, Chatwoot), Bitwarden, snapshot, backups semanales, **SSH
+> solo con clave**, **firewall 22/80/443** (3000 cerrado), Chatwoot con
+> registro cerrado y claves de cifrado, clave de n8n en Bitwarden; todo
+> probado desde afuera. Detalle en `today's plan/defensa-de-seguridad.md`,
+> `## Etapa A — avance`. **Falta (Dueño retoma el 22/10):** paso 7
+> (re-exportar Bitwarden cifrado al pendrive y borrar el export viejo y el de
+> Descargas), mirar logs de `chatwoot-sidekiq`, y 4b (actualizaciones de
+> Ubuntu, a una hora sin pacientes). Después, etapa B (firma del webhook,
+> pruebas de prompt injection, tope de OpenAI).
 > Ojo: la terminal web de Hostinger rompe los comandos **pegados**
 > (`^[[200~`). Pendiente de lectura: SQL de ~17 sub-workflows chicos. Los
 > hallazgos 1-3 que tocan flujos de turnos o stock esperan a que cierren los
