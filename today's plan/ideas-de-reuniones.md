@@ -34,8 +34,8 @@ construye con parámetros, la clínica elige el valor).
 | 6 | ¿HighLevel? | N | 2 | — | Investigar |
 | 16 | ¿"Agent" de Hostinger? | N, A | 2 | — | Investigar (charlarlo aparte) |
 | 8 | Obra social guardada una vez | P, C | 2 | — | Diseñar |
-| 4 | Revivir pacientes perdidos | P, C | 2 | — | Diseñar (ver costo de plantillas) |
-| 20 | Seguimiento de consultas sin turno | P | 2 | — | Diseñar junto con el 4 |
+| 4 | Revivir pacientes perdidos | P, C | 2 | `recuperar-pacientes.md` (22/10) | Planificando |
+| 20 | Seguimiento de consultas sin turno | P | 2 | `recuperar-pacientes.md` (22/10) | Planificando, junto con el 4 |
 | 23 | Asistente de instalación | D | 3 | `guia-instalacion-cliente.md` (C1-C7) | Primero revisar qué hace la clínica |
 | 1 | Turnos cada 30 min | P, C | 3 | — | Con pinzas: parámetro por clínica |
 | 2 | "Estoy demorado" | D, P | 3 | — | Definir alcance |
@@ -213,8 +213,8 @@ la agenda de nadie.
 - [x] **2:** solo los turnos dentro de la demora; el calendario no se mueve (20/10).
 - [x] **Orden dentro del cubo 2:** confirmado por Dueño (20/10).
 - [ ] **1:** confirmar que va como parámetro por clínica y no como cambio fijo.
-- [ ] **4/20:** cómo se paga el costo de las plantillas de Meta (pasarlo por
-  el socio: toca el precio del abono).
+- [x] **4/20:** las plantillas se cobran aparte a la clínica (Dueño, 22/10).
+  Plan propio: `recuperar-pacientes.md`.
 - [ ] **6/16:** investigar en una charla aparte; el resultado le sirve al
   socio para posicionarse frente a la competencia.
 

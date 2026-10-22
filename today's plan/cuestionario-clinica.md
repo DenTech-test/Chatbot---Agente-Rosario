@@ -31,6 +31,7 @@ Historial:
   elige ya está construido con parámetros, y su respuesta solo cambia valores.
 - 2026-10-21: A9 nueva y B7 también alimenta la estimación del gasto de OpenAI
   (`costo-por-clinica.md`, escalón 3).
+- 2026-10-22: D10 y D11 nuevas (recuperar pacientes, `recuperar-pacientes.md`).
 -->
 
 # Cuestionario de datos de {{NOMBRE_CLINICA}}
@@ -93,6 +94,8 @@ Una fila por dentista.
 | D7 | ¿Qué tiene que llevar un paciente a la primera consulta? (documento, credencial, estudios) | texto | FAQ del prompt del Cerebro | Después |
 | D8 | Esto es lo que contesta hoy el asistente a lo que más preguntan. Corrijan lo que esté mal. **Precarga:** "¿Qué días y en qué horario atienden?" → {{HORARIO}} · "¿Atienden fuera de esos días?" → No · "¿Dónde quedan?" → {{DIRECCION}} · "¿Qué tratamientos hacen?" → la lista de C1 · "¿Cuánto dura?" → las duraciones de C1 | corregir | FAQ del prompt del Cerebro | Salida |
 | D9 | ¿Qué otra cosa les preguntan seguido los pacientes, que no esté acá? | texto | FAQ del prompt del Cerebro | Después |
+| D10 | El asistente va a poder escribirle a un paciente que hace tiempo que no viene, para invitarlo a sacar turno (solo a los que aceptaron recibir esos mensajes). Para saber cuándo escribirle: ¿cada cuánto tendría que volver un paciente según lo último que se hizo? (ej.: "limpieza: cada 6 meses · ortodoncia: cada mes · extracción: no hace falta volver") | tabla por tratamiento (meses / no vuelve) | ⚙ `recuperar-pacientes.md` (sin construir) | Después |
+| D11 | A esos pacientes, y a los que cancelaron o faltaron, el asistente les puede ofrecer una promoción fija para que vuelvan (el asistente no negocia; dice siempre la misma). ¿Quieren ofrecer alguna? ¿Cuál, para qué tratamiento y hasta cuándo vale? (ej.: "10 % en la próxima limpieza, válido 30 días" o "ninguna") | tabla por tratamiento (promoción, vencimiento) + opción (ninguna) | ⚙ `recuperar-pacientes.md` (sin construir) | Después |
 
 **Cómo funciona cuando el asistente les pasa un paciente** (no hace falta
 contestar):
