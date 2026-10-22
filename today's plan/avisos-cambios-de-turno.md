@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir (esperando el cierre de los temas 50 y 54)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir. **Adelanto parcial hecho y publicado (21/10)**: Cambio 0, workflow nuevo `30sSU3xC2lEeiRWb` y T1-T3 de `Detectar turnos afectados` (detalle en `### Adelanto parcial`). Los 6 workflows de los temas 50/54 siguen esperando.
 > - [x] 1 Planificar (OK Dueño 2026-10-21)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -467,6 +467,59 @@ Conexiones:
    llama todavía; tiene que estar publicado para que lo llamen los borradores,
    memoria `project_borrador_llama_subworkflow_publicado`), después los 7, todo
    con OK.
+### Adelanto parcial (21/10): construido y validado
+
+- **Construyó Codex** (`gpt-6.1-sol`, `medium`): workflow nuevo `Avisar
+  cambio al dentista` = **`30sSU3xC2lEeiRWb`** (borrador, sin publicar) y
+  T1-T3 en `Detectar turnos afectados`. `validate_workflow` de n8n-nativo: 0
+  errores en los dos.
+- **Decisiones fuera del encargo:** quedó en la raíz, no en `4-Compartidas`
+  (`search_folders` no estaba en su sesión). Moverlo a mano en la UI o al
+  documentar.
+- **Validar (vuelta 1, revisor Sonnet):** una diferencia.
+
+  | # | Diferencia | Gravedad | Origen | Arreglo |
+  |---|---|---|---|---|
+  | 1 | `Avisar sin conversación por Telegram` sin `onError: continueRegularOutput` (patrón 4: si Telegram falla, se corta el loop) | grave | error de lectura | Claude, `setNodeSettings` (21/10) |
+
+  Todo lo demás coincide. `n8n_validate_workflow`: el nuevo, 0 errores;
+  `Detectar`, 1 falso positivo (`typeVersion 2.7` en `Guardar
+  conversation_id en renegociación`, ya estaba así en el respaldo).
+- **Cambio 0 aplicado** (21/10, `apply_migration` con OK de Dueño): la
+  columna existe, todos en 24.
+- **Probar por ZZ (inicio 23:49 UTC, 21/10), todo ✅:** S1 ("Juan sacó turno
+  con vos mañana a las 19:30 (Limpiezas).", enviado, conv. 340), S2 sin
+  aviso, S3 ("hoy a las 22:00" / "mañana a las 00:30"), S4, S5, S6, S7, S8,
+  S9 sin aviso, S10 (0 h: ni el cercano ni la renegociación), S11 (9999,
+  turno a 400 días), S12 (aviso solo al de 24), S13 ("Un paciente…"), S14
+  sin error. Ejecuciones 18069-18128 del nuevo, todas `success`.
+  - **Arreglo en la prueba (Claude, S de 1 parámetro):** el texto decía "a el
+    lunes" / "de el lunes" (venía así del encargo). `Armar aviso` contrae a
+    "al"/"del" al final; S6-S8 repetidos ✅.
+  - **Detectar, caso "sin charla"** (paciente de prueba 45 con número falso,
+    turno 306): 404 de Chatwoot → `¿Tiene conversación?` falso → Telegram
+    "No pude escribirle a … avisale a mano…" → el workflow termina en
+    `success` (ejec. 18135). Antes se cortaba. El caso 10 (el loop sigue con
+    un segundo paciente con charla) llama al agente de renegociación:
+    queda para cuando haya crédito.
+  - El primer intento falló por un error mío de preparación (cargué
+    renegociaciones con `id` a mano y la secuencia chocó, ejec. 18133); no es
+    del workflow.
+  - **Menores, anotados, sin arreglar:** con `9999` un turno del año que
+    viene sale sin año ("el jueves 25 de noviembre"); el Telegram nuevo lleva
+    el pie "This message was sent automatically with n8n" (como los otros
+    Telegram del sistema).
+  - Limpieza hecha: turnos 294-306, renegociaciones 68/69, paciente 45,
+    límites de vuelta a 24, nombre del 35 de vuelta. Quedan los 13 avisos en
+    `mensajes_historial` y la memoria de la charla 340 del 36.
+- **Publicados con OK de Dueño (21/10, ~23:55 UTC):** `Avisar cambio al
+  dentista` (versión `2a2af934…`) y `Detectar turnos afectados` (`4b6bb141…`;
+  para volver atrás, el respaldo `QQNHlE4sFH5Lt74l-2026-10-21-2034.json`).
+- **Sigue:** esperar el cierre de 50/54 para enchufar los 6 (re-listar
+  `updatedAt`, respaldo, Codex con el resto del encargo). Con crédito: caso 10
+  (dos pacientes, uno sin charla). La documentación de los dos ya publicados
+  va con la etapa 7 de todo el plan.
+
 5. En la etapa 7, además de lo de siempre: pregunta por dentista en
    `cuestionario-clinica.md` ("¿Querés que el bot te avise cuando un paciente
    cambia un turno? Siempre / solo si es en las próximas X horas / nunca") con

@@ -73,7 +73,12 @@ create table public.clientes (
     -- Id del usuario de Chatwoot del dentista: se le asignan las charlas
     -- derivadas (plan aviso-derivacion-chatwoot, 19/10). NULL en pacientes.
     chatwoot_agent_id integer,
+    -- Solo dentistas: avisar cambios hechos por pacientes si el turno empieza
+    -- dentro de estas horas. 0 = nunca (ni renegociación), 9999 = siempre
+    -- (plan avisos-cambios-de-turno, 21/10).
+    aviso_cambios_horas smallint not null default 24,
     constraint clientes_numero_key unique (numero),
+    constraint clientes_aviso_cambios_horas_check check (aviso_cambios_horas >= 0),
     constraint clientes_rol_check check (rol = any (array['cliente', 'dentista'])),
     constraint clientes_consultorio_fk foreign key (consultorio_id) references public.consultorios(id)
 );
