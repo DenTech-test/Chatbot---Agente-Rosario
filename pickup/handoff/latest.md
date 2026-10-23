@@ -26,6 +26,28 @@
 > queda como posible "plan económico" para clínicas que lo quieran:
 > `futuras mejoras/plan-economico-reservas-web.md`.
 >
+> **▶️ (22/10, noche) Recuperar pacientes y consultas perdidas (temas 4 y
+> 20 de ideas de reuniones): etapa 4 (Probar) a medias.** ✅ Construido
+> y validado (22/10). Pruebas sin OpenAI cortadas a las 23:49 UTC del 22/10
+> porque se terminó el uso de la sesión de Claude. Lo corrido, el error
+> corregido y lo que falta están en `## Resultado de las pruebas (22/10,
+> 23:42-23:49 UTC, a medias)` del plan. **Sigue (decisión de Dueño, 23/10):
+> los casos sin OpenAI que faltan, en otra sesión con uso disponible.** Lo
+> de abajo es la historia de las etapas 1-3. Plan nuevo
+> `today's plan/recuperar-pacientes.md`. ✅ Dueño contestó todas las
+> preguntas; ✅ (22/10 noche) diseño completo escrito (L: migración, 6
+> workflows nuevos, Cerebro v42 y Asesor v30; detalle en `## Encargo para el
+> constructor` y `## Verificación`). ✅ R-1 contestada (b). ✅ Revisión de Codex incorporada (22
+> hallazgos, `## Revisión de Codex`). ✅ OK de Dueño (22/10): construir ya;
+> publicar Cerebro/Asesor y probar por la bandeja recién con 50/54 cerrados
+> y crédito. ✅ Migración aplicada por Claude (con OK, Dueño fuera de casa)
+> y verificada. ✅ Etapa 2: Codex construyó R1-R6 y K/L en borrador;
+> prompts v42 (Cerebro) y v30 (Asesor) pegados y verificados. ✅ Etapa 3
+> (Sonnet: coincide). **Tanda abierta: no editar en n8n
+> el Cerebro ni el Asesor** hasta que se publiquen. Respaldos
+> `respaldos-n8n/<id>-2026-10-22-1955.json`. Se construye antes de la salida (decisión de Dueño).
+> D10 y D11 nuevas en `cuestionario-clinica.md` (para los dentistas).
+>
 > **De Dueño (sin fecha):** activar la recarga automática y revisar el tope de gasto de OpenAI (hoy US$20/mes,
 > alertas 3/11/20; con pacientes reales cortaría el bot a mitad de mes,
 > estimación ~US$80-135/mes; ajustarlo con la primera semana de producción,
@@ -52,11 +74,14 @@
 > el `Clasificador` del Asesor sin reintento: anotado como tema 55
 > (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
 >
-> **▶️ PRÓXIMA CONVERSACIÓN, sin OpenAI (pedido de Dueño, 22/10):** diseñar la
-> firma del webhook de entrada (riesgo 4 de `defensa-de-seguridad.md`, `##
-> Tabla de riesgo × probabilidad`; diseño en `pase-a-produccion.md`, `### 8.
-> Seguridad`), para dejarla lista para construir y probar con un mensaje
-> falso a mano. Alternativa: revisar si falta documentar "no atiendo ese día"
+> **▶️ Firma del webhook de entrada (riesgo 4), sin OpenAI (22/10):** plan
+> `today's plan/firma-webhook-entrada.md` (M, Codex construye), etapa 1 con
+> la revisión de Codex incorporada; ✅ OK de Dueño (22/10). Sigue, en el
+> orden de `## Próximos pasos`: credencial `ZZ firma prueba` (Dueño) → `ZZ
+> Probar firma webhook` y casos Z → Dueño ubica las claves en Chatwoot
+> (decisión 6) y crea las 2 credenciales → construir el paso A ("solo
+> mirar"). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
+> Alternativa sin OpenAI: revisar si falta documentar "no atiendo ese día"
 > (`no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`). Hecho el 22/10 sin
 > OpenAI: S6 de la tanda 4 ✅, costo por clínica provisorio (escalón 4) y
 > lectura del SQL de todos los workflows.
