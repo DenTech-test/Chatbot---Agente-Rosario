@@ -34,8 +34,8 @@
 > registrado: `Decidir si espera` mira solo la charla más reciente. **Falta,
 > con crédito:** B8, B9, P1-P7, D1, X14-X16 y `casos.md`, en la misma
 > sentada que los temas 50/54. ZZ nueva `ZZ Chatwoot API`
-> (`Rx7W5fGHHtpDZn53`, para las etiquetas) que se borra en la etapa 7. De
-> Dueño: borrar las filas de `n8n_chat_histories` de las charlas 355 y 340.
+> (`Rx7W5fGHHtpDZn53`, para las etiquetas) que se borra en la etapa 7. Memoria
+> del chat de estas pruebas ya borrada (y las 4 de `zz-prueba-e1b`).
 > Lo de abajo es la historia de las etapas 1-3. Plan nuevo
 > `today's plan/recuperar-pacientes.md`. ✅ Dueño contestó todas las
 > preguntas; ✅ (22/10 noche) diseño completo escrito (L: migración, 6
@@ -227,8 +227,8 @@
 > Claude: la de `n8n-mcp` quedó a la vista en una conversación al revisar la
 > config de Codex; mail a license@n8n.io (antes de la
 > clínica 2, texto en `manual-instalacion.md`); ver el disco del VPS en
-> Easypanel/Hostinger; borrar `ZZ Sub prueba` en n8n (quedan además 4 filas de
-> memoria `zz-prueba-e1b` que `db.py` no puede borrar); decidir el push a
+> Easypanel/Hostinger; borrar `ZZ Sub prueba` en n8n (sus 4 filas de memoria
+> `zz-prueba-e1b` ya las borró Claude el 23/10); decidir el push a
 > GitHub; re-clonar el repo en otras copias y cargar `SUPABASE_PROJECT_REF` en
 > la nube; RLS desactivado en `n8n_chat_histories` (avisado, sin decidir; en
 > el esquema base de las clínicas nuevas ya va prendido). La

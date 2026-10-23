@@ -1728,8 +1728,10 @@ NULL`; 12 casos y 10 envíos borrados; 35 con permiso `NULL`; mensaje 4522
 borrado; turnos 308-317 borrados (quedan sus filas en `turnos_eventos`, como en
 las limpiezas anteriores); renegociación 70 de E6 borrada; etiquetas de 355 y
 340 sacadas. Del 35 solo queda confirmado el turno 292 (de los temas 50/54).
-Las filas de `n8n_chat_histories` que dejaron los envíos (charlas 355 y 340)
-las borra Dueño (memoria `project_borrar_n8n_chat_histories`).
+Memoria del chat: Claude borró por `Limpieza manual - n8n_chat_histories`
+(ejec. 18441) las 16 filas que dejaron los envíos (7175-7190, charlas 355 y
+340) y las 4 viejas de `zz-prueba-e1b`. Quedan en la 340 las 7169-7174, de las
+pruebas de avisos del 21/10.
 
 **Falta, con crédito:** B8, B9, P1-P7, D1, X14-X16 y `casos.md` entero, en la
 misma sentada que los temas 50/54 (`## Próximos pasos`, punto 6). Antes,
