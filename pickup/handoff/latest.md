@@ -101,8 +101,11 @@
 > probado desde afuera. Detalle en `today's plan/defensa-de-seguridad.md`,
 > `## Etapa A — avance`. **Falta (Dueño retoma el 22/10):** paso 7
 > (re-exportar Bitwarden cifrado al pendrive y borrar el export viejo y el de
-> Descargas), mirar logs de `chatwoot-sidekiq`, y 4b (actualizaciones de
-> Ubuntu, a una hora sin pacientes). Después, etapa B (firma del webhook,
+> Descargas), mirar logs de `chatwoot-sidekiq`, 4b (actualizaciones de
+> Ubuntu, a una hora sin pacientes) y **4c** (23/10: fijar la versión de
+> Chatwoot, hoy en `:latest`, en el mismo momento que el 4b; mismo archivo,
+> `Próximos pasos de la etapa A`). ✅ (23/10) Aviso de Hostinger por PHP:
+> no aplica (sin PHP en el servidor ni en los contenedores). Después, etapa B (firma del webhook,
 > pruebas de prompt injection, tope de OpenAI).
 > Ojo: la terminal web de Hostinger rompe los comandos **pegados**
 > (`^[[200~`). ✅ (22/10) SQL de todos los workflows leído: sin inyección y
