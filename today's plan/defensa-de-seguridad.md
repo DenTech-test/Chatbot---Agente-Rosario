@@ -481,10 +481,14 @@ injection (riesgo 8), las dos de la etapa B.
   contenedor `n8n_n8n`) copiada a Bitwarden como nota segura `n8n clave de
   cifrado`, con el formato `N8N_ENCRYPTION_KEY=` listo para Easypanel. No
   pasó por el chat.
+- ✅ (23/10) Aviso de Hostinger por vulnerabilidades de PHP (22 y 23/10,
+  CVE-2026-115560): no aplica. `php -v` en el servidor → no instalado; los
+  11 contenedores son n8n, Chatwoot + sidekiq, Evolution API, Easypanel,
+  Traefik, Postgres/pgvector y Redis, ninguno con PHP. Nada que parchear.
 - **Quedan (al 22/10, madrugada):** paso 7 (re-exportar Bitwarden: Exportar
   caja fuerte → `.json (Encrypted)` protegido por contraseña, la de la hoja;
   borrar el export viejo del pendrive y la copia de Descargas), logs de
-  `chatwoot-sidekiq`, y 4b. Los pasos 1-6 de la lista de abajo ya están
+  `chatwoot-sidekiq`, 4b y 4c (agregado 23/10). Los pasos 1-6 de la lista de abajo ya están
   hechos (ver los ✅ de arriba).
 - **Próximos pasos de la etapa A, en orden:**
   1. Confirmar backups automáticos de Hostinger (semanales gratis: prender;
@@ -500,6 +504,15 @@ injection (riesgo 8), las dos de la etapa B.
   4. Firewall de Hostinger: solo 22/80/443 (cierra el 3000).
   4b. Actualizaciones de Ubuntu (`apt upgrade` + reinicio), con snapshot
      previo y a una hora sin pacientes.
+  4c. (23/10) Fijar versiones de las imágenes que están en `:latest`, junto
+     con el 4b (mismo momento sin pacientes). `chatwoot/chatwoot:latest` en
+     `chatwoot` **y** `chatwoot-sidekiq` (los dos con la misma versión, la que
+     corre hoy: era v4.18.0 al 22/10, confirmarla en Chatwoot antes de
+     cambiar). Easypanel también figura en `:latest`, pero se actualiza solo
+     desde su panel: ahí basta con no apretar "actualizar" sin backup. Por
+     qué: con `:latest` un redeploy cualquiera baja la última versión y puede
+     romper algo sin aviso; n8n (`2.37.10`) y Evolution (`v2.3.7`) ya están
+     fijos, Postgres/Redis van por versión mayor (alcanza).
   5. Chatwoot: `ENABLE_ACCOUNT_SIGNUP=false`, las 3 `ACTIVE_RECORD_ENCRYPTION_*`
      (Claude las genera), redeploy, 2FA.
   6. Copiar `N8N_ENCRYPTION_KEY` del volumen de n8n a Bitwarden (con SSH).
