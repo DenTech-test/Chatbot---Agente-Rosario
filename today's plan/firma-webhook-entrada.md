@@ -333,9 +333,9 @@ aunque sean dos líneas.
    - Al terminar: despublicar la `ZZ` (se borra en la etapa 7).
 5. ✅ (23/10) Las dos claves salen de **Integraciones → Webhooks** (el "Recepción anterior Bot" de Bots no está conectado a ninguna bandeja: no manda nada). Credenciales `Firma Chatwoot - Recepción` (`LSvcoBkWWEryt73s`) y `Firma Chatwoot - Devolver charla` (`eptuKxzIs4jSwGB9`). Era: **Dueño:** ubicar las dos claves (decisión 6) y crear las credenciales
    `Firma Chatwoot - Recepción` y `Firma Chatwoot - Devolver charla`.
-6. Etapa 2: aviso de tanda abierta (los dos workflows), comparar `updatedAt`,
+6. ✅ (23/10) Etapa 2: aviso de tanda abierta (los dos workflows), comparar `updatedAt`,
    respaldo, y Codex construye en borrador el paso A.
-7. Etapas 3 y 4: validar, publicar el paso A con OK y casos R1-R4b. Pasar al
+7. Etapas 3 y 4: ✅ (23/10) validar, publicar el paso A con OK y casos R1-R3. **Sigue:** R4 (V1-V10 de derivación, sin OpenAI, con Dueño en Chatwoot) y R4b con crédito (junto con la sentada de los temas 50/54). El script de los pedidos firmados se perdió con el scratchpad: si hace falta para R5b, se rearma con la receta del paso 4. Pasar al
    B (Codex construye, revisor valida, OK) cuando se cumpla lo de la decisión
    5. Casos R5-R6 y la regresión de `casos.md`.
 8. Etapa 7: notas de los nodos nuevos en `nodos/`, `index/` de los dos
