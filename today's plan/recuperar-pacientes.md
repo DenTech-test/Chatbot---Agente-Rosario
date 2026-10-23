@@ -1614,9 +1614,14 @@ filas de prueba de `n8n_chat_histories` las borra Dueño (memoria
    dentro de las 24 h). Las condiciones de R4.3 y R5.2 quedan como están.
 4. ✅ (22/10) **Revisión del plan por Codex**: 22 hallazgos, todos
    incorporados o respondidos (tabla de abajo).
-5. **OK de Dueño** → etapa 2: aviso de tanda abierta (Cerebro y Asesor),
-   re-listar `updatedAt`, respaldo, migración, Codex construye R1-R6 y K/L
-   en borrador, Claude arma los prompts.
+5. ✅ (22/10) OK de Dueño y etapa 2: migración, R1-R6 y K/L en borrador,
+   prompts v42/v30. ✅ Etapa 3 (Sonnet: coincide).
+5b. Etapa 4 (Probar): ✅ (23/10) todos los casos sin OpenAI y su limpieza
+   (`## Resultado de las pruebas sin OpenAI`). **Sigue, con crédito y en la
+   misma sentada que los temas 50/54:** preparar la base de nuevo
+   (`### Preparación`), B8, B9, P1-P7, D1, X14-X16 y `casos.md` entero;
+   después la `### Limpieza`, el OK para publicar y las etapas 5-7 (en la 7,
+   borrar `ZZ Chatwoot API`).
 6. Cuidado con el orden: los 6 workflows de los avisos de cambios de turno
    esperan a los temas 50 y 54. Este plan no toca esos workflows, pero el
    Cerebro sí. Si los temas 50/54 todavía están en Probar cuando se
