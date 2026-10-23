@@ -1664,14 +1664,76 @@ el encargo no la daba. Claude la agregó (versión `502d44ab`, 23:44:45 UTC,
 "Clasificar consulta: descripción de los atributos"); confirmado el 23/10
 leyendo el nodo. Las corridas de R4 de después, en `success`.
 
-**Falta (sin OpenAI):** B4-B7, C2, C4-C6, E2-E9, E12, X1-X4 y X6-X13. Revisar
-el texto del resumen de E13. **Con crédito:** B8, B9, P1-P7, D1, X14-X16 y
-`casos.md` entero. Después, la `## Limpieza`.
+**Cambio de la ronda 1 que no se anotó en el momento** (versión
+`415d48f8`, 22/10 23:46 UTC, "Decidir si espera: mirar la charla más
+reciente"): `Decidir si espera` (R5.6) ya no mira **todas** las charlas del
+contacto, solo la de actividad más reciente, que es la misma donde escribe
+`Avisar al paciente`. Motivo: una etiqueta `necesita-dentista` olvidada en una
+charla vieja frenaba los mensajes para siempre (el contacto de prueba tiene 10
+así: 343-351 y 301). Por WhatsApp hay una sola charla abierta por contacto, así
+que la charla con un dentista en curso es siempre la más reciente. Cambia lo
+esperado en X11: una etiqueta en una charla vieja **no** frena.
 
-**Quedó vivo (para la limpieza):** `recuperacion_ajustes` con `activo = true`
-y `solo_cliente_id = 35` (R2 sigue inactivo: no sale nada solo); caso 2
-(`recuperado`) y envíos 1-2; cliente 35 con permiso `si`; turnos 308-312 del
-35 con el 36 (308-310 `cancelado`, 311-312 `confirmado` el 4/11).
+## Resultado de las pruebas sin OpenAI (23/10, 21:12-21:40 UTC, completas)
+
+Segunda sentada, por `ZZ Probar sub-workflow` y con `db.py`. **Todos los casos
+sin OpenAI en verde.** Tres repeticiones fueron por la preparación, no por el
+sistema, y en las tres el sistema hizo lo correcto:
+- C4: el envío quedó antes del turno 291 del mismo tratamiento, así que lo
+  marcó recuperado.
+- X6: el turno 315 de C2 se creó 7 s después del primer envío, así que hubo
+  dos turnos nuevos y cada caso se quedó con uno.
+- X1: el turno 315 es del mismo tratamiento a futuro, así que lo cerró como
+  "volvió solo".
+
+| Caso | Resultado |
+|---|---|
+| B4 | turno 313 `ausente` → caso `falto`, próximo 24/10 10:00 ✅ |
+| B5 | `ahora` = 22/01/2027 sobre el `atendido` 291 (21/10) → `inactivo`, base 21/01 ✅. Con 6 meses, sin caso ✅. Se probó con `meses_control_defecto = 6` porque `claude_pruebas` no escribe `tratamientos`. La variante por tratamiento (`tratamientos.meses_control`) es el mismo `coalesce` y queda para cuando Dueño cargue el valor (opcional) |
+| B6 | permiso `NULL` → sin caso ✅ |
+| B7 | dos corridas seguidas → un solo caso ✅ |
+| X9 | `ausente` 313 + `cancelado` 314 a la vez → abre `falto`. Cerrado ese, `cancelo` no se abre ✅ |
+| X10 | control vencido hace un año, permiso del día inventado → base = ese día 10:00 ✅ |
+| C2 | sin envío + turno a futuro del mismo tratamiento → `cerrado`, `volvio_solo`, sin aviso ✅ |
+| C4 | pausado con fecha pasada → `activa`, `es_retomo`, próximo = esa fecha, `ultimo_envio_at` en NULL ✅ |
+| C5 | último envío hace 15 días → `sin_respuesta` ✅ |
+| C6 | consulta sin mandar, base + 23 h → `descartado`, `fuera_de_24h` ✅ |
+| X6 | dos `respondio` y un turno nuevo (316) → se lo lleva solo el del envío más reciente y sale un aviso ("Juan volvió a sacar turno con vos para el miércoles 18/11 a las 10:00 (Prótesis)…") ✅ |
+| X7 | turno 317 creado en `error` antes del envío y pasado a `confirmado` después → recuperado ✅ |
+| X8 | `ahora_no` el 30/11 y después el 15/12 → un solo caso `pausada` hasta el 15/12 ✅ |
+| E2 | consulta R5.2 a las 23:00 → 0 filas; a las 10:05, 1 ✅ |
+| E3 | tope diario 1: reserva la consulta y el `cancelo` da `id` vacío ✅. El tope está en `Reservar envío`, no en R5.2: se probó con la consulta del nodo |
+| E4 | tope del mes = lo gastado (US$0,14) → `id` vacío ✅ (mismo criterio que E3) |
+| E5 | mensaje del 35 hace 10 h → 0 filas; a las 49 h → 1 ✅ |
+| E6 | renegociación `pendiente` del 35 → 0 filas ✅ |
+| E7 | etiqueta en la charla 355 → espera (`charla_con_dentista`); sin la etiqueta sale "…Si querés lo sumamos a tu turno del miércoles 28/10…" y el próximo queda +3 días 10:00 ✅ |
+| E8 | segunda corrida con la misma hora → un solo envío ✅ |
+| E9 | caso del 36 con `solo_cliente_id = 35` → no aparece; sin el filtro, sí (y la consulta va primera) ✅ |
+| E12 | interruptor apagado → R2 se frena en `¿Activo?` ✅ |
+| E13 | texto revisado: "Resumen de octubre: le escribimos a 1 paciente tuyo para que vuelva y 1 sacó turno: Juan." ✅ |
+| X1 | R2 a mano con la hora real, sin recuperados ni consultas → llega a Enviar y sale "Hola Juan, el viernes 23/10 te esperábamos para tu turno de extracciones…" ✅ |
+| X2 | falla forzada al reservar el caso 18 (división por cero en el borrador, revertida y comparada) → Telegram, sale el 16, el loop corre 3 veces ✅ |
+| X3 | `Marcar resultado` dos veces → la 2ª devuelve vacío y el caso avanza una vez ✅ |
+| X4 | consulta → `ahora_no` 20/11 → R3 la reanuda → a las 10:05 sale "quedamos en que te escribía por estos días por lo de limpieza…" como plantilla (US$0,07); después, sin próximo ✅ |
+| X11 | etiquetas en charlas viejas → no frena (regla nueva, arriba). Chatwoot con dirección mala → espera (`chatwoot_contacto`); dirección devuelta y comparada ✅ |
+| X12 | tope 1: la consulta del 36 espera por etiqueta en la 340, sale el intento 2 del 35 ✅ |
+| X13 | muchos casos del 35 en octubre → cuenta 1 paciente ✅ |
+
+Herramienta nueva para las etiquetas: `ZZ Chatwoot API` (`Rx7W5fGHHtpDZn53`,
+sin publicar, credencial `Go0HhtlskCjSC2sV`). Recibe `{method, ruta, datos}`.
+Se borra en la etapa 7 junto con la otra `ZZ`.
+
+**Limpieza hecha (23/10):** ajustes `activo = false`, `solo_cliente_id =
+NULL`; 12 casos y 10 envíos borrados; 35 con permiso `NULL`; mensaje 4522
+borrado; turnos 308-317 borrados (quedan sus filas en `turnos_eventos`, como en
+las limpiezas anteriores); renegociación 70 de E6 borrada; etiquetas de 355 y
+340 sacadas. Del 35 solo queda confirmado el turno 292 (de los temas 50/54).
+Las filas de `n8n_chat_histories` que dejaron los envíos (charlas 355 y 340)
+las borra Dueño (memoria `project_borrar_n8n_chat_histories`).
+
+**Falta, con crédito:** B8, B9, P1-P7, D1, X14-X16 y `casos.md` entero, en la
+misma sentada que los temas 50/54 (`## Próximos pasos`, punto 6). Antes,
+volver a preparar la base (`### Preparación`).
 
 ## Decisiones fuera del encargo
 
@@ -1686,6 +1748,7 @@ y `solo_cliente_id = 35` (R2 sigue inactivo: no sale nada solo); caso 2
 | `Buscar seguimiento` (K1) sin `alwaysOutputData`, `onError` ni reintento | grave (un fallo ahí deja al paciente sin respuesta) | error de lectura (el encargo lo decía) | Validar vuelta 1 (Sonnet). Corregido por Claude con `setNodeSettings` (23:42 UTC) |
 | Ids de la nota (K1) sin `::int` | menor (van como texto dentro de la nota) | — | Validar vuelta 1; sin cambio |
 | `Clasificar consulta` (R4) sin `description` en los atributos | grave (R4 no corría) | hueco del encargo | Probar, 1ª corrida de R4 (18243). Corregido por Claude (23:44 UTC) |
+| `Decidir si espera` (R5.6) miraba todas las charlas: una etiqueta vieja frenaba para siempre | media (al paciente no le llegaban más mensajes) | hueco del diseño (Codex, punto 11) | Probar, 1ª corrida de R5 (18249). Corregido por Claude (22/10 23:46 UTC, versión `415d48f8`); anotado recién el 23/10 |
 
 ## Revisión de Codex (2026-10-22) — INCORPORADA
 

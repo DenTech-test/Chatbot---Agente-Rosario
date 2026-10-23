@@ -28,12 +28,15 @@
 >
 > **▶️ (22/10, noche) Recuperar pacientes y consultas perdidas (temas 4 y
 > 20 de ideas de reuniones): etapa 4 (Probar) a medias.** ✅ Construido
-> y validado (22/10). Pruebas sin OpenAI cortadas a las 23:49 UTC del 22/10
-> porque se terminó el uso de la sesión de Claude. Lo corrido, el error
-> corregido y lo que falta están en `## Resultado de las pruebas (22/10,
-> 23:42-23:49 UTC, a medias)` del plan. **Sigue (decisión de Dueño, 23/10):
-> los casos sin OpenAI que faltan, en otra sesión con uso disponible.** Lo
-> de abajo es la historia de las etapas 1-3. Plan nuevo
+> y validado (22/10). ✅ **(23/10) Todos los casos sin OpenAI en verde y
+> limpieza hecha**: `## Resultado de las pruebas sin OpenAI (23/10, …)` del
+> plan. Ahí también queda anotado un cambio de la ronda 1 que no se había
+> registrado: `Decidir si espera` mira solo la charla más reciente. **Falta,
+> con crédito:** B8, B9, P1-P7, D1, X14-X16 y `casos.md`, en la misma
+> sentada que los temas 50/54. ZZ nueva `ZZ Chatwoot API`
+> (`Rx7W5fGHHtpDZn53`, para las etiquetas) que se borra en la etapa 7. De
+> Dueño: borrar las filas de `n8n_chat_histories` de las charlas 355 y 340.
+> Lo de abajo es la historia de las etapas 1-3. Plan nuevo
 > `today's plan/recuperar-pacientes.md`. ✅ Dueño contestó todas las
 > preguntas; ✅ (22/10 noche) diseño completo escrito (L: migración, 6
 > workflows nuevos, Cerebro v42 y Asesor v30; detalle en `## Encargo para el
