@@ -76,11 +76,18 @@
 >
 > **▶️ Firma del webhook de entrada (riesgo 4), sin OpenAI (22/10):** plan
 > `today's plan/firma-webhook-entrada.md` (M, Codex construye), etapa 1 con
-> la revisión de Codex incorporada; ✅ OK de Dueño (22/10). Sigue, en el
-> orden de `## Próximos pasos`: credencial `ZZ firma prueba` (Dueño) → `ZZ
-> Probar firma webhook` y casos Z → Dueño ubica las claves en Chatwoot
-> (decisión 6) y crea las 2 credenciales → construir el paso A ("solo
-> mirar"). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
+> la revisión de Codex incorporada; ✅ OK de Dueño (22/10). ✅ (23/10)
+> credencial `ZZ firma prueba` y `ZZ Probar firma webhook` (`Q3DKIBb4Zzylsfdv`,
+> publicada): casos Z1-Z13 en verde (`## Resultado de la prueba suelta`).
+> ✅ Claves de Integraciones → Webhooks en 2 credenciales. ✅ **Paso A
+> ("solo mirar") construido por Codex, validado (Sonnet: coincide) y
+> PUBLICADO en `Recepción anterior` y `Devolver charla al bot` (23/10,
+> 18:52 UTC).** R1-R3 ✅: con mensajes reales de Chatwoot la firma da bien en
+> los dos (las claves son las correctas). **Falta:** R4 (casos V1-V10 de
+> derivación) y R4b + regresión de `casos.md` con crédito; después, el paso
+> B ("bloquear", Codex + OK). Si llega un Telegram "no viene firmado" de
+> esos dos workflows, revisar antes de seguir. La `ZZ` sigue publicada (se
+> borra en la etapa 7 con su credencial). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
 > Alternativa sin OpenAI: revisar si falta documentar "no atiendo ese día"
 > (`no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`). Hecho el 22/10 sin
 > OpenAI: S6 de la tanda 4 ✅, costo por clínica provisorio (escalón 4) y

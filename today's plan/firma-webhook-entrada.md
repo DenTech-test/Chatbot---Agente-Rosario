@@ -1,6 +1,6 @@
-> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 2. Construir, por el paso 3 de `## Próximos pasos` (desarrollo desde el 23/10, pedido de Dueño)
+> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 4. Probar, paso A publicado 23/10 18:52 UTC (R1-R3 ✅ con las claves reales; faltan R4 y R4b) (respaldos `respaldos-n8n/<id>-2026-10-23-1546.json`)
 > - [x] 1 Planificar (OK Dueño 2026-10-22)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> - [x] 2 Construir (paso A, Codex, 23/10) · [x] 3 Validar (vuelta 1, Sonnet: coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** `Recepción anterior` (`v0AU0ExcDt4flZK9`, updatedAt al planificar: 2026-10-19T15:21:30.383Z) · `Devolver charla al bot` (`bT36b1QCEpSZhNfr`, updatedAt al planificar: 2026-10-19T15:22:15.404Z)
 
@@ -301,12 +301,12 @@ aunque sean dos líneas.
 
 1. ✅ Revisión del plan por Codex (22/10, `-proceso.md`).
 2. ✅ OK de Dueño (22/10). El desarrollo arranca el 23/10.
-3. **Dueño, en la pantalla de n8n:** crear la credencial Crypto `ZZ firma
+3. ✅ (23/10) **Dueño, en la pantalla de n8n:** crear la credencial Crypto `ZZ firma
    prueba` con el Hmac Secret de prueba que le pasa Claude. No es una clave
    real; solo sirve para la `ZZ`. Claude la genera en el momento
    (`python -c "import secrets; print(secrets.token_hex(32))"`) y la guarda
    en `config/pruebas.local.json` (`firma_zz_secret`), que está fuera de git.
-4. **Claude:** crear `ZZ Probar firma webhook` con `create_workflow_from_code`:
+4. ✅ (23/10, Z1-Z13; ver `## Resultado de la prueba suelta`) **Claude:** crear `ZZ Probar firma webhook` con `create_workflow_from_code`:
    - Webhook con Raw Body y `responseMode: responseNode`.
    - Los cambios 2 a 7 tal cual, con la credencial `ZZ firma prueba` y la
      clave de Redis `firma_invalida_zz_<AAAAMMDDHH>`.
@@ -331,7 +331,7 @@ aunque sean dos líneas.
      con los datos de prueba (Dentista Prueba, número falso de la bandeja de
      pruebas). No se usa ningún mensaje de paciente real.
    - Al terminar: despublicar la `ZZ` (se borra en la etapa 7).
-5. **Dueño:** ubicar las dos claves (decisión 6) y crear las credenciales
+5. ✅ (23/10) Las dos claves salen de **Integraciones → Webhooks** (el "Recepción anterior Bot" de Bots no está conectado a ninguna bandeja: no manda nada). Credenciales `Firma Chatwoot - Recepción` (`LSvcoBkWWEryt73s`) y `Firma Chatwoot - Devolver charla` (`eptuKxzIs4jSwGB9`). Era: **Dueño:** ubicar las dos claves (decisión 6) y crear las credenciales
    `Firma Chatwoot - Recepción` y `Firma Chatwoot - Devolver charla`.
 6. Etapa 2: aviso de tanda abierta (los dos workflows), comparar `updatedAt`,
    respaldo, y Codex construye en borrador el paso A.
@@ -399,3 +399,73 @@ OpenAI.
   haya dado true.
 - Si el paso B ya está publicado, la sentada vale como regresión de los dos
   pasos. Si no, se repite R6 después del B.
+
+## Construcción del paso A (23/10, Codex)
+
+Cambios 1-7, conexiones y posiciones en los borradores de los dos workflows,
+con la conexión "solo paso A". `validate_workflow` de Codex: Recepción 44
+nodos, Devolver 16, sin errores. Sin publicar.
+
+### Decisiones fuera del encargo
+
+- Coordenadas exactas de los nodos nuevos — el plan da el orden y las
+  posiciones relativas, no coordenadas. En Devolver quedaron entre el Webhook
+  y el primer `If` sin mover nodos existentes; las cadenas del aviso, por
+  encima de la rama normal.
+
+### Paso A publicado (23/10, 18:52 UTC, OK de Dueño)
+
+Inicio de Probar: 18:52 UTC. Para volver atrás:
+`respaldos-n8n/<id>-2026-10-23-1546.json` o `restore_workflow_version`.
+
+| # | Resultado | ✅/❌ |
+|---|---|---|
+| R1 | `curl` sin firma a los dos webhooks: `sin firma`, 1 Telegram por workflow (claves `…recepcion_2026102314` y `…devolver_2026102314` = 1), después siguió y cortó en `Mensaje Creado` / `¿Se resolvió?` (ejecuciones 18331 y 18332) | ✅ |
+| R2 | 19:05 UTC, mensaje de agente de Dueño en la charla 355 (Pruebas Claude): firma calculada = recibida, `¿Firma válida?` true, sin Telegram; `¿Es agente humano?` → `Marcar humano activo` como siempre (ejecución 18336). **La clave de Recepción es la correcta** | ✅ |
+| R3 | 19:05 UTC, Dueño resolvió la 355: firma true, sin Telegram (ejecución 18337). La charla no tenía asignado ni etiqueta, así que cortó en `¿Tiene la etiqueta?` como siempre; el caso completo (asignada + `necesita-dentista`) queda para R4. Ojo: el `355_humano` de R2 queda en Redis hasta que venza. **La clave de Devolver es la correcta** | ✅ (firma) |
+
+### Validación (23/10)
+
+`n8n_validate_workflow`: solo el falso positivo de `typeVersion` en nodos que
+ya existían (HTTP 4.5, Set 3.5); nada en los nodos nuevos. Revisor Sonnet:
+**coincide** (nodos, credenciales, claves de Redis, chatId, Webhook con solo
+`rawBody`, conexiones una por una con la de "solo paso A", cadena del aviso
+más arriba que la rama normal). Patrón 38 mirado: `Mensaje Creado` lee
+`$json.body.event`, que se conserva, y `Aviso tope` lee `$('Webhook')`.
+Patrones 4 y 28 cubiertos por las guardas → **Z13 ✅ por lectura**. Menor:
+en Devolver, los tres nodos en fila quedaron a 60 px (se superponen en el
+lienzo; no afecta).
+
+## Resultado de la prueba suelta (23/10, 18:32 UTC)
+
+`ZZ Probar firma webhook` (`Q3DKIBb4Zzylsfdv`), armada por Claude con
+`create_workflow_from_code` y publicada con OK de Dueño. Credencial `ZZ firma
+prueba` (`0Q8BSvqiqq8Jschw`), creada por Dueño; la clave está en
+`config/pruebas.local.json` (`firma_zz_secret`). Script de los pedidos en el
+scratchpad de la conversación (no en el repo). Ejecuciones 18319-18330.
+
+| # | Respuesta | ✅/❌ |
+|---|---|---|
+| Z1 | `pasa: true`, `event: message_created` | ✅ |
+| Z2 | `pasa: false`, `sin firma`; 1 Telegram (contador = 1) | ✅ |
+| Z3 | `pasa: false`, `firma distinta`; sin Telegram (contador = 2) | ✅ |
+| Z4 | `pasa: false`, `hora fuera de margen` | ✅ |
+| Z4b | `pasa: true` | ✅ |
+| Z5 | `pasa: false`, `hora fuera de margen` | ✅ |
+| Z6 | `pasa: false`, `firma distinta` | ✅ |
+| Z7 | `pasa: true` (tildes, ñ, emoji, ¿) | ✅ |
+| Z8 | `pasa: false`, `firma distinta` | ✅ |
+| Z9 | `pasa: false`, `hora fuera de margen` | ✅ |
+| Z10 | rechazado por `sin cuerpo` (salida false); la respuesta HTTP vino vacía porque `Rechaza` (solo de la ZZ) lee `$json.body.event` y sin cuerpo no hay `body`. Nunca `pasa: true` | ✅ (error controlado) |
+| Z11 | `pasa: false`, `firma distinta` | ✅ |
+| Z12 | 19:00:31 UTC: `pasa: false`, `sin firma`; contador nuevo `…_2026102315` = 1 → 1 Telegram nuevo (ejecución 18335) | ✅ |
+| Z13 | guarda de Redis caído revisada leyendo (etapa 3) | ✅ |
+
+**Las dos dudas de la decisión 7, confirmadas:** con Raw Body el Webhook
+sigue entregando `body` ya leído (Z1 devuelve `event` desde `$json.body`), y
+el Code lee el cuerpo crudo con `getBinaryDataBuffer` (`a_firmar` sale con
+el JSON exacto). El encargo no cambia.
+
+**Dato para el encargo:** la clave de Redis usa la hora de n8n (Nueva York):
+a las 18:32 UTC quedó `firma_invalida_zz_2026102314`. No cambia nada (el
+aviso es uno por hora igual), pero el "uno por hora" corta en horas de NY.
