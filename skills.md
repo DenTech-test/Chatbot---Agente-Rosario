@@ -5,9 +5,12 @@ Catálogo de las skills que usamos: qué hace cada una, en qué etapa del
 aprovechamos. AGENTS.md solo nombra la skill en la etapa donde va; el detalle
 vive acá. Plan que armó este catálogo: `today's plan/skills-del-proyecto.md`.
 
-**Regla para sumar una skill**: evaluar → auditar (decisión 5 del plan:
-leerla entera antes de instalar) → instalar en `.claude/skills/` del repo →
-fila en este archivo → nombrarla en la etapa de AGENTS.md donde se usa.
+**Regla para sumar una skill**: evaluar → auditar (primero `skill-inspector`
+con SkillSpector `--no-llm`; si dice `REJECT`, no se sigue. Después, decisión
+5 del plan: leerla entera antes de instalar) → instalar en `.claude/skills/`
+del repo → fila en este archivo → nombrarla en la etapa de AGENTS.md donde se
+usa. **Al actualizar una skill ya instalada**, se vuelve a escanear y se
+compara con el escaneo base de abajo.
 
 ## Instaladas en el proyecto (`.claude/`)
 
@@ -21,6 +24,7 @@ fila en este archivo → nombrarla en la etapa de AGENTS.md donde se usa.
 | `supabase-postgres-best-practices` | Buenas prácticas de Postgres: índices, tipos de columna, bloqueos, RLS, migraciones seguras | Etapa 1 y 2: antes de escribir SQL nuevo o cambiar tablas (migraciones de stock, historial de turnos, multi-clínica) | — |
 | `claude-automation-recommender` (plugin oficial "Claude Code Setup" de Anthropic) | Mira el proyecto y recomienda qué sumarle a Claude Code: skills, hooks, MCP, subagentes, plugins. Solo lectura: no crea ni cambia archivos | Al buscar skills nuevas (paso 7 del plan de skills), antes de evaluar una tanda: sus recomendaciones son **candidatas**, no instalaciones. Cada una pasa por la regla de arriba (auditar, solo carpetas, sin hooks ni MCP propios) | No se corrió todavía sobre el proyecto |
 | `ciclo` (propia, 2026-10-02) | Paso a paso de las 7 etapas del "Ciclo de trabajo": ubicarse, clasificar S/M/L, respaldo y `updatedAt`, lanzar a Codex, revisor y monitor, topes, limpieza y cierre. `encargos.md` tiene los textos para Codex (construir, revisar plan) y los subagentes Sonnet (validar, monitorear, documentar) | Todas las etapas: se carga antes de cambiar un workflow, un prompt o la base (feature, bug o tema de hallazgos). Las reglas siguen en AGENTS.md; las plantillas, en `readme-plans.md` | Sin estrenar: el primer uso real es el piloto (escalón 7 del plan del ciclo) |
+| `skill-inspector` (NVIDIA SkillSpector, 2026-10-25) | Revisa una skill o un MCP antes de instalarlo, sin ejecutar su código: escaneo de patrones fijos (prompt injection, robo de claves, `curl \| bash`, código ofuscado, dependencias con CVE, MCP con instrucciones escondidas) y después lectura del código. Veredicto `APPROVE` / `CAUTION` / `REJECT` y puntaje 0-100. Los ajustes del proyecto están al principio de su `SKILL.md` | Paso "auditar" de la regla de arriba, como primer filtro (no reemplaza leerla entera). Al actualizar una skill instalada. Con las ideas de `nutrición/bandeja.md` que terminen en un repo. Cuando Dueño pregunta si una skill es segura | La pasada con IA (`claude_cli`/`codex_cli`, con OK de Dueño), el modo MCP (`skillspector mcp`) y las líneas base (`skillspector baseline`) |
 | `council` (Council of High Intelligence) | Somete una decisión a varias "personalidades" (18 disponibles, en `.claude/agents/council-*.md`), una de ellas puede ser Codex (GPT-5.5), y un presidente resume el veredicto | Etapa 1 (Planificar), cuando hay una decisión con trade-off, **antes** de presentarle las opciones a Dueño. También cuando Dueño dice "council this" o "pasalo por el consejo". Nunca en tareas mecánicas ni en preguntas con una sola respuesta. **Qué modo**: `--quick` para decisiones medianas; `--duo` si ya sospechamos la respuesta y queremos que alguien la ataque; 3 miembros sin `--quick` (`--triad <tema>` o `--members`) para decisiones caras de revertir; `--full` nunca. El porqué, en la decisión 6 del plan | Deliberación completa con 3 miembros y `--duo` (solo se probó `--quick`) |
 
 **Origen** (instaladas el 2026-09-28, después de leerlas enteras): las 4 de
@@ -32,6 +36,30 @@ MCP de n8n alojado en internet, y el de Supabase trae su propio MCP llamado
 `claude-automation-recommender` sale del plugin oficial `claude-code-setup`
 1.0.0 (repo `anthropics/claude-plugins-official`, commit `fbe07fb`, Apache
 2.0), instalada el 2026-09-28: el plugin trae solo esa skill, sin hooks ni MCP.
+`skill-inspector` sale de `NVIDIA/skillspector` v2.13.1 (commit `f3b2569`,
+Apache 2.0), instalada el 2026-10-25: la skill (un solo `SKILL.md`, sin
+scripts ni caracteres invisibles) se copió a `.claude/skills/` con una sección
+de ajustes del proyecto arriba. El programa se instaló con pip en un entorno
+propio, fuera del repo (`%LOCALAPPDATA%\skillspector\venv`), fijado a ese
+commit; para actualizarlo, escanear la versión nueva antes con la vieja.
+
+**Escaneo base** (2026-10-25, `--no-llm`, todas las skills de `.claude/skills/`).
+Puntaje y recomendación del programa; después de leer cada línea marcada,
+**todos los HIGH/CRITICAL son falsos positivos** menos uno ya conocido:
+
+| Skill | Puntaje · recomendación | Qué marcó y por qué no es un problema |
+|---|---|---|
+| `skill-inspector`, `supabase-postgres-best-practices` | 0 · SAFE | — |
+| `n8n-subworkflows`, `n8n-error-handling`, `n8n-binary-and-data` | 7-21 · CAUTION | "access token" en una explicación; "Send chat reply" como fuga de contexto |
+| `ciclo` | 22 · CAUTION | La línea de `codex exec` de `encargos.md` (elegir otro modelo, a propósito) |
+| `n8n-agents` | 61 · DO_NOT_INSTALL | "Always respond" y "output rules" dentro de ejemplos de prompts de n8n |
+| `supabase` | 66 · DO_NOT_INSTALL | "cookies, getSession" en la descripción y "access tokens" en una regla. **El único real:** "si falta `.mcp.json`, crealo apuntando al servidor alojado", que ya está anulado en "Lo que no se aplica" |
+| `council` | 70 · DO_NOT_INSTALL | CRITICAL por la palabra "hemlock" (la cicuta de Sócrates) y la línea de `codex exec --sandbox read-only` |
+| `claude-automation-recommender` | 100 · DO_NOT_INSTALL | Tablas de `.env` y `credentials.json` *a bloquear* con hooks, y ejemplos de `claude -p` |
+
+Lección: en skills de documentación el puntaje sale alto por palabras sueltas;
+lo que decide es leer la línea marcada. Un escaneo nuevo se compara contra esta
+tabla: un hallazgo que no esté acá es lo que hay que mirar.
 
 ### Lo que no se aplica de estas skills (manda el proyecto)
 
@@ -139,6 +167,11 @@ todo el repo es Markdown, no código.
   (ya descartada arriba), `token-optimizer` (hay varios repos con ese nombre;
   la idea útil, achicar el archivo de instrucciones que se carga siempre,
   está en las mejoras sin instalar del plan).
+- **`billion-context`** (evaluado el 2026-10-25): proxy que comprime el
+  contexto de sesiones largas. No se instala: ve todo el tráfico, se
+  actualiza solo desde un único autor, es muy nuevo y nosotros no tenemos
+  sesiones largas. Queda en `futuras mejoras/billion-context-compresion-de-contexto.md`
+  para reevaluarlo con el panel web.
 - **Se usa sin instalar**: `ccusage` (`npx ccusage blocks`): lee los
   registros locales de Claude Code y muestra el consumo por día, sesión y
   ventana de 5 horas. Solo lectura, nada queda en el repo.

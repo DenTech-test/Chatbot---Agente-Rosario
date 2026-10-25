@@ -352,3 +352,10 @@ aparte de WhatsApp y qué miran en ella.
   una instalación por clínica y el alta paso a paso (eslabón 6).
 - `config/datos-clinica.example.md` y `scripts/armar-prompt.py`: la ficha y
   las plantillas de hoy (eslabones 3 y 5).
+
+Herramientas que quedaron en espera hasta el panel web (reevaluar al
+arrancar, porque ahí hay código nuestro y sesiones más largas):
+- `ramas-y-worktrees-de-git.md`: ramas, worktrees y pull requests.
+- `billion-context-compresion-de-contexto.md`: comprimir el contexto de
+  Claude Code, con tres condiciones para reabrirlo.
+- `skills.md`, "Strix: por qué en espera": pentesting del panel contra DEV.
