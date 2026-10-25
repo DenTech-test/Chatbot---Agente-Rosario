@@ -77,9 +77,16 @@
 > salida / en prueba final / no prometer). **Falta de Dueño:** revisar el
 > recuadro de arriba del archivo y pasárselo al socio, que elige el orden y
 > los argumentos (si quiere, Claude lo publica como página con link).
-> `ideas-de-reuniones.md`, `## Próximos pasos` paso 5. **Sigue, sin
-> OpenAI: tema 11** (la clínica contrata un dentista: procedimiento de
-> alta), después el 6/16, cada uno en una conversación nueva.
+> `ideas-de-reuniones.md`, `## Próximos pasos` paso 5.
+>
+> **✅ (25/10, sin OpenAI) Tema 11, dentista nuevo: procedimiento escrito.**
+> `manual-instalacion.md`, `## Parte 3 — Cambios en una clínica que ya está
+> andando` (3.1 alta; 3.2 baja, sin diseñar). Los workflows ya leen a los
+> dentistas de la base; solo el prompt del Cerebro los tiene escritos a mano.
+> **Falta de Dueño:** decidir la propuesta de sacarlos del prompt y, con la
+> clínica, la baja (`ideas-de-reuniones.md`, `## Próximos pasos` paso 6).
+> **Sigue, sin OpenAI: tema 6/16** (HighLevel y Hostinger Agent), en una
+> conversación nueva.
 >
 > **⏸ (25/10, noche) Plan de DEV + ensayo: ✅ OK de Dueño y bloque 2
 > hecho; EN PAUSA hasta poco antes de la salida** (Dueño: el KVM 4 no se

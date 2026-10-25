@@ -3,7 +3,8 @@
 > **Qué es**: el paso a paso para levantar el sistema sin tener que pensarlo.
 > La **parte 1** monta el servidor del producto: se hace una vez, o para
 > reconstruirlo si se pierde. La **parte 2** da de alta una clínica y se repite
-> con cada una.
+> con cada una. La **parte 3** cubre los cambios en una clínica que ya está
+> andando (entra o se va un dentista).
 >
 > **Modelo** (decisión 1 de `pase-a-produccion.md`, 2026-10-03):
 > - un VPS para todas las clínicas;
@@ -518,6 +519,111 @@ clínica (2.11) ni se activa nada (2.12).
 
 ---
 
+## Parte 3 — Cambios en una clínica que ya está andando
+
+### 3.1 Entra un dentista nuevo
+
+> Tema 11 de `ideas-de-reuniones.md` (25/10, sin probar todavía). Los
+> workflows buscan a los dentistas en la base (`clientes` con
+> `rol = 'dentista'`), así que casi todo es cargar filas. La excepción es el
+> prompt del Cerebro, que tiene a los dentistas escritos a mano: por eso hoy
+> un dentista nuevo es además un **cambio de prompt** (tamaño M del ciclo) y
+> necesita una prueba con crédito de OpenAI. Cómo sacar esa excepción:
+> `ideas-de-reuniones.md`, tema 11.
+
+- **Espera al cliente**: lo que pide "Después de la salida" de la guía del
+  cliente: las preguntas B1-B7 del cuestionario para el dentista nuevo, C2 si
+  cobra distinto que los demás y en qué consultorio atiende.
+- **Orden**: el dentista se carga **apagado** (`mostrar_a_pacientes =
+  false`) y se prende al final (paso 7). Si no, los pacientes ven sus
+  horarios antes de que el Cerebro sepa quién es, y el bot no puede darles
+  turno con él.
+
+1. [ ] **Ficha**: sumarlo a `config/datos-clinica.local.md` con la letra que
+   sigue (`Dentista E`, `F`…). Nunca se reusa la letra de un dentista que se
+   fue.
+2. [ ] **Google Calendar**: su calendario, compartido con su email de Google
+   (B3), igual que en 2.10. El id va a la ficha como `<GCAL_ID_n>`.
+3. [ ] **Chatwoot**: invitarlo como agente de la cuenta de la clínica (2.8).
+   Cuando acepta, sacar su `chatwoot_agent_id` como dice 2.8. Puede quedar
+   para después: sin ese dato, las derivaciones le llegan igual por WhatsApp
+   y sale un Telegram.
+4. [ ] **¿Ya existe su número?** Con `db.py` (lectura):
+   `select id, rol from clientes where numero = '<numero>';`
+   - Si le escribió alguna vez al bot como paciente, ya tiene una fila con
+     `rol = 'cliente'`. El número no se puede repetir: se **actualiza** esa
+     fila (paso 5 con `update`), no se crea otra.
+   - ⚠ A confirmar la primera vez: que el Asesor no arranque con la memoria
+     de sus charlas como paciente.
+5. [ ] **Fila en `clientes`** (con `db.py` o el SQL Editor, como en 2.11):
+   - `numero`: en el mismo formato que los dentistas que ya están cargados
+     (copiarlo de una fila existente). La Recepción lo compara letra por
+     letra: con otro formato, el bot lo trata como paciente;
+   - `nombre` (B1) y `nombre_completo`;
+   - `rol = 'dentista'`;
+   - `google_calendar_id` (paso 2);
+   - `consultorio_id`: el consultorio donde atiende. Con él le llegan las
+     preguntas de insumos y la lista de compras;
+   - `chatwoot_agent_id` (paso 3, si ya está);
+   - `mostrar_a_pacientes = false` (se prende en el paso 7);
+   - `aviso_cambios_horas`: 24 si no eligió otra cosa (0 = nunca, 9999 =
+     siempre).
+   Anotar el `id` que le tocó: va al prompt.
+6. [ ] **Horarios y precios**:
+   - `horarios_atencion` (B4), una fila por franja, como en 2.11. Sin filas,
+     el bot nunca le ofrece turnos;
+   - `precios_tratamientos` solo donde cobra distinto (C2); si no, usa el
+     precio general.
+7. [ ] **Prompt del Cerebro** (`prompt de agentes/cerebro/prompt-cerebro.md`),
+   siguiendo el ciclo como cambio de prompt. Son 5 lugares:
+   - `## Datos de la clínica` → la línea "Dentistas:";
+   - `## Tablas de referencia` → la tabla de dentistas, con el `id` del paso 5;
+   - `## Tablas de referencia` → las restricciones por tratamiento (B6): en
+     qué columna va para cada tratamiento que no hacen todos;
+   - `### 2. Agendar un turno`, paso 1: "son los 4" y quiénes hacen
+     conductos;
+   - `### 6. Info general sin herramienta`, paso 5: la lista de dentistas y
+     su especialidad (B5).
+
+   ⚠ Hoy `scripts/armar-prompt.py` no reemplaza los nombres "Dentista A-D"
+   (`reduccion-tokens-openai.md`, `#### Escalón 5`, bloque
+   `**Hallazgo aparte**`): los nombres reales se completan a mano antes de
+   pegarlo. El Asesor, la Renegociación y Stock no nombran dentistas: no se
+   tocan.
+
+   Con el prompt publicado: `mostrar_a_pacientes = true`.
+8. [ ] **Aviso a la clínica**: que el dentista acepte el calendario y la
+   invitación de Chatwoot, instale la app y le mande un "hola" al número del
+   asistente, igual que el paso 5 de la guía del cliente.
+
+- **Verificar**:
+  - desde el WhatsApp del dentista nuevo, "¿qué turnos tengo mañana?" lo
+    contesta el Asesor (o sea, lo reconoció como dentista);
+  - por `probar.py`, como paciente: "¿qué dentistas hay?" lo nombra; sacar un
+    turno con él aparece en **su** calendario; pedirle un tratamiento que no
+    hace ofrece a los que sí lo hacen;
+  - "¿cuánto sale…?" con él da su precio, si cargó uno propio;
+  - **Limpieza**: borrar con `db.py` el turno de prueba.
+
+### 3.2 Se va un dentista
+
+> Sin diseñar (25/10). Antes de hacerlo por primera vez hay que decidir con
+> la clínica qué pasa con sus turnos futuros.
+
+Lo que ya se sabe:
+- **No se borra su fila**: los turnos, el historial y los movimientos de
+  stock la nombran.
+- **Hay que cortarle el acceso**: mientras su número esté en `clientes` con
+  `rol = 'dentista'`, el bot lo sigue tratando como dentista. Puede ver y
+  cambiar su agenda y le siguen llegando los avisos y las derivaciones.
+- `mostrar_a_pacientes = false` lo saca de los horarios que ven los
+  pacientes, pero no de lo anterior.
+- Sus turnos futuros: bloquear su agenda desde la fecha de salida dispara la
+  renegociación con cada paciente (plan archivado
+  `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`). Falta
+  ver si la renegociación le ofrece a esos pacientes otro dentista.
+- El prompt del Cerebro se cambia igual que en 3.1, paso 7, pero sacándolo.
+
 ## Mantenimiento (cada vez que cambia algo)
 
 - **Todo cambio nace en DEV.** Nunca se edita una instancia de producción
@@ -550,3 +656,5 @@ endurecida"):
   "Espera al cliente". Decisiones de Dueño: el stock inicial lo cuenta la
   clínica, el aviso a pacientes lo publica la clínica con nuestro texto y los
   emails de los dentistas son de Google.
+- 2026-10-25: parte 3 (tema 11 de `ideas-de-reuniones.md`): 3.1 alta de un
+  dentista en una clínica que ya anda, y 3.2 baja, con lo que falta decidir.

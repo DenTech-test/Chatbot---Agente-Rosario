@@ -194,7 +194,12 @@ Escríbanle a {{CONTACTO_SOPORTE}} cuando:
 - **cambia un horario** o alguien se toma vacaciones (también se lo pueden
   decir al asistente por WhatsApp, desde el número de un dentista: les
   explicamos cómo en los días de prueba);
-- **entra o se va un dentista**;
+- **entra o se va un dentista**. Si entra uno, mándennos lo mismo que del
+  resto en el paso 3: su nombre, su WhatsApp, su email de Google, qué días y
+  en qué horario atiende, a qué se dedica, qué tratamientos hace, si cobra
+  distinto que los demás y en qué consultorio atiende. Después él hace lo
+  del paso 5. Si se va uno, avísennos antes de su último día, así acordamos
+  qué hacemos con sus turnos;
 - **se pierde el chip**, o la compañía avisa que va a dar de baja la línea:
   ese mismo día, para no perder el número;
 - **el asistente no contesta** o contesta algo raro: mándennos una captura.

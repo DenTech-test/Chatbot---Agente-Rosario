@@ -29,7 +29,7 @@ construye con parámetros, la clínica elige el valor).
 | 13 | Base de datos | A | — | Decidido en `pase-a-produccion.md`: un Supabase Pro (São Paulo) por clínica | Cerrado |
 | 22 | Actualizar clínicas en producción | A | 2 | `actualizar-clinicas.md` (25/10) | Plan con OK; DEV + ensayo y tanda A antes de la salida, scripts después |
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
-| 11 | La clínica contrata un dentista | A, D | 2 | `agendar-turno-nuevo-dentista.md`, tabla `horarios_atencion` | Falta el procedimiento de alta |
+| 11 | La clínica contrata un dentista | A, D | 2 | `manual-instalacion.md`, `### 3.1 Entra un dentista nuevo` (25/10) | Procedimiento escrito, sin probar; la baja (3.2) sin diseñar; sacar los dentistas del prompt, propuesto |
 | 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Borrador listo; falta que Dueño lo revise y el socio elija orden y argumentos |
 | 6 | ¿HighLevel? | N | 2 | — | Investigar |
 | 16 | ¿"Agent" de Hostinger? | N, A | 2 | — | Investigar (charlarlo aparte) |
@@ -82,6 +82,30 @@ se corrige ahí.
 **11. Dentista nuevo.** Con la tabla de horarios ya armada, el alta es cargar
 filas y un calendario. Falta escribir el procedimiento (qué cargamos nosotros,
 qué datos pide la clínica) y decidir si más adelante lo puede hacer el bot.
+
+✅ (25/10) **Procedimiento escrito**: `manual-instalacion.md`, `## Parte 3 —
+Cambios en una clínica que ya está andando` (3.1 alta, 3.2 baja). Lo que pide
+la clínica quedó en `guia-instalacion-cliente.md`, `## Después de la salida:
+avísennos si…`. Lo que salió al armarlo:
+- **Los workflows ya están listos para un dentista nuevo**: todos lo buscan
+  en la base. Lo único escrito a mano es el **prompt del Cerebro** (5
+  lugares: lista, tabla de `dentista_id`, quién hace cada tratamiento y dos
+  pipelines). Por eso hoy cada alta es un cambio de prompt (M) con prueba de
+  OpenAI.
+- **Propuesta (sin decidir, para después de la salida):** que el Cerebro
+  reciba la lista de dentistas desde la base (id, especialidad, qué
+  tratamientos hace), como ya recibe los horarios en "Horarios de atención".
+  Ejemplo: hoy, sumar a "Dentista E" es tocar el prompt, probarlo con crédito
+  y publicarlo; con el cambio, son 3 filas en la base y listo. Va bien con
+  muchas clínicas (cada una tiene sus dentistas) y es lo que hace falta antes
+  de que lo pueda hacer el bot o el panel web. Costo: una tabla nueva (qué
+  tratamiento hace cada dentista) y un cambio en el Cerebro (M). Mientras
+  haya una sola clínica y las altas sean raras, el procedimiento a mano
+  alcanza.
+- **La baja tiene un riesgo**: mientras su número siga con `rol =
+  'dentista'`, el bot lo trata como dentista (ve y cambia su agenda, recibe
+  avisos). Falta decidir cómo se le corta el acceso y qué pasa con sus turnos
+  futuros (3.2).
 
 **19. Acciones para vender.** Barato y suma directo a la venta: tomar la lista
 técnica y pasarla a lenguaje de cliente ("el bot agenda, reagenda, avisa…").
@@ -234,3 +258,8 @@ la agenda de nadie.
    (funciona hoy / se prende en la salida / en prueba / no prometer). Falta:
    Dueño revisa el recuadro de arriba del archivo y se lo pasa al socio, que
    elige el orden y los argumentos. Sigue el #11.
+6. ✅ (25/10) #11: procedimiento de alta escrito (`manual-instalacion.md`,
+   `### 3.1 Entra un dentista nuevo`); se prueba con el primer dentista que
+   entre. Falta de Dueño: decidir si se arma la propuesta de sacar los
+   dentistas del prompt (tema 11, arriba) y, con la clínica, la baja (3.2).
+   Sigue el #6/16.
