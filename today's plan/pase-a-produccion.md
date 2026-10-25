@@ -587,6 +587,16 @@ de Supabase.
    dentista), y el cambio a plantilla en el nodo `Mandar mensaje` de `Avisar
    al paciente` cuando esté el integrador; (4) publicar `Enviar recordatorios
    de turnos` (eso lo prende) y probar con un turno de Dueño.
+6b. **(25/10, Dueño) Dominio propio: requisito de la salida, para después.**
+   Hoy no hay dominio (se usan las direcciones de `easypanel.host`) y no se
+   compra todavía: antes hay bloqueantes más importantes. Se compra antes del
+   alta de la clínica actual, que nace con `<clinica>.n8n.<DOMINIO>`; el
+   servidor nuevo y el ensayo se pasan al dominio con el paso de
+   `armar-dev-y-ensayo.md`, `### Pasar al dominio (después de este plan,
+   antes del alta de la clínica actual)`. Por qué hace falta: las
+   direcciones de Easypanel cambian si el sistema se muda de servidor
+   (webhooks, n8n, Google, integrador y la app de cada dentista); además lo
+   piden Google Workspace y la página de privacidad para Meta.
 7. **(18/10, prioridad baja) Plan B si OpenAI no responde.** Capa 1, de
    Dueño, antes de la salida: recarga automática y tope con margen. Capas 2
    (mensaje fijo + aviso + Chatwoot) y 3 (Sonnet de respaldo): después de lo

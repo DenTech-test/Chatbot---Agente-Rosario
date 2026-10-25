@@ -62,14 +62,30 @@
 > **🆕 (25/10) Tema 22 (actualizar clínicas): plan con OK.**
 > `today's plan/actualizar-clinicas.md`. **Requisito nuevo de la salida
 > (Dueño):** armar DEV y la clínica de ensayo antes de que salga la clínica
-> actual (la salida se corre unos días si hace falta); falta escribir ese
-> plan, en una conversación nueva (`## Próximos pasos`, paso 3). En paralelo,
+> actual (la salida se corre unos días si hace falta). En paralelo,
 > sin tocar n8n: ✅ (25/10) tanda A hecha (tablas de versión aplicadas en la
 > base actual, A1-A3 en verde; A4 espera a DEV). Los scripts (tanda B)
 > van después de la salida, solo en DEV. **Orden de Dueño (25/10):** primero
-> terminar lo que falta del tema 22 (plan de DEV + ensayo; la tanda A ya está), cada
-> cosa en una conversación nueva; recién después los temas 19, 11 y 6/16 de
-> `ideas-de-reuniones.md`.
+> terminar lo que falta del tema 22, cada cosa en una conversación nueva;
+> recién después los temas 19, 11 y 6/16 de `ideas-de-reuniones.md`.
+>
+> **▶️ (25/10, noche) Plan de DEV + ensayo ESCRITO, falta el OK de Dueño.**
+> `today's plan/armar-dev-y-ensayo.md` (L), etapa 1 con la revisión de Codex
+> incorporada (17 hallazgos, `armar-dev-y-ensayo-proceso.md`, `## Revisión de
+> Codex`). Decidido por Dueño (consejo duo de por medio): **opción C**, el VPS
+> de 4 GB de hoy queda como DEV sin tocarlo y un KVM 4 nuevo va solo para
+> producción (ensayo + clínica actual, Chatwoot propio, sin Evolution).
+> **Dominio:** requisito de la salida pero para después (hay bloqueantes más
+> importantes); el ensayo se arma con `easypanel.host` y se pasa al dominio
+> con `### Pasar al dominio (después de este plan, antes del alta de la
+> clínica actual)`; anotado en `pase-a-produccion.md`, `## Próximos pasos`,
+> 6b. **Al retomar:** pedirle a Dueño el OK al plan y seguir por `## Próximos
+> pasos` del plan (paso 3: Dueño compra el KVM 4 + snapshot de DEV; Claude
+> hace los 2 cambios de scripts y la semilla). **Pendiente chico:** marcar el
+> paso 3 de `actualizar-clinicas.md` (`## Próximos pasos`) como escrito, con
+> el puntero a este plan: el candado entre sesiones frenó la edición (lo tenía
+> la sesión de la tanda A). Ojo aparte: la salida necesita el integrador de
+> WhatsApp (Meta tarda días) y hoy no hay cuenta.
 >
 > **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
