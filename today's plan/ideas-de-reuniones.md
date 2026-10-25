@@ -30,7 +30,7 @@ construye con parámetros, la clínica elige el valor).
 | 22 | Actualizar clínicas en producción | A | 2 | `actualizar-clinicas.md` (25/10) | Plan con OK; DEV + ensayo y tanda A antes de la salida, scripts después |
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
 | 11 | La clínica contrata un dentista | A, D | 2 | `agendar-turno-nuevo-dentista.md`, tabla `horarios_atencion` | Falta el procedimiento de alta |
-| 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica) | Falta la versión para clientes |
+| 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Borrador listo; falta que Dueño lo revise y el socio elija orden y argumentos |
 | 6 | ¿HighLevel? | N | 2 | — | Investigar |
 | 16 | ¿"Agent" de Hostinger? | N, A | 2 | — | Investigar (charlarlo aparte) |
 | 8 | Obra social guardada una vez | P, C | 2 | — | Diseñar |
@@ -230,3 +230,7 @@ la agenda de nadie.
 4. ✅ (25/10) #22: plan `actualizar-clinicas.md` con OK de Dueño. De ahí
    sale un requisito nuevo de la salida: armar DEV y la clínica de ensayo
    (decisión 13 de ese plan). Siguen 19, 11 y 6/16.
+5. ✅ (25/10) #19: borrador `Mapa de proyecto/acciones-para-vender.md`
+   (funciona hoy / se prende en la salida / en prueba / no prometer). Falta:
+   Dueño revisa el recuadro de arriba del archivo y se lo pasa al socio, que
+   elige el orden y los argumentos. Sigue el #11.
