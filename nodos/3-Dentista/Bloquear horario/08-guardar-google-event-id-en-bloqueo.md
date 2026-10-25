@@ -27,7 +27,7 @@
 
 - **Parámetros técnicos**:
   - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
-  - Query: `UPDATE bloqueos_agenda SET google_event_id = $1 WHERE id = $2`.
+  - Query: `UPDATE bloqueos_agenda SET google_event_id = $1 WHERE id = $2 RETURNING id`.
   - Query Replacement: `={{ [$json.id, $('Insertar bloqueo').item.json.id] }}`.
 
 - **Expresiones clave**:
@@ -65,6 +65,9 @@
     devuelve filas (0 tramos insertados — no debería pasar en la práctica,
     llega siempre al menos un tramo por la rama `false` del `If`), el nodo
     siguiente no tendría de dónde leer `dentista_id`/`fecha`/etc.
+  - Si falló el evento de Calendar, `$json` es `{ error }` y `$json.id` no
+    existe: el `UPDATE` debería guardar NULL y seguir (razonado, no
+    probado; ver la nota 07).
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado, confirmado guardando los 4 `google_event_id`

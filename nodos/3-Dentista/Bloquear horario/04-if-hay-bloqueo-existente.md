@@ -59,7 +59,7 @@
 
 - **Historial de cambios**:
   - 2026-09-0x (fecha exacta no registrada en ningún plan del repo; ya
-    activo el 2026-09-05 según `no-atiendo-ese-dia-cascada.md`): nodo
+    activo el 2026-09-05 según `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`): nodo
     creado como parte del diseño original, sin nota propia hasta este lote.
   - 2026-09-2x (`plan maestro de mejora/cobertura-parcial-bloqueo.md`, paso
     2b): condición cambiada a `{{ $json.ya_bloqueado === true }}`.

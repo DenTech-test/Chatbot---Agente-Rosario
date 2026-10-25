@@ -100,12 +100,8 @@ renegociación con los pacientes que tenían turno en el rango bloqueado.
   `pysarHA4RAN2DVit`).
 - **En desarrollo**: ninguno.
 - **Pendientes**:
-  - Credencial de Google Calendar (`Crear evento bloque en google
-    calendar`) cambiada sin registro en ningún plan del repo — ver "A
-    confirmar con Dueño".
-  - `onError: continueRegularOutput` en `Crear evento bloque en google
-    calendar`, sin guarda confirmada en `Guardar google_event_id en
-    bloqueo` para el caso de fallo — ver "A confirmar con Dueño".
+  - Sin probar el caso "Google Calendar falla": por diseño la cascada
+    sigue igual y el bloqueo queda sin `google_event_id` (notas 07 y 08).
 ## Llamadas a otros workflows
 
 | Nodo | Workflow llamado (ID) | Para qué |
@@ -118,9 +114,13 @@ renegociación con los pacientes que tenían turno en el rango bloqueado.
 - 2026-08-11: reflejo en Google Calendar (3 nodos), 2 bugs corregidos.
 - 2026-08-11 (`renegociacion-turnos.md`, paso 2): enganchado con "Detectar
   turnos afectados" — 9 nodos.
-- 2026-09-0x (sin fecha exacta en el repo, ya activo el 2026-09-05): `If:
-  ¿Hay bloqueo existente?` / `Bloqueo ya existente` (corto circuito
-  simple, sin cobertura parcial).
+- 2026-09-05 (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`,
+  paso 3): `Bloqueo ya existente` colgado de la rama `true` del `If`, que
+  estaba vacía (corto circuito simple, sin cobertura parcial), y `onError:
+  continueRegularOutput` en `Crear evento bloque en google calendar`.
+- 2026-10-25: notas 07, 08 y 11 corregidas (fechas, `RETURNING id`, qué
+  pasa si falla Calendar); sin cambios en n8n (updatedAt
+  2026-10-16T20:54:55.018Z).
 - 2026-09-2x (`plan maestro de mejora/cobertura-parcial-bloqueo.md`):
   `Calcular tramos sin cubrir` y `Responder resultado del bloqueo`
   agregados; `Insertar bloqueo` rediseñado de `generate_series` a `INSERT`

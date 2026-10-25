@@ -80,6 +80,6 @@ está resuelto aparte en el Cerebro v29 (`today's plan/faq-info-general-cerebro.
 
 El **documento 4** no salió de ese cruce sino del debugging del 2026-09-08: Dueño
 le pidió al bot cancelar un turno, el bot dijo que sí y no canceló nada (una
-renegociación `pendiente` vieja del retest de `no-atiendo-ese-dia-cascada.md`
+renegociación `pendiente` vieja del retest de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`
 estaba secuestrando sus mensajes hacia el agente de Renegociación, que no tiene
 herramienta de cancelación).

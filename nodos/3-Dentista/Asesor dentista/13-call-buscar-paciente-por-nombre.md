@@ -51,14 +51,14 @@
 
 - **Notas / gotchas**:
   - Es la misma tool y el mismo sub-workflow que ya usaba una versión previa
-    del prompt (`today's plan/no-atiendo-ese-dia-cascada.md`, paso 2 "v12"),
+    del prompt (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, paso 2 "v12"),
     donde ya se había reforzado que `cantidad: 0` no es un error del
     sistema — ese refuerzo hoy vive en la regla dura 6 del `systemMessage`
     (respuesta vacía de herramienta ≠ error), no repetido en la
     `description` de esta tool en particular.
 
 - **Historial de cambios**:
-  - 2026-09-06 (`today's plan/no-atiendo-ese-dia-cascada.md`, "v12"): tool
+  - 2026-09-06 (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, "v12"): tool
     ya existía con esta `description`, usada en ese momento por otro
     pipeline del prompt anterior a la reescritura de 6 reglas a 10
     pipelines.

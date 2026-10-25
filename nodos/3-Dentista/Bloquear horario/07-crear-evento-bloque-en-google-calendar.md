@@ -102,21 +102,25 @@
     `eCXzXyJlThce1mKA`) no es la que documentaba la nota anterior
     (`Google Calendar - Clínica rosario`, id `PlZ11gRe5Yc83HUJ`) — ver "A
     confirmar con Dueño" en `project status/node-list-sistema.md`.
-  - **`onError` no documentado antes**: el nodo tiene
-    `continueRegularOutput` — la nota anterior decía "N/A, default de n8n".
-    Con `continueRegularOutput`, si Google Calendar falla, el flujo sigue
-    con la salida normal en vez de cortar; los nodos siguientes
-    (`Guardar google_event_id en bloqueo`, que hace un `UPDATE` con
-    `$json.id` de la respuesta de Google) recibirían un ítem sin `id` real
-    si esto pasa — no confirmado si hay una guarda para ese caso.
+  - **`onError: continueRegularOutput`** (Riesgo B de
+    `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, paso
+    3b): si Google Calendar falla, el flujo sigue en vez de cortar, así la
+    cascada de renegociación arranca igual. No hay nodo de guarda: `Guardar
+    google_event_id en bloqueo` recibe `{ error }` sin `id`, y el `UPDATE`
+    debería dejar `google_event_id` en NULL y seguir hacia `Call 'Detectar
+    turnos afectados'`. Razonado, no probado: el caso 8 de la verificación
+    de ese plan era opcional y no se corrió (revisado 25/10: ninguna
+    ejecución de este workflow con Calendar en error).
 
 - **Historial de cambios**:
   - 2026-08-11: nodo creado, 2 bugs de configuración corregidos en la misma
     sesión (ver "Notas / gotchas"), confirmado funcionando end-to-end.
-  - 2026-09-2x (fecha exacta no registrada en ningún plan del repo):
-    credencial cambiada de `Google Calendar - Clínica rosario`
-    (`PlZ11gRe5Yc83HUJ`) a `Google Calendar account - Agente Rosario`
-    (`eCXzXyJlThce1mKA`); `onError` seteado a `continueRegularOutput`.
+  - 2026-09-05 (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`,
+    paso 3b): `onError` seteado a `continueRegularOutput`.
+  - Fecha no registrada: credencial cambiada de `Google Calendar - Clínica
+    {{CIUDAD}}` (`PlZ11gRe5Yc83HUJ`) a `Google Calendar account - Agente
+    {{CIUDAD}}` (`eCXzXyJlThce1mKA`); Dueño confirmó el 06/10 que es la única
+    credencial de Calendar (pregunta 8f).
   - 2026-09-24 (L5): nota revisada, renumerada de 13 a 07. Verificado contra
     n8n (updatedAt 2026-09-11T23:19:35.699Z): credencial y `onError`
     corregidos a los valores reales (ver "Notas / gotchas").

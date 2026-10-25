@@ -65,7 +65,7 @@
     `contextWindowLength`, este último puesto en `25`) durante la prueba
     manual del paso 6.8.
   - 2026-09-2x (fecha exacta no registrada en ningún plan del repo, ver
-    `today's plan/no-atiendo-ese-dia-cascada.md` paso 2 que ya cita
+    `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` paso 2 que ya cita
     "`contextWindowLength` 15 en Postgres Chat Memory" como dato vigente):
     `contextWindowLength` bajado de `25` a `15`, alineado con el mismo valor
     que usa "Cerebro del agente".

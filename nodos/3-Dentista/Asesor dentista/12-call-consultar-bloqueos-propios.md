@@ -60,7 +60,7 @@
 
 - **Historial de cambios**:
   - 2026-09-16 (`today's plan/agenda-dentista-y-preview-afectados.md` /
-    `no-atiendo-ese-dia-cascada.md`, según los "Próximos pasos" ambos planes
+    `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, según los "Próximos pasos" ambos planes
     listan a "Asesor dentista" con esta tool ya agregada): nodo creado —
     fecha exacta no registrada en ningún plan del repo consultado en este
     lote, reconectada desde un diseño anterior donde la tool ya existía para

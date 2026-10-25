@@ -51,13 +51,14 @@
     afectados'`), esta rama nunca dispara "Detectar turnos afectados" — no
     tiene sentido, porque no se bloqueó nada nuevo, los turnos que hubiera
     afectados ya se habrían procesado cuando se creó el bloqueo original.
-  - Deuda de documentación heredada desde `today's plan/no-atiendo-ese-dia-cascada.md`
-    (2026-09-05, paso 3a): este nodo ya existía como parte del diseño
-    original de 9 nodos, pero nunca había tenido nota propia hasta este
-    lote (el L0 solo movió notas desde `Insertar bloqueo` en adelante).
+  - Antes del 2026-09-05 la rama `true` del `If` estaba vacía: si el rango
+    pisaba cualquier bloqueo existente, el workflow terminaba sin devolver
+    nada (Riesgo A de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`). Este nodo se agregó
+    para eso; la nota propia recién llegó con el L5 (el L0 solo movió notas
+    desde `Insertar bloqueo` en adelante).
 
 - **Historial de cambios**:
-  - 2026-09-05 (`today's plan/no-atiendo-ese-dia-cascada.md`, paso 3a): nodo
+  - 2026-09-05 (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, paso 3a): nodo
     creado, colgado de la salida `true` del `If`, sin salida (nodo final).
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-11T23:19:35.699Z).

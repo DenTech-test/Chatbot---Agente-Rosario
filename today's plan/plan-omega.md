@@ -34,7 +34,7 @@ original en la sección indicada**, no trabajar desde este resumen. Cuando un
 | `investigacion-n8n-chat-histories.md` | Investigar la tabla de memoria del Cerebro | 🗄️ investigación cerrada; lo que falta decidir ya vive en `futuras mejoras/` | 1 |
 | `fix-enrutamiento-renegociacion.md` | Que una renegociación vieja no secuestre mensajes nuevos | 🗄️ la decisión 1 la revirtió el ruteo multiturno; se archiva junto con la tanda T1 | 3 → 5 |
 | `agenda-dentista-y-preview-afectados.md` | Que el aviso de bloqueo muestre bien a quién afecta | 🧪 probado 6/6 el 16/09; falta solo documentar | 4 |
-| `no-atiendo-ese-dia-cascada.md` | "No atiendo ese día" → bloqueo + aviso a pacientes | 🧪 probado 6/6 el 16/09; falta solo documentar | 4 |
+| `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` | "No atiendo ese día" → bloqueo + aviso a pacientes | 🧪 probado 6/6 el 16/09; falta solo documentar | 4 |
 | `plan maestro de mejora/cobertura-parcial-bloqueo.md` | Bloqueo que pisa en parte otro bloqueo ya existente | 🧪 aplicado el 11/09; sus 7 casos propios no constan probados | 3 (T2) |
 | `notificacion-acciones-dentista.md` | Avisar al paciente cuando el dentista le agenda, cancela o mueve un turno | 🧪 construido el 12/09; solo se probó el reagendar | 3 (T2) |
 | `aviso-al-paciente-no-rompe-respuesta.md` | Que un fallo al avisar no haga decir "no se pudo" | 🔧 no aplicado | 2 |
@@ -221,7 +221,7 @@ Workflows que los planes piden documentar (se suman a la lista de la Parte 1):
   `Call 'Stock'`, `No Operation`) y los de `Bloquear horario` (`Calcular tramos sin cubrir`,
   `Responder resultado del bloqueo` y compañía). Fuente:
   `agenda-dentista-y-preview-afectados.md` paso 7,
-  `cobertura-parcial-bloqueo.md` paso 6 y `no-atiendo-ese-dia-cascada.md` paso 7.
+  `cobertura-parcial-bloqueo.md` paso 6 y `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` paso 7.
 - Los 3 flujos "(dentista)" con su cadena de aviso
   (`notificacion-acciones-dentista.md`, paso 7).
 - Renegociación: el wrapper `Cancelar turno (renegociación)`, el barrido

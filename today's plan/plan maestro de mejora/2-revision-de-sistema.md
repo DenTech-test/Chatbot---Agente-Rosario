@@ -45,7 +45,7 @@ gruesa de tamaño/prioridad.
 | I | Horario de atención por-dentista, lado paciente (`Calcular slots libres`) | Hardcodeado, mismo para los 4 | Existente (`futuras mejoras/horario-de-atencion-configurable.md`) | Chico una vez que aterrice la migración de `agenda-dentista-y-preview-afectados.md` |
 | J | FAQ con respuestas pre-redactadas | No existe; pipeline 6 razona cada respuesta | Nuevo, **bloqueado por documento 3** | Chico-Mediano según el mecanismo elegido |
 | K | Renegociación que "cierra sí o sí" | Sin timeout ni escalación | Existente y aprobado (`today's plan/renegociacion-vencida.md`) | Mediano — migración + build. **Decidido**: se acepta el vencimiento (ver item K) |
-| — | Bloqueo de horario + cascada a afectados | En curso | Existentes (`agenda-dentista-y-preview-afectados.md` + `no-atiendo-ese-dia-cascada.md`) | ya en marcha con sus planes |
+| — | Bloqueo de horario + cascada a afectados | En curso | Existentes (`agenda-dentista-y-preview-afectados.md` + `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`) | ya en marcha con sus planes |
 
 **Orden de ataque: sin definir.** Dueño prioriza cuál plan separado se abre
 primero cuando estén cerrados los 3 documentos.

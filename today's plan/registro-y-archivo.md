@@ -108,7 +108,7 @@ Clasificación preliminar (los marcados "confirmar" hay que leerlos):
 | Plan | Preliminar |
 |---|---|
 | `latest.md` (Duración custom + gancho cascada) | Activo |
-| `no-atiendo-ese-dia-cascada.md` | Activo |
+| `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` | Activo |
 | `renegociacion-vencida.md` | Activo (aprobado, sin implementar) |
 | `fix-enrutamiento-renegociacion.md` | Activo (bloqueado, dependencia de no-atiendo) |
 | `fix-fechas-dia-semana.md` | Activo (prompts hechos, nodos + test pendientes) |

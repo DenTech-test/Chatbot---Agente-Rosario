@@ -78,7 +78,7 @@
 
 - **Notas / gotchas**:
   - **Este nodo ya existía antes del rediseño de cobertura parcial** —
-    `today's plan/no-atiendo-ese-dia-cascada.md` (2026-09-05) ya lo nombra
+    `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` (2026-09-05) ya lo nombra
     junto con `If: ¿Hay bloqueo existente?` y `Bloqueo ya existente` como
     parte del diseño de 9 nodos que documentaron las notas movidas por el
     L0. Nunca había tenido nota propia hasta ahora (el L0 solo movió notas
@@ -88,7 +88,7 @@
 
 - **Historial de cambios**:
   - 2026-09-0x (fecha exacta no registrada en ningún plan del repo; ya
-    activo el 2026-09-05 según `no-atiendo-ese-dia-cascada.md`): nodo
+    activo el 2026-09-05 según `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`): nodo
     creado como parte del diseño original de "Bloquear horario", sin nota
     propia hasta este lote.
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt

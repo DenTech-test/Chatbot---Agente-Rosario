@@ -28,7 +28,7 @@ Fuente:
   turnos afectados'`) — confirmado contra el workflow real: el nodo `Set`
   `Bloqueo ya existente` y el `onError: continueRegularOutput` en el nodo de
   Calendar ya están aplicados en producción (cambios de
-  `no-atiendo-ese-dia-cascada.md`, confirmado también por
+  `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, confirmado también por
   `flujos afectados/checkpoint-2026-09-06/manifiesto.md` y
   `pickup/handoff/latest.md`). `If: ¿Hay bloqueo existente?` sigue con la
   condición original `$json.id !== undefined`, sin cambios desde el

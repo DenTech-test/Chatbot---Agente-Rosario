@@ -234,7 +234,11 @@ resincronizar aparte), pero los pacientes afectados se avisan.
      (`OiYh8KSPIoyxcnIX`) ya devuelve `{ sin_turnos: true, mensaje }` desde el
      06/09 (probado a nivel nodo con el registro de Dentista A, ejec. `7543`/`7544`).
 
-   **Acción pendiente:** pegar la copia de referencia completa (v11+v12+v13+v14
+   **✅ Superado (25/10):** las v11-v14 se subieron después con las tandas
+   de prompts del Asesor (hoy va por la v30, `prompt-asesor-dentista.md`).
+   Lo de abajo queda como historia.
+
+   **Acción pendiente (vieja):** pegar la copia de referencia completa (v11+v12+v13+v14
    juntas, un solo reemplazo del System Message) en `ATCmt3cnHKezcwZw` —
    Testing primero — y pegar también la descripción nueva del nodo tool `Call
    'Buscar paciente por nombre'`. Después, las pruebas: caso "dentista sin
@@ -290,7 +294,22 @@ resincronizar aparte), pero los pacientes afectados se avisan.
    prompt v15). **El retest end-to-end de este plan se corre recién con ese
    plan hermano aplicado y probado** — si no, el preview sigue mostrando mal a
    quién afecta.
-7. Con todo probado: notas de nodo (`nodos/nodos-Renegociación de turno/` — nota
+   ✅ Retest end-to-end 6/6 (16/09).
+7. ✅ (25/10) Documentación revisada contra n8n (`Bloquear horario`,
+   updatedAt `2026-10-16T20:54:55.018Z`, igual al de `node-list-sistema.md`):
+   las 11 notas y el índice ya existían desde el L5 (24/09) y se mantuvieron
+   en las tandas siguientes. Se corrigieron 4 datos: la nota 11 decía que el
+   `Set` venía del diseño original (lo agregó este plan, Riesgo A); la nota 07
+   y el índice tenían el `onError` y el `Set` "sin fecha" (fueron el 05/09,
+   paso 3); a la nota 08 le faltaba el `RETURNING id`; y quedó contestada por
+   lectura la pregunta de `node-list-sistema.md` sobre la guarda si falla
+   Calendar (no hay ni hace falta: el `UPDATE` guarda NULL y la cascada
+   sigue; el caso 8 de la verificación, opcional, sigue sin correr). La
+   única ejecución en error del workflow (13781, 12/10) fue la secuencia de
+   `renegociaciones_activas` desfasada por la preparación de una prueba, ya
+   anotada en `hallazgos-documentacion.md`. `Acciones esperadas del
+   agente.md` no hacía falta tocarlo. Plan archivado.
+   Era: Con todo probado: notas de nodo (`nodos/nodos-Renegociación de turno/` — nota
    de `Bloquear horario`, nota nueva del `Set`), `index/index-Renegociación de
    turno.md`, y `Acciones esperadas del agente.md` si corresponde. Recién ahí
    archivar este plan.

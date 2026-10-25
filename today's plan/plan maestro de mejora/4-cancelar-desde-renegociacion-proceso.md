@@ -39,7 +39,7 @@ de una decisión.
     turnos pendientes" que ve Dueño en el calendario.
   - `renegociaciones_activas` → una sola fila: `id 16`, `turno_id 91`,
     `cliente_id 13`, `estado 'pendiente'`, `created_at 2026-09-07 18:53:31`,
-    `conversation_id NULL`. Coincide con el retest de `no-atiendo-ese-dia-cascada.md`
+    `conversation_id NULL`. Coincide con el retest de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`
     (ejec. 7647-7672 de `5ap95dap1xBGUVTw` / `qaIjHARdOqVI2nIt` del 2026-09-07
     ~18:5x).
 
@@ -118,7 +118,7 @@ de una decisión.
   esta guarda aplicada, los 3 mensajes de hoy habrían ido al Cerebro normal.
 - `today's plan/renegociacion-vencida.md` "Próximos pasos" paso 4: ya lista
   explícitamente "limpiar / repurposar la fila `pendiente` `id=16` (turno 91,
-  data vieja del retest de `no-atiendo-ese-dia-cascada.md`, sin
+  data vieja del retest de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, sin
   `conversation_id`): hoy no matchea el WHERE [del barrido], pero cruza las 72 h
   el 2026-09-10 ~15:53". El paso 0 de este plan adelanta esa limpieza.
 - `AGENTS.md` "Caso especial — cambios de estructura": agregar un 4º documento a

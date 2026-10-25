@@ -1,7 +1,7 @@
 # Proceso de investigación — 2026-09-03
 
 Un ítem por cada decisión de la sección "Decisiones" del plan principal
-(`no-atiendo-ese-dia-cascada.md`), mismo orden y título.
+(`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`), mismo orden y título.
 
 ### 1. Reutilizar `Bloquear horario` → cascada, no construir un camino nuevo
 

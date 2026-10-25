@@ -755,7 +755,7 @@ se hace **el primer lote que no esté ✅**.
   - `Archivo/asesor dentista/planes/`;
   - `today's plan/agenda-dentista-y-preview-afectados.md` (`## Próximos pasos`,
     paso 7);
-  - `today's plan/no-atiendo-ese-dia-cascada.md` (`## Próximos pasos`, paso 7);
+  - `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` (`## Próximos pasos`, paso 7);
   - `today's plan/plan maestro de mejora/cobertura-parcial-bloqueo.md`
     (`## Próximos pasos`, paso 6);
   - `today's plan/modelo-por-agente.md`;

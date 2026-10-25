@@ -11,7 +11,7 @@ Reconstrucción con `n8n_executions` (instancia única PROD): ejec. 7716/7720/77
 de "Cerebro del agente" (`5ap95dap1xBGUVTw`) → 7717/7721/7725 de "Renegociación
 de turno" (`qaIjHARdOqVI2nIt`). El mensaje nunca llegó al `AI Agent` normal del
 Cerebro. `Buscar renegociación activa` matcheó la fila `pendiente` `id 16` (turno
-91, creada 2026-09-07 por el retest de `no-atiendo-ese-dia-cascada.md`,
+91, creada 2026-09-07 por el retest de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`,
 `conversation_id` NULL) y `If: ¿tiene renegociación activa?` desvió los 3
 mensajes al agente de Renegociación. Ese agente sólo tiene `Call 'Reagendar
 turno'` y `Call 'Consultar disponibilidad'` — ninguna herramienta de

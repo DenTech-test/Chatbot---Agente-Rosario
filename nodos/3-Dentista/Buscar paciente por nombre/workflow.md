@@ -96,7 +96,7 @@ cuando no hay ningún paciente con ese nombre, no un error (reforzado en el
 ## Historial de cambios
 
 - 2026-08-14: workflow creado.
-- 2026-09-06 (`today's plan/no-atiendo-ese-dia-cascada.md`, "v12"): 2 fixes
+- 2026-09-06 (`Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`, "v12"): 2 fixes
   aplicados al sub-workflow (no detallados en el plan más allá de "fixes
   1-2", referidos desde el changelog del prompt) — sin más detalle
   disponible en el repo sobre qué cambió puntualmente.

@@ -2,7 +2,7 @@
 
 > Plan con nombre propio (no `latest.md`) porque `today's plan/latest.md` tiene
 > abierta la tarea "Duración custom de turnos + gancho de cascada". Mismo
-> criterio que `no-atiendo-ese-dia-cascada.md`.
+> criterio que `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`.
 
 ## Contexto
 

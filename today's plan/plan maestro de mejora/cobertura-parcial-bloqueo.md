@@ -2,7 +2,7 @@
 
 ## Contexto
 
-El 2026-09-05 se cerró el "Riesgo A" de `no-atiendo-ese-dia-cascada.md`: antes,
+El 2026-09-05 se cerró el "Riesgo A" de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`: antes,
 si el rango pedido pisaba *cualquier* bloqueo existente, `Bloquear horario`
 abortaba sin insertar nada y sin avisar. El fix agregó el nodo `Set` `Bloqueo
 ya existente`, que al menos devuelve los datos del bloqueo que causa el
@@ -41,7 +41,7 @@ funciona (insertar → Calendar → cascada) en vez de construir un camino nuevo
 - Pipeline 3, pasos 6-7 del prompt del Asesor Dentista: mensaje distinto para
   cobertura parcial completada, sin tocar el resto del prompt.
 - Documentar en `nodos/nodos-Asesor dentista/` los nodos que quedaron sin nota
-  desde el plan `no-atiendo-ese-dia-cascada.md` (`Chequear bloqueo
+  desde el plan `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` (`Chequear bloqueo
   existente`, `If`, `Bloqueo ya existente` — deuda ya señalada en
   `project status/inventario-flujos-2026-09-06.md`) más los 2 nodos nuevos de
   este plan.

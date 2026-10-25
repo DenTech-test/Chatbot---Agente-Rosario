@@ -1,6 +1,6 @@
 # Días/horario de atención del dentista + preview exacto de turnos afectados
 
-> Plan hermano de `today's plan/no-atiendo-ese-dia-cascada.md` (misma
+> Plan hermano de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` (misma
 > iniciativa "Dentista A / no atiendo ese día"). Salió del retest del 2026-09-07,
 > que destapó dos errores en el preview del pipeline 3 del Asesor Dentista.
 
@@ -60,7 +60,7 @@ salga de una query real, no del criterio del modelo.
 - Tocar `Detectar turnos afectados`: sigue siendo el detector autoritativo de
   la cascada, no se modifica. Se acepta duplicar la SQL de solapamiento en el
   workflow nuevo.
-- El resto del retest de `no-atiendo-ese-dia-cascada.md` (cascada end-to-end,
+- El resto del retest de `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` (cascada end-to-end,
   regresiones, docs, archivado) — se cierra allá una vez que este plan esté
   probado.
 
@@ -257,7 +257,7 @@ confirmar el resto). Pacientes quedan `NULL`. Sin cambios de CHECK.
    `n8n_executions`.
 7. Con todo probado: notas de nodo (`Consultar turnos afectados por bloqueo`,
    `Traer agenda del dentista`), `index/`, y volver a
-   `no-atiendo-ese-dia-cascada.md` para cerrar la cascada end-to-end y
+   `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md` para cerrar la cascada end-to-end y
    archivar. La mejora de `Consultar disponibilidad` queda anotada en
    `futuras mejoras/`.
 
