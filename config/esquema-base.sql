@@ -633,15 +633,110 @@ begin
   end loop;
 end $$;
 
+-- -----------------------------------------------------------------------------
+-- 8. Tablas de versión (tanda A de actualizar-clinicas)
+-- -----------------------------------------------------------------------------
+-- Se crean después de los GRANT generales de la parte 4 y se revocan los
+-- permisos heredados de ALTER DEFAULT PRIVILEGES al terminar de crearlas.
+create table public.esquema_migraciones (
+    numero int primary key,
+    nombre text not null,
+    hash text not null,
+    aplicada_en timestamptz not null default now()
+);
+
+create table public.sistema_versiones (
+    id bigint generated always as identity primary key,
+    version text not null,
+    paso text not null check (paso in ('ensayo', 'actual', 'resto', 'urgencia')),
+    empezo timestamptz not null default now(),
+    termino timestamptz,
+    resultado text not null default 'en_curso'
+        check (resultado in ('ok', 'fallo', 'en_curso')),
+    motivo text,
+    detalle text
+);
+
+-- Candado: una sola publicación en curso por base.
+create unique index sistema_versiones_una_en_curso_uq
+    on public.sistema_versiones ((true)) where resultado = 'en_curso';
+
+create table public.sistema_versiones_pasos (
+    id bigint generated always as identity primary key,
+    version_id bigint not null references public.sistema_versiones(id),
+    operacion text not null,
+    objeto text not null,
+    resultado text not null,
+    en timestamptz not null default now(),
+    detalle text
+);
+
+alter table public.esquema_migraciones enable row level security;
+alter table public.sistema_versiones enable row level security;
+alter table public.sistema_versiones_pasos enable row level security;
+
+-- Se revoca DESPUÉS de crear las tablas: los privilegios por defecto de
+-- postgres pueden haberles dado escritura a n8n_app al crearlas.
+-- ALTER DEFAULT PRIVILEGES solo afecta objetos futuros; no repone permisos
+-- sobre estas tablas. No se cambian los permisos de las demás tablas.
+revoke all on table public.esquema_migraciones, public.sistema_versiones,
+    public.sistema_versiones_pasos from anon, authenticated, PUBLIC, n8n_app;
+grant select on table public.esquema_migraciones, public.sistema_versiones,
+    public.sistema_versiones_pasos to n8n_app;
+
+-- Las secuencias nuevas tampoco necesitan permisos para estos lectores.
+revoke all on sequence public.sistema_versiones_id_seq,
+    public.sistema_versiones_pasos_id_seq from anon, authenticated, PUBLIC, n8n_app;
+
+-- Migraciones que ya incluye este esquema base. Hash del archivo final con LF.
+insert into public.esquema_migraciones (numero, nombre, hash)
+values (1, '0001-tablas-de-version.sql', 'f29af8796945b4572b12e60b8bf185f3ecf5587b8aed5a617fcecc6fa4509050');
+
+-- No se vuelve a insertar ni se consume un ID al repetir 0001.
+insert into public.sistema_versiones (version, paso, resultado, termino)
+select 'inicial', 'actual', 'ok', now()
+where not exists (
+    select 1 from public.sistema_versiones where version = 'inicial'
+);
+
+-- Verificación efectiva antes del COMMIT: si hay permisos heredados de
+-- otro rol que permitan escribir, se aborta toda la transacción.
+do $$
+declare
+    tabla text;
+begin
+    foreach tabla in array array[
+        'public.esquema_migraciones',
+        'public.sistema_versiones',
+        'public.sistema_versiones_pasos'
+    ] loop
+        if not has_table_privilege('n8n_app', tabla, 'SELECT')
+           or has_table_privilege('n8n_app', tabla, 'INSERT')
+           or has_table_privilege('n8n_app', tabla, 'UPDATE')
+           or has_table_privilege('n8n_app', tabla, 'DELETE') then
+            raise exception 'Permisos inesperados de n8n_app sobre %', tabla;
+        end if;
+    end loop;
+end $$;
+
 commit;
 
 -- =============================================================================
 -- Verificación (correr después; el manual, paso 2.2, "Verificar")
 -- =============================================================================
--- Tiene que dar 22 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos y horarios_atencion desde el 18/10):
+-- Tiene que dar 25 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos y horarios_atencion desde el 18/10; las 3 de versión de la parte 8 desde el 25/10):
 --   select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' order by 1;
 -- Tiene que dar anon/authenticated/public en false y n8n_app en true:
 --   select has_function_privilege('anon', 'public.registrar_evento_turno()', 'EXECUTE') as anon,
 --          has_function_privilege('authenticated', 'public.registrar_evento_turno()', 'EXECUTE') as authenticated,
 --          has_function_privilege('public', 'public.registrar_evento_turno()', 'EXECUTE') as public,
 --          has_function_privilege('n8n_app', 'public.registrar_evento_turno()', 'EXECUTE') as n8n_app;
+
+-- Permisos de n8n_app sobre las tablas de versión (parte 8). Las tres filas deben dar: puede_select = true; el resto = false.
+-- select tabla,
+--        has_table_privilege('n8n_app', tabla, 'SELECT') as puede_select,
+--        has_table_privilege('n8n_app', tabla, 'INSERT') as puede_insert,
+--        has_table_privilege('n8n_app', tabla, 'UPDATE') as puede_update,
+--        has_table_privilege('n8n_app', tabla, 'DELETE') as puede_delete
+-- from (values ('public.esquema_migraciones'), ('public.sistema_versiones'),
+--              ('public.sistema_versiones_pasos')) as tablas(tabla);

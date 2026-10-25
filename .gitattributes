@@ -1,0 +1,2 @@
+# Los .sql van siempre con LF: el hash de cada migración (SHA-256) se calcula sobre el archivo con LF.
+*.sql text eol=lf

@@ -1,6 +1,6 @@
-> **Tamaño:** L · **Construye:** Codex (scripts y migración) · **Etapa actual:** 2. Construir — tanda A
+> **Tamaño:** L · **Construye:** Codex (scripts y migración) · **Etapa actual:** 4. Probar — tanda A aplicada (A1-A3 ✅); A4 y A5 esperan a DEV y la clínica de ensayo
 > - [x] 1 Planificar (OK Dueño 2026-10-25)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> - [x] 2 Construir (tanda A, 25/10) · [x] 3 Validar (tanda A, vuelta 1: coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** ninguno. Se construyen scripts, tablas en la
 > base y cambios en `config/esquema-base.sql`; los workflows de n8n no se tocan.
@@ -396,6 +396,47 @@ Ninguna otra tabla, ningún workflow, ningún script.
 `esquema-base.sql` y `0001` escritos; `0001` aplicada en el proyecto actual;
 la verificación de permisos da lo esperado.
 
+#### Resultado de la construcción (tanda A, 25/10)
+
+Codex escribió `config/esquema-base.sql` (+96 líneas), `migraciones/README.md`
+y `migraciones/0001-tablas-de-version.sql`, con LF. SHA-256 de `0001`:
+`f29af8796945b4572b12e60b8bf185f3ecf5587b8aed5a617fcecc6fa4509050`.
+Nada aplicado en ninguna base.
+
+**Decisiones fuera del encargo (Codex):**
+- El hash de `0001` se pasa con el parámetro de sesión
+  `migraciones.hash_0001` en la misma conexión, porque el archivo no puede
+  contener su propio hash (explicado en el README).
+- También revoca permisos sobre las dos secuencias nuevas y aborta si los
+  permisos efectivos no son los esperados.
+
+**Hueco del encargo que vio Claude:** el repo no tiene `.gitattributes` y
+`core.autocrlf` está en `true`. En otra copia del repo (re-clonada en
+Windows) el `.sql` saldría con CRLF y el hash ya no coincidiría con el de
+`esquema_migraciones`. Arreglo: `.gitattributes` con `*.sql text eol=lf`
+antes del primer commit de `migraciones/`. ✅ Hecho (25/10).
+
+**Validación (Sonnet, vuelta 1): coincide.** Observaciones, todas menores:
+`service_role` conserva sus permisos (es lo esperado en Supabase: n8n usa
+`n8n_app`); el comentario de verificación de `esquema-base.sql` decía 22
+tablas (corregido a 25 por Claude); `0001` aborta si no recibe el hash en la
+misma conexión (seguro, está en el README).
+
+**Prueba (25/10, inicio 14:46 UTC), con OK de Dueño:** `0001` aplicada en el
+proyecto actual con `apply_migration` (el `set migraciones.hash_0001` y el
+archivo entero en la misma tanda).
+- **A1 ✅** `esquema_migraciones` con `1`, `0001-tablas-de-version.sql` y el
+  hash `f29af879…9050`; `sistema_versiones` con la fila 1
+  `inicial`/`actual`/`ok`. La segunda corrida (por `execute_sql`) no cambió
+  nada: siguen 1 y 1 filas y la misma hora de aplicada.
+- **A2 ✅** `n8n_app`: `select` sí, `insert/update/delete` no, en las tres.
+  `anon` y `authenticated` sin `select`. RLS prendido en las tres.
+- **A3 ✅** Dos filas `en_curso` dentro de un bloque que después se revierte:
+  la segunda dio `unique_violation`. No quedó ninguna fila de prueba.
+- **No romper ✅** Ningún workflow usa estas tablas.
+- **Falta:** A4 (`esquema-base.sql` en un proyecto vacío, con el armado de
+  DEV o la clínica de ensayo) y A5 (método a mano de la decisión 13).
+
 ### Tanda B (antes de la 2ª clínica; requiere DEV y la clínica de ensayo)
 
 #### Cambio 3 — `config/instancias.local.json` (fuera de git) y su ejemplo
@@ -494,8 +535,11 @@ del encargo están listadas.
    `estrategia-entornos-dev-prod.md` §3 (que hay que poner al día: hoy
    describe el clon en el VPS viejo con la base compartida). Requisito de la
    salida.
-4. Tanda A: construir cambios 1-2, validar, aplicar `0001` con OK (puede ir en
-   paralelo al punto 3; no toca n8n).
+4. ✅ (25/10) Tanda A: construida por Codex, validada (Sonnet: coincide),
+   `0001` aplicada con OK y A1-A3 en verde (`#### Resultado de la
+   construcción (tanda A, 25/10)`). Falta A4, cuando exista un proyecto vacío
+   (DEV o la de ensayo): correr ahí `esquema-base.sql` y compararlo con la
+   base actual.
 5. Probar una vez el método a mano de la decisión 13 (DEV → ensayo → actual)
    con un cambio chico, antes de la salida.
 6. Tanda B: después de la salida, antes de la 2ª clínica, solo en DEV y

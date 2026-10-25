@@ -64,9 +64,10 @@
 > (Dueño):** armar DEV y la clínica de ensayo antes de que salga la clínica
 > actual (la salida se corre unos días si hace falta); falta escribir ese
 > plan, en una conversación nueva (`## Próximos pasos`, paso 3). En paralelo,
-> sin tocar n8n: tanda A (tablas de versión, paso 4). Los scripts (tanda B)
+> sin tocar n8n: ✅ (25/10) tanda A hecha (tablas de versión aplicadas en la
+> base actual, A1-A3 en verde; A4 espera a DEV). Los scripts (tanda B)
 > van después de la salida, solo en DEV. **Orden de Dueño (25/10):** primero
-> terminar lo que falta del tema 22 (plan de DEV + ensayo, tanda A), cada
+> terminar lo que falta del tema 22 (plan de DEV + ensayo; la tanda A ya está), cada
 > cosa en una conversación nueva; recién después los temas 19, 11 y 6/16 de
 > `ideas-de-reuniones.md`.
 >
