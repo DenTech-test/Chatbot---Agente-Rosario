@@ -1,7 +1,7 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (casos por ZZ ✅; los 6 **publicados** 2026-10-21 15:07 UTC con OK de Dueño; falta la parte por la bandeja)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** CERRADO 2026-10-25 (A13-A15 a la prueba general de `pruebas/casos.md`)
 > - [x] 1 Planificar (OK Dueño 2026-10-20; decisión 5 queda como está, sin cambio de prompt)
-> - [x] 2 Construir (Codex, 2026-10-20 23:00-23:02 UTC) · [x] 3 Validar (vuelta 1, coincide) · [ ] 4 Probar · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (Codex, 2026-10-20 23:00-23:02 UTC) · [x] 3 Validar (vuelta 1, coincide) · [x] 4 Probar (inicio 2026-10-21 14:58 UTC; 3ª sentada 2026-10-25 22:03 UTC) · [x] 5 Monitorear (Codex, todo ✅)
+> - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender (2026-10-25: patrón 5 ampliado, docs por Codex, temas 50/54 ✅)
 > **Workflows del encargo** (updatedAt al planificar, 2026-10-20):
 > - `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-10-16T20:54:51)
 > - `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`, 2026-10-16T20:54:52)
@@ -359,6 +359,53 @@ de los críticos del paciente (A3-A8). Después, la `## Limpieza` de
 `casos.md`. **Quedó vivo:** turno 292 (36, 28/10 11:00, `confirmado`, con
 evento en el calendario de pruebas), semilla de `precios_tratamientos` (5
 filas). Bloqueos del 36: ninguno (los de esta sentada ya se borraron).
+
+**Tercera sentada (25/10, 22:03-22:23 UTC, Opus, `<M>` = martes 3/11).**
+Dueño decidió (25/10) correr solo las pruebas que traban lo que sigue y
+dejar el resto para una **prueba general** antes de la salida (lista en
+`pruebas/casos.md`, `## Prueba general pendiente`). Todo ✅, 121 ejecuciones
+en `success`, 0 en error:
+- **H3** (conv. 357): "<Dentista A> no atiende los lunes, atiende martes, miércoles
+  y jueves"; `Calcular slots libres` con `atiende_ese_dia: false` (ejec. 18569).
+- **H4** (franjas del 9 el martes partidas en 9-13 y 14-18 con `db.py`,
+  deshechas al terminar): "a las 13:30 no hay lugar, tiene 12:00 o desde las
+  14:00". Nada entre las 13 y las 14.
+- **A7b** (conv. 358, turno 292): al 4/11 11:00; `Consultar disponibilidad`
+  recibió `dentista_id` 36, `tratamiento_id` 1 y `excluir_turno_id` 292
+  (ejec. 18579); evento `reprogramado`/`paciente`.
+- **A7c** (turno 318, restauración agendada por el 36 con B2): "pasame la
+  restauración al viernes 6" → mueve ese, sin preguntar cuál; el 292 no cambia.
+- **A7d**: 292 de 11:00 a 11:30 el mismo día → `reprogramado`.
+- **A7e**: la restauración al 4/11 11:30 (ocupado por el 292, mismo
+  dentista) → "no está libre, tengo 10:30 o 12:30". Nada cambia.
+- **A9** (318 cancelado por `db.py` antes del "sí"): "ese turno ya no figura
+  como vigente" y sigue con el que queda.
+- **A10** (292 cancelado por `db.py` antes del "sí"): "no tenés ningún turno
+  confirmado a futuro… si querés, te busco una limpieza nueva". No lo trata
+  como falta de lugar.
+- **Críticos del paciente, 3ª corrida** (conv. 365, turno 319 con
+  <Dentista A>): A3, A4 (confirma después de agendar, "Juan"), A5, A7 (al
+  10/11), A8 (cancelado, `cambio_estado`/`paciente`). Eventos
+  `creado`/`reprogramado`/`cambio_estado`, todos `paciente`.
+- **Firma (R4b, mitad bandeja):** `¿Firma válida?` por la rama true con
+  `motivo` vacío en un mensaje de paciente (ejec. 18567) y uno de dentista
+  (18593). Falta el audio de Dueño por WhatsApp.
+- **Aparte (no es de esta tanda):** en B2 el Asesor pidió confirmación dos
+  veces (al "sí" volvió a buscar al paciente y preguntó de nuevo, conv. 359).
+  Ya pasaba (casos.md, corrida del 19/10 y del 02/10): la memoria del chat
+  pierde la búsqueda del paciente y el Asesor la repite al "sí".
+- **Al prueba general:** A13, A14, A15 (no tocan estos workflows).
+- **Limpieza ✅:** renegociaciones 66-67, semilla de precios (5), historial
+  y turnos 272-293, 318 y 319 del 35/36 borrados; `## Preparación` da 0.
+  Quedan en el calendario de pruebas los eventos de los turnos 292 y 318
+  (cancelados por `db.py`; ese calendario es descartable).
+
+**Parte de monitoreo (Codex, `gpt-6.1-sol` `medium`, 25/10 ~22:30 UTC):**
+H3 ✅ 18569 · H4 ✅ 18573, 18574 · A7b ✅ 18579, 18584 · B2 ✅ 18594,
+18599, 18601 · A7c ✅ 18613 · A7d ✅ 18619, 18623 · A7e ✅ 18627, 18629,
+18630 · A9 ✅ 18638 · A10 ✅ 18647 · A3-A8 ✅ 18659, 18663, 18674, 18683 ·
+R4b ✅ 18567, 18587, 18593, 18598, 18681 (rama true en las 49 ejecuciones
+con mensaje). Errores sueltos: ninguno.
 
 ## Verificación
 

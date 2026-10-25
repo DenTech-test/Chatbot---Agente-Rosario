@@ -987,9 +987,10 @@ verificador revisó los 4 hallazgos contra la foto. Ninguno está probado en n8n
 todavía: al tomar cada uno, primero se confirma leyendo el workflow (etapa 1
 del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-10-19.md`.
 
-### 50. 🟠 Agendar (los dos): si falla la sync con Calendar, el agente recibe la respuesta de Telegram
+### 50. ✅ (25/10) ~~🟠 Agendar (los dos): si falla la sync con Calendar, el agente recibe la respuesta de Telegram~~
+> **Arreglado (publicado 21/10, pruebas cerradas 25/10)** junto con el tema 54: los 6 workflows de turnos responden siempre con su `Responder…` al final, en serie, y `Revalidar slot libre` mira el horario de atención. Plan: `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`.
 
-- **En plan (20/10):** `today's plan/respuesta-subworkflows-y-horario.md`.
+- **En plan (20/10):** `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`.
   Ampliado a 6 workflows: también Cancelar (los dos) y las ramas de éxito de
   Agendar y Reagendar (dentista). `Cancelar turno (dentista)` hoy devuelve
   `{success: true}` del historial (ejec. 16519).
@@ -1075,9 +1076,10 @@ Salieron de las pruebas de los dos planes, archivados en
 `Archivo/Consultar disponibilidad/planes/2026-10-20.md` y
 `Archivo/derivación/planes/2026-10-20.md`. Ninguno rompió una prueba.
 
-### 54. 🟡 Agendar y Reagendar no validan el horario de atención
+### 54. ✅ (25/10) ~~🟡 Agendar y Reagendar no validan el horario de atención~~
+> **Arreglado (publicado 21/10, pruebas cerradas 25/10)** junto con el tema 50: los 6 workflows de turnos responden siempre con su `Responder…` al final, en serie, y `Revalidar slot libre` mira el horario de atención. Plan: `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`.
 
-- **En plan (20/10):** `today's plan/respuesta-subworkflows-y-horario.md`.
+- **En plan (20/10):** `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`.
   Solo en los dos del paciente: el dentista puede agendar fuera de su horario
   (decisión de Dueño).
 
@@ -1130,8 +1132,8 @@ Salieron de las pruebas de los dos planes, archivados en
    Dueño (reconectar la credencial). El 23 y el 26 son tamaño S. El 24 y el 25
    son cambios de prompt (M). El 28 y el 29 son menores. Al cerrar cada uno, se
    vuelve a correr su caso en `pruebas/casos.md`.
-5d. Temas 50 a 53 (primera auditoría en la nube, 19/10): el 50 es el más
-   importante (tamaño S, antes de la salida). El 51 va con el tema 15. El 52
+5d. Temas 50 a 53 (primera auditoría en la nube, 19/10): ✅ el 50 (con el
+   54, 25/10). El 51 va con el tema 15. El 52
    se puede juntar con el 47. El 53 es menor. La documentación desfasada va
    al próximo lote de Codex.
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el

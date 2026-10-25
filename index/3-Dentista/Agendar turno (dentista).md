@@ -12,6 +12,8 @@ evita duplicar turnos en reintentos, calcula la hora de fin, inserta (o
 reactiva) el turno, sincroniza con Calendar invocando al sub-workflow
 compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: continueRegularOutput`: una falla de esa cadena no anula la confirmación del turno.
 
+Verificado con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.
+
 ## Nodos principales
 
 - `01-agendar-turno-trigger.md` → recibe `cliente_id`, `dentista_id`, `tratamiento_id`, `fecha`, `hora_inicio` desde "Asesor dentista".
@@ -43,15 +45,19 @@ compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: conti
 
 ## Conexiones y lógica
 
-### Disponibilidad
+### Agendar turno
 
 - **`Agendar turno` → `Revalidar slot libre`** (Output 0, entrada 0)
   - **Razón**: Consulta ocupación en la base antes de insertar o reactivar.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Revalidar slot libre
+
 - **`Revalidar slot libre` → `¿Slot libre?`** (Output 0, entrada 0)
   - **Razón**: Evalúa `ocupado`; true significa ocupado, pese al nombre del nodo.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿Slot libre?
 
 - **`¿Slot libre?` → `Responder no dispobible`** (Output 0, entrada 0)
   - **Razón**: Horario ocupado: devuelve la respuesta de no disponibilidad.
@@ -61,11 +67,13 @@ compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: conti
   - **Razón**: Horario libre: busca un turno `error` del mismo paciente, dentista, tratamiento, fecha y hora.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-### Deduplicación y tratamiento
+### Buscar turno error existente
 
 - **`Buscar turno error existente` → `¿existe turno error previo?`** (Output 0, entrada 0)
   - **Razón**: La consulta tiene `alwaysOutputData: true`; decide si hay un ID reutilizable.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿existe turno error previo?
 
 - **`¿existe turno error previo?` → `Reactiva turno existente`** (Output 0, entrada 0)
   - **Razón**: Con ID previo: cambia estado a `confirmado` y devuelve el ID.
@@ -75,13 +83,19 @@ compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: conti
   - **Razón**: Sin turno error previo: trae `duracion_minutos` y `nombre` por `tratamiento_id`.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
+### Reactiva turno existente
+
 - **`Reactiva turno existente` → `Preparar id para sync`** (Output 0, entrada 0)
   - **Razón**: Normaliza el ID desde inserción o reactivación.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Duración del tratamiento
+
 - **`Duración del tratamiento` → `¿Tratamiento existe?`** (Output 0, entrada 0)
   - **Razón**: `alwaysOutputData: true` entrega `{}` con 0 filas; `number exists` comprueba `$json.duracion_minutos` con validación loose.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿Tratamiento existe?
 
 - **`¿Tratamiento existe?` → `Calcular hora_fin`** (Output 0, entrada 0)
   - **Razón**: Tratamiento encontrado: suma la duración a `hora_inicio`.
@@ -91,78 +105,93 @@ compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: conti
   - **Razón**: Sin duración: devuelve `disponible: false`, `motivo: "tratamiento_no_encontrado"` y el mensaje de corrección del ID; no inserta ni sincroniza.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-### Persistencia y sincronización
+### Calcular hora_fin
 
 - **`Calcular hora_fin` → `Insertar turno`** (Output 0, entrada 0)
   - **Razón**: Persiste el turno nuevo con estado `confirmado`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Insertar turno
+
 - **`Insertar turno` → `Preparar id para sync`** (Output 0, entrada 0)
   - **Razón**: Normaliza el ID desde inserción o reactivación.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### Preparar id para sync
 
 - **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`** (Output 0, entrada 0)
   - **Razón**: Pasa el ID como `turno_id` al sub-workflow compartido y espera el resultado.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Call 'Sincronizar turno con Calendar'
+
 - **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (Output 0, entrada 0)
   - **Razón**: Evalúa `sync_exitosa` de Calendar.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`¿Sync exitosa?` → `Responder éxito`** (Output 0, entrada 0)
-  - **Razón**: Sync true: devuelve `{ disponible: true, mensaje: "Turno agendado con éxito." }`.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+### ¿Sync exitosa?
 
-- **`¿Sync exitosa?` → `Traer datos de contacto`** (Output 0, entrada 0)
-  - **Razón**: Sync true: rama paralela de aviso; trae teléfono y nombres. `onError: continueRegularOutput`.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+- **`¿Sync exitosa?` → `Traer datos de contacto`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue el resultado exitoso de Calendar.
+  - **Lógica**: `sync_exitosa == true`. Inicia el aviso al paciente; el historial precede a `Responder éxito`.
 
-- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (Output 1, entrada 0)
-  - **Razón**: Sync false: marca el turno como `error` para poder reutilizarlo.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (`main`, output 1 → input 0).
+  - **Razón**: Gestiona el fallo de Calendar antes de responder.
+  - **Lógica**: `sync_exitosa == false`.
 
-- **`Marcar turno con error de sync` → `Responder error de sincronización`** (Output 0, entrada 0)
-  - **Razón**: Devuelve la respuesta de error al agente.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
-
-- **`Marcar turno con error de sync` → `Send a text message`** (Output 0, entrada 0)
-  - **Razón**: Avisa por Telegram; conserva la referencia a `Insertar turno` (pendiente en la ruta de reactivación).
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
-
-### Aviso al paciente
+### Traer datos de contacto
 
 - **`Traer datos de contacto` → `Buscar contacto en Chatwoot (agendar dentista)`** (Output 0, entrada 0)
   - **Razón**: Busca por teléfono. `onError: continueRegularOutput`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Marcar turno con error de sync
+
+- **`Marcar turno con error de sync` → `Send a text message`** (`main`, output 0 → input 0).
+  - **Razón**: Marca el turno con error antes del aviso interno.
+  - **Lógica**: Tras escribir `estado = 'error'`, intenta Telegram y después ejecuta `Responder error de sincronización`.
+
+### Buscar contacto en Chatwoot (agendar dentista)
+
 - **`Buscar contacto en Chatwoot (agendar dentista)` → `Buscar conversación vigente (agendar dentista)`** (Output 0, entrada 0)
   - **Razón**: Lee las conversaciones del contacto. `onError: continueRegularOutput`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### Send a text message
+
+- **`Send a text message` → `Responder error de sincronización`** (`main`, output 0 → input 0).
+  - **Razón**: Continúa en serie después del intento de aviso interno.
+  - **Lógica**: `onError: continueRegularOutput` mantiene la salida aunque Telegram falle; el destino arma la respuesta final de negocio.
+
+### Buscar conversación vigente (agendar dentista)
 
 - **`Buscar conversación vigente (agendar dentista)` → `Preparar mensaje de agendado`** (Output 0, entrada 0)
   - **Razón**: Elige la conversación más reciente y arma fecha en lenguaje natural y hora `HH:MM`. `onError: continueRegularOutput`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Preparar mensaje de agendado
+
 - **`Preparar mensaje de agendado` → `Avisar al paciente (agendar dentista)`** (Output 0, entrada 0)
   - **Razón**: Envía el mensaje por Chatwoot. `onError: continueRegularOutput`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### Avisar al paciente (agendar dentista)
 
 - **`Avisar al paciente (agendar dentista)` → `Guardar aviso en historial (agendar dentista)`** (Output 0, entrada 0)
   - **Razón**: Intenta guardar el mismo texto en `mensajes_historial`, aun si el envío falló. `onError: continueRegularOutput`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Guardar aviso en historial (agendar dentista)
+
+- **`Guardar aviso en historial (agendar dentista)` → `Responder éxito`** (`main`, output 0 → input 0).
+  - **Razón**: Devuelve al agente la respuesta de negocio después de guardar el aviso.
+  - **Lógica**: `alwaysOutputData: true` mantiene la salida con 0 filas y `onError: continueRegularOutput` permite responder aunque falle el historial.
+
 ## Estado actual del flujo
 
 - **Implementados**: los 25 nodos, activos desde el 2026-09-12.
 - **En desarrollo**: ninguno.
-- **Pendientes**:
-  - `today's plan/historial-de-turnos.md` (paso 4): `Insertar turno` y
-    `Marcar turno con error de sync` no completan `modificado_por`.
-  - Gotcha heredado del original de pacientes: `Send a text message` (nodo
-    14) referencia `$('Insertar turno')` directo, no `Preparar id para
-    sync` — si el turno que falló viene de la rama de reactivación, el
-    aviso de Telegram sale con el id roto (ver nota 14, "A confirmar con
-    Dueño" en el node-list).
+- **Pendientes**: N/A para este recableado. El aviso de Telegram toma el ID de `Preparar id para sync`; `Marcar turno con error de sync` configura `modificado_por = 'sistema'`. La revalidación del dentista conserva su consulta sin comprobar `horarios_atencion`.
 
 ## Historial de cambios
 
@@ -175,3 +204,4 @@ compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: conti
 - 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
   publicada `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z);
   nodos nuevos y respuestas para resultados vacíos documentados.
+- 2026-10-25: W2 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 25/25 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.

@@ -37,6 +37,13 @@ un bug, sumarla a "Decisiones intencionales".
    aunque el turno sí se agendó o canceló.
 5. **Tool-workflow cuya última salida no es la respuesta que el agente
    espera** (ej. termina en un nodo de aviso en vez de en el resultado).
+   Variante (temas 50/54, 20/10): con una salida que se abre en **ramas
+   paralelas**, n8n (`executionOrder: v1`) corre primero la de más arriba en
+   el lienzo y devuelve lo de la última que corrió. Mover un nodo de lugar
+   cambia lo que recibe el agente; tres workflows andaban "de casualidad" por
+   la posición. Arreglo estándar: todo en serie, con el `Responder…` como
+   último nodo de cada camino (y la cadena de aviso con `onError`, patrón 4).
+   Al revisar: buscar una salida con dos o más conexiones en un tool-workflow.
 
 ### Crons y corridas en lote
 6. **Un ítem con 0 resultados corta la corrida entera**: las filas

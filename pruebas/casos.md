@@ -287,6 +287,25 @@ próxima sincronización.
 
 ---
 
+## Prueba general pendiente (antes de la salida)
+
+Dueño decidió (25/10) probar en el momento solo lo que traba otra
+construcción y juntar el resto en **una prueba general**, cuando esté
+construido lo que falta (avisos de cambios de turno, paso B de la firma,
+arreglos de seguridad 1-3). Así `casos.md` entero
+se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
+
+| Plan | Qué falta probar | Detalle |
+|---|---|---|
+| Temas 50/54 | A13, A14, A15 | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" (o su archivo) |
+| Firma del webhook | V6, V7, V8b, V9, 2ª mitad de V10, V11, V12; audio de Dueño de R4b | `today's plan/firma-webhook-entrada.md`, `## Próximos pasos` paso 7 |
+| Recuperar pacientes | Preparación, B8, B9, P1-P7, D1, X14-X16; antes, publicar Cerebro v42 y Asesor v30 (OK de Dueño) | `today's plan/recuperar-pacientes.md`, `## Próximos pasos` paso 5b |
+| Stock, tanda 4 | Publicar los 4 sub-workflows (OK de Dueño) y su parte de `casos.md` | `today's plan/tanda-4-crons-stock.md`, `## Resultado de las pruebas` → "Falta" |
+| Todo | `casos.md` entero, con los críticos 2-3 veces, y la `## Limpieza` | Este archivo |
+
+Mientras tanto, **nadie edita el prompt del Cerebro ni el del Asesor**: los
+borradores v42/v30 de recuperar pacientes están sin publicar.
+
 ## Corridas
 
 | Fecha | Hora inicio (UTC) | `<M>` | Resultado | Notas |
@@ -301,6 +320,7 @@ próxima sincronización.
 | 2026-10-16 | 20:24 | mar 20/10 | Tema 46 + nombre del asistente (Cerebro v39, Renegociación v12, Asesor v28, Stock v16): N1-N4 por `ZZ` (A20 nuevo) y por la bandeja A1, A3, A4, A6, A8, B2, D1 (apertura sin "Dentech"), D2, D3, todos ✅ | `Archivo/cerebro del agente/planes/2026-10-16-nombre-asistente-tema-46.md` |
 | 2026-10-19 | 14:04:18 | mar 27/10 | Horario por dentista, 2ª tanda: A3-A4, A7, A7b, A7d, A8, B11, B15, D1-D3, D5, D6 ✅; H5, H5b, H5c, H5d, H6 ✅. B2 ⚠️ pidió el "sí" dos veces (la memoria perdió la búsqueda del paciente de 15702 y la repitió al "sí", Asesor 15708: patrón "memoria pierde llamadas"; ya pasó el 02/10). 226 ejecuciones, 0 en error | `Archivo/Consultar disponibilidad/planes/2026-10-20.md`, "Resultados de Probar" |
 | 2026-10-20 | 12:44 | mar 27/10 | **Corrida entera (R del aviso de derivación por Chatwoot + H7): A1-A20, P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅.** B5 falló 2 veces por DNS de la red del VPS (ejec. 16453 y 16459, `HTTP Request` de envío a Chatwoot, `EAI_AGAIN`); a la 3ª ✅ | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (H7) y `Archivo/derivación/planes/2026-10-20.md` (R) |
+| 2026-10-25 | 22:03 | mar 3/11 | Temas 50/54, 3ª sentada (solo lo que traba): H3, H4, A7b-A7e, A9, A10 y críticos del paciente 3ª corrida (A3-A5, A7, A8), todos ✅; firma true en paciente y dentista (R4b). B2 ⚠️ pidió el "sí" dos veces (igual que el 19/10). 121 ejecuciones en `success`, 0 en error. A13-A15 a la prueba general | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" |
 
 ### 2026-10-02 — línea de base
 

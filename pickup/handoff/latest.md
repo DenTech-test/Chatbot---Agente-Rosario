@@ -11,13 +11,16 @@
 > agente desde acá.
 >
 >
-> **⚠️ (21/10, 17:17 UTC) OpenAI SIN CRÉDITO otra vez** (ejecución 18053:
-> "You have no credits remaining"). Mientras no se cargue, el bot no le
-> contesta a nadie. Lo había recargado el 19/10 y se fue en las pruebas por la
-> bandeja de los temas 50 y 54. Antes de cualquier prueba con el bot, confirmar
-> con Dueño que haya crédito. La bandeja del plan de horarios se terminó el 19/10. Las pruebas gratis por compartir datos quedaron descartadas: la
-> cuenta es elegible, pero el cupo no cubre Terra
+> **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
+> El 25/10 se gastaron ~25 mensajes (temas 50/54). Antes de cada sentada con el
+> bot, preguntarle a Dueño el saldo (platform.openai.com → Usage); si queda
+> menos de US$1,5, no arrancar un bloque nuevo. Pruebas gratis descartadas
 > (`futuras mejoras/pruebas-gratis-openai.md`).
+>
+> **🧪 (25/10) Decisión de Dueño: prueba general al final.** Con crédito se
+> prueba solo lo que traba otra construcción; el resto se junta en una sola
+> prueba general antes de la salida, cuando esté construido lo que falta.
+> Lista y detalle por plan: `pruebas/casos.md`, `## Prueba general pendiente`.
 >
 > **Para revisar Dueño (22/10):** dentistas por Telegram (pacientes siguen
 > por WhatsApp), evaluada y sin decidir:
@@ -33,7 +36,7 @@
 > plan. Ahí también queda anotado un cambio de la ronda 1 que no se había
 > registrado: `Decidir si espera` mira solo la charla más reciente. **Falta,
 > con crédito:** B8, B9, P1-P7, D1, X14-X16 y `casos.md`, en la misma
-> sentada que los temas 50/54. ZZ nueva `ZZ Chatwoot API`
+> sentada que los temas 50/54 → **pasó a la prueba general (25/10)**. ZZ nueva `ZZ Chatwoot API`
 > (`Rx7W5fGHHtpDZn53`, para las etiquetas) que se borra en la etapa 7. Memoria
 > del chat de estas pruebas ya borrada (y las 4 de `zz-prueba-e1b`).
 > Lo de abajo es la historia de las etapas 1-3. Plan nuevo
@@ -69,12 +72,21 @@
 > terminar lo que falta del tema 22, cada cosa en una conversación nueva;
 > recién después los temas 19, 11 y 6/16 de `ideas-de-reuniones.md`.
 >
+> **✅ (25/10, sin OpenAI) Tema 19, lista para vender: borrador hecho.**
+> `Mapa de proyecto/acciones-para-vender.md` (funciona hoy / se prende en la
+> salida / en prueba final / no prometer). **Falta de Dueño:** revisar el
+> recuadro de arriba del archivo y pasárselo al socio, que elige el orden y
+> los argumentos (si quiere, Claude lo publica como página con link).
+> `ideas-de-reuniones.md`, `## Próximos pasos` paso 5. **Sigue, sin
+> OpenAI: tema 11** (la clínica contrata un dentista: procedimiento de
+> alta), después el 6/16, cada uno en una conversación nueva.
+>
 > **⏸ (25/10, noche) Plan de DEV + ensayo: ✅ OK de Dueño y bloque 2
 > hecho; EN PAUSA hasta poco antes de la salida** (Dueño: el KVM 4 no se
 > compra todavía, para no pagar un servidor sin uso; se retoma 1-2 semanas
 > antes de la fecha, `## Próximos pasos` paso 3 del plan). Con esto el tema 22
-> queda en espera y, por el orden de Dueño, **siguen los temas 19, 11 y
-> 6/16** de `ideas-de-reuniones.md`. `today's plan/armar-dev-y-ensayo.md` (L), etapa 2. Opción C: el VPS
+> queda en espera y, por el orden de Dueño, **siguen los temas 19 (✅
+> borrador), 11 y 6/16** de `ideas-de-reuniones.md`. `today's plan/armar-dev-y-ensayo.md` (L), etapa 2. Opción C: el VPS
 > de 4 GB de hoy queda como DEV sin tocarlo y un KVM 4 nuevo va solo para
 > producción; dominio para después (`### Pasar al dominio`). ✅ Bloque 2
 > (Claude, validado por Codex): `probar.py`/`db.py --config <ruta>`, las dos
@@ -89,23 +101,19 @@
 > salida necesita el integrador de WhatsApp (Meta tarda días) y hoy no hay
 > cuenta.
 >
-> **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
-> `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
-> paso 4 y `## Resultado por la bandeja (21/10, a medias)`. Los 6 workflows
-> están **publicados** (15:07 UTC, 21/10). Por la bandeja (`probar.py`,
-> `<M>` = martes 27/10) ya dieron ✅ los bloques B, C y D enteros y casi
-> todo el A (detalle en `### Resultado por la bandeja`, "Segunda sentada").
-> **Cortó a las 17:17 UTC del 21/10 porque OpenAI se quedó sin crédito.**
-> **Falta, con crédito:** A7b-A7e (sobre el turno 292), A9, A10, A13, A14,
-> A15, H3, H4 y la 3ª corrida de los críticos del paciente (A3-A8); después
-> la `## Limpieza` de `casos.md`. **Quedó vivo:** turno 292 (36, 28/10,
-> `confirmado`), semilla de precios (5 filas), turnos 272-293 del 35 en
-> `cancelado`/`error`/`atendido`, avisos en `mensajes_historial`.
-> Antes de seguir, `probar.py nueva <rol>`. Etapas 5 a 7 según la skill
-> `ciclo`. Respaldos en `respaldos-n8n/<id>-2026-10-20-2000.json`.
-> **Dos 503 de OpenAI** (15:28 y 15:41 UTC, "servers overloaded") cortaron
-> el `Clasificador` del Asesor sin reintento: anotado como tema 55
-> (no es de esta tanda; el bot no contesta, se reintenta el mensaje).
+> **✅ (25/10) Temas 50 y 54 CERRADOS** (los 6 workflows de turnos responden
+> siempre con su `Responder…` al final y Agendar/Reagendar del paciente miran el
+> horario). 3ª sentada por la bandeja todo ✅, monitoreo de Codex ✅, docs por
+> Codex, limpieza hecha. A13-A15 van a la prueba general. Plan archivado:
+> `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`. **Falta de
+> Dueño:** 1 mensaje real por WhatsApp como paciente (sacar y cancelar un turno).
+> **⚠️ (25/10, 22:40 UTC) WhatsApp no llega:** el mensaje de Dueño no generó
+> ninguna ejecución en n8n (la bandeja de pruebas sí anda). Dueño cree que se
+> desconectó Evolution API y la reconecta al llegar a casa; después, repetir el
+> mensaje real y que Claude mire las ejecuciones.
+> **Esto destraba:** construir los 6 workflows de los avisos de cambios de turno
+> (`today's plan/avisos-cambios-de-turno.md`, etapa 2), el paso B de la firma y
+> los hallazgos 1-3 de seguridad que tocan turnos/stock.
 >
 > **▶️ Firma del webhook de entrada (riesgo 4), sin OpenAI (22/10):** plan
 > `today's plan/firma-webhook-entrada.md` (M, Codex construye), etapa 1 con
@@ -118,13 +126,11 @@
 > 18:52 UTC).** R1-R3 ✅: con mensajes reales de Chatwoot la firma da bien en
 > los dos (las claves son las correctas). ✅ (25/10) R4 sin OpenAI (V1, V5,
 > V5c, V8, 1ª mitad de V10; `### R4 sin OpenAI` del plan). **Falta, con
-> crédito:** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12, R4b y la
-> regresión de `casos.md`, en la sentada de los temas 50/54; después, el paso
-> B ("bloquear", Codex + OK). Si llega un Telegram "no viene firmado" de
+> crédito:** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12 y el audio de R4b → **prueba general**. ✅ (25/10) R4b por la bandeja (firma true en paciente y dentista): **el paso
+> B ("bloquear", Codex + OK) ya se puede construir**. Si llega un Telegram "no viene firmado" de
 > esos dos workflows, revisar antes de seguir. La `ZZ` sigue publicada (se
 > borra en la etapa 7 con su credencial). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
-> Alternativa sin OpenAI: revisar si falta documentar "no atiendo ese día"
-> (`no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`). Hecho el 22/10 sin
+> Hecho el 22/10 sin
 > OpenAI: S6 de la tanda 4 ✅, costo por clínica provisorio (escalón 4) y
 > lectura del SQL de todos los workflows.
 >
@@ -147,8 +153,8 @@
 > con los datos ajenos protegidos; un menor nuevo (`dentista_id` sin chequear
 > en Agendar paciente). Detalle en `## Lectura del SQL de todos los
 > workflows (22/10)` del mismo plan. Los
-> hallazgos 1-3 que tocan flujos de turnos o stock esperan a que cierren los
-> temas 50 y 54.
+> hallazgos 1-3 que tocan flujos de turnos o stock ya se pueden hacer (50/54
+> cerrados el 25/10).
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
@@ -163,17 +169,18 @@
 > dentista` (`30sSU3xC2lEeiRWb`, S1-S14 ✅ por ZZ) y `Detectar turnos
 > afectados` ya no se corta con un paciente sin charla (Telegram para
 > avisarle a mano). Detalle en el plan, `### Adelanto parcial`. **El resto (los
-> 6 workflows) no se construye hasta que cierren los temas 50 y 54.** Con
-> crédito: caso 10 del plan.
+> 6 workflows) ya se puede construir** (temas 50/54 cerrados el 25/10). El
+> caso 10 del plan, con crédito, va a la prueba general.
 > **Seguridad etapa A (21/10 noche):** Dueño dice que "ya está quedando"; al
 > retomar, preguntarle qué quedó hecho (backups de Hostinger → firewall
 > 22/80/443 → Chatwoot) y verificar desde la PC (puerto 3000 cerrado, n8n y
 > Chatwoot arriba). SSH con clave y lo que depende de él, solo con la laptop.
 >
 > **Prioridad 2 — NO se borra, queda para el domingo o la semana que viene:**
-> - **Revisar si falta documentar "no atiendo ese día"** (la memoria dice
->   que faltaban notas de nodo, index y node-list; el handoff no lo nombra):
->   `today's plan/no-atiendo-ese-dia-cascada.md`, `## Próximos pasos`.
+> - ✅ (25/10) "No atiendo ese día": documentación revisada contra n8n (ya
+>   estaba; 4 datos corregidos) y plan archivado en
+>   `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`
+>   (`## Próximos pasos`, paso 7).
 > - **Tanda 4, crons de Stock: construida, validada y probada suelta (22/10,
 >   sin OpenAI).** Plan `today's plan/tanda-4-crons-stock.md`, `## Resultado
 >   de las pruebas` → "Falta": ✅ (22/10) credencial de Google Sheets

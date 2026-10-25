@@ -9,7 +9,9 @@ como `cancelado` en la tabla `turnos`, y sincroniza el borrado del evento
 correspondiente en Google Calendar invocando al sub-workflow compartido
 "Sincronizar turno con Calendar". Al paciente siempre se le confirma la
 cancelación (ya es un hecho en base de datos); si falla el borrado del
-evento, se avisa por Telegram a Dueño en paralelo.
+evento, primero se intenta avisar por Telegram a Dueño y después se confirma la cancelación.
+
+Verificado con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-20T23:01:52.025Z`.
 
 ## Nodos principales
 
@@ -25,51 +27,55 @@ evento, se avisa por Telegram a Dueño en paralelo.
 
 ## Conexiones y lógica
 
-### Validación de titularidad del turno
+### When Executed by Another Workflow
 
-- **`When Executed by Another Workflow` (trigger) → `Traer turno`**
-  - **Razón**: antes de cancelar hay que confirmar que el turno existe, está confirmado y pertenece al cliente.
-  - **Lógica**: join `turnos`/`clientes` filtrando por `id`, `cliente_id` y `estado = 'confirmado'`.
+- **`When Executed by Another Workflow` → `Traer turno`** (`main`, output 0 → input 0).
+  - **Razón**: Confirma que el turno existe y pertenece al cliente antes de cancelar.
+  - **Lógica**: Consulta el turno confirmado por `turno_id` y `cliente_id`.
 
-- **`Traer turno` → `If`**
-  - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa si `dentista_id` vino con valor. Desde el 2026-10-02 `Traer turno` tiene `alwaysOutputData: true`: con 0 filas emite un ítem vacío, así que este `If` siempre corre y la rama false se alcanza.
+### Traer turno
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (true) | `dentista_id` no vacío (turno encontrado) | `Update rows in a table` |
-| Output 1 (false) | `dentista_id` vacío (turno no encontrado) | `Edit Fields` |
+- **`Traer turno` → `If`** (`main`, output 0 → input 0).
+  - **Razón**: Separa la consulta de la decisión.
+  - **Lógica**: Evalúa `dentista_id`; `alwaysOutputData: true` permite alcanzar la rama falsa con 0 filas.
 
-- **`If` → `Edit Fields`** (rama false)
-  - **Razón**: cortar el flujo temprano si el turno no es válido para cancelar.
-  - **Lógica**: arma una respuesta fija: `{ mensaje: "No encontré ese turno como vigente: puede que ya se haya cancelado o movido.", cancelado: false, motivo: "turno_no_encontrado" }`. El `motivo` le avisa al agente que el turno ya no está vigente (no es un error).
+### If
 
-### Cancelación y sincronización con Google Calendar
+- **`If` → `Update rows in a table`** (`main`, output 0 → input 0).
+  - **Razón**: Cancela el turno encontrado.
+  - **Lógica**: Output 0 (true): `dentista_id` no vacío; marca `estado = 'cancelado'`.
 
-- **`If` → `Update rows in a table`** (rama true)
-  - **Razón**: con el turno validado, se procede a marcarlo como cancelado.
-  - **Lógica**: update de `estado = 'cancelado'` sobre la fila del turno.
+- **`If` → `Edit Fields`** (`main`, output 1 → input 0).
+  - **Razón**: Responde sin cancelar cuando no hay turno vigente.
+  - **Lógica**: Output 1 (false): `dentista_id` vacío; devuelve `cancelado: false` y `motivo: turno_no_encontrado`.
 
-- **`Update rows in a table` → `Call 'Sincronizar turno con Calendar'`**
-  - **Razón**: delega el borrado del evento al sub-workflow compartido.
-  - **Lógica**: pasa `turno_id` y espera la respuesta.
+### Update rows in a table
 
-- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`**
-  - **Razón**: separar la invocación de la decisión.
-  - **Lógica**: evalúa `sync_exitosa`.
+- **`Update rows in a table` → `Call 'Sincronizar turno con Calendar'`** (`main`, output 0 → input 0).
+  - **Razón**: Borra el evento después de cancelar en la base.
+  - **Lógica**: Pasa `turno_id` al sub-workflow compartido y espera su resultado.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| Output 0 (true) | `sync_exitosa == true` | `Responder cancelación confirmada` |
-| Output 1 (false) | `sync_exitosa == false` | `Responder cancelación confirmada` **y** `Avisar fallo de borrado en Calendar` |
+### Call 'Sincronizar turno con Calendar'
 
-- **`¿Sync exitosa?` → `Responder cancelación confirmada`** (ambas ramas)
-  - **Razón**: el turno ya está cancelado en base de datos sin importar qué pase con Calendar — el paciente siempre recibe la confirmación.
-  - **Lógica**: arma la respuesta de éxito.
+- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (`main`, output 0 → input 0).
+  - **Razón**: Decide si hace falta el aviso interno.
+  - **Lógica**: Evalúa `sync_exitosa` del sub-workflow de Calendar.
 
-- **`¿Sync exitosa?` → `Avisar fallo de borrado en Calendar`** (rama false, en paralelo)
-  - **Razón**: sin este aviso, el evento quedaría visible en el calendario del dentista sin que nadie se entere.
-  - **Lógica**: manda un mensaje de Telegram a Dueño con el id del turno y del evento.
+### ¿Sync exitosa?
+
+- **`¿Sync exitosa?` → `Responder cancelación confirmada`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue el resultado exitoso de Calendar.
+  - **Lógica**: `sync_exitosa == true`.
+
+- **`¿Sync exitosa?` → `Avisar fallo de borrado en Calendar`** (`main`, output 1 → input 0).
+  - **Razón**: Gestiona el fallo de Calendar antes de responder.
+  - **Lógica**: `sync_exitosa == false`. Telegram precede a la confirmación; el turno ya está cancelado.
+
+### Avisar fallo de borrado en Calendar
+
+- **`Avisar fallo de borrado en Calendar` → `Responder cancelación confirmada`** (`main`, output 0 → input 0).
+  - **Razón**: Continúa en serie después del intento de aviso interno.
+  - **Lógica**: `onError: continueRegularOutput` mantiene la salida aunque Telegram falle; el destino arma la respuesta final de negocio.
 
 ## Llamadas a otros workflows
 
@@ -95,3 +101,4 @@ evento, se avisa por Telegram a Dueño en paralelo.
   describía una estructura (6 nodos, HTTP Request directo) que ya no
   existe.
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (9/9). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:56.868Z).
+- 2026-10-25: W5 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 9/9 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:52.025Z`.

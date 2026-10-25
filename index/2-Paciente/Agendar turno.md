@@ -10,6 +10,8 @@ reactiva) el turno en la tabla `turnos`, y sincroniza el evento en el Google
 Calendar del dentista invocando al sub-workflow compartido "Sincronizar turno
 con Calendar".
 
+Verificado con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-20T23:01:19.238Z`.
+
 ## Nodos principales
 
 - `01-agendar-turno-trigger.md` → recibe `cliente_id`, `dentista_id`, `tratamiento_id`, `fecha`, `hora_inicio` desde Cerebro del agente.
@@ -35,15 +37,19 @@ con Calendar".
 
 ## Conexiones y lógica
 
-### Disponibilidad
+### Agendar turno
 
 - **`Agendar turno` → `Revalidar slot libre`** (Output 0, entrada 0)
   - **Razón**: Consulta ocupación en la base antes de insertar o reactivar.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Revalidar slot libre
+
 - **`Revalidar slot libre` → `¿Slot libre?`** (Output 0, entrada 0)
   - **Razón**: Evalúa `ocupado`; true significa ocupado, pese al nombre del nodo.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿Slot libre?
 
 - **`¿Slot libre?` → `Responder no dispobible`** (Output 0, entrada 0)
   - **Razón**: Horario ocupado: devuelve la respuesta de no disponibilidad.
@@ -53,11 +59,13 @@ con Calendar".
   - **Razón**: Horario libre: busca un turno `error` del mismo paciente, dentista, tratamiento, fecha y hora.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-### Deduplicación y tratamiento
+### Buscar turno error existente
 
 - **`Buscar turno error existente` → `¿existe turno error previo?`** (Output 0, entrada 0)
   - **Razón**: La consulta tiene `alwaysOutputData: true`; decide si hay un ID reutilizable.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿existe turno error previo?
 
 - **`¿existe turno error previo?` → `Reactiva turno existente`** (Output 0, entrada 0)
   - **Razón**: Con ID previo: cambia estado a `confirmado` y devuelve el ID.
@@ -67,13 +75,19 @@ con Calendar".
   - **Razón**: Sin turno error previo: trae `duracion_minutos` y `nombre` por `tratamiento_id`.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
+### Reactiva turno existente
+
 - **`Reactiva turno existente` → `Preparar id para sync`** (Output 0, entrada 0)
   - **Razón**: Normaliza el ID desde inserción o reactivación.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Duración del tratamiento
+
 - **`Duración del tratamiento` → `¿Tratamiento existe?`** (Output 0, entrada 0)
   - **Razón**: `alwaysOutputData: true` entrega `{}` con 0 filas; `number exists` comprueba `$json.duracion_minutos` con validación loose.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### ¿Tratamiento existe?
 
 - **`¿Tratamiento existe?` → `Calcular hora_fin`** (Output 0, entrada 0)
   - **Razón**: Tratamiento encontrado: suma la duración a `hora_inicio`.
@@ -83,39 +97,51 @@ con Calendar".
   - **Razón**: Sin duración: devuelve `disponible: false`, `motivo: "tratamiento_no_encontrado"` y el mensaje de corrección del ID; no inserta ni sincroniza.
   - **Lógica**: rama false; pasa el ítem al destino indicado.
 
-### Persistencia y sincronización
+### Calcular hora_fin
 
 - **`Calcular hora_fin` → `Insertar turno`** (Output 0, entrada 0)
   - **Razón**: Persiste el turno nuevo con estado `confirmado`.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Insertar turno
+
 - **`Insertar turno` → `Preparar id para sync`** (Output 0, entrada 0)
   - **Razón**: Normaliza el ID desde inserción o reactivación.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
+
+### Preparar id para sync
 
 - **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`** (Output 0, entrada 0)
   - **Razón**: Pasa el ID como `turno_id` al sub-workflow compartido y espera el resultado.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
+### Call 'Sincronizar turno con Calendar'
+
 - **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (Output 0, entrada 0)
   - **Razón**: Evalúa `sync_exitosa` de Calendar.
   - **Lógica**: salida regular; pasa el ítem al destino indicado.
 
-- **`¿Sync exitosa?` → `Responder éxito`** (Output 0, entrada 0)
-  - **Razón**: Sync true: devuelve `{ disponible: true, mensaje: "Turno agendado con éxito." }`.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+### ¿Sync exitosa?
 
-- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (Output 1, entrada 0)
-  - **Razón**: Sync false: marca el turno como `error` para poder reutilizarlo.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+- **`¿Sync exitosa?` → `Responder éxito`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue el resultado exitoso de Calendar.
+  - **Lógica**: `sync_exitosa == true`.
 
-- **`Marcar turno con error de sync` → `Responder error de sincronización`** (Output 0, entrada 0)
-  - **Razón**: Devuelve la respuesta de error al agente.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (`main`, output 1 → input 0).
+  - **Razón**: Gestiona el fallo de Calendar antes de responder.
+  - **Lógica**: `sync_exitosa == false`.
 
-- **`Marcar turno con error de sync` → `Send a text message`** (Output 0, entrada 0)
-  - **Razón**: Avisa por Telegram; conserva la referencia a `Insertar turno` (pendiente en la ruta de reactivación).
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### Marcar turno con error de sync
+
+- **`Marcar turno con error de sync` → `Send a text message`** (`main`, output 0 → input 0).
+  - **Razón**: Marca el turno con error antes del aviso interno.
+  - **Lógica**: Tras escribir `estado = 'error'`, intenta Telegram y después ejecuta `Responder error de sincronización`.
+
+### Send a text message
+
+- **`Send a text message` → `Responder error de sincronización`** (`main`, output 0 → input 0).
+  - **Razón**: Continúa en serie después del intento de aviso interno.
+  - **Lógica**: `onError: continueRegularOutput` mantiene la salida aunque Telegram falle; el destino arma la respuesta final de negocio.
 
 ## Llamadas a otros workflows
 
@@ -127,7 +153,7 @@ con Calendar".
 
 - **Implementados**: los 19 nodos, activo y en producción en n8n (id `mzjO31ZGj9opz0d4`).
 - **En desarrollo**: ninguno.
-- **Pendientes**: completar `modificado_por` en `Insertar turno` y `Marcar turno con error de sync` (`today's plan/historial-de-turnos.md`, paso 4). Corregir (o confirmar como aceptable) la referencia rota de `Send a text message` a `Insertar turno` cuando el turno viene de la ruta de reactivación.
+- **Pendientes**: N/A para este recableado. El aviso de Telegram toma el ID de `Preparar id para sync` y `Marcar turno con error de sync` configura `modificado_por = 'sistema'`, verificados en la versión publicada.
 
 ## Historial de cambios
 
@@ -141,3 +167,4 @@ con Calendar".
 - 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
   publicada `8ab19472-3cc1-48eb-a8bd-fc61981d2eea` (updatedAt 2026-10-06T22:18:23.328Z);
   nodos nuevos y respuestas para resultados vacíos documentados.
+- 2026-10-25: W1 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 19/19 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:19.238Z`.

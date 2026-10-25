@@ -4,7 +4,7 @@
 
 Cancela el turno del dentista en la base y cierra su renegociación pendiente como cancelada. Luego sincroniza Calendar y avisa al paciente; los fallos de Calendar conservan la cancelación confirmada y generan aviso interno.
 
-ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publicada = borrador, verificado con n8n-nativo.
+ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-20T23:02:01.640Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
 
@@ -43,6 +43,7 @@ ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publ
 - **`If` → `Update rows in a table`** (`main`, output 0 → input 0).
   - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `If`.
   - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
+
 - **`If` → `Edit Fields`** (`main`, output 1 → input 0).
   - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `If`.
   - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
@@ -56,11 +57,8 @@ ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publ
 ### Cerrar renegociación (cancelar dentista)
 
 - **`Cerrar renegociación (cancelar dentista)` → `Call 'Sincronizar turno con Calendar'`** (`main`, output 0 → input 0).
-  - **Razón**: Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
-  - **Lógica**: Tras cancelar en la base, marca cancelada la renegociación pendiente; después salen Calendar y el aviso al paciente.
-- **`Cerrar renegociación (cancelar dentista)` → `Buscar contacto en Chatwoot (cancelar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
-  - **Lógica**: Tras cancelar en la base, marca cancelada la renegociación pendiente; después salen Calendar y el aviso al paciente.
+  - **Razón**: Cierra la renegociación antes de continuar en serie.
+  - **Lógica**: `alwaysOutputData: true` y `onError: continueRegularOutput` mantienen el recorrido; primero se sincroniza Calendar y luego se avisa al paciente.
 
 ### Call 'Sincronizar turno con Calendar'
 
@@ -70,15 +68,19 @@ ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publ
 
 ### ¿Sync exitosa?
 
-- **`¿Sync exitosa?` → `Responder cancelación confirmada`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Sync exitosa?`.
-  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.sync_exitosa }}` / `boolean.true` / ``.
-- **`¿Sync exitosa?` → `Responder cancelación confirmada`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Sync exitosa?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.sync_exitosa }}` / `boolean.true` / ``.
+- **`¿Sync exitosa?` → `Buscar contacto en Chatwoot (cancelar dentista)`** (`main`, output 0 → input 0).
+  - **Razón**: Sigue el resultado exitoso de Calendar.
+  - **Lógica**: `sync_exitosa == true`. Inicia el aviso al paciente; la cancelación se confirma después del historial.
+
 - **`¿Sync exitosa?` → `Send a text message`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Sync exitosa?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.sync_exitosa }}` / `boolean.true` / ``.
+  - **Razón**: Gestiona el fallo de Calendar antes de responder.
+  - **Lógica**: `sync_exitosa == false`.
+
+### Send a text message
+
+- **`Send a text message` → `Buscar contacto en Chatwoot (cancelar dentista)`** (`main`, output 0 → input 0).
+  - **Razón**: Continúa en serie después del intento de aviso interno.
+  - **Lógica**: `onError: continueRegularOutput` mantiene la salida aunque Telegram falle; avisa al paciente antes de confirmar la cancelación.
 
 ### Buscar contacto en Chatwoot (cancelar dentista)
 
@@ -103,6 +105,12 @@ ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publ
 - **`Avisar al paciente (cancelar dentista)` → `Guardar aviso en historial (cancelar dentista)`** (`main`, output 0 → input 0).
   - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
   - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+
+### Guardar aviso en historial (cancelar dentista)
+
+- **`Guardar aviso en historial (cancelar dentista)` → `Responder cancelación confirmada`** (`main`, output 0 → input 0).
+  - **Razón**: Devuelve al agente la respuesta de negocio después de guardar el aviso.
+  - **Lógica**: `alwaysOutputData: true` mantiene la salida con 0 filas y `onError: continueRegularOutput` permite responder aunque falle el historial.
 
 ## Estado actual del flujo
 
@@ -130,3 +138,4 @@ ID `dOYqA4iAM1OVenKT` · `updatedAt` `2026-10-11T22:30:41.586Z` · versión publ
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` (cierra el tema 1 de `today's plan/hallazgos-documentacion.md` para este workflow) y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (14/14). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.523Z).
 - 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural en el aviso; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
+- 2026-10-25: W6 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 15/15 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.

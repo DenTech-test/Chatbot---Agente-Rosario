@@ -4,7 +4,7 @@
 
 Reagenda un turno del dentista y sincroniza Calendar. Tras sincronización exitosa cierra la renegociación pendiente como resuelta antes de responder al Asesor y avisar al paciente.
 
-ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publicada = borrador, verificado con n8n-nativo.
+ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-20T23:01:44.963Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
 
@@ -51,6 +51,7 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
 - **`If: ¿turno existe?` → `¿Turno es futuro?`** (`main`, output 0 → input 0).
   - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `If: ¿turno existe?`.
   - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
+
 - **`If: ¿turno existe?` → `Edit Fields`** (`main`, output 1 → input 0).
   - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `If: ¿turno existe?`.
   - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
@@ -60,6 +61,7 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
 - **`¿Turno es futuro?` → `Revalidar slot libre`** (`main`, output 0 → input 0).
   - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Turno es futuro?`.
   - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.es_futuro }}` / `boolean.true` / ``.
+
 - **`¿Turno es futuro?` → `Responder turno ya pasado`** (`main`, output 1 → input 0).
   - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Turno es futuro?`.
   - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.es_futuro }}` / `boolean.true` / ``.
@@ -75,6 +77,7 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
 - **`If: ¿Slot libre?` → `horario no disponible`** (`main`, output 0 → input 0).
   - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `If: ¿Slot libre?`.
   - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{$json.ocupado}}` / `boolean.true` / ``.
+
 - **`If: ¿Slot libre?` → `Duración del tratamiento`** (`main`, output 1 → input 0).
   - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `If: ¿Slot libre?`.
   - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{$json.ocupado}}` / `boolean.true` / ``.
@@ -106,20 +109,24 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
 ### ¿Sync exitosa?
 
 - **`¿Sync exitosa?` → `Cerrar renegociación si corresponde`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Sync exitosa?`.
-  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.sync_exitosa }}` / `boolean.true` / ``.
+  - **Razón**: Sigue el resultado exitoso de Calendar.
+  - **Lógica**: `sync_exitosa == true`.
+
 - **`¿Sync exitosa?` → `Revertir turno a horario anterior`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Sync exitosa?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.sync_exitosa }}` / `boolean.true` / ``.
+  - **Razón**: Gestiona el fallo de Calendar antes de responder.
+  - **Lógica**: `sync_exitosa == false`.
 
 ### Cerrar renegociación si corresponde
 
-- **`Cerrar renegociación si corresponde` → `Responder éxito`** (`main`, output 0 → input 0).
-  - **Razón**: Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
-  - **Lógica**: Tras la sincronización exitosa, marca resuelta la renegociación pendiente del turno; después salen la respuesta al Asesor y el aviso al paciente.
 - **`Cerrar renegociación si corresponde` → `Buscar contacto en Chatwoot (reagendar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
-  - **Lógica**: Tras la sincronización exitosa, marca resuelta la renegociación pendiente del turno; después salen la respuesta al Asesor y el aviso al paciente.
+  - **Razón**: Cierra la renegociación antes de continuar en serie.
+  - **Lógica**: `alwaysOutputData: true` y `onError: continueRegularOutput` mantienen el recorrido; el aviso al paciente y el historial preceden a `Responder éxito`.
+
+### Revertir turno a horario anterior
+
+- **`Revertir turno a horario anterior` → `Responder error de sincronización`** (`main`, output 0 → input 0).
+  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
+  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
 ### Buscar contacto en Chatwoot (reagendar dentista)
 
@@ -145,11 +152,11 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
   - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
   - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
 
-### Revertir turno a horario anterior
+### Guardar aviso en historial (reagendar dentista)
 
-- **`Revertir turno a horario anterior` → `Responder error de sincronización`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`Guardar aviso en historial (reagendar dentista)` → `Responder éxito`** (`main`, output 0 → input 0).
+  - **Razón**: Devuelve al agente la respuesta de negocio después de guardar el aviso.
+  - **Lógica**: `alwaysOutputData: true` mantiene la salida con 0 filas y `onError: continueRegularOutput` permite responder aunque falle el historial.
 
 ## Estado actual del flujo
 
@@ -181,3 +188,4 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-11T22:30:40.784Z` · versión publ
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` (cierra el tema 1 de `today's plan/hallazgos-documentacion.md` para este workflow) y `Edit Fields` con mensaje nuevo (`No encontré ese turno como vigente en tu agenda: puede que ya se haya cancelado o movido.`) y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (21/21). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.842Z).
 - 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural en el aviso y en `Responder turno ya pasado`; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
+- 2026-10-25: W4 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 22/22 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.

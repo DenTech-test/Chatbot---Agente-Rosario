@@ -271,7 +271,7 @@ falta un dato de Dueño):
    y arma la tabla de tokens y costo por tipo de mensaje, con los precios de
    Terra del plan de tokens (entrada, caché leído, escritura al caché,
    salida). Los mensajes de cada caso se identifican con `mensajes_historial`
-   y con las corridas anotadas en `today's plan/respuesta-subworkflows-y-horario.md`,
+   y con las corridas anotadas en `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`,
    `### Resultado por la bandeja`.
 2. ✅ (21/10) Ver `## Resultado del escalón 2`. Era: **Dueño:** en OpenAI → Usage, del 21/10: el gasto en dólares y, si lo
    muestra, los tokens separados en entrada nueva, entrada del caché y

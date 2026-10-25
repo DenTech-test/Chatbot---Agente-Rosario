@@ -335,7 +335,7 @@ aunque sean dos líneas.
    `Firma Chatwoot - Recepción` y `Firma Chatwoot - Devolver charla`.
 6. ✅ (23/10) Etapa 2: aviso de tanda abierta (los dos workflows), comparar `updatedAt`,
    respaldo, y Codex construye en borrador el paso A.
-7. Etapas 3 y 4: ✅ (23/10) validar, publicar el paso A con OK y casos R1-R3. ✅ (25/10) R4 sin OpenAI: V1, V5, V5c, V8 y la 1ª mitad de V10 (`### R4 sin OpenAI`). **Sigue, con crédito (junto con la sentada de los temas 50/54):** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12 y R4b. El script de los pedidos firmados se perdió con el scratchpad: si hace falta para R5b, se rearma con la receta del paso 4. Pasar al
+7. Etapas 3 y 4: ✅ (23/10) validar, publicar el paso A con OK y casos R1-R3. ✅ (25/10) R4 sin OpenAI: V1, V5, V5c, V8 y la 1ª mitad de V10 (`### R4 sin OpenAI`). ✅ (25/10, 22:03-22:23 UTC) R4b por la bandeja: `¿Firma válida?` por la rama true con `motivo` vacío en paciente (ejec. 18567) y dentista (18593), dentro de la sentada de los temas 50/54; con eso se cumple la decisión 5 y **el paso B ya se puede construir**. **Dueño (25/10): lo que sigue con crédito pasa a la prueba general** (`pruebas/casos.md`, `## Prueba general pendiente`), incluido el audio de Dueño de R4b. **Sigue, con crédito (junto con la sentada de los temas 50/54):** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12 y R4b. El script de los pedidos firmados se perdió con el scratchpad: si hace falta para R5b, se rearma con la receta del paso 4. Pasar al
    B (Codex construye, revisor valida, OK) cuando se cumpla lo de la decisión
    5. Casos R5-R6 y la regresión de `casos.md`.
 8. Etapa 7: notas de los nodos nuevos en `nodos/`, `index/` de los dos
