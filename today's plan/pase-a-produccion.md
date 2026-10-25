@@ -279,6 +279,12 @@ y **un número de prueba de WhatsApp** (el del integrador, ver
 `integrador-whatsapp.md`, `## Próximos pasos`, paso 3). Los cambios
 pasan a PROD por export/import selectivo, conservando los IDs.
 
+> **(25/10, Dueño) Reconfirmado como requisito de la salida:** la clínica
+> actual no sale sin DEV y una clínica de ensayo andando; la salida se corre
+> unos días si hace falta. Cómo viaja un cambio (a mano hasta tener los
+> scripts, después con canario ensayo → actual → resto):
+> `actualizar-clinicas.md`, decisiones 6 y 13.
+
 **Por qué**: con clínicas reales, el método de "swap" de
 `estrategia-entornos-dev-prod.md` corta el servicio. El número de prueba
 resuelve la restricción de "un solo número para todo" y permite probar

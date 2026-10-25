@@ -59,6 +59,15 @@
 > (la 7 quedó resuelta el 20/10; si tiene `prueba`, sacarla). Tema **45** abierto en `hallazgos-documentacion.md`. Para gastar
 > menos en pruebas: una sola sentada por tanda (el caché de OpenAI dura 30 min).
 >
+> **🆕 (25/10) Tema 22 (actualizar clínicas): plan con OK.**
+> `today's plan/actualizar-clinicas.md`. **Requisito nuevo de la salida
+> (Dueño):** armar DEV y la clínica de ensayo antes de que salga la clínica
+> actual (la salida se corre unos días si hace falta); falta escribir ese
+> plan, en una conversación nueva (`## Próximos pasos`, paso 3). En paralelo,
+> sin tocar n8n: tanda A (tablas de versión, paso 4). Los scripts (tanda B)
+> van después de la salida, solo en DEV. Siguen los temas 19, 11 y 6/16 de
+> `ideas-de-reuniones.md`.
+>
 > **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`
 > paso 4 y `## Resultado por la bandeja (21/10, a medias)`. Los 6 workflows

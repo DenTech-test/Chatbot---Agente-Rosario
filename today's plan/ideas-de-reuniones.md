@@ -27,7 +27,7 @@ construye con parámetros, la clínica elige el valor).
 | 5 | Seguridad: agente + VPS + credenciales | A | 1 | `defensa-de-seguridad.md` (solo guardrails del agente) | Falta la parte VPS/credenciales |
 | 15 | Avisos de todo cambio de agenda | P, D | 1 | `notificacion-acciones-dentista.md`, avisos de cancelar/reagendar | Falta auditar qué cambio no avisa |
 | 13 | Base de datos | A | — | Decidido en `pase-a-produccion.md`: un Supabase Pro (São Paulo) por clínica | Cerrado |
-| 22 | Actualizar clínicas en producción | A | 2 | `estrategia-entornos-dev-prod.md` (una sola clínica) | Falta el proceso para N clínicas |
+| 22 | Actualizar clínicas en producción | A | 2 | `actualizar-clinicas.md` (25/10) | Plan con OK; DEV + ensayo y tanda A antes de la salida, scripts después |
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
 | 11 | La clínica contrata un dentista | A, D | 2 | `agendar-turno-nuevo-dentista.md`, tabla `horarios_atencion` | Falta el procedimiento de alta |
 | 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica) | Falta la versión para clientes |
@@ -227,3 +227,6 @@ la agenda de nadie.
    Dueño eligió la opción b (21/10). Huecos 1-3 en
    `avisos-cambios-de-turno.md`.
 3. Cubo 2 en el orden de la tabla: 22, 19, 6/16, 4/20, 8, 11/14.
+4. ✅ (25/10) #22: plan `actualizar-clinicas.md` con OK de Dueño. De ahí
+   sale un requisito nuevo de la salida: armar DEV y la clínica de ensayo
+   (decisión 13 de ese plan). Siguen 19, 11 y 6/16.
