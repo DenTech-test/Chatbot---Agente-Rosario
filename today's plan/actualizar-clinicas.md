@@ -530,7 +530,10 @@ del encargo están listadas.
 1. ✅ (25/10) Revisión del plan por Codex: 23 hallazgos, incorporados
    (`actualizar-clinicas-proceso.md`, `## Revisión de Codex`).
 2. ✅ (25/10) Dueño contestó P1 y P2, decidió la 13 y dio el OK.
-3. **Plan propio para armar DEV y la clínica de ensayo**, en una
+3. ✅ (25/10) Plan escrito y con OK de Dueño: `armar-dev-y-ensayo.md`
+   (seguir por su `## Próximos pasos`). **⏸ En pausa (Dueño, 25/10) hasta
+   poco antes de la salida**: el servidor nuevo se compra recién ahí. Frena
+   A4 (paso 4) y el paso 5. Era: **plan propio para armar DEV y la clínica de ensayo**, en una
    conversación nueva, desde `manual-instalacion.md` 1.13 y parte 2 y
    `estrategia-entornos-dev-prod.md` §3 (que hay que poner al día: hoy
    describe el clon en el VPS viejo con la base compartida). Requisito de la

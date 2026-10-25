@@ -1,9 +1,10 @@
 > **Tamaño:** L · **Construye:** Dueño en los paneles (Hostinger, Easypanel,
 > Supabase, Chatwoot, Google, OpenAI), guiado paso a paso por Claude; Claude
 > hace los 2 cambios chicos de scripts y arma la semilla · **Etapa actual:**
-> 1. Planificar (revisión de Codex incorporada, 17 hallazgos; falta el OK de
-> Dueño)
-> - [ ] 1 Planificar
+> 2. Construir: bloque 2 ✅ (25/10, Claude; Codex validó). **EN PAUSA
+> (Dueño, 25/10) hasta poco antes de la salida**: el bloque 0 (comprar el KVM
+> 4) no se hace todavía (ver `## Próximos pasos`, paso 3)
+> - [x] 1 Planificar (OK Dueño 2026-10-25)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** ninguno se edita. Se **importa** en la clínica de
@@ -375,6 +376,58 @@ pueda. Los comandos interactivos van en una PowerShell aparte.
     correspondencia de IDs escrita en su encabezado. Sin valores reales de
     personas.
 
+#### Resultado del bloque 2 (25/10)
+- **Cambio 1:** `probar.py` y `db.py` aceptan `--config <ruta>` en cualquier
+  lugar de la línea (ruta relativa a la raíz del repo, o absoluta). Con
+  `--config`, el archivo tiene que existir, ser JSON y traer `host`, `inbox` y
+  `db` (los tres, en los dos scripts, como pide V5); si no, cortan con error
+  y nunca usan `pruebas.local.json`. Sin `--config`, igual que antes.
+  Probado (V4 y la parte de V5 que no necesita el ensayo): ruta inexistente,
+  archivo sin `db`, JSON roto y `--config` sin ruta cortan; `db.py sql
+  "select 1"` sin `--config` va a DEV; `probar.py nueva paciente --config
+  <copia>` escribió la conversación nueva (356) solo en la copia y
+  `pruebas.local.json` quedó igual (comparado por hash).
+- **Cambio 2:** `credenciales-plantilla.json` con las dos `crypto`
+  (`LSvcoBkWWEryt73s`, `eptuKxzIs4jSwGB9`), campo `hmacSecret` (sacado del
+  esquema `crypto` de la API de n8n de DEV) con `<CHATWOOT_FIRMA_RECEPCION>` y
+  `<CHATWOOT_FIRMA_DEVOLVER_CHARLA>`; el manual 2.5 dice de dónde sale cada
+  secreto.
+- **Validación (Codex, `high`, 17:43 UTC):** sin diferencias con la decisión
+  9. Dos avisos: (1) `db.py` mostraba el error de psycopg entero y, con una
+  cadena mal escrita, ahí sale la contraseña (ya pasaba antes). **Corregido
+  por Claude:** `conectar()` tapa la cadena y la clave antes de mostrar el
+  error; probado con una cadena rota y con un host que no existe (la clave no
+  aparece) y `db.py` contra DEV sigue andando. (2) `ZZ Probar firma webhook`
+  usa la `crypto` `ZZ firma prueba`, que no está en la plantilla: no viaja en
+  el paquete y se borra al cerrar `firma-webhook-entrada.md`. Sin cambio.
+- **Semilla (paso 12):** `config/semilla-ensayo.local.sql` (169 líneas),
+  generada leyendo DEV en solo lectura; `config/*.local.sql` sumado al
+  `.gitignore`. Mismos IDs: consultorios **1 y 2** (el 12 está en el 2, así
+  que entra también, con el proveedor 2), dentistas 9-12 y 36, paciente 35,
+  tratamientos 1-9, precios 17-21, 17 franjas, insumos 1-10, recetas 1-9,
+  ritmo del consultorio 1; `recordatorios_config` vacía como en DEV. Nombres
+  inventados: **9 Lucía, 10 Martina, 11 Pablo Acosta, 12 Diego** (son los
+  valores de `Dentista A-D` en la ficha del ensayo, paso 18), 35 "Juan" /
+  "Juan Prueba Pérez" y 36 "Dentista Prueba" como en `casos.md`. Teléfonos:
+  35 y 36 con los dos falsos del encabezado de la semilla (`549` y ceros,
+  terminados en 1 y 2; usar esos en `probar.py --config … alta`), 9-12
+  `sin-numero-<id>`. Calendarios: 9 y 10 → `<GCAL_ID_4>`, 11 →
+  `<GCAL_ID_3>`, 12 y 36 → `<GCAL_ID_1>` (como en DEV); `<GCAL_ID_2>` no lo usa
+  ningún cliente. Marcadores a reemplazar antes de correrla:
+  `<GCAL_ID_n_ENSAYO>` y `<CHATWOOT_AGENT_ID_DUENO_ENSAYO>`; si queda alguno,
+  corta. También corta si la base ya tiene clientes, y al final cuenta filas.
+  **Sin correr todavía:** la prueba de verdad es el paso 21.
+- **Hallazgo para V6:** la migración de recuperar pacientes (22/10: 3 tablas
+  `recuperacion_*` y columnas nuevas en `clientes` y `tratamientos`) está
+  aplicada en DEV pero **no** está en `esquema-base.sql` ni numerada en
+  `migraciones/` (se aplicó antes de que existieran las tablas de versión, y
+  el plan la pasa al esquema recién al cerrar). Consecuencia: V6 va a dar esa
+  diferencia exacta entre el ensayo y DEV, y es la esperada mientras
+  recuperar pacientes no esté publicado (los workflows que viajan al ensayo no
+  la usan). Al cerrar ese plan tiene que salir como `migraciones/0002-…` y
+  aplicarse en el ensayo con el método a mano, no solo pegarse en el esquema.
+  Anotado también en `recuperar-pacientes.md`.
+
 ### Bloque 3 — Alta del ensayo (manual, parte 2)
 Primero todo lo que crea IDs y claves; después la ficha; después exportar.
 13. **2.2** Proyecto Supabase (decisión 6). Dueño corre `esquema-base.sql`
@@ -451,9 +504,19 @@ Toda la `## Verificación` en ✅ y el bloque 4 hecho.
 ## Próximos pasos
 1. ✅ (25/10) Revisión del plan por Codex: 17 hallazgos, incorporados
    (`armar-dev-y-ensayo-proceso.md`, `## Revisión de Codex`).
-2. OK de Dueño.
+2. ✅ (25/10) OK de Dueño.
 3. Bloque 0 (Dueño) y, en paralelo, el bloque 2 (Claude; Codex valida los
-   scripts).
+   scripts). ✅ (25/10) Bloque 2 entero: cambios 1 y 2, validación de Codex
+   y semilla (`#### Resultado del bloque 2`).
+   **⏸ En pausa (Dueño, 25/10):** el KVM 4 se compra recién cuando la salida
+   esté cerca. Por qué: todavía quedan bloqueantes más importantes, y
+   comprarlo ahora es pagar meses un servidor sin uso (costo de inventario).
+   **Cuándo retomarlo:** cuando los bloqueantes de la salida estén cerrados,
+   dejando unas 1-2 semanas antes de la fecha: el bloque 1 y el bloque 3 son
+   2-3 sesiones con Dueño, y la parte V10-V12 necesita crédito en OpenAI.
+   Antes de retomar, volver a armar la semilla (`stock`, precios y horarios
+   pueden haber cambiado en DEV): el generador lee DEV y se vuelve a correr.
+   Lo que esto frena: A4 y paso 5 de `actualizar-clinicas.md`.
 4. Bloque 1, una sesión de paneles con Dueño, un servicio por vez.
 5. Bloque 3, una o dos sesiones. La parte de `## Verificación` que habla con
    el bot (V10-V12), **con crédito en OpenAI** y en una sola sentada.

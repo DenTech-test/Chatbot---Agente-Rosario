@@ -22,6 +22,9 @@ prompt de agentes/_para-pegar/
 # Datos locales de las pruebas automáticas (bandeja de Chatwoot, contactos)
 config/*.local.json
 
+# Semilla de la clínica de ensayo (armar-dev-y-ensayo.md, decisión 11)
+config/*.local.sql
+
 # Respaldos locales de workflows antes de que Claude los edite (tienen datos reales)
 respaldos-n8n/
 

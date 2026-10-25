@@ -92,5 +92,21 @@
       "clientId": "<GOOGLE_OAUTH_CLIENT_ID>",
       "clientSecret": "<GOOGLE_OAUTH_CLIENT_SECRET>"
     }
+  },
+  {
+    "id": "LSvcoBkWWEryt73s",
+    "name": "Firma Chatwoot - Recepción",
+    "type": "crypto",
+    "data": {
+      "hmacSecret": "<CHATWOOT_FIRMA_RECEPCION>"
+    }
+  },
+  {
+    "id": "eptuKxzIs4jSwGB9",
+    "name": "Firma Chatwoot - Devolver charla",
+    "type": "crypto",
+    "data": {
+      "hmacSecret": "<CHATWOOT_FIRMA_DEVOLVER_CHARLA>"
+    }
   }
 ]

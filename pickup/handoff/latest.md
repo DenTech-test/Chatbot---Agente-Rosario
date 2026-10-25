@@ -69,23 +69,25 @@
 > terminar lo que falta del tema 22, cada cosa en una conversación nueva;
 > recién después los temas 19, 11 y 6/16 de `ideas-de-reuniones.md`.
 >
-> **▶️ (25/10, noche) Plan de DEV + ensayo ESCRITO, falta el OK de Dueño.**
-> `today's plan/armar-dev-y-ensayo.md` (L), etapa 1 con la revisión de Codex
-> incorporada (17 hallazgos, `armar-dev-y-ensayo-proceso.md`, `## Revisión de
-> Codex`). Decidido por Dueño (consejo duo de por medio): **opción C**, el VPS
+> **⏸ (25/10, noche) Plan de DEV + ensayo: ✅ OK de Dueño y bloque 2
+> hecho; EN PAUSA hasta poco antes de la salida** (Dueño: el KVM 4 no se
+> compra todavía, para no pagar un servidor sin uso; se retoma 1-2 semanas
+> antes de la fecha, `## Próximos pasos` paso 3 del plan). Con esto el tema 22
+> queda en espera y, por el orden de Dueño, **siguen los temas 19, 11 y
+> 6/16** de `ideas-de-reuniones.md`. `today's plan/armar-dev-y-ensayo.md` (L), etapa 2. Opción C: el VPS
 > de 4 GB de hoy queda como DEV sin tocarlo y un KVM 4 nuevo va solo para
-> producción (ensayo + clínica actual, Chatwoot propio, sin Evolution).
-> **Dominio:** requisito de la salida pero para después (hay bloqueantes más
-> importantes); el ensayo se arma con `easypanel.host` y se pasa al dominio
-> con `### Pasar al dominio (después de este plan, antes del alta de la
-> clínica actual)`; anotado en `pase-a-produccion.md`, `## Próximos pasos`,
-> 6b. **Al retomar:** pedirle a Dueño el OK al plan y seguir por `## Próximos
-> pasos` del plan (paso 3: Dueño compra el KVM 4 + snapshot de DEV; Claude
-> hace los 2 cambios de scripts y la semilla). **Pendiente chico:** marcar el
-> paso 3 de `actualizar-clinicas.md` (`## Próximos pasos`) como escrito, con
-> el puntero a este plan: el candado entre sesiones frenó la edición (lo tenía
-> la sesión de la tanda A). Ojo aparte: la salida necesita el integrador de
-> WhatsApp (Meta tarda días) y hoy no hay cuenta.
+> producción; dominio para después (`### Pasar al dominio`). ✅ Bloque 2
+> (Claude, validado por Codex): `probar.py`/`db.py --config <ruta>`, las dos
+> `crypto` de la firma en la plantilla, `db.py` ya no muestra la contraseña en
+> errores de conexión, y la semilla `config/semilla-ensayo.local.sql` (fuera
+> de git). Detalle y nombres inventados de los dentistas en `#### Resultado
+> del bloque 2`. Hallazgo: la migración de recuperar pacientes no está en
+> `esquema-base.sql` ni numerada (V6 va a mostrar esa diferencia; al cerrar
+> ese plan sale como `0002`). **Al retomar (cerca de la salida):** volver a
+> armar la semilla, bloque 0 (Dueño: KVM 4 + snapshot de DEV) y el bloque 1
+> en una sesión de paneles. Ojo aparte: la
+> salida necesita el integrador de WhatsApp (Meta tarda días) y hoy no hay
+> cuenta.
 >
 > **▶️ PRÓXIMO: temas 50 y 54, resto de la etapa 4 (Probar).** Plan
 > `today's plan/respuesta-subworkflows-y-horario.md`, `## Próximos pasos`

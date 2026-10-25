@@ -367,6 +367,10 @@ clínica (2.11) ni se activa nada (2.12).
        (busca contactos y conversaciones); `descargar audio` = el header y el
        token que use la de DEV ⚠ (se fija en la plantilla la primera vez).
      - `Aviso de errores` → el token del bot de Telegram.
+     - Las dos `Firma Chatwoot` (`Recepción` y `Devolver charla`) → el
+       secreto que muestra Chatwoot (2.8, Integraciones → Webhooks) para el
+       webhook de `Recepción anterior` y para el de `Devolver charla al bot`,
+       cada uno en su credencial (son distintos).
      - Las dos de Google: mientras no esté la pieza 0.2b, son OAuth: el
        client ID y secret van acá y, después de importar, hay que abrir
        cada una en n8n y tocar "Sign in with Google". Con la 0.2b hecha,

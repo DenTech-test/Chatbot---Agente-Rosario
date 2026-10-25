@@ -4,6 +4,8 @@ Uso:
   python scripts/db.py sql "<sentencia>" --motivo "<por qué>"   una sentencia por vez
   python scripts/db.py auditoria [--ultimos N]                  últimos cambios de Claude
   python scripts/db.py deshacer <n>                             revierte el cambio n de la auditoría
+  --config <ruta>   (en cualquier comando) usa otro archivo con la misma forma que
+                    pruebas.local.json, ej. config/pruebas-ensayo.local.json
 
 Cada cambio corre en una transacción: si toca más de TOPE filas se cancela
 (la base tiene el mismo tope en un trigger). Todo queda en auditoria_claude.
@@ -12,6 +14,7 @@ Instalación y reglas: today's plan/pruebas-automaticas.md, "Escritura de Claude
 """
 import json
 import pathlib
+import re
 import sys
 
 import psycopg
@@ -20,6 +23,34 @@ from psycopg import sql
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = RAIZ / "config" / "pruebas.local.json"
 TOPE = 20
+CAMPOS = ("host", "inbox", "db")  # los que tiene que traer un archivo pasado con --config
+
+
+def sacar_config(args):
+    """Saca --config <ruta> de los argumentos y apunta CONFIG ahí.
+
+    Sin --config se usa config/pruebas.local.json (DEV), como siempre. Con
+    --config, si el archivo no existe o le falta un campo, corta: nunca vuelve
+    a DEV en su lugar. La ruta relativa se toma desde la raíz del repo.
+    """
+    global CONFIG
+    if "--config" not in args:
+        return args
+    i = args.index("--config")
+    if i + 1 >= len(args):
+        sys.exit("Falta la ruta después de --config.")
+    ruta = pathlib.Path(args[i + 1])
+    CONFIG = ruta if ruta.is_absolute() else RAIZ / ruta
+    if not CONFIG.is_file():
+        sys.exit(f"No existe {ruta}. No se usa la config de DEV en su lugar.")
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    except ValueError:
+        sys.exit(f"{ruta} no es un JSON válido.")
+    faltan = [c for c in CAMPOS if not cfg.get(c)]
+    if faltan:
+        sys.exit(f"A {ruta} le falta: {', '.join(faltan)}. No se usa la config de DEV en su lugar.")
+    return args[:i] + args[i + 2:]
 
 
 def conectar():
@@ -27,8 +58,16 @@ def conectar():
         sys.exit(f"Falta {CONFIG.relative_to(RAIZ)}.")
     url = json.loads(CONFIG.read_text(encoding="utf-8")).get("db")
     if not url:
-        sys.exit('Falta "db" (cadena de conexión de claude_pruebas) en config/pruebas.local.json.')
-    return psycopg.connect(url, autocommit=False)
+        sys.exit(f'Falta "db" (cadena de conexión de claude_pruebas) en {CONFIG.name}.')
+    try:
+        return psycopg.connect(url, autocommit=False)
+    except psycopg.Error as e:
+        # El error de psycopg puede traer la cadena entera: se tapa la clave antes de mostrarlo.
+        clave = re.search(r"://[^:/@]*:([^@]+)@", url)
+        detalle = str(e).replace(url, "<cadena de db>")
+        if clave:
+            detalle = detalle.replace(clave.group(1), "***")
+        sys.exit(f"No se pudo conectar con el campo db de {CONFIG.name}: {detalle}")
 
 
 def mostrar(cur):
@@ -109,7 +148,7 @@ def cmd_deshacer(args):
 def main():
     for flujo in (sys.stdout, sys.stderr):
         flujo.reconfigure(encoding="utf-8")
-    args = sys.argv[1:]
+    args = sacar_config(sys.argv[1:])
     comandos = {"sql": cmd_sql, "auditoria": cmd_auditoria, "deshacer": cmd_deshacer}
     if not args or args[0] not in comandos:
         sys.exit(__doc__)

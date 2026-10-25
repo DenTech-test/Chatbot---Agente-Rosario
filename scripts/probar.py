@@ -6,6 +6,9 @@ Uso:
   python scripts/probar.py <rol> "mensaje" ["otro" ...]     manda y espera la respuesta
       --audio <archivo>   adjunta un audio (prueba la transcripción)
       --espera <seg>      tope de espera (default 120)
+  --config <ruta>   (en cualquier comando) usa otro archivo con la misma forma
+                    que pruebas.local.json, ej. config/pruebas-ensayo.local.json;
+                    los contactos que se creen se guardan en ese archivo
 
 <rol> es un nombre corto que elegís al dar de alta (ej. paciente, dentista).
 Los datos de la bandeja salen de config/pruebas.local.json (no se sube a git):
@@ -25,6 +28,34 @@ import uuid
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = RAIZ / "config" / "pruebas.local.json"
 SILENCIO = 15  # segundos sin mensajes nuevos del bot para dar la respuesta por terminada
+CAMPOS = ("host", "inbox", "db")  # los que tiene que traer un archivo pasado con --config
+
+
+def sacar_config(args):
+    """Saca --config <ruta> de los argumentos y apunta CONFIG ahí.
+
+    Sin --config se usa config/pruebas.local.json (DEV), como siempre. Con
+    --config, si el archivo no existe o le falta un campo, corta: nunca vuelve
+    a DEV en su lugar. La ruta relativa se toma desde la raíz del repo.
+    """
+    global CONFIG
+    if "--config" not in args:
+        return args
+    i = args.index("--config")
+    if i + 1 >= len(args):
+        sys.exit("Falta la ruta después de --config.")
+    ruta = pathlib.Path(args[i + 1])
+    CONFIG = ruta if ruta.is_absolute() else RAIZ / ruta
+    if not CONFIG.is_file():
+        sys.exit(f"No existe {ruta}. No se usa la config de DEV en su lugar.")
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    except ValueError:
+        sys.exit(f"{ruta} no es un JSON válido.")
+    faltan = [c for c in CAMPOS if not cfg.get(c)]
+    if faltan:
+        sys.exit(f"A {ruta} le falta: {', '.join(faltan)}. No se usa la config de DEV en su lugar.")
+    return args[:i] + args[i + 2:]
 
 
 def leer_config():
@@ -121,7 +152,7 @@ def probar(cfg, rol, textos, audio, espera):
 def main():
     for flujo in (sys.stdout, sys.stderr):
         flujo.reconfigure(encoding="utf-8")
-    args = sys.argv[1:]
+    args = sacar_config(sys.argv[1:])
     if not args:
         sys.exit(__doc__)
     cfg = leer_config()

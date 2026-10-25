@@ -453,7 +453,10 @@ en ajustes (`activo = false`); columnas nuevas en `clientes` (todas en
 Antes de correrla, revisar con Codex si `n8n_app` necesita `grant update` en
 las columnas nuevas de `clientes` (hoy ya escribe esa tabla).
 
-Al cerrar: `config/esquema-base.sql` (tablas, columnas, grants, cuenta de
+Al cerrar: **(25/10) sacarla como `migraciones/0002-recuperar-pacientes.sql`**
+(registrada en `esquema_migraciones` de DEV y aplicada en la clínica de ensayo
+con el método a mano de `actualizar-clinicas.md`; hallazgo de
+`armar-dev-y-ensayo.md`, `#### Resultado del bloque 2`), `config/esquema-base.sql` (tablas, columnas, grants, cuenta de
 tablas), `pruebas-automaticas.md` ("Instalación", "Desinstalar" y "Modo
 producción", con el mismo criterio que los recordatorios: en producción
 Claude solo escribe casos y envíos de pacientes de prueba, y no cambia los
