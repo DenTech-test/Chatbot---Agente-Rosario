@@ -1,4 +1,4 @@
-> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 4. Probar, paso A publicado 23/10 18:52 UTC (R1-R3 ✅ con las claves reales; faltan R4 y R4b) (respaldos `respaldos-n8n/<id>-2026-10-23-1546.json`)
+> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 4. Probar, paso A publicado 23/10 18:52 UTC (R1-R3 ✅ con las claves reales; R4 sin OpenAI ✅ 25/10; falta lo de R4 con bot y R4b, con crédito) (respaldos `respaldos-n8n/<id>-2026-10-23-1546.json`)
 > - [x] 1 Planificar (OK Dueño 2026-10-22)
 > - [x] 2 Construir (paso A, Codex, 23/10) · [x] 3 Validar (vuelta 1, Sonnet: coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -335,7 +335,7 @@ aunque sean dos líneas.
    `Firma Chatwoot - Recepción` y `Firma Chatwoot - Devolver charla`.
 6. ✅ (23/10) Etapa 2: aviso de tanda abierta (los dos workflows), comparar `updatedAt`,
    respaldo, y Codex construye en borrador el paso A.
-7. Etapas 3 y 4: ✅ (23/10) validar, publicar el paso A con OK y casos R1-R3. **Sigue:** R4 (V1-V10 de derivación, sin OpenAI, con Dueño en Chatwoot) y R4b con crédito (junto con la sentada de los temas 50/54). El script de los pedidos firmados se perdió con el scratchpad: si hace falta para R5b, se rearma con la receta del paso 4. Pasar al
+7. Etapas 3 y 4: ✅ (23/10) validar, publicar el paso A con OK y casos R1-R3. ✅ (25/10) R4 sin OpenAI: V1, V5, V5c, V8 y la 1ª mitad de V10 (`### R4 sin OpenAI`). **Sigue, con crédito (junto con la sentada de los temas 50/54):** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12 y R4b. El script de los pedidos firmados se perdió con el scratchpad: si hace falta para R5b, se rearma con la receta del paso 4. Pasar al
    B (Codex construye, revisor valida, OK) cuando se cumpla lo de la decisión
    5. Casos R5-R6 y la regresión de `casos.md`.
 8. Etapa 7: notas de los nodos nuevos en `nodos/`, `index/` de los dos
@@ -423,6 +423,29 @@ Inicio de Probar: 18:52 UTC. Para volver atrás:
 | R1 | `curl` sin firma a los dos webhooks: `sin firma`, 1 Telegram por workflow (claves `…recepcion_2026102314` y `…devolver_2026102314` = 1), después siguió y cortó en `Mensaje Creado` / `¿Se resolvió?` (ejecuciones 18331 y 18332) | ✅ |
 | R2 | 19:05 UTC, mensaje de agente de Dueño en la charla 355 (Pruebas Claude): firma calculada = recibida, `¿Firma válida?` true, sin Telegram; `¿Es agente humano?` → `Marcar humano activo` como siempre (ejecución 18336). **La clave de Recepción es la correcta** | ✅ |
 | R3 | 19:05 UTC, Dueño resolvió la 355: firma true, sin Telegram (ejecución 18337). La charla no tenía asignado ni etiqueta, así que cortó en `¿Tiene la etiqueta?` como siempre; el caso completo (asignada + `necesita-dentista`) queda para R4. Ojo: el `355_humano` de R2 queda en Redis hasta que venza. **La clave de Devolver es la correcta** | ✅ (firma) |
+
+### R4 sin OpenAI (25/10, 13:42-13:50 UTC)
+
+Solo los casos de derivación que pasan por los dos webhooks firmados y no
+necesitan que el bot conteste. Charla 355 (paciente 35, turno 292 con el 36);
+etiquetas, estados y el mensaje de agente, por `ZZ Chatwoot API` con el
+usuario de Dueño (mismo evento firmado que el botón). En cada ejecución,
+`Contar firma inválida` no corrió y la firma calculada = recibida. Sin
+OpenAI, "el bot no contesta" no prueba nada: se miró que cada ejecución
+cortara **antes** del Cerebro. 0 ejecuciones en error.
+
+| # | Resultado | ✅/❌ |
+|---|---|---|
+| V1 | `Avisar derivación` por ZZ (18528) con `necesita-dentista` + `prueba` puestas: nota privada, aviso al 36, charla asignada a Dueño, sin Telegram. De rebote, firma true en la reapertura (Devolver 18526, corta en `¿Se resolvió?`) y en la nota privada del bot (Recepción 18529, corta en `¿Es agente humano?`) | ✅ |
+| V5 | Dueño tocó "Resolver" (Devolver 18531): firma true; borra el silencio, `Sacar asignación`, saca `necesita-dentista` y deja `prueba` | ✅ |
+| V5c | Resuelta sin asignado ni `necesita-dentista` (18535): firma true, llega con `tiene_asignado: false` (confirma que V5 sacó la asignación), corta en `¿Tiene la etiqueta?`, sin Telegram | ✅ |
+| V8 | Mensaje de agente de Dueño (Recepción 18537 → `Marcar humano activo`) y `gracias` del paciente (18539: `flag_humano = 1`, corta en `Verificar label humano`) | ✅ |
+| V10 (1ª mitad) | Resuelta (borra el flag), asignada a Dueño sin etiqueta, `hola` del paciente (18544): `flag_humano` null y corta en `Verificar label humano` por la asignación (Opción A) | ✅ |
+
+Al final: la 355 resuelta, sin asignar y sin etiquetas; el aviso de V1 quedó
+en `mensajes_historial` (dato de prueba). **Falta, con crédito (R4b, en la
+sentada de los temas 50/54):** V6, V7, V8b, V9, la 2ª mitad de V10, V11, V12
+y R4b. V2-V4 no pasan por los webhooks firmados: no aportan a la firma.
 
 ### Validación (23/10)
 

@@ -86,8 +86,10 @@
 > ("solo mirar") construido por Codex, validado (Sonnet: coincide) y
 > PUBLICADO en `Recepción anterior` y `Devolver charla al bot` (23/10,
 > 18:52 UTC).** R1-R3 ✅: con mensajes reales de Chatwoot la firma da bien en
-> los dos (las claves son las correctas). **Falta:** R4 (casos V1-V10 de
-> derivación) y R4b + regresión de `casos.md` con crédito; después, el paso
+> los dos (las claves son las correctas). ✅ (25/10) R4 sin OpenAI (V1, V5,
+> V5c, V8, 1ª mitad de V10; `### R4 sin OpenAI` del plan). **Falta, con
+> crédito:** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12, R4b y la
+> regresión de `casos.md`, en la sentada de los temas 50/54; después, el paso
 > B ("bloquear", Codex + OK). Si llega un Telegram "no viene firmado" de
 > esos dos workflows, revisar antes de seguir. La `ZZ` sigue publicada (se
 > borra en la etapa 7 con su credencial). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
