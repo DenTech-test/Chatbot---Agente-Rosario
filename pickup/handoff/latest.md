@@ -165,8 +165,9 @@
 > - **⚠️ Importante (19/10): cambiar la contraseña de `claude_pruebas`**
 >   (Supabase + `config/pruebas.local.json`). El 19/10 la cadena de conexión
 >   entera, con la contraseña, quedó impresa en una conversación de Claude.
->   Dueño lo dejó para después. Al cambiarla, Claude prueba que `db.py` y
->   `probar.py` sigan conectando.
+>   Dueño lo dejó para después. **Volvió a quedar impresa el 25/10** (Claude
+>   leyó `config/pruebas.local.json` sin tapar el campo `db`). Al cambiarla,
+>   Claude prueba que `db.py` y `probar.py` sigan conectando.
 > - **Mods de Claude Code (al 22/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
 >   ✅ en pantalla (22/10, Dueño: la fila del caché y la sugerencia de modelo
 >   andan), **falta solo ver el aviso único con ~5 min de caché** (sesión

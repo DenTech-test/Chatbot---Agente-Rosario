@@ -242,6 +242,12 @@ lo abarata.
     `flows/` ⇒ negado; (d) en la próxima tanda, la pregunta de publicar.
     Idea suelta: `/cerrar` podría leer este archivo de sesión para sumar lo que
     cambio por Bash (el problema del paso 9).
+    **Falso positivo visto (25/10):** con dos sesiones abiertas, un Bash mío que
+    no escribía en el repo (`probar.py`, ~45 s) disparó "este comando cambió
+    archivos que otra sesión tiene sin commitear" por `actualizar-clinicas.md`
+    y `-proceso.md`, que la otra sesión creó mientras mi comando corría. El
+    mod le atribuye al Bash todo lo que cambia en el repo durante su duración;
+    habría que descontar lo que ya figura como tomado por otra sesión.
 11. Sigue: prueba real del 4b y del 5; con las dos, se archiva el plan.
 12. ✅ (11/10) Fila "Claude Code:" fija en el tablero: ya no desaparece; antes del
     primer mensaje dice "caché: se arma con tu primer mensaje". La fila "Caché
