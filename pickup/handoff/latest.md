@@ -24,8 +24,14 @@
 > borrador; lo que pide al bot va a la prueba general):
 > `today's plan/estoy-demorado.md`. (a) obra social y (d) derivar esperan
 > respuestas de la reunión (A7-A8; clínica familiar o comercial).
+> **Parte 3 (26/10):** ✅ WhatsApp anda de nuevo (Evolution reconectada,
+> verificado con un mensaje de Dueño). **Sigue:** arrancar la cuenta del
+> integrador (Meta tarda días): leer `integrador-whatsapp.md`, `## Próximos
+> pasos`, y `pase-a-produccion.md`, `### 2. WhatsApp oficial…`; la última
+> traba era que Twilio confirme por escrito los cargos de Meta.
 >
 > **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
+> (26/10) Saldo: US$5,61.
 > El 25/10 se gastaron ~25 mensajes (temas 50/54). Antes de cada sentada con el
 > bot, preguntarle a Dueño el saldo (platform.openai.com → Usage); si queda
 > menos de US$1,5, no arrancar un bloque nuevo. Pruebas gratis descartadas
@@ -126,12 +132,10 @@
 > siempre con su `Responder…` al final y Agendar/Reagendar del paciente miran el
 > horario). 3ª sentada por la bandeja todo ✅, monitoreo de Codex ✅, docs por
 > Codex, limpieza hecha. A13-A15 van a la prueba general. Plan archivado:
-> `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`. **Falta de
-> Dueño:** 1 mensaje real por WhatsApp como paciente (sacar y cancelar un turno).
-> **⚠️ (25/10, 22:40 UTC) WhatsApp no llega:** el mensaje de Dueño no generó
-> ninguna ejecución en n8n (la bandeja de pruebas sí anda). Dueño cree que se
-> desconectó Evolution API y la reconecta al llegar a casa; después, repetir el
-> mensaje real y que Claude mire las ejecuciones.
+> `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`. ✅ (26/10)
+> WhatsApp anda de nuevo (Evolution reconectada; el mensaje de Dueño llegó,
+> ejec. 18914/18915). El mensaje real de sacar y cancelar un turno pasó a la
+> prueba general (`casos.md`).
 > **✅ (25/10, noche, sin OpenAI) Lo que destrababan 50/54: construido,
 > probado por ZZ y PUBLICADO con OK de Dueño.** (1) Avisos de cambios de turno:
 > los 6 workflows (`avisos-cambios-de-turno.md`, `## Etapas 2-4 de los 6
