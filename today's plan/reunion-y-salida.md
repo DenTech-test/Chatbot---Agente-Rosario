@@ -46,6 +46,13 @@ ustedes: la línea de WhatsApp, una llamada con Meta y este cuestionario."*
    Detalle de qué viaja y qué no: `auditoria-nocturna.md`,
    `### Qué es "la instancia correcta"`.
 
+4. **(26/10) Cuatro funciones más entran en la salida** (Dueño): obra social
+   guardada una vez, turnos cada 30 minutos, "estoy demorado" y derivar a otro
+   dentista. Estaban como "lo que viene" (temas 8, 1, 2 y 3 de
+   `ideas-de-reuniones.md`, pasados al cubo 1). Ninguna está construida, así
+   que **la salida se corre**: cada una es un plan propio por el ciclo y suma
+   su parte a la prueba general (parte 5), que se hace una sola vez al final.
+
 ## Partes
 
 | # | Parte | Antes del miércoles | Quién | Dónde está el detalle | Estado |
@@ -59,6 +66,8 @@ ustedes: la línea de WhatsApp, una llamada con Meta y este cuestionario."*
 | 6 | **Seguridad y gasto**: cambiar la contraseña de `claude_pruebas`, export de Bitwarden, logs de `chatwoot-sidekiq`, 4b/4c, tope y recarga automática de OpenAI | Después | Dueño, guiado | `defensa-de-seguridad.md`, "Próximos pasos de la etapa A"; `reduccion-tokens-openai.md`, escalón 0 | ⬜ |
 | 7 | **DEV + ensayo + servidor de producción**: fijar la fecha de salida y, con eso, cuándo se compra el KVM 4 | Decidir la fecha | Dueño decide, Claude arma | `armar-dev-y-ensayo.md`, `## Próximos pasos` paso 3 | ⬜ |
 
+| 8 | **Cuatro funciones nuevas para la salida** (decisión 4), cada una en su conversación y su plan, por el ciclo: (a) obra social guardada una vez (tema 8: falta definir qué hace la clínica con ella; preguntas A7-A8 del cuestionario); (b) turnos cada 30 min como parámetro por clínica (tema 1); (c) "estoy demorado", alcance ya decidido el 20/10 (tema 2); (d) derivar a otro dentista, parámetro familiar/comercial (tema 3, `futuras mejoras/derivacion-a-dentistas.md`). Orden sugerido: b → c → a → d (de más chica a más grande). Las 4 tocan el Cerebro o el Asesor: **antes, publicar v42/v30 de recuperar pacientes** o construir encima de esos borradores | Planificar, sí; construir, después | Claude planifica, Codex construye M/L | `ideas-de-reuniones.md`, `### Cubo 2` (tema 8) y `### Cubo 3` (temas 1, 2 y 3) | ⬜ |
+
 **Reparto del crédito:** nube = parte 2(d), parte 4 y tareas de documentación
 o revisión; laptop = partes 1, 3, 5, 6 y 7.
 
@@ -69,7 +78,9 @@ o revisión; laptop = partes 1, 3, 5, 6 y 7.
   los dentistas reciben la lista entera o solo "funciona hoy".
 - Parte 3: ¿Evolution reconectada? ¿Qué integrador? (YCloud descartado.)
 - Parte 5: saldo de OpenAI.
-- Parte 7: fecha objetivo de la salida.
+- Parte 7: fecha objetivo de la salida (ahora con la parte 8 adentro).
+- Parte 8: por cuál de las cuatro arrancar; para (a), qué hace la clínica con
+  la obra social; para (d), si la clínica es familiar o comercial.
 
 ## Verificación
 

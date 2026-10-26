@@ -86,15 +86,22 @@ Está construido y probado; queda apagado a propósito hasta la salida.
 - **Aviso al dentista cuando un paciente cambia o cancela un turno cercano**
   (dentro de las próximas 24 horas), para que no se entere al llegar.
 
+## En construcción: entra antes de la salida
+
+Decisión de Dueño (26/10): estas cuatro tienen que estar el día que arranca la
+clínica. Todavía no están construidas (plan `today's plan/reunion-y-salida.md`,
+parte 8).
+
+- Guardar la obra social del paciente una sola vez.
+- Turnos cada 30 minutos (si la clínica lo elige).
+- "Estoy demorado": avisar a los pacientes que siguen.
+- Derivar a un paciente a otro dentista de la clínica.
+
 ## Todavía no: no prometerlo
 
 Son ideas anotadas, sin construir. Si una clínica pregunta, la respuesta es
 "está en el plan", no "lo tenemos".
 
 - Panel web con la agenda, las charlas, el stock y estadísticas.
-- Guardar la obra social del paciente una sola vez.
-- Turnos cada 30 minutos.
-- "Estoy demorado": avisar a los pacientes que siguen.
-- Derivar a un paciente a otro dentista de la clínica.
 - Atender en portugués.
 - Resumen mensual del stock en PDF.
