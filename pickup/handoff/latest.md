@@ -36,7 +36,15 @@
 > **▶️ (26/10) Orden de Dueño para lo que no lo involucra:** 1) ✅ parte
 > 2(c) (ya estaba cubierta en el documento de los dentistas); 2) ✅ textos
 > para el integrador; 3) hallazgos de documentación 45, 52, 53 y la
-> documentación desfasada, en un lote de Codex (`hallazgos-documentacion.md`);
+> documentación desfasada, en un lote de Codex (`hallazgos-documentacion.md`):
+> **construido, validado, probado sin OpenAI y PUBLICADO (26/10, con OK de
+> Dueño, tras una validación independiente con Opus)**; falta el pase de
+> documentación de Codex y archivar. Plan: `today's plan/lote-hallazgos-45-52-53.md`
+> (`## Resultado de las pruebas`, `## Documentación desfasada`, `## Cierre y
+> aprendizaje`, que incluye la línea que hay que sumar al prompt del Asesor v31
+> antes de publicarlo). El tema 52 ya estaba casi resuelto por `Avisar al
+> paciente`; Cancelar/Reagendar (dentista) ya lo usan. A Dueño le quedan 3
+> limpiezas manuales (insumos 20-21, eventos de Calendar, memoria 355);
 > 4) dejar diseñadas (a) obra social y (d) derivar, con opciones, para que la
 > reunión solo cambie valores (`reunion-y-salida.md`, parte 8); 5) hallazgo
 > de `armar-prompt.py` (`reduccion-tokens-openai.md`, `#### Escalón 5`,
