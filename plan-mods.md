@@ -248,6 +248,13 @@ lo abarata.
     y `-proceso.md`, que la otra sesión creó mientras mi comando corría. El
     mod le atribuye al Bash todo lo que cambia en el repo durante su duración;
     habría que descontar lo que ya figura como tomado por otra sesión.
+    **(a) ✅ en uso real (25/10, ~00:00 UTC del 26):** con dos sesiones abiertas,
+    un Edit mío sobre `firma-webhook-entrada.md` (sin commitear, editado por
+    la otra) preguntó, Dueño dijo "No" y el Edit se negó con el mensaje de no
+    reintentar ni pasar por Bash. **Hallazgo:** las dos sesiones arrancaron con
+    el mismo texto de `/seguir` ("Retomamos. Arriba tenés el handoff…"), así
+    que el "primer mensaje" no sirve para saber cuál es cuál. Mejor usar el
+    primer mensaje que no venga de un mod, o el último pedido de Dueño.
 11. Sigue: prueba real del 4b y del 5; con las dos, se archiva el plan.
 12. ✅ (11/10) Fila "Claude Code:" fija en el tablero: ya no desaparece; antes del
     primer mensaje dice "caché: se arma con tu primer mensaje". La fila "Caché
