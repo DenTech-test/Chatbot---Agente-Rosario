@@ -16,8 +16,14 @@
 > documento para los dentistas en borrador, falta la revisión de Dueño (link en
 > el plan). **Nuevo (26/10): parte 8**, cuatro funciones que pasan a la salida
 > (obra social, turnos cada 30 min, "estoy demorado", derivar a otro dentista);
-> la salida se corre. **Por dónde seguir (conversación nueva):** preguntarle a
-> Dueño si arranca por la parte 3 (WhatsApp, lo que más tarda) o por la 8.
+> la salida se corre. (26/10) Dueño repartió: una conversación hace la parte
+> 3 (WhatsApp) y otra la 8. **Parte 8:** (b) turnos cada 30 min **pospuesta**
+> (hoy ya son cada 15; se pregunta en la reunión, D12 del cuestionario); (c)
+> "estoy demorado" **construida, validada y probada sin OpenAI** (workflow
+> nuevo `Avisar demora a pacientes` `Yjdh37M8CtBZx34R` + Asesor v31, en
+> borrador; lo que pide al bot va a la prueba general):
+> `today's plan/estoy-demorado.md`. (a) obra social y (d) derivar esperan
+> respuestas de la reunión (A7-A8; clínica familiar o comercial).
 >
 > **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
 > El 25/10 se gastaron ~25 mensajes (temas 50/54). Antes de cada sentada con el
@@ -228,19 +234,14 @@
 >   Dueño lo dejó para después. **Volvió a quedar impresa el 25/10** (Claude
 >   leyó `config/pruebas.local.json` sin tapar el campo `db`). Al cambiarla,
 >   Claude prueba que `db.py` y `probar.py` sigan conectando.
-> - **Mods de Claude Code (al 22/10):** 1, 2, 3 y 4a ✅ con prueba real; 4b
->   ✅ en pantalla (22/10, Dueño: la fila del caché y la sugerencia de modelo
->   andan), **falta solo ver el aviso único con ~5 min de caché** (sesión
->   quieta ~55 min, cuando se dé); sigue sin aclarar el "caché: none" (paso
->   9). Mod 5 construido, falta su prueba real; con las dos, se archiva el
->   plan. Todo en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-11.
-> - **Mods tanda 2 (25/10, noche): construidos (6-10) e instalados en
->   `~/.claude/mods/`; cargan al reiniciar.** Probados en uso real: 7 (frena y
->   niega; falta ver la lista de lo que se pierde) y 8 (`/standup` anduvo con 2
->   sesiones). Falta: prueba real de 6 y 9, y el piloto del 10 (subagentes
->   `lector`/`revisor`, regla 3b de AGENTS.md). Todo en `plan-mods.md`,
->   `## Próximos pasos` paso 14. Guía de uso para Dueño: `guia-mods.md`.
->   `claude-mods.pdf` borrado.
+> - **Mods de Claude Code (26/10): 1-4a y 6-9 ✅ con prueba real** (6, 7, 8 y
+>   9-principal probados el 26/10). **No se le dedican más sesiones:** lo que
+>   queda sale en el uso diario: aviso de caché del 4b, casos (b)-(d) del
+>   candado (5) y el piloto del 10 (subagentes `lector`/`revisor` con 3 tareas
+>   reales de mucha lectura, medido con `/costos`; prueba también los
+>   subagentes del 9). Con eso se archiva el plan. Detalle en `plan-mods.md`,
+>   `## Próximos pasos` paso 15. Guía de uso para Dueño: `guia-mods.md` (no
+>   se lee sola, no gasta contexto).
 > - (22/10) Guía "Captain" evaluada: descartada; fila en
 >   `nutrición/bandeja.md`, `## Evaluadas`. Nada pendiente.
 >

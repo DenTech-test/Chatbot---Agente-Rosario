@@ -303,10 +303,12 @@ se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
 | Avisos de cambios de turno (publicados 25/10) | Casos 4 (el dentista contesta "ok, gracias" al aviso), 10 (bloqueo sobre un paciente sin charla y otro con charla), 11-12 (Calendar fallando) | `today's plan/avisos-cambios-de-turno.md`, `## Verificación` y `## Etapas 2-4 de los 6 workflows` |
 | Arreglos chicos de seguridad (hallazgos 1 y 3, publicados 25/10) | Su regresión dentro de `casos.md` (B6-B7 bloqueos, A3-A8 agendar) | `today's plan/defensa-de-seguridad.md`, `## Arreglos chicos de turnos` → `### Resultado` |
 | Stock, tanda 4 | Publicar los 4 sub-workflows (OK de Dueño) y su parte de `casos.md` | `today's plan/tanda-4-crons-stock.md`, `## Resultado de las pruebas` → "Falta" |
+| "Estoy demorado" (26/10, en borrador) | Publicar `Avisar demora a pacientes` (`Yjdh37M8CtBZx34R`) antes que el Asesor; B1-B8, N2 (banco del Clasificador, 94 casos ≥92 + frases de demora), N3, N4; borrar la memoria de las charlas 355 y 359 | `today's plan/estoy-demorado.md`, `## Verificación` → "Con OpenAI" |
 | Todo | `casos.md` entero, con los críticos 2-3 veces, y la `## Limpieza` | Este archivo |
 
 Mientras tanto, **nadie edita el prompt del Cerebro ni el del Asesor**: los
-borradores v42/v30 de recuperar pacientes están sin publicar.
+borradores v42 (Cerebro) y v30 + v31 (Asesor: recuperar pacientes y "estoy
+demorado") están sin publicar.
 
 ## Corridas
 

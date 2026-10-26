@@ -37,7 +37,7 @@ construye con parámetros, la clínica elige el valor).
 | 4 | Revivir pacientes perdidos | P, C | 2 | `recuperar-pacientes.md` (22/10) | Planificando |
 | 20 | Seguimiento de consultas sin turno | P | 2 | `recuperar-pacientes.md` (22/10) | Planificando, junto con el 4 |
 | 23 | Asistente de instalación | D | 3 | `guia-instalacion-cliente.md` (C1-C7) | Primero revisar qué hace la clínica |
-| 1 | Turnos cada 30 min | P, C | **1** (26/10) | — | Con pinzas: parámetro por clínica. **Dueño (26/10): va en la salida** (parte 8) |
+| 1 | Turnos cada 30 min | P, C | **1** (26/10) | — | Con pinzas: parámetro por clínica. **Dueño (26/10): va en la salida** (parte 8). **Pospuesto (26/10):** hoy ya son cada 15 y los de 45 min dejarían huecos; se pregunta a los dentistas (D12 del cuestionario) y se construye solo si eligen 30 |
 | 2 | "Estoy demorado" | D, P | **1** (26/10) | — | Alcance decidido el 20/10. **Dueño (26/10): va en la salida** (parte 8) |
 | 3 | Derivar a otro dentista | P, C | **1** (26/10) | `futuras mejoras/derivacion-a-dentistas.md` | Depende de familiar/comercial. **Dueño (26/10): va en la salida** (parte 8) |
 | 12 | Preferencias y "mañas" de la clínica | D, C | 3 | Horarios: `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (cerrado 20/10) | Lo de horarios ya está; lo demás, diseñar |

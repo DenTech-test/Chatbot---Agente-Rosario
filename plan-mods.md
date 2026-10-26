@@ -32,10 +32,10 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 probado en pantalla (22/10); falta ver el aviso de caché por vencer |
 | 3 | `cerrar-sesion` (`/cerrar`) | Cierre de sesión en un comando | ✅ prueba real OK (11/10) |
 | 5 | Candado entre sesiones + reglas fijas | Que dos sesiones no pisen el mismo archivo | 🟡 construido, falta prueba real (11/10) |
-| 6 | `aviso-turno` | Enterarse cuando termina un turno de más de 2 min en otra ventana | 🟡 construido (25/10), falta prueba real |
-| 7 | `blast-radius` (rearmado propio sobre el de Anthropic) | Frenar `rm -rf`, `push --force`, `reset --hard` mostrando qué cambiarían | 🟡 construido (25/10), falta prueba real |
-| 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | 🟡 construido (25/10), falta prueba real |
-| 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 construido (25/10), falta prueba real |
+| 6 | `aviso-turno` | Enterarse cuando termina un turno de más de 2 min en otra ventana | ✅ prueba real OK (26/10) |
+| 7 | `blast-radius` (rearmado propio sobre el de Anthropic) | Frenar `rm -rf`, `push --force`, `reset --hard` mostrando qué cambiarían | ✅ prueba real OK (26/10) |
+| 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | ✅ prueba real OK (26/10) |
+| 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 principal OK (26/10); la parte de subagentes se ve en el piloto del 10 |
 | 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | 🟡 escritos (25/10), falta el piloto medido |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
@@ -437,3 +437,28 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
         contestaron. Defecto: el sobre trae `from="uds:\\.\pipe\…"` y
         `from-name="<nombre>"`; el panel tomaba el `from`. Arreglado: primero
         `from-name` (test con el sobre real). Falta mirar `/equipo`.
+    - **Pruebas reales (26/10):**
+      - Mod 7 ✅: `reset --hard` en un repo con `M a.md` frenado; "Cancelar"
+        lo negó ("tira los cambios sin commitear de 1 archivo").
+      - Mod 6 ✅: llegó la notificación de Windows al terminar ese turno (largo
+        porque esperó la respuesta de Dueño a la pregunta del 7).
+      - Mod 9 ✅ (principal): `/costos` ⇒ "US$ 0,73 en 2 turnos". El CSV queda
+        en `~/.claude/mods/.costos/<fecha>-<sesión>.csv` (no en `~/.claude/`).
+        Subagentes sin probar: sale con el piloto del 10.
+      - Mod 8: `/equipo` abre el panel, vacío ("sin mensajes entre sesiones
+        todavía"). El panel no busca nada solo: muestra lo que entra después de
+        un `/standup`. Mod 8 ✅: `/standup` desde la otra sesión ⇒ esta
+        contestó, y el panel de la que pidió mostró `→ agente-cl-nica-rosaio-c5`
+        y `← agente-cl-nica-rosaio-c5` (nombres, no el `uds:`). Para mirar: el
+        pedido llegó firmado `…-1d` y después `ListAgents` mostró esa sesión
+        como `plan-reunion-dentistas-salida`; si el `/rename` fue antes del
+        `/standup`, el mod manda un nombre viejo (sin confirmar).
+15. Sigue (26/10, decisión de Dueño: no se le dedican más sesiones; se cierra
+    en el uso diario): (a) aviso de caché por vencer del 4b, cuando se dé;
+    (b) casos (b)-(d) del candado (5), cuando se den; (c) piloto del 10 con 3
+    tareas reales de mucha lectura (p. ej. revisar ejecuciones de n8n después
+    de una prueba), cada una con y sin subagente, comparando con `/costos`;
+    de paso se ve la parte de subagentes del 9; (d) confirmar con Dueño si el
+    `/rename` fue antes o después del `/standup` (nombre viejo, paso 14). Con
+    (a)-(c) hecho, se archiva el plan; `guia-mods.md` queda como referencia
+    de Dueño.
