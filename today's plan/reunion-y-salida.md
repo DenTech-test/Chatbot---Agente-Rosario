@@ -1,0 +1,81 @@
+# Reunión con los dentistas (mié 28/10) y camino a la salida
+
+> Plan creado el 2026-10-26 con OK de Dueño. Se trabaja **parte por parte**,
+> en orden; cada parte arranca con la pregunta que le toca a Dueño. Al cerrar
+> una parte se marca ✅ acá y se actualiza el handoff.
+
+## Contexto
+
+El miércoles 28/10 a la noche hay reunión con los dentistas de la clínica
+actual. Dueño quiere llegar sin prometer de más: mostrar qué hace el sistema,
+pedir lo que necesitamos de ellos y dejar la instalación lo más cerca posible.
+
+En la evaluación del 26/10 salió que el sistema está **casi todo construido,
+pero no probado de punta a punta ni instalado**:
+
+- **Funciona hoy** (instancia de prueba): turnos de pacientes y dentistas,
+  horario por dentista, bloqueos con reprogramación, derivación, precios,
+  stock por mensaje, audios, Calendar.
+- **Construido y apagado hasta la salida**: recordatorios y crons de stock.
+- **Construido, falta la prueba final**: recuperar pacientes, avisos de
+  cambio de turno al dentista, firma del webhook.
+- **Falta para salir**: WhatsApp oficial (no hay cuenta del integrador y Meta
+  tarda días), la prueba general (necesita crédito de OpenAI), los datos de la
+  clínica cargados, el servidor de producción con DEV y ensayo, y los
+  pendientes de seguridad y del tope de OpenAI.
+
+Además hay ~US$94 de crédito de sesiones en la nube de Claude Code hasta el
+5/11 (después, la nube gasta el plan de Dueño), que se usan para descargar
+trabajo del plan de Dueño (al ~40 % esta semana).
+
+**Frase para la reunión:** *"El sistema está construido; nos falta la prueba
+final y la instalación, y para la instalación necesitamos tres cosas de
+ustedes: la línea de WhatsApp, una llamada con Meta y este cuestionario."*
+
+## Decisiones (con el porqué)
+
+1. **No decir "está todo hecho".** Lo construido no pasó la prueba general y
+   no hay WhatsApp oficial. La frase de arriba es cierta y además pone a la
+   clínica a mover lo que más tarda.
+2. **WhatsApp se arranca esta semana.** Es el camino más largo y depende de
+   Meta y de la clínica; todo lo demás depende de nosotros.
+3. **La nube, solo para leer y documentar.** Escribir en n8n (`n8n-nativo`),
+   `probar.py`, `db.py`, los respaldos y Codex necesitan archivos o logins que
+   solo están en la laptop. Llevarlos a la nube obliga a subir la llave que
+   escribe en n8n y la contraseña de la base: más riesgo por poca ganancia.
+   Detalle de qué viaja y qué no: `auditoria-nocturna.md`,
+   `### Qué es "la instancia correcta"`.
+
+## Partes
+
+| # | Parte | Antes del miércoles | Quién | Dónde está el detalle | Estado |
+|---|---|---|---|---|---|
+| 0 | Registrar este plan y apuntarlo desde el handoff | Sí | Claude | Este archivo | ✅ 26/10 |
+| 1 | **Push a GitHub** (master estaba 57 commits adelante). Requisito de la nube | Sí | Claude, con OK | `auditoria-nocturna.md`, `## Etapa 2: correr en la nube`, escalón 1 (cuenta `DenTech-test` en la URL) | ⬜ |
+| 2 | **Material para la reunión**: (a) Dueño revisa el recuadro de `Mapa de proyecto/acciones-para-vender.md`; (b) Dueño aprueba `cuestionario-clinica.md` y se elige cómo se manda; (c) de `guia-instalacion-cliente.md` se saca lo que se pide ya (C1 línea, C2 llamada de Meta, C3 datos); (d) documento o página con link para los dentistas: "qué hace" + "qué necesitamos de ustedes" + la frase de arriba | Sí | Dueño revisa, Claude arma | esos tres archivos; `pase-a-produccion.md`, pieza 0.7 | ⬜ |
+| 3 | **WhatsApp oficial**: arrancar la cuenta del integrador esta semana. Antes, confirmar si Evolution se reconectó y repetir el mensaje real del 25/10 (sacar y cancelar un turno) | Arrancar, sí | Dueño, guiado paso a paso | `pase-a-produccion.md`, `### 2. WhatsApp oficial a través de un integrador que pagamos nosotros; Evolution se retira`; `integrador-whatsapp.md` | ⬜ |
+| 4 | **Preparar la nube** para trabajo de lectura y docs: reusar el entorno `auditoria` (ya tiene la llave de n8n y `DATOS_CLINICA_B64`), sumarle un script de arranque que instale `n8n-mcp` y corra `git config core.hooksPath scripts/hooks`; sesión de prueba corta midiendo cuánto crédito gasta | Opcional | Dueño en el panel, Claude guía | `auditoria-nocturna.md`, `### Qué es "la instancia correcta"` | ⬜ |
+| 5 | **Prueba general** en la laptop: publicar Cerebro v42 / Asesor v30 y los 4 sub-workflows de stock (OK de Dueño), `casos.md` entero con los críticos 2-3 veces y la limpieza. Preguntar el saldo de OpenAI antes | Después | Claude + Codex | `pruebas/casos.md`, `## Prueba general pendiente` | ⬜ |
+| 6 | **Seguridad y gasto**: cambiar la contraseña de `claude_pruebas`, export de Bitwarden, logs de `chatwoot-sidekiq`, 4b/4c, tope y recarga automática de OpenAI | Después | Dueño, guiado | `defensa-de-seguridad.md`, "Próximos pasos de la etapa A"; `reduccion-tokens-openai.md`, escalón 0 | ⬜ |
+| 7 | **DEV + ensayo + servidor de producción**: fijar la fecha de salida y, con eso, cuándo se compra el KVM 4 | Decidir la fecha | Dueño decide, Claude arma | `armar-dev-y-ensayo.md`, `## Próximos pasos` paso 3 | ⬜ |
+
+**Reparto del crédito:** nube = parte 2(d), parte 4 y tareas de documentación
+o revisión; laptop = partes 1, 3, 5, 6 y 7.
+
+## Preguntas abiertas (se hacen al llegar a cada parte)
+
+- Parte 1: OK para el push.
+- Parte 2: formato del material (página con link o documento de Claude) y si
+  los dentistas reciben la lista entera o solo "funciona hoy".
+- Parte 3: ¿Evolution reconectada? ¿Qué integrador? (YCloud descartado.)
+- Parte 5: saldo de OpenAI.
+- Parte 7: fecha objetivo de la salida.
+
+## Verificación
+
+- Parte 0: el plan está en el repo, el handoff lo nombra y el commit pasa el hook.
+- Parte 1: `git status -sb` sin "ahead".
+- Parte 2: Dueño aprueba el texto final antes de mandarlo; nada real en el repo.
+- Parte 4: una sesión en la nube clona master al día, ve `n8n-mcp` (lectura) y
+  el hook frena un dato real puesto a propósito.
+- Parte 5: corrida nueva en `casos.md`, `## Corridas`, con 0 ejecuciones en error.
