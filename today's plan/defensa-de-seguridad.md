@@ -520,3 +520,123 @@ injection (riesgo 8), las dos de la etapa B.
 - Ojo: la credencial de Google Calendar de n8n podría haberse cortado por el
   cambio de contraseña de Google (poco probable); confirmarlo en la próxima
   prueba de turnos.
+
+## Arreglos chicos de turnos: hallazgos 1 y 3 (25/10)
+
+> **Tamaño:** L (por regla: toca 3 workflows; son 3 nodos con un parámetro
+> cada uno, sin conexiones ni prompts) · **Construye:** Codex · **Etapa
+> actual:** 4. Probar (ZZ ✅, publicados 25/10; falta la regresión de la prueba general)
+> - [x] 1 Planificar (OK Dueño 2026-10-25) · [x] 2 Construir (Codex) · [x] 3 Validar (vuelta 1, Sonnet: coincide) · [~] 4 Probar (inicio 23:58 UTC) · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **Workflows del encargo:** `Bloquear horario` (`pysarHA4RAN2DVit`,
+> 2026-10-16T20:54:55.018Z) · `Agendar turno` (`mzjO31ZGj9opz0d4`) y
+> `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`): **van en la misma tanda que
+> `avisos-cambios-de-turno.md`** (hay un solo borrador por workflow). Avisos
+> publicados el 25/10; `updatedAt` al construir: `Agendar turno`
+> 2026-10-25T22:52:53.967Z, `Agendar turno (dentista)` 2026-10-25T22:53:29.152Z;
+> respaldos `<id>-2026-10-25-2056.json`. Respaldo de Bloquear:
+> `respaldos-n8n/pysarHA4RAN2DVit-2026-10-25-1952.json`.
+
+Sale de `## Inventario por MCP` (paso 1, cierre, hallazgos 1 y 3). Esperaban
+a que cerraran los temas 50 y 54 (cerrados el 25/10).
+- El hallazgo 2 (`Registrar recuento`) no va acá: ya está arreglado en el
+  borrador de la tanda 4 de stock y se cierra al publicarla.
+- El 4 (URLs de Chatwoot sin `encodeURIComponent`) queda bajo; en los tres
+  `… (dentista)` esas URLs ya no están (pasaron a `Avisar al paciente` con los
+  avisos).
+- **El menor del SQL (`dentista_id` sin chequear en `Agendar turno`) ya está
+  cerrado**, lo encontró la revisión de Codex: desde el tema 54, `Revalidar
+  slot libre` da ocupado si el horario no cae en `horarios_atencion` de ese
+  `dentista_id`; un paciente no tiene horarios, así que responde "Ese horario
+  ya no está disponible" y no inserta nada. No hace falta otro cambio.
+
+### Decisiones (con el porqué)
+
+1. **Bloquear horario:** el cuerpo del evento se arma con `JSON.stringify` en
+   vez de texto con `{{ }}` adentro. El `motivo` lo escribe el modelo con lo
+   que dijo el dentista; una comilla o un salto de línea hoy rompe el JSON
+   (Calendar devuelve 400 y el bloqueo queda sin evento) o puede colar campos.
+   Con valores normales el texto que llega a Google es el mismo. Codex
+   confirmó en la ejecución 17622 que `fecha`, `hora_inicio` y `hora_fin` de
+   `Insertar bloqueo` llegan como texto (`"2026-10-29"`, `"00:00:00"`), así
+   que concatenarlas da lo mismo que hoy (no es el caso del patrón 27).
+2. **Buscar turno error existente (los dos Agendar):** los parámetros pasan de
+   cadena separada por comas a arreglo, como ya hace `Revalidar slot libre`.
+   Con la cadena, un valor con coma corre los `$n` de lugar.
+
+### Encargo para el constructor
+
+**No tocar:** nada fuera de estos 3 nodos (uno por workflow). Ni conexiones, ni
+settings, ni los cambios de los avisos que ya están en los dos Agendar.
+
+**Cambio S1 — `Bloquear horario`, nodo `Crear evento bloque en google
+calendar`** (`httpRequest` v4.4): solo `jsonBody`, en una línea:
+`={{ JSON.stringify({ summary: 'Bloqueado' + ($('Insertar bloqueo').item.json.motivo ? ' - ' + $('Insertar bloqueo').item.json.motivo : ''), start: { dateTime: $('Insertar bloqueo').item.json.fecha + 'T' + $('Insertar bloqueo').item.json.hora_inicio + '-03:00' }, end: { dateTime: $('Insertar bloqueo').item.json.fecha + 'T' + $('Insertar bloqueo').item.json.hora_fin + '-03:00' } }) }}`
+El resto de los parámetros (`method`, `url`, credencial, `specifyBody: json`)
+igual.
+
+**Cambio S2 — `Agendar turno` y `Agendar turno (dentista)`, nodo `Buscar turno
+error existente`** (`postgres` v2.6): solo `options.queryReplacement`, en una
+línea:
+`={{ [$('Agendar turno').item.json.cliente_id, $('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.tratamiento_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio] }}`
+El `query` igual.
+
+**Terminó cuando:** los 3 nodos cambiados en los borradores. Codex corre
+`validate_node_config` de n8n-nativo sobre cada nodo cambiado; el
+`n8n_validate_workflow` de los 3 workflows lo corre Claude en la etapa 3.
+Nadie publica.
+
+### Verificación (por `ZZ Probar sub-workflow`, sin OpenAI)
+
+Preparación: 36 con sus franjas de lunes a viernes 8:30-19:30, sin bloqueos ni
+turnos vivos del 35. Cada caso con su propio horario para que no se pisen;
+`<D1>` y `<D2>` = dos días hábiles distintos a más de 24 h (así los avisos de
+la otra tanda no molestan).
+
+| # | Qué | Esperado | Tipo |
+|---|---|---|---|
+| F1 | `Bloquear horario`, 36, `<D1>` 10:00-11:00, motivo `reunión "urgente"` + salto de línea + `segunda línea` | bloqueo con `google_event_id`; el evento se llama `Bloqueado - reunión "urgente"` y la segunda línea, con fecha y horas correctas | nuevo |
+| F2 | `Bloquear horario`, 36, `<D1>` 15:00-16:00, sin motivo | evento `Bloqueado` | no romper |
+| F2b | `Bloquear horario` con dos tramos el mismo día (si el workflow los acepta; si no, se anota y se salta) | un evento por tramo, cada uno con sus horas | no romper |
+| F3 | `Agendar turno`, 35 con el 36, `<D2>` 10:00, Limpiezas | turno `confirmado` con evento | no romper |
+| F4 | preparar con `db.py` un turno `error` del 35 con el 36 en `<D2>` 12:00 (mismos 5 datos) y llamar `Agendar turno` con esos datos | reusa ese id: queda `confirmado`, con evento, sin fila nueva (rama de `Buscar turno error existente`, patrón 28) | no romper |
+| F5 | lo mismo que F4 en `Agendar turno (dentista)`, `<D2>` 14:00 | reusa el id, `confirmado`, evento, `origen` de dentista en `turnos_eventos` | no romper |
+| F6 | `Agendar turno`, 35 con `dentista_id` = 35 | "Ese horario ya no está disponible", nada en `turnos` (confirma que el menor ya está cubierto) | lectura del cierre |
+| F7 | `Agendar turno` superpuesto con F3 y fuera de horario (`<D2>` 20:00) | los dos rechazados como hoy | no romper |
+
+**Limpieza:** bloqueos de F1-F2b borrados con su evento (por `db.py` y el
+calendario de pruebas, o con el workflow del dentista si existe), turnos de
+F3-F7 cancelados por los workflows y después borrados.
+**Regresión de `casos.md`:** por decisión de Dueño del 25/10 va a la prueba
+general antes de la salida; se anota ahí como pendiente de este plan y la
+etapa 4 no se cierra hasta correrla.
+
+### Resultado (25/10)
+
+**Construir (Codex):** S1 y S2 en los 3 borradores; decisiones fuera del
+encargo: ninguna. Respaldos antes `-2056`, después `-2057`.
+**Validar:** `n8n_validate_workflow` limpio (salvo el falso positivo de
+`typeVersion` en nodos viejos de `Agendar turno (dentista)`). Revisor Sonnet:
+**coincide** (comparó las dos expresiones carácter por carácter).
+**Probar por ZZ (inicio 23:58 UTC), todo ✅, 0 ejecuciones en error:**
+
+| # | Resultado |
+|---|---|
+| F1 | bloqueo 125 (2/11 10-11): evento con título `Bloqueado - reunión "urgente"` + salto + `segunda línea`, 10:00-11:00 -03:00 (ejec. 18785) |
+| F2 | bloqueo 126 sin motivo, con evento |
+| F2b | 3/11 9:00 → 4/11 9:30: dos tramos (127: 3/11 9:00-23:59:59, 128: 4/11 0:00-9:30), cada uno con su evento (así parte el workflow los rangos de varios días) |
+| F3 | turno 329 `confirmado` con evento |
+| F4 | turno 327 en `error` (por `db.py`) → reusado: `confirmado`, evento, evento de historial `cambio_estado` con `origen = paciente`, sin fila nueva |
+| F5 | lo mismo en `Agendar turno (dentista)` con el 328: `origen = dentista` |
+| F6 | `dentista_id = 35`: "Ese horario ya no está disponible", nada en `turnos` |
+| F7 | 10:30 (pisa al 329) y 20:00 (fuera de horario): nada en `turnos` |
+
+**Limpieza:** turnos 327-329 cancelados por el workflow (borra sus eventos) y
+borrados; bloqueos 125-128 borrados. **Quedan 4 eventos "Bloqueado" en el
+calendario de pruebas del 36** (2/11 10-11 y 15-16, 3/11 desde las 9, 4/11
+hasta las 9:30): no hay workflow para borrar bloqueos; los borra Dueño a mano.
+**Publicados con OK de Dueño (25/10):** Bloquear `185bf8a7…`, Agendar
+`88cfcdce…`, Agendar dentista `70bc16f7…` (para volver atrás, respaldos `-2056`
+o `restore_workflow_version`). **Sigue:** la regresión en la prueba general;
+después etapas 5-7 (documentar con Codex y marcar ✅ los hallazgos 1 y 3 y el
+menor del SQL en `## Inventario por MCP` y `## Lectura del SQL`).

@@ -118,9 +118,18 @@
 > ninguna ejecución en n8n (la bandeja de pruebas sí anda). Dueño cree que se
 > desconectó Evolution API y la reconecta al llegar a casa; después, repetir el
 > mensaje real y que Claude mire las ejecuciones.
-> **Esto destraba:** construir los 6 workflows de los avisos de cambios de turno
-> (`today's plan/avisos-cambios-de-turno.md`, etapa 2), el paso B de la firma y
-> los hallazgos 1-3 de seguridad que tocan turnos/stock.
+> **✅ (25/10, noche, sin OpenAI) Lo que destrababan 50/54: construido,
+> probado por ZZ y PUBLICADO con OK de Dueño.** (1) Avisos de cambios de turno:
+> los 6 workflows (`avisos-cambios-de-turno.md`, `## Etapas 2-4 de los 6
+> workflows`; ronda 1: la fecha anterior salía un día antes). (2) Firma, paso
+> B "bloquear" (`firma-webhook-entrada.md`, `### Paso B publicado`; R5-R5c ✅;
+> R6 ✅ 25/10, ejecuciones 18783 y 18792 con firma válida). (3) Arreglos chicos de seguridad,
+> hallazgos 1 y 3 (`defensa-de-seguridad.md`, `## Arreglos chicos de turnos`;
+> el 2 se cierra con la tanda 4 de stock, el menor del SQL ya lo cubría el tema
+> 54). Lo que pide al bot, a la prueba general (`casos.md`). Los tres siguen en
+> la etapa 4 hasta esa prueba; después 5-7. **De Dueño:** borrar 4 eventos
+> "Bloqueado" del calendario de pruebas del 36 (2/11 10-11 y 15-16, 3/11 desde
+> las 9, 4/11 hasta las 9:30).
 >
 > **▶️ Firma del webhook de entrada (riesgo 4), sin OpenAI (22/10):** plan
 > `today's plan/firma-webhook-entrada.md` (M, Codex construye), etapa 1 con
@@ -134,7 +143,7 @@
 > los dos (las claves son las correctas). ✅ (25/10) R4 sin OpenAI (V1, V5,
 > V5c, V8, 1ª mitad de V10; `### R4 sin OpenAI` del plan). **Falta, con
 > crédito:** V6, V7, V8b, V9, 2ª mitad de V10, V11, V12 y el audio de R4b → **prueba general**. ✅ (25/10) R4b por la bandeja (firma true en paciente y dentista): **el paso
-> B ("bloquear", Codex + OK) ya se puede construir**. Si llega un Telegram "no viene firmado" de
+> B ("bloquear") quedó publicado el 25/10 (R6 ✅)**. Si llega un Telegram "no viene firmado" de
 > esos dos workflows, revisar antes de seguir. La `ZZ` sigue publicada (se
 > borra en la etapa 7 con su credencial). Dato clave: Chatwoot ya firma todo lo que llega (1.756 de 1.756).
 > Hecho el 22/10 sin
@@ -159,9 +168,8 @@
 > (`^[[200~`). ✅ (22/10) SQL de todos los workflows leído: sin inyección y
 > con los datos ajenos protegidos; un menor nuevo (`dentista_id` sin chequear
 > en Agendar paciente). Detalle en `## Lectura del SQL de todos los
-> workflows (22/10)` del mismo plan. Los
-> hallazgos 1-3 que tocan flujos de turnos o stock ya se pueden hacer (50/54
-> cerrados el 25/10).
+> workflows (22/10)` del mismo plan. Hallazgos 1 y 3:
+> publicados el 25/10; el 2 va con la tanda 4 de stock.
 >
 > **(20/10) Ideas de reuniones clasificadas y priorizadas:** 23 temas en
 > tres cubos (bloquea la salida / la venta / después).
@@ -176,7 +184,7 @@
 > dentista` (`30sSU3xC2lEeiRWb`, S1-S14 ✅ por ZZ) y `Detectar turnos
 > afectados` ya no se corta con un paciente sin charla (Telegram para
 > avisarle a mano). Detalle en el plan, `### Adelanto parcial`. **El resto (los
-> 6 workflows) ya se puede construir** (temas 50/54 cerrados el 25/10). El
+> 6 workflows): publicado el 25/10** (ver el bloque de 50/54). El
 > caso 10 del plan, con crédito, va a la prueba general.
 > **Seguridad etapa A (21/10 noche):** Dueño dice que "ya está quedando"; al
 > retomar, preguntarle qué quedó hecho (backups de Hostinger → firewall

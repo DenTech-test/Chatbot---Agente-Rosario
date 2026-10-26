@@ -298,8 +298,10 @@ se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
 | Plan | Qué falta probar | Detalle |
 |---|---|---|
 | Temas 50/54 | A13, A14, A15 | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" (o su archivo) |
-| Firma del webhook | V6, V7, V8b, V9, 2ª mitad de V10, V11, V12; audio de Dueño de R4b | `today's plan/firma-webhook-entrada.md`, `## Próximos pasos` paso 7 |
+| Firma del webhook (paso B publicado 25/10) | V6, V7, V8b, V9, 2ª mitad de V10, V11, V12; audio de Dueño de R4b; la sentada vale como regresión del paso B | `today's plan/firma-webhook-entrada.md`, `## Próximos pasos` paso 7 |
 | Recuperar pacientes | Preparación, B8, B9, P1-P7, D1, X14-X16; antes, publicar Cerebro v42 y Asesor v30 (OK de Dueño) | `today's plan/recuperar-pacientes.md`, `## Próximos pasos` paso 5b |
+| Avisos de cambios de turno (publicados 25/10) | Casos 4 (el dentista contesta "ok, gracias" al aviso), 10 (bloqueo sobre un paciente sin charla y otro con charla), 11-12 (Calendar fallando) | `today's plan/avisos-cambios-de-turno.md`, `## Verificación` y `## Etapas 2-4 de los 6 workflows` |
+| Arreglos chicos de seguridad (hallazgos 1 y 3, publicados 25/10) | Su regresión dentro de `casos.md` (B6-B7 bloqueos, A3-A8 agendar) | `today's plan/defensa-de-seguridad.md`, `## Arreglos chicos de turnos` → `### Resultado` |
 | Stock, tanda 4 | Publicar los 4 sub-workflows (OK de Dueño) y su parte de `casos.md` | `today's plan/tanda-4-crons-stock.md`, `## Resultado de las pruebas` → "Falta" |
 | Todo | `casos.md` entero, con los críticos 2-3 veces, y la `## Limpieza` | Este archivo |
 

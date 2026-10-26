@@ -1,7 +1,7 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir. **Adelanto parcial hecho y publicado (21/10)**: Cambio 0, workflow nuevo `30sSU3xC2lEeiRWb` y T1-T3 de `Detectar turnos afectados` (detalle en `### Adelanto parcial`). Los 6 workflows de los temas 50/54 siguen esperando.
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (los 6 en borrador, 25/10). **Adelanto parcial hecho y publicado (21/10)**: Cambio 0, workflow nuevo `30sSU3xC2lEeiRWb` y T1-T3 de `Detectar turnos afectados` (detalle en `### Adelanto parcial`). Los 6 workflows: construidos, validados y probados por ZZ el 25/10 (`## Etapas 2-4 de los 6 workflows`), falta el OK para publicar.
 > - [x] 1 Planificar (OK Dueño 2026-10-21)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (Codex, 25/10, sin decisiones fuera del encargo) · [x] 3 Validar (vuelta 1, Sonnet: coincide) · [~] 4 Probar (inicio 22:56 UTC; ZZ ✅, publicados 25/10; falta lo de la prueba general) · [ ] 5 Monitorear
+> - [x] 6 Corregir (ronda 1: fecha_anterior en UTC, 25/10) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo** (updatedAt al planificar, 21/10; Codex confirmó los 7):
 > `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-10-20T23:01:19.238Z) ·
 > `Reagendar turno` (`ffX2QZ5G98mx0J4U`, 2026-10-20T23:01:36.977Z) ·
@@ -11,11 +11,10 @@
 > `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`, 2026-10-20T23:02:01.640Z) ·
 > `Detectar turnos afectados` (`QQNHlE4sFH5Lt74l`, 2026-10-16T20:54:58.610Z) ·
 > nuevo `Avisar cambio al dentista` · base: columna nueva en `clientes`.
-> **⚠️ No se construye hasta que cierren los temas 50 y 54**
-> (`respuesta-subworkflows-y-horario.md`): los 6 primeros workflows son los
-> mismos y esa tanda sigue en la etapa 4. Al arrancar la etapa 2, re-listar
-> los `updatedAt` (van a haber cambiado por esa tanda) y actualizar este
-> encabezado.
+> **(25/10, 22:51 UTC) Etapa 2 arrancada:** temas 50/54 cerrados; `updatedAt`
+> de los 6 re-listados, iguales a los de arriba; respaldos
+> `respaldos-n8n/<id>-2026-10-25-1951.json`. Tanda abierta en los 6 (aviso a
+> Dueño). Codex construye solo los 6 (el nuevo y T1-T3 ya están publicados).
 
 # Avisos de cambios de turno: al dentista y los que fallan en silencio
 
@@ -587,3 +586,56 @@ si molesta, se anota para después (no cambia este plan).
 **Limpieza:** `aviso_cambios_horas` del 36 a 24 (y de cualquier otro tocado);
 los pacientes y dentistas de prueba sin contacto, borrados; los turnos y
 renegociaciones de S1-S14; la `## Limpieza` de `casos.md`.
+
+## Etapas 2-4 de los 6 workflows (25/10)
+
+**Construir (Codex, 22:51 UTC):** A1, R0-R1, C1, D1-D3, E1-E3, F1-F3 en los
+borradores; `updatedAt` coincidían. Decisiones fuera del encargo: ninguna.
+Respaldos antes `<id>-2026-10-25-1951.json`, después `-1954.json`.
+
+**Validar (vuelta 1):** `n8n_validate_workflow` de los 6: solo el falso
+positivo de `typeVersion` en nodos que ya estaban (Postgres 2.7, Set 3.5).
+Revisor Sonnet: **coincide** (nodos, inputs, settings y cada conexión;
+patrones 1, 4, 5 y 27 mirados, ninguno confirmado).
+
+**Ronda 1 (25/10, Claude, S de un parámetro).** Causa (ejec. 18695 de
+`Reagendar turno`): `Traer turno` devuelve `fecha` como fecha completa en
+UTC (`2026-10-26T00:00:00.000Z`); la conversión del encargo la pasaba a hora
+de Argentina (21:00 del día anterior) y el aviso decía "era **hoy**" en vez de
+"mañana". Gravedad grave (texto equivocado al dentista), origen **hueco del
+encargo** (la nota "verificar en una ejecución real" lo anticipaba). Arreglo
+en `Call 'Avisar cambio al dentista'`: `fecha_anterior` =
+`={{ new Date($('Traer turno').item.json.fecha).toISOString().slice(0, 10) }}`.
+Repetido ✅.
+
+**Probar por ZZ (inicio 22:56 UTC), todo ✅, sin OpenAI**, borradores por
+`ZZ Probar sub-workflow` (llaman al `Avisar cambio al dentista` publicado).
+0 ejecuciones en error desde el inicio.
+
+| Caso | Qué | Resultado |
+|---|---|---|
+| 1 | paciente 35 agenda con el 36 mañana 10:00 (turno 320) | "Juan sacó turno con vos mañana a las 10:00 (Limpiezas)." en la charla 359 del 36 |
+| 2 | agenda el viernes 30/10 (321) | sin aviso (ejec. 18700 corta en `Sin aviso`) |
+| 3 | mueve el 320 y cancela el 320 y el 321 | "movió: era mañana a las 11:00, ahora es mañana a las 10:00" (después de la ronda 1); "canceló su turno de mañana a las 10:00"; el 321 sin aviso |
+| 5 | renegociación `pendiente` simulada con `db.py` (71) + reagendar del paciente al 2/11 | "Por el horario que bloqueaste: Juan pasó su turno al lunes 2 de noviembre a las 10:00."; fila 71 `resuelta` (R0 con `RETURNING id`) |
+| 6 | renegociación 72 + cancelar del paciente | "… prefirió cancelar su turno del viernes 30 de octubre a las 12:00." |
+| 7 | cancelar con `origen = sistema` (lo que hace `Vencer`) | "Juan no contestó … quedó cancelado." |
+| 8 | el 36 agenda, mueve y cancela al 35 (turno 322) | mismos textos de antes al 35 (charla 365), en `mensajes_historial` **y en `n8n_chat_histories`** (filas 7289-7291: lo nuevo) |
+| 9 | el 36 agenda a un paciente sin contacto (46, número falso) | Telegram "No encontré la conversación… avisarle a mano"; el dentista recibe su confirmación |
+
+Los casos 5-7 prueban las señales sin el agente de renegociación (la apertura
+y la charla siguen en la prueba general). **Falta:** caso 4 (el dentista
+contesta "ok, gracias", con OpenAI), 10 (dos pacientes en un bloqueo, con
+OpenAI), 11-12 (Calendar fallando) y la regresión de `casos.md` → **prueba
+general** (`pruebas/casos.md`). **Limpieza hecha:** turnos 320-326 y paciente
+46 borrados, renegociaciones 71-72 borradas; quedan los avisos en
+`mensajes_historial` y en la memoria de las charlas 359 y 365 (datos de
+prueba).
+
+**Publicados con OK de Dueño (25/10, ~23:54 UTC):** los 6 (versiones Agendar
+`3b566528…`, Reagendar `02ebaa87…`, Cancelar `aadb5a47…`, Agendar dentista
+`a8dc1185…`, Reagendar dentista `4c5578d9…`, Cancelar dentista `ab86923b…`).
+Para volver atrás: `respaldos-n8n/<id>-2026-10-25-1951.json` o
+`restore_workflow_version`. **Sigue:** etapa 5 (monitoreo de Codex sobre las
+ejecuciones de ZZ) y, con la prueba general, los casos 4, 10-13; después la
+etapa 7.

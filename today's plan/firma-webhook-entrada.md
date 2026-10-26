@@ -1,4 +1,4 @@
-> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 4. Probar, paso A publicado 23/10 18:52 UTC (R1-R3 ✅ con las claves reales; R4 sin OpenAI ✅ 25/10; falta lo de R4 con bot y R4b, con crédito) (respaldos `respaldos-n8n/<id>-2026-10-23-1546.json`)
+> **Tamaño:** M · **Construye:** Codex (la prueba suelta `ZZ` la arma Claude) · **Etapa actual:** 4. Probar; paso B PUBLICADO 25/10 (R5-R5c y R6 ✅); paso A publicado 23/10 18:52 UTC (R1-R3 ✅ con las claves reales; R4 sin OpenAI ✅ 25/10; falta lo de R4 con bot y R4b, con crédito) (respaldos `respaldos-n8n/<id>-2026-10-23-1546.json`)
 > - [x] 1 Planificar (OK Dueño 2026-10-22)
 > - [x] 2 Construir (paso A, Codex, 23/10) · [x] 3 Validar (vuelta 1, Sonnet: coincide) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -492,3 +492,31 @@ el JSON exacto). El encargo no cambia.
 **Dato para el encargo:** la clave de Redis usa la hora de n8n (Nueva York):
 a las 18:32 UTC quedó `firma_invalida_zz_2026102314`. No cambia nada (el
 aviso es uno por hora igual), pero el "uno por hora" corta en horas de NY.
+
+## Paso B, construir y validar (25/10)
+
+Aviso de tanda abierta en los dos workflows. `updatedAt` re-listados, iguales a
+los del paso A (Recepción `2026-10-23T18:49:12.751Z`, Devolver
+`2026-10-23T18:49:17.285Z`). Respaldos antes `<id>-2026-10-25-1954.json`,
+después `-1956.json`. **Codex** sacó solo la conexión "solo paso A" en los dos
+(`removeConnection`); decisiones fuera del encargo: ninguna.
+**Validar (vuelta 1):** `n8n_validate_workflow`: solo el falso positivo de
+`typeVersion` en nodos viejos. Revisor Sonnet: **coincide** (una conexión
+menos en cada uno, nada más; la rama false termina en el aviso, nadie
+depende de ella). **Sigue:** OK de Dueño para publicar, y después R5, R5b y R5c
+con `curl` (sin OpenAI; el script de pedidos firmados se rearma con la receta
+del paso 4) y R6 (R2/R3 con un mensaje de agente y un "Resolver" de Dueño en
+Chatwoot).
+
+### Paso B publicado (25/10, ~23:54 UTC, OK de Dueño)
+
+Versiones: Recepción `854c9b65…`, Devolver `78d71399…`. Para volver atrás:
+`respaldos-n8n/<id>-2026-10-25-1954.json` (paso A) o `restore_workflow_version`.
+Pedidos desde la PC con un script del scratchpad (firma inventada `sha256=abab…`).
+
+| # | Resultado | ✅/❌ |
+|---|---|---|
+| R5 | sin firma, `{"event":"prueba_firma"}`, a los dos (ejec. 18777 y 18778): `¿Firma válida?` false → contador 1 → **1 Telegram por workflow** (primero de la hora 19 de Argentina; R1 había sido otra hora) → termina en `Avisar firma inválida`; no corre `Mensaje Creado` / `¿Se resolvió?` | ✅ |
+| R5b | `message_created` completo (charla 355, Juan, número falso) con firma inventada (18779): contador 2, sin Telegram, no corre `Mensaje Creado`: nada en el buffer ni en el Cerebro | ✅ |
+| R5c | `conversation_status_changed` resolved de la 355 con firma inventada (18780): contador 2, sin Telegram, no corre `¿Se resolvió?` | ✅ |
+| R6 | R2 y R3 otra vez (mensaje de agente y "Resolver" de Dueño en la 355) | ✅ 25/10 ~23:58 UTC: Recepción ejec. 18783 y Devolver ejec. 18792, `¿Firma válida?` por la salida true (firma calculada = recibida), siguieron a `Mensaje Creado` y `¿Se resolvió?`, sin errores |
