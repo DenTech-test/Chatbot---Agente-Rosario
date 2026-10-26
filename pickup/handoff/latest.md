@@ -22,8 +22,14 @@
 > "estoy demorado" **construida, validada y probada sin OpenAI** (workflow
 > nuevo `Avisar demora a pacientes` `Yjdh37M8CtBZx34R` + Asesor v31, en
 > borrador; lo que pide al bot va a la prueba general):
-> `today's plan/estoy-demorado.md`. (a) obra social y (d) derivar esperan
-> respuestas de la reunión (A7-A8; clínica familiar o comercial).
+> `today's plan/estoy-demorado.md`. ✅ (26/10, Opus) (a) obra social y (d)
+> derivar **diseñadas con opciones** para la reunión:
+> `today's plan/obra-social.md` (O1-O6 = A7-A8) y
+> `today's plan/asignar-dentista.md` (M1-M3 = D14 nueva del cuestionario);
+> las preguntas ya están en el documento de los dentistas. Sin respuesta, las
+> dos quedan en "lo de hoy". **Sigue:** después de la reunión, cargar los
+> valores en `## Qué se pregunta en la reunión` de cada plan → revisión de
+> Codex → OK → construirlas juntas en una versión del Cerebro encima de v42.
 > **Parte 3 (26/10):** ✅ WhatsApp anda de nuevo (Evolution reconectada,
 > verificado con un mensaje de Dueño). **Sigue:** arrancar la cuenta del
 > integrador (Meta tarda días): leer `integrador-whatsapp.md`, `## Próximos
@@ -45,12 +51,12 @@
 > antes de publicarlo). El tema 52 ya estaba casi resuelto por `Avisar al
 > paciente`; Cancelar/Reagendar (dentista) ya lo usan. A Dueño le quedan 3
 > limpiezas manuales (insumos 20-21, eventos de Calendar, memoria 355);
-> 4) dejar diseñadas (a) obra social y (d) derivar, con opciones, para que la
+> 4) ✅ (26/10) dejar diseñadas (a) obra social y (d) derivar, con opciones, para que la
 > reunión solo cambie valores (`reunion-y-salida.md`, parte 8); 5) hallazgo
-> de `armar-prompt.py` (`reduccion-tokens-openai.md`, `#### Escalón 5`,
+> de `armar-prompt.py` ✅ (26/10, reemplaza "Dentista A-D" y "Dueño"; `reduccion-tokens-openai.md`, `#### Escalón 5`,
 > `**Hallazgo aparte**`). Tema 6/16 pospuesto a `futuras mejoras/`.
-> El 3 y el 5 siguen en una sesión con Sonnet; el 4 conviene hacerlo con
-> Opus (pide criterio de diseño), antes de la reunión del miércoles 28/10.
+> El 4 conviene hacerlo con Opus (pide criterio de diseño), antes de la
+> reunión del miércoles 28/10.
 >
 > **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
 > (26/10) Saldo: US$5,61.
@@ -307,7 +313,6 @@
 > | Qué falta | Dónde leerlo |
 > |---|---|
 > | Caso 8 (dos audios seguidos como dentista) y archivar el plan en `Archivo/recepción de mensajes/planes/2026-10-05.md` | `today's plan/respuesta-rapida-dentista.md`, fila **8** de `## Verificación` |
-> | Hallazgo aparte de `armar-prompt.py` (no reemplaza "Dentista A-D") | `today's plan/reduccion-tokens-openai.md`, `#### Escalón 5`, bloque `**Hallazgo aparte**` |
 > | Banco del Asesor `low` contra `high` (planificado, nada armado) y escalón 6 (banco de modelos baratos para el Cerebro; sumar Haiku 5.5 como candidato para Stock y Asesor) | `today's plan/modelo-por-agente.md`, `## Banco del Asesor: low contra high (planificado 2026-09-29, nada armado)`; `reduccion-tokens-openai.md`, `#### Escalón 6 — Banco de modelos baratos para el Cerebro (sumado 2026-10-01)` |
 > | Auditoría: en la nube y a mano (19/10, lista); la versión de la laptop queda en pausa | `today's plan/auditoria-nocturna.md`, `## Etapa 2: correr en la nube` (escalones 5 y 6) |
 > | Pase a producción: trámites, integrador (falta que Twilio confirme por escrito los cargos de Meta), lecciones de agentkit (BSUID primero), piezas previas del manual | `today's plan/pase-a-produccion.md` (`## Próximos pasos`); `integrador-whatsapp.md` (`## Próximos pasos`); `lecciones-agentkit.md` (`## Próximos pasos`); `manual-instalacion.md` (`## Parte 0 — Lo que tiene que existir antes de la primera instalación`) |

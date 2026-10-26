@@ -1,0 +1,213 @@
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 1. Planificar (diseño con opciones; espera las respuestas de la reunión del 28/10)
+> - [ ] 1 Planificar (falta: valores de la reunión, revisión de Codex, OK de Dueño)
+> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **Workflows del encargo:** `Cerebro del agente` (`5ap95dap1xBGUVTw`, borrador con v42 de recuperar pacientes sin publicar) · `Consultar disponibilidad` (`O0HPAy2gzbT3uveh`, compartido con el Asesor y Renegociación). Los `updatedAt` se toman al arrancar la etapa 2.
+
+# Con qué dentista se da el turno (clínica familiar o comercial)
+
+> **Nombre:** en las listas figura como "derivar a otro dentista" (tema 3 de
+> `ideas-de-reuniones.md`, parte 8 (d) de `reunion-y-salida.md`). Acá se
+> llama "asignar dentista" para no confundirlo con el pipeline 5 del Cerebro,
+> "Derivar a dentista", que es pasarle una **consulta** al dentista y no se
+> toca en este plan.
+
+## Contexto
+
+Tema 3, que entra en la salida por decisión de Dueño (26/10). La pregunta es
+a qué dentista le toca el turno de un paciente, y eso depende del tipo de
+clínica:
+
+- **Familiar:** el paciente tiene "su" dentista y quiere volver con él. A
+  otro dentista se lo pasa solo si el suyo no puede o si lo pide.
+- **Comercial:** al paciente le da igual con quién; quiere el primer horario
+  libre.
+
+**Hoy** (pipeline 2 del Cerebro) el bot hace siempre lo mismo: pregunta "con
+cuál preferís atenderte?" (solo entre los que hacen el tratamiento), aunque el
+paciente haya venido diez veces con el mismo. Si la hora pedida está ocupada,
+cruza con los otros dentistas y ofrece las dos cosas **sin priorizar**. No
+recuerda quién atendió antes al paciente. Lo único que ya usa "su dentista"
+es el aviso de derivación (`Avisar derivación a dentista`: el dentista del
+próximo turno o, si no hay, del último).
+
+## Qué se pregunta en la reunión y qué cambia cada respuesta
+
+Ejemplo para todas: Juan vino tres veces con Dentista A y escribe "quiero una
+limpieza el jueves".
+
+| # | Pregunta | Opciones | Qué contesta el bot a Juan | Dónde queda el valor |
+|---|---|---|---|---|
+| M1 | Cuando un paciente que ya vino pide turno, ¿con quién se lo damos? | **con el mismo dentista de siempre** (familiar) / **con el primero que tenga lugar** (comercial) / **le preguntamos** (como hoy) | **mismo:** "te busco con Dentista A como la otra vez? el jueves tiene 10, 11:30 o 17". **primero libre:** "el jueves tengo 9 con Dentista B, 10 con Dentista A o 11 con Dentista C". **preguntar:** "con cuál preferís atenderte? Dentista A, B, C o D" | `asignacion_ajustes.modo` |
+| M2 | Y a un paciente **nuevo**, ¿con quién? (solo si M1 = mismo dentista) | le preguntamos / el primero que tenga lugar | Ana escribe por primera vez: **preguntamos:** "con cuál preferís?"; **primero libre:** le ofrece los horarios de todos | `asignacion_ajustes.modo_sin_historial` |
+| M3 | Si el dentista de siempre no tiene lugar ese día, ¿le ofrecemos otro? (solo si M1 = mismo dentista) | sí, como segunda opción / no, solo otro día con el suyo | **sí:** "con Dentista A el jueves no hay. Tiene el viernes a las 10, o si preferís, el jueves a las 11 está Dentista B". **no:** "con Dentista A el jueves no hay, tiene el viernes a las 10 o el lunes a las 9" (otro dentista solo si Juan lo pide) | `asignacion_ajustes.ofrecer_otros` |
+
+**Siempre, en cualquier modo:** si el paciente nombra un dentista, se le da
+con ese. Si el dentista no hace el tratamiento (conductos), el bot ofrece los
+que sí, como hoy.
+
+**Si no contestan o dicen "lo vemos":** `modo = 'preguntar'` (lo de hoy). Se
+puede construir y publicar sin las respuestas.
+
+**Sugerencia para la reunión:** en una clínica donde cada dentista tiene sus
+pacientes, "mismo dentista + preguntamos a los nuevos + sí, como segunda
+opción". Es lo que esperaría el paciente y no le cierra la puerta a otro
+horario.
+
+## Alcance
+
+- Entra: tabla `asignacion_ajustes`; en el Cerebro, el "dentista de siempre"
+  del paciente y los ajustes en el contexto; un campo nuevo en la respuesta de
+  `Consultar disponibilidad` (horarios de varios dentistas en una llamada);
+  prompt del Cerebro (pipeline 2 y, para reagendar, el paso 5 del pipeline 4).
+- No entra: buscar "lo antes posible" en varios días (el bot sigue pidiendo
+  el día; si la clínica lo pide, es otro plan, porque cambia mucho la tool);
+  repartir pacientes nuevos parejo entre dentistas; elegir dentista por
+  especialidad (sigue en `futuras mejoras/derivacion-a-dentistas.md`); el
+  Asesor y Renegociación (Renegociación ya reprograma con el dentista del
+  turno).
+- No hay cambios en el aviso de derivación: ya avisa al dentista del paciente.
+
+## Decisiones (con el porqué)
+
+### 1. "El dentista de siempre" se calcula igual que en el aviso de derivación
+
+El del próximo turno confirmado; si no hay, el del último turno que no sea
+`error`. Se ignora si ese dentista tiene `mostrar_a_pacientes = false`
+(licencia, prueba) o si el último turno tiene más de `habitual_meses` (24 por
+defecto).
+
+Por qué: el paciente que recibe la respuesta a una consulta de Dentista A
+espera que el turno también sea con Dentista A. Si el sistema tuviera dos
+definiciones de "su dentista", el aviso iría a uno y el turno a otro. Los 24
+meses evitan proponer a alguien que el paciente ya ni recuerda. La
+`mostrar_a_pacientes` evita ofrecer a un dentista de licencia.
+
+No se guarda en `clientes`: se calcula en cada mensaje desde `turnos`, así
+no hay que mantenerlo cuando un turno se cancela o se reagenda con otro.
+
+### 2. Llega al bot como un dato del contexto, no como una tool
+
+Línea nueva en "Contexto de esta conversación": `Dentista de siempre:
+Dentista A (9), último turno 12/09` o `ninguno`. Más una línea con los
+ajustes: `Asignación de dentista: mismo de siempre · nuevos: preguntar ·
+ofrecer otros: sí`.
+
+Por qué: el bot lo necesita en el paso 1 de agendar, antes de llamar a
+cualquier herramienta, y con una tool sería una vuelta más de OpenAI en cada
+turno. Va al final del prompt (no rompe el caché). Sale de una consulta chica
+que se suma a la que ya trae al paciente.
+
+### 3. "Primero libre" usa la misma tool con un campo nuevo
+
+`Consultar disponibilidad` ya trae los turnos ocupados y los horarios de
+todos los `otros_dentistas_ids` (los usa para `hora_deseada_en_otros`). Si se
+llama con `otros_dentistas_ids` y **sin** `hora_deseada`, la respuesta suma
+`slots_en_otros: [{ dentista_id, atiende_ese_dia, slots }]`. Solo cambia el
+nodo `Calcular slots libres`.
+
+Por qué: una sola llamada en vez de una por dentista (lo mismo que se decidió
+el 01/10 para el chequeo cruzado), y el campo es nuevo, así que el Asesor y
+Renegociación, que no lo piden, no cambian.
+
+El bot ordena los horarios de todos por hora y ofrece 2 o 3 nombrando al
+dentista de cada uno.
+
+### 4. En modo familiar, el chequeo cruzado se mantiene pero cambia el orden
+
+Hoy el paso 4 del pipeline 2 (cruzar la hora pedida con los otros dentistas)
+es obligatorio y ofrece todo "sin priorizar". En modo "mismo dentista":
+- con `ofrecer_otros = sí`: primero las alternativas del dentista de siempre y,
+  después, "si preferís, a esa hora está Dentista B";
+- con `ofrecer_otros = no`: no se hace el chequeo cruzado; se ofrecen otros
+  horarios u otro día del mismo dentista, y otro dentista solo si el paciente
+  lo pide.
+
+Por qué: el chequeo cruzado nació por un error de grounding (el bot decía
+"no hay" sin mirar a los otros), así que no se saca en los modos donde
+ofrecer a otro está permitido. Solo cambia el orden en que se dice. Donde la
+clínica eligió no ofrecer a otros, cruzar sería gastar una llamada para no
+usarla.
+
+### 5. Reagendar respeta el dentista del turno
+
+Al mover un turno (pipeline 4), el dentista sigue siendo el del turno, como
+hoy. El paso 5 (hora ocupada → chequeo cruzado) sigue la misma regla de la
+decisión 4 según el modo.
+
+Por qué: cambiar de dentista al reagendar sería una sorpresa para el
+paciente y para el dentista que lo tenía en la agenda.
+
+### 6. Los ajustes van en una tabla de una fila, como recordatorios y recuperar pacientes
+
+```sql
+create table public.asignacion_ajustes (
+  id                  smallint primary key default 1 check (id = 1),
+  modo                text not null default 'preguntar'
+                      check (modo in ('preguntar', 'mismo_dentista', 'primero_libre')),
+  modo_sin_historial  text not null default 'preguntar'
+                      check (modo_sin_historial in ('preguntar', 'primero_libre')),
+  ofrecer_otros       boolean not null default true,
+  habitual_meses      smallint not null default 24 check (habitual_meses between 1 and 120)
+);
+insert into public.asignacion_ajustes default values;
+```
+
+Por qué: es el patrón de `recordatorios_ajustes` y `recuperacion_ajustes`, y
+el panel web va a poder editarla sin migración. RLS prendido, sin políticas.
+
+## Encargo para el constructor (borrador; se completa con los valores de la reunión)
+
+1. **Migración** de arriba (la aplica Claude con OK).
+2. **`Consultar disponibilidad`**, nodo `Calcular slots libres`: si hay
+   `otrosIds` y no hay `horaDeseada`, sumar `slots_en_otros` (misma cuenta de
+   slots que el dentista original, por cada id; `atiende_ese_dia` igual que en
+   `hora_deseada_en_otros`). Nada más en ese workflow.
+3. **Cerebro**: consulta nueva `Traer dentista de siempre` (la CTE `proximo` /
+   `ultimo` de `Buscar dentistas a avisar`, más el filtro de
+   `mostrar_a_pacientes` y `habitual_meses`, con `alwaysOutputData` y guarda
+   si viene vacía) y lectura de `asignacion_ajustes`; `Preparar entrada` o
+   `Edit Fields` arma las dos líneas del contexto.
+4. **Prompt del Cerebro** (lo arma Claude): pipeline 2, paso 1 (quién se
+   ofrece según el modo), pasos 4-5 (orden según la decisión 4, y cómo
+   ofrecer `slots_en_otros`); pipeline 4, paso 5; actualizar la descripción
+   de la tool `Consultar disponibilidad` con el campo nuevo. Con `modo =
+   'preguntar'`, el texto tiene que dar exactamente lo de hoy.
+
+## Próximos pasos
+
+1. Reunión 28/10: M1-M3 (pregunta nueva para el cuestionario, D14).
+2. Cargar los valores en este plan.
+3. Revisión del plan por Codex (alto, solo lectura).
+4. OK de Dueño.
+5. Etapa 2 en la **misma versión del Cerebro que `obra-social.md`**, encima de
+   v42 (una sola tanda de prueba con OpenAI). El cambio de `Consultar
+   disponibilidad` se puede construir y probar antes, sin OpenAI (es aditivo).
+6. Lo que pide al bot, a la prueba general (`casos.md`).
+
+## Verificación (borrador)
+
+Sin OpenAI (por `ZZ Probar sub-workflow`):
+- S1 `Consultar disponibilidad` con `otros_dentistas_ids` y sin
+  `hora_deseada` → `slots_en_otros` con un elemento por dentista, slots
+  correctos (comparar con llamar uno por uno).
+- S2 la misma llamada con `hora_deseada` → igual que hoy, sin
+  `slots_en_otros`.
+- S3 sin `otros_dentistas_ids` → igual que hoy.
+- S4 `Traer dentista de siempre`: paciente con turno futuro, con solo turnos
+  pasados, con el último de hace 30 meses (→ ninguno), con dentista de
+  `mostrar_a_pacientes = false` (→ ninguno), sin turnos (→ ninguno).
+
+Con OpenAI (prueba general), usando el cliente 35 y el dentista 36:
+- B1 `preguntar`: igual que hoy (pregunta con cuál).
+- B2 `mismo_dentista`, paciente con historial → propone al de siempre sin
+  preguntar.
+- B3 `mismo_dentista`, hora ocupada, `ofrecer_otros = sí` → primero su
+  dentista, después el otro.
+- B4 `mismo_dentista`, `ofrecer_otros = no` → solo su dentista; con "y con
+  otro?", ofrece otro.
+- B5 `primero_libre` → ofrece horarios de varios dentistas, en orden de hora,
+  nombrando a cada uno, con una sola llamada a la tool.
+- B6 cualquier modo, el paciente nombra a un dentista → con ese.
+- B7 conducto con dentista de siempre que no lo hace → ofrece los que sí.
+- B8 reagendar en `mismo_dentista` → mantiene el dentista del turno.
