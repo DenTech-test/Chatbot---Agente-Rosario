@@ -343,6 +343,7 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 |---|---|---|
 | `CONTEXT.md` | Objetivo y alcance del proyecto | Tarea sobre el alcance/dirección del proyecto |
 | `plan-mods.md` | Plan de los mods de Claude Code para el flujo de trabajo de Dueño (`/seguir`, panel de ejecuciones, reloj del caché, `/cerrar`, candado entre sesiones): diagnóstico, diseño, estado y orden. En la raíz a pedido de Dueño; se archiva al terminar | Al trabajar en un mod de Claude Code, o cuando el handoff lo indique |
+| `guia-mods.md` | Guía corta para Dueño: cada mod, si se dispara solo o es un comando suyo, y cuándo usarlo | Cuando Dueño pregunta cómo se usa un mod, o al sumar/cambiar uno (mantenerla al día) |
 | `estrategia-entornos-dev-prod.md` | Modelo de entornos DEV/PROD (dos instancias de n8n, promoción por "swap"), con el setup inicial, el ciclo de trabajo diario y el procedimiento de promoción | Antes de tocar n8n si hay una instancia DEV activa, y al promover cambios a PROD |
 | `resultados esperados/Acciones esperadas del agente.md` | Registro vivo (tabla con estado ✅/⬜) de qué acciones/herramientas debe tener el "cerebro del agente" (agendar/cambiar/cancelar turno, consultar disponibilidad, derivar a humano, etc.). Transversal — no se archiva junto con un flujo puntual | Antes de diseñar o construir una herramienta nueva del AI Agent, y para actualizar el estado cuando una queda probada en n8n |
 | `resultados esperados/Comportamiento esperado del bot.md` | Recorrido paso a paso del "debería ser" completo del bot: lado cliente, lado dentista, renegociación de turnos (tercer cerebro) y una sección transversal. **Sin estados** (no ✅/⬜) — es la foto de lo que el bot tiene que ser, no un registro de progreso. Complementa a `Acciones esperadas del agente.md` (ese es inventario de tools con estado; este es comportamiento end-to-end por rol) | Antes de probar una acción/feature (para saber qué comportamientos NO deberían romperse), después de probarla (verificar que sigan cumpliéndose), y al diseñar una feature nueva (que no contradiga lo listado) |
@@ -431,6 +432,17 @@ proyecto (medición del 2026-09-28 en `today's plan/skills-del-proyecto.md`,
    continuidad). Las lecturas pesadas que solo sirven para sacar una
    conclusión (recorrer muchos archivos, un workflow entero, muchas
    ejecuciones) van a un subagente que devuelva el resumen.
+3b. **Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet)**
+   (`.claude/agents/`, solo leen). Dueño autoriza delegarles sin preguntar
+   (25/10). El ahorro sale de que no arrastran esta conversación.
+   - **Sí:** mucha lectura con resultado controlable. `lector`: revisar las
+     ejecuciones después de una prueba, buscar o contar en el repo. `revisor`:
+     documentación contra n8n, plan contra lo construido.
+   - **No:** decidir, editar n8n o prompts, commitear, tareas chicas (leer
+     uno o dos archivos es más barato acá).
+   - **Al recibir el informe:** controlar una muestra contra la fuente y
+     cotejar el total revisado. Si no cierra, rehacerlo yo y anotarlo en
+     `plan-mods.md`, mod 10. **En piloto hasta que se cierre** (mismo lugar).
 4. **Medir**: `npx ccusage@latest daily` (o `blocks`, por ventana de 5 horas)
    lee los registros locales de Claude Code, sin mandar nada afuera. Correrlo
    antes y después de un cambio de forma de trabajo para ver si ahorró.
@@ -520,4 +532,5 @@ para ver el mapa completo de proyectos conectados.
 - 2026-10-02 (tarde): la escritura en n8n pasa a `n8n-nativo` (borrador → prueba `manual` → publicar con OK); `n8n-mcp` queda de solo lectura/validación/prueba.
 - 2026-10-02: Claude escribe en n8n por el MCP ("Escribir en n8n"). "Ciclo de trabajo" (7 etapas, tamaños S/M/L, quién hace qué) reemplaza los flujos de feature nueva y de debugging. Plan: `today's plan/ciclo-de-trabajo.md`.
 - 2026-10-03: piloto de Codex cerrado (decisión 7, 3 trabajos sin diferencias): Codex sigue construyendo M/L y además revisa planes M, valida lo que construye Claude, monitorea y documenta; Sonnet valida lo de Codex. Modelo de Codex `gpt-6.1-sol` (`gpt-5.5` sale el 14/10), esfuerzo y sandbox por etapa en `.claude/skills/ciclo/encargos.md`.
+- 2026-10-25: subagentes de lectura `lector` y `revisor` (punto 3b de "Ahorro de contexto"), en piloto; plan `plan-mods.md`, mod 10.
 - 2026-10-18: reglas de "lo nuevo no rompe lo viejo" en el ciclo: aviso de tanda abierta (Construir); regresión entera en M/L o más de un workflow, casos críticos 2-3 veces y orden de publicación (Validar y Probar). Plan: `today's plan/auditoria-nocturna.md`, "Que lo nuevo no rompa lo viejo".

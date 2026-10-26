@@ -32,11 +32,11 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 probado en pantalla (22/10); falta ver el aviso de caché por vencer |
 | 3 | `cerrar-sesion` (`/cerrar`) | Cierre de sesión en un comando | ✅ prueba real OK (11/10) |
 | 5 | Candado entre sesiones + reglas fijas | Que dos sesiones no pisen el mismo archivo | 🟡 construido, falta prueba real (11/10) |
-| 6 | `aviso-turno` | Enterarse cuando termina un turno de más de 2 min en otra ventana | ⬜ planificado (25/10) |
-| 7 | `blast-radius` (ejemplo de Anthropic) | Frenar `rm -rf`, `push --force`, `reset --hard` mostrando qué cambiarían | ⬜ planificado (25/10) |
-| 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | ⬜ planificado (25/10) |
-| 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | ⬜ planificado (25/10) |
-| 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | ⬜ planificado (25/10), con piloto medido |
+| 6 | `aviso-turno` | Enterarse cuando termina un turno de más de 2 min en otra ventana | 🟡 construido (25/10), falta prueba real |
+| 7 | `blast-radius` (rearmado propio sobre el de Anthropic) | Frenar `rm -rf`, `push --force`, `reset --hard` mostrando qué cambiarían | 🟡 construido (25/10), falta prueba real |
+| 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | 🟡 construido (25/10), falta prueba real |
+| 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 construido (25/10), falta prueba real |
+| 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | 🟡 escritos (25/10), falta el piloto medido |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
 
@@ -361,8 +361,79 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
     Carga al reiniciar Claude Code. Los rectángulos a veces no salen porque el
     tablero se oculta cuando Claude Code muestra una encuesta (`hasSurvey`); no
     depende del mod.
-13. ⬜ (25/10) Tanda 2 planificada con OK de Dueño (ver `## Tanda 2 (25/10): mods 6-10`).
+13. ✅ (25/10; `claude-mods.pdf` borrado por pedido de Dueño) Tanda 2 planificada con OK de Dueño (ver `## Tanda 2 (25/10): mods 6-10`).
     Se construye en una sesión nueva, en el orden 6 → 9 → 7 → 8 → 10. Antes de
     arrancar: preguntar a Dueño qué hacer con `claude-mods.pdf` (raíz, sin
     commitear, material de otra persona): moverlo fuera del repo o borrarlo; no
     commitearlo.
+14. 🟡 (25/10, noche) Tanda 2 construida. Todo con `claude plugin validate`,
+    `tsc -p` y `claude plugin test` en verde. Ninguno probado en uso real
+    todavía.
+    - **Mod 6 `aviso-turno`** (3 tests). La notificación común de Dueño es
+      `terminal_bell` (solo la campana), así que el aviso que se ve es el de
+      Windows: PowerShell con WinRT y el id de app de PowerShell, el texto por
+      variable de entorno; si falla, `$.ui.toast`. Probado suelto el 25/10
+      (salió sin error; falta que Dueño confirme que la vio).
+    - **Mod 9** en `tablero-modelos` (`hooks/costos.ts`, 3 tests nuevos, 14 en
+      total). Un CSV por sesión en `~/.claude/mods/.costos/`
+      (`AAAA-MM-DD-<sesión>.csv`, `;` y coma decimal para Excel). Comando
+      `/costos` con el total de la sesión (principal y subagentes). El caché
+      escrito se cobra al precio de 1 h; si un subagente usa el de 5 min, el
+      costo sale un poco alto. Precio de Haiku 5.5 del caché, supuesto.
+    - **Mod 7 `blast-radius`: rearmado propio** (4 tests). El de Anthropic se
+      leyó entero y está limpio (sin red, sin modelos, sin aprobar solo; si
+      falla, niega). Pero en esta PC no anda: espera con `sleep`, que en
+      Windows no existe, y mide con `bash`, que acá es el de WSL. Así negaría
+      todo sin preguntar. El propio reusa su lógica (con la nota de Apache-2.0):
+      pregunta con `$.ui.ask` "Cancelar / Seguir" (como el candado), mide con
+      el bash de Git (`pwd -W` para rutas de Windows) y suma la herramienta
+      PowerShell (`Remove-Item -Recurse` y sus alias, git). Sin migraciones
+      (acá van por MCP). A propósito, **sin** `.catch` que deje pasar: si algo
+      falla, niega. Scripts de medición probados a mano en un repo del
+      scratchpad. Con el candado no choca: los dos envuelven el Bash y el
+      candado ya trata el `deny`.
+    - **Mod 8 `sala-equipo`** (3 tests). **Cambio de diseño:** `/standup` no lee
+      `.candados/`. Usa `ListAgents` (`$.tool.call`), que da las sesiones vivas
+      con el nombre de `/rename` y la dirección para escribirles. Le escribe solo
+      a las `interactive` (no a las de la nube ni a las desconectadas). `[ref]`
+      solo si el nombre se repite. `/equipo` es un panel con lo que sale
+      (`session.send`) y lo que entra (`session.receive` de `peer`); al
+      entrar, toast. El remitente sale del sobre (`from="…"`) si lo trae; sin
+      probar cómo llega de verdad.
+    - **Candado (hallazgo del paso 10):** guarda `nombre` (el de `/rename`, por
+      `ListAgents`, como mucho cada 5 min, sin frenar el mensaje) y lo muestra
+      en la pregunta y en `/candados`. El texto de `/seguir` ya no cuenta como
+      tema. 8 tests.
+    - **Mod 10:** `.claude/agents/lector.md` (Haiku) y `revisor.md` (Sonnet).
+      Solo Read/Grep/Glob y MCP de lectura (n8n y el `supabase` de solo
+      lectura; **sin Bash**, así que `lector` lee ejecuciones por
+      `n8n_executions`, no por el script). Regla 3b en AGENTS.md, "Ahorro de
+      contexto". El piloto queda pendiente: necesita el mod 9 andando.
+    - **Falta para que carguen:** los mods 6-8 están en
+      `~/.claude/dev-mods/a7ede505-0571-4663-ba48-39fe28d7f1bb/` (cargan en
+      esta sesión solo si Dueño aceptó "Turn on the mods…"). El cambio del
+      tablero y del candado está en `~/.claude/mods/` y carga al reiniciar.
+      Para que los 3 nuevos carguen siempre: moverlos a `~/.claude/mods/` y
+      sumarlos a `CLAUDE_CODE_PLUGIN_DIRS` en `~/.claude/settings.json`. El
+      modo automático frenó esa edición (25/10). ✅ Hecho con OK de Dueño
+      (25/10): los 3 en `~/.claude/mods/`, 8 mods en `CLAUDE_CODE_PLUGIN_DIRS`.
+      Cargan al reiniciar. Guía de uso para Dueño: `guia-mods.md` (raíz).
+    - **Pruebas reales** (después de reiniciar): (6) un turno de más de 2 min
+      ⇒ notificación de Windows; uno corto no. (9) 2-3 turnos ⇒ una fila por
+      turno en `.costos/` y `/costos` parecido a "Gasto sesión". (7)
+      `git reset --hard` en `scratchpad/repo-prueba` ⇒ pregunta; "Cancelar" lo
+      niega. (8) dos sesiones con `/rename`, `/standup` desde una ⇒ la otra
+      contesta y se ve en `/equipo`. (Candado) la pregunta muestra el nombre.
+      (10) piloto con 3 tareas reales, con y sin subagente.
+    - **Pruebas reales (25/10, noche; Dueño activó los mods en esta sesión):**
+      - Mod 7 ✅ a medias: `git reset --hard` en `repo-prueba` preguntó y con
+        "Cancelar" se negó. Defecto: con `cd "$TEMP/…"` el mod no reemplazaba
+        las variables y decía "no encontré la carpeta". Arreglado: el cd del
+        bash de Git reemplaza solo `$VAR`/`${VAR}` (sin ejecutar `$(…)`;
+        probado a mano). Falta verlo con la lista de lo que se pierde
+        (`M a.md`): el mod se recarga recién al terminar el turno.
+      - Mod 8 ✅: `/standup` llegó a las 2 sesiones abiertas
+        (`agente-cl-nica-rosaio-89` y "conversación de prueba"), y las dos
+        contestaron. Defecto: el sobre trae `from="uds:\\.\pipe\…"` y
+        `from-name="<nombre>"`; el panel tomaba el `from`. Arreglado: primero
+        `from-name` (test con el sobre real). Falta mirar `/equipo`.

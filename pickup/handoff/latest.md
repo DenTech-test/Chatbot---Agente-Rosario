@@ -226,11 +226,13 @@
 >   quieta ~55 min, cuando se dé); sigue sin aclarar el "caché: none" (paso
 >   9). Mod 5 construido, falta su prueba real; con las dos, se archiva el
 >   plan. Todo en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-11.
-> - **Mods tanda 2 (25/10): planificada con OK, sigue construir en sesión
->   nueva** (aviso de turno largo, blast-radius, Team Room, registro de costos
->   y subagentes de lectura en vez del Saver). Diseño en `plan-mods.md`,
->   `## Tanda 2 (25/10): mods 6-10`; arranque en `## Próximos pasos` paso 13
->   (primero preguntar qué hacer con `claude-mods.pdf`).
+> - **Mods tanda 2 (25/10, noche): construidos (6-10) e instalados en
+>   `~/.claude/mods/`; cargan al reiniciar.** Probados en uso real: 7 (frena y
+>   niega; falta ver la lista de lo que se pierde) y 8 (`/standup` anduvo con 2
+>   sesiones). Falta: prueba real de 6 y 9, y el piloto del 10 (subagentes
+>   `lector`/`revisor`, regla 3b de AGENTS.md). Todo en `plan-mods.md`,
+>   `## Próximos pasos` paso 14. Guía de uso para Dueño: `guia-mods.md`.
+>   `claude-mods.pdf` borrado.
 > - (22/10) Guía "Captain" evaluada: descartada; fila en
 >   `nutrición/bandeja.md`, `## Evaluadas`. Nada pendiente.
 >
