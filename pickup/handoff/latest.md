@@ -12,8 +12,8 @@
 >
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,
-> cada una arranca con su pregunta a Dueño). ✅ Parte 0. **Sigue la parte 1**
-> (push a GitHub, con OK). Antes del miércoles: partes 1, 2 y arrancar la 3.
+> cada una arranca con su pregunta a Dueño). ✅ Partes 0 y 1 (push). **Sigue
+> la parte 2** (material para la reunión). Antes del miércoles: 2 y arrancar la 3.
 >
 > **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
 > El 25/10 se gastaron ~25 mensajes (temas 50/54). Antes de cada sentada con el
