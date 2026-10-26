@@ -22,7 +22,7 @@ Además: leer el handoff gasta ~10 % de la sesión (Dueño, 09/10), y para
 responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 `get_workflow` buscando a ciegas.
 
-## Los 5 mods y su estado
+## Los mods y su estado
 
 | # | Mod | Qué resuelve | Estado |
 |---|---|---|---|
@@ -32,6 +32,11 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 probado en pantalla (22/10); falta ver el aviso de caché por vencer |
 | 3 | `cerrar-sesion` (`/cerrar`) | Cierre de sesión en un comando | ✅ prueba real OK (11/10) |
 | 5 | Candado entre sesiones + reglas fijas | Que dos sesiones no pisen el mismo archivo | 🟡 construido, falta prueba real (11/10) |
+| 6 | `aviso-turno` | Enterarse cuando termina un turno de más de 2 min en otra ventana | ⬜ planificado (25/10) |
+| 7 | `blast-radius` (ejemplo de Anthropic) | Frenar `rm -rf`, `push --force`, `reset --hard` mostrando qué cambiarían | ⬜ planificado (25/10) |
+| 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | ⬜ planificado (25/10) |
+| 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | ⬜ planificado (25/10) |
+| 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | ⬜ planificado (25/10), con piloto medido |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
 
@@ -102,6 +107,100 @@ lo abarata.
 - **5 Candado entre sesiones:** antes de editar, se fija si otra sesión abierta
   está tocando ese archivo y pregunta; frena siempre editar `flows/*.json` y
   publicar en n8n sin OK. Construido el 11/10 (ver paso 10 de "Próximos pasos").
+
+## Tanda 2 (25/10): mods 6-10
+
+Origen: pack "Claude Code Mods" de OpusJake (página + `claude-mods.pdf`), evaluado
+el 25/10 contra los mods 1-5, el tablero y ccstatusline.
+
+- **Entran:** 6 a 10 (tabla de arriba).
+- **No entran:** Saver, Dashboard, barras de contexto/uso, token-weather (repiten
+  ccstatusline), rama de git, `/recap`, replay-theater.
+- **Por qué no el Saver:** manda los mensajes "fáciles" a Haiku en la sesión
+  principal. Con la sesión en 80 mil tokens, Opus relee el caché por US$ 0,016 y
+  Haiku tiene que guardarlo por US$ 0,016: ahorra ~1 centavo por mensaje. Además,
+  Haiku tendría que respetar las reglas de AGENTS.md. Su tabla de 100 a 1 supone
+  tareas sin caché.
+- **Por qué sí subagentes (mod 10):** el ahorro grande no sale del modelo más barato.
+  Sale de que el subagente no arrastra nuestra conversación. "Revisá 20 ejecuciones"
+  con la sesión en 80 mil tokens: ~US$ 0,90 solo con Opus, ~US$ 0,08 con un
+  subagente Haiku, ~US$ 0,50 con Sonnet (relee el caché al mismo precio que Opus).
+  Sirve solo para mucha lectura con resultado controlable. Decidir, editar n8n o
+  prompts y commitear siguen en Opus. Era la idea de "subagentes baratos" de la
+  etapa C del plan de skills (01/10).
+- **Precios** (por millón, 10/2026): Opus 5.5 4 / 20, caché leído 0,20, escrito 1 h 8;
+  Sonnet 5.5 2 / 10, 0,20, 4; Haiku 5.5 0,10 / 0,50 (caché a confirmar).
+
+Convenciones: las de los mods 1-5 (`~/.claude/mods/<mod>/`, `CLAUDE_CODE_PLUGIN_DIRS`,
+modelo `candado-sesiones/`: `register.ts` + `logica.ts` pura + tests; todo hook con
+`.catch` que deja pasar). Para iterar: skill `plugin-authoring` y su carpeta
+`dev-mods`; al terminar, mover a `~/.claude/mods/`. Cada mod: `claude plugin validate`,
+`tsc -p`, `claude plugin test`.
+
+### Mod 6 — `aviso-turno`
+
+- `turn.complete` en la sesión principal (`e.agentId` vacío), `reason === 'answer'` y
+  `durationMs > 120 000` ⇒ `$.ui.notify("Terminó (X min): <primeras palabras>")`.
+- Respaldo para la terminal de VS Code, que puede no mostrar la notificación común:
+  notificación de Windows por PowerShell (sin instalar nada); si falla, `$.ui.toast`.
+- No avisa en turnos cortados ni en los de subagentes. Umbral como constante.
+- Prueba: algo que tarde > 2 min avisa; uno corto no.
+
+### Mod 7 — `blast-radius`
+
+- Bajar **solo** `claude-code/mods/blast-radius/` de `anthropics/claude-code-playground`
+  (README, `hooks/blast-radius.mjs`, `hooks/hooks.json`, `.claude-plugin/plugin.json`)
+  a una carpeta nueva y vacía del scratchpad. Leer todo el código y pasar
+  `claude plugin validate` (líneas `hooks:` y `calls:`) antes de activarlo.
+- Limpio ⇒ a `~/.claude/mods/blast-radius/`. Si algo no cierra (red, llamadas a
+  modelos, aprobaciones solas) ⇒ rearmarlo propio: `tool.call` de Bash/PowerShell que
+  detecta `rm -rf`, `Remove-Item -Recurse`, `git push --force`, `git reset --hard`,
+  `git clean -fd`, `git checkout -- .`, muestra qué cambiaría y pregunta "Seguir / Cancelar".
+- Chequear que no choque con el candado (los dos miran Bash).
+- Prueba: `git reset --hard` en un repo de prueba del scratchpad ⇒ pregunta; "Cancelar" lo niega.
+
+### Mod 8 — `sala-equipo` (Team Room)
+
+- `/equipo`: panel con cada mensaje que esta sesión manda o recibe de otras (quién,
+  primera línea, hora; lo nuevo arriba). Historial en `$.state` (no se pierde al recargar).
+  Captura con `session.send` (salida) y `session.receive` con origen `peer` /
+  `peer-send-message` (entrada).
+- `/standup`: toma las sesiones vivas de `~/.claude/mods/.candados/*.json` (misma
+  carpeta, no cerradas, latido < 3 min, no la propia) y le manda a cada una
+  `$.session.send({ to: { sessionId } })` pidiendo una línea (qué terminó, qué sigue).
+  Las respuestas aparecen en el panel. Solo a pedido, sin `/loop`.
+- Nombres: ver si el API da el título de `/rename`. Si lo da, el panel y el candado lo
+  usan (arregla el hallazgo del paso 10). Si no, el primer mensaje escrito por Dueño
+  (`origin.kind === 'composer'`) que no sea el texto de `/seguir`.
+- Prueba: dos sesiones con `/rename`, `/standup` desde una ⇒ la otra responde y se ve en `/equipo`.
+
+### Mod 9 — Registro de costos por turno (en `tablero-modelos`)
+
+- `turn.complete` ⇒ una fila en `~/.claude/mods/.costos/` (fuera del repo; un archivo por
+  sesión si `$.fs` no tiene append): fecha-hora, sesión, `principal` o id del subagente,
+  modelo, tokens (entrada, caché leído, caché escrito, salida), costo con los precios de
+  arriba, duración.
+- Prueba: después de 2-3 turnos, una fila por turno y el total parecido a "Gasto sesión"
+  de ccstatusline.
+
+### Mod 10 — Subagentes de lectura
+
+- `.claude/agents/lector.md` (Haiku): extrae sin opinar (ejecuciones con
+  `scripts/n8n_ejecuciones.py` / `n8n_executions`, búsquedas, conteos). Devuelve listas
+  completas con evidencia (ids, `archivo:línea`, texto literal) y el total revisado.
+- `.claude/agents/revisor.md` (Sonnet): compara (documentación contra n8n, plan contra lo
+  construido) y devuelve diferencias con evidencia.
+- Los dos **solo leen** (Read/Grep/Glob y MCP de lectura; nada de Edit/Write ni escritura
+  en n8n/Supabase). Formato de salida fijo.
+- Regla corta en AGENTS.md (vale como permiso por escrito de Dueño): cuándo delegar
+  (mucha lectura y resultado controlable) y cuándo no (decidir, editar n8n o prompts,
+  commitear, tareas chicas). Al recibir el informe controlo una muestra y cotejo el total.
+- **Piloto medido con el mod 9:** 3 tareas reales (revisar ejecuciones después de una
+  prueba, una auditoría de documentación contra n8n, una búsqueda en el repo), con y sin
+  subagente. Criterio: encuentra lo mismo que Opus solo y cuesta menos. Si Haiku falla,
+  `lector` con Sonnet; si fallan los dos, se descarta y se anota el porqué.
+
+Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
 
 ## Verificación
 
@@ -262,3 +361,8 @@ lo abarata.
     Carga al reiniciar Claude Code. Los rectángulos a veces no salen porque el
     tablero se oculta cuando Claude Code muestra una encuesta (`hasSurvey`); no
     depende del mod.
+13. ⬜ (25/10) Tanda 2 planificada con OK de Dueño (ver `## Tanda 2 (25/10): mods 6-10`).
+    Se construye en una sesión nueva, en el orden 6 → 9 → 7 → 8 → 10. Antes de
+    arrancar: preguntar a Dueño qué hacer con `claude-mods.pdf` (raíz, sin
+    commitear, material de otra persona): moverlo fuera del repo o borrarlo; no
+    commitearlo.

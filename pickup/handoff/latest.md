@@ -226,6 +226,11 @@
 >   quieta ~55 min, cuando se dé); sigue sin aclarar el "caché: none" (paso
 >   9). Mod 5 construido, falta su prueba real; con las dos, se archiva el
 >   plan. Todo en `plan-mods.md` (raíz), `## Próximos pasos` pasos 8-11.
+> - **Mods tanda 2 (25/10): planificada con OK, sigue construir en sesión
+>   nueva** (aviso de turno largo, blast-radius, Team Room, registro de costos
+>   y subagentes de lectura en vez del Saver). Diseño en `plan-mods.md`,
+>   `## Tanda 2 (25/10): mods 6-10`; arranque en `## Próximos pasos` paso 13
+>   (primero preguntar qué hacer con `claude-mods.pdf`).
 > - (22/10) Guía "Captain" evaluada: descartada; fila en
 >   `nutrición/bandeja.md`, `## Evaluadas`. Nada pendiente.
 >
