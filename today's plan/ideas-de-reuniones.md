@@ -31,8 +31,8 @@ construye con parámetros, la clínica elige el valor).
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
 | 11 | La clínica contrata un dentista | A, D | 2 | `manual-instalacion.md`, `### 3.1 Entra un dentista nuevo` (25/10) | Procedimiento escrito, sin probar; la baja (3.2) sin diseñar; sacar los dentistas del prompt, propuesto |
 | 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Borrador listo; falta que Dueño lo revise y el socio elija orden y argumentos |
-| 6 | ¿HighLevel? | N | 2 | — | Investigar |
-| 16 | ¿"Agent" de Hostinger? | N, A | 2 | — | Investigar (charlarlo aparte) |
+| 6 | ¿HighLevel? | N | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto (Dueño, 26/10): no es importante por ahora |
+| 16 | ¿"Agent" de Hostinger? | N, A | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto con el 6 |
 | 8 | Obra social guardada una vez | P, C | **1** (26/10) | — | Diseñar. **Dueño (26/10): va en la salida** (`reunion-y-salida.md`, parte 8) |
 | 4 | Revivir pacientes perdidos | P, C | 2 | `recuperar-pacientes.md` (22/10) | Planificando |
 | 20 | Seguimiento de consultas sin turno | P | 2 | `recuperar-pacientes.md` (22/10) | Planificando, junto con el 4 |
@@ -239,8 +239,8 @@ la agenda de nadie.
 - [ ] **1:** confirmar que va como parámetro por clínica y no como cambio fijo.
 - [x] **4/20:** las plantillas se cobran aparte a la clínica (Dueño, 22/10).
   Plan propio: `recuperar-pacientes.md`.
-- [ ] **6/16:** investigar en una charla aparte; el resultado le sirve al
-  socio para posicionarse frente a la competencia.
+- [x] **6/16:** pospuesto a futuras mejoras (Dueño, 26/10):
+  `futuras mejoras/highlevel-y-hostinger-agent.md`.
 
 ## Próximos pasos
 
@@ -263,3 +263,6 @@ la agenda de nadie.
    entre. Falta de Dueño: decidir si se arma la propuesta de sacar los
    dentistas del prompt (tema 11, arriba) y, con la clínica, la baja (3.2).
    Sigue el #6/16.
+7. ⏸ (26/10) #6/16 pospuesto por Dueño a
+   `futuras mejoras/highlevel-y-hostinger-agent.md`. Del cubo 2 quedan 4/20
+   (en prueba general) y 8 (parte 8 de `reunion-y-salida.md`).

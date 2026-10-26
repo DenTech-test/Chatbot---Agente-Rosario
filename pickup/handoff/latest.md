@@ -28,7 +28,21 @@
 > verificado con un mensaje de Dueño). **Sigue:** arrancar la cuenta del
 > integrador (Meta tarda días): leer `integrador-whatsapp.md`, `## Próximos
 > pasos`, y `pase-a-produccion.md`, `### 2. WhatsApp oficial…`; la última
-> traba era que Twilio confirme por escrito los cargos de Meta.
+> traba era que Twilio confirme por escrito los cargos de Meta. ✅ (26/10)
+> Textos para Twilio y 360dialog listos (`integrador-whatsapp.md`, `## Mensajes
+> para pedir las confirmaciones`); **falta que Dueño los mande** y anotar la
+> respuesta en `### Respuestas`.
+>
+> **▶️ (26/10) Orden de Dueño para lo que no lo involucra:** 1) ✅ parte
+> 2(c) (ya estaba cubierta en el documento de los dentistas); 2) ✅ textos
+> para el integrador; 3) hallazgos de documentación 45, 52, 53 y la
+> documentación desfasada, en un lote de Codex (`hallazgos-documentacion.md`);
+> 4) dejar diseñadas (a) obra social y (d) derivar, con opciones, para que la
+> reunión solo cambie valores (`reunion-y-salida.md`, parte 8); 5) hallazgo
+> de `armar-prompt.py` (`reduccion-tokens-openai.md`, `#### Escalón 5`,
+> `**Hallazgo aparte**`). Tema 6/16 pospuesto a `futuras mejoras/`.
+> El 3 y el 5 siguen en una sesión con Sonnet; el 4 conviene hacerlo con
+> Opus (pide criterio de diseño), antes de la reunión del miércoles 28/10.
 >
 > **💳 (25/10) Crédito de OpenAI: Dueño cargó ~US$6,5, sin recarga automática.**
 > (26/10) Saldo: US$5,61.
@@ -105,8 +119,8 @@
 > dentistas de la base; solo el prompt del Cerebro los tiene escritos a mano.
 > **Falta de Dueño:** decidir la propuesta de sacarlos del prompt y, con la
 > clínica, la baja (`ideas-de-reuniones.md`, `## Próximos pasos` paso 6).
-> **Sigue, sin OpenAI: tema 6/16** (HighLevel y Hostinger Agent), en una
-> conversación nueva.
+> (26/10) Tema 6/16 (HighLevel y Hostinger Agent) **pospuesto por Dueño** a
+> `futuras mejoras/highlevel-y-hostinger-agent.md`.
 >
 > **⏸ (25/10, noche) Plan de DEV + ensayo: ✅ OK de Dueño y bloque 2
 > hecho; EN PAUSA hasta poco antes de la salida** (Dueño: el KVM 4 no se

@@ -288,6 +288,76 @@ Sigue pendiente:
 - **Plantillas**: con el cobro desde el primer aviso, conviene revisar que
   los recordatorios no se manden dos veces y que el de 2 h realmente sirva.
 
+## Mensajes para pedir las confirmaciones (26/10)
+
+Listos para copiar y mandar (pasos 3 y 4 de abajo). Van en inglés porque es
+lo que contesta más rápido y deja la respuesta por escrito. Dónde mandarlos:
+el formulario de contacto de ventas de cada web ("Contact sales"), o el chat
+de soporte si ya hay cuenta abierta. Al copiarlos, cambiar la firma
+"Dueño" por el nombre real. Lo que contesten se anota acá abajo,
+con la fecha y el nombre de quien respondió.
+
+**Para Twilio**
+
+> **Subject:** WhatsApp for our clients through Twilio subaccounts: who pays
+> Meta's fees, and what the client sees
+>
+> Hi,
+>
+> We are a small software company in Argentina. We build a WhatsApp assistant
+> for dental clinics, and we want to use Twilio as our WhatsApp provider, with
+> one Twilio subaccount per clinic. Each clinic would create and own its Meta
+> Business account (through Embedded Signup, in a short call with us) and
+> connect a new phone number to our subaccount. We pay for everything; the
+> clinic pays us a flat monthly fee.
+>
+> Before opening the account, we need written confirmation of three points:
+>
+> 1. **Billing.** When a clinic's own Meta Business account (WABA) is
+>    connected to our Twilio subaccount, are all of Meta's message fees
+>    billed by Twilio to us, together with Twilio's per-message fee? We need
+>    to be sure that Meta will never ask the clinic for a payment method and
+>    will never send the clinic an invoice.
+> 2. **What the clinic sees.** Since the clinic owns the Meta Business
+>    account, what exactly can it see about costs in Meta's tools (WhatsApp
+>    Manager / Business Manager)? Does it show Meta's estimated charges, and
+>    with what detail (per message, per category, monthly total)? Does it
+>    show anything about Twilio's fees?
+> 3. **Anything else on the clinic's side.** Besides Embedded Signup, does
+>    the clinic have to do anything on Meta's side (business verification,
+>    payment method, accepting terms) before we can send utility templates
+>    (appointment reminders)?
+>
+> Thank you,
+> Dueño
+
+**Para 360dialog**
+
+> **Subject:** Paying for our clients' WhatsApp numbers without the Partner
+> program
+>
+> Hi,
+>
+> We are a small software company in Argentina. We build a WhatsApp assistant
+> for dental clinics. Each clinic would own its WhatsApp Business account, and
+> we would pay for everything (your fee and Meta's fees); the clinic pays us a
+> flat monthly fee.
+>
+> Can we do this with a regular account, paying €49 per number, **without
+> joining the Partner program**? In other words: can one company pay for
+> numbers whose WhatsApp Business accounts belong to different clients, so
+> that the clients are never billed by you or by Meta?
+>
+> If that is only possible through the Partner program, which is the smallest
+> plan that allows it, and how much does it cost per month and per number?
+>
+> Thank you,
+> Dueño
+
+### Respuestas
+
+(Vacío: se completa cuando contesten.)
+
 ## Próximos pasos
 
 1. Dueño y el socio leen esto y deciden el reparto por tamaño.
@@ -301,10 +371,14 @@ Sigue pendiente:
      clínica** (ninguna tarjeta ni factura del lado de la clínica);
    - **qué ve exactamente la clínica** en el panel de Meta cuando paga Twilio
      (si aparece el costo, y cuánto detalle).
+
+   ✅ (26/10) Texto listo en `## Mensajes para pedir las confirmaciones`.
+   Falta que Dueño lo mande.
 3b. Consultar al abogado cómo decir en el contrato que la mensajería está
    incluida en el abono (junto con el punto 5).
 4. Preguntarle a 360dialog si nos deja pagar por las clínicas sin el
    programa de socios (el caso a). Mueve el corte de 7 a 4-5 sillas.
+   ✅ (26/10) Texto listo, en la misma sección que el de Twilio.
 5. Preguntarle al abogado si en Argentina importa que Twilio sea de Estados
    Unidos y 360dialog de Europa.
 6. Con los datos reales de los dentistas (turnos por día, días por semana),
