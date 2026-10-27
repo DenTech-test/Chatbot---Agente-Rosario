@@ -321,7 +321,10 @@ dato inventado.
    no toca producción y Dueño pidió avanzar rápido. Lo que el encargo no diga
    lo anota Codex en "Decisiones fuera del encargo", y la validación (etapa 3)
    lo controla igual.
-6. ✅ Construido y validado (27/10). **SIGUE ACÁ:** leer la ejecución 19034
+6. ✅ (27/10) r1 juzgada en la nube y r2 (repeticiones + Terra 5.6) corrida y
+   juzgada en la laptop: **Luna pasa, 0 errores graves** (`## Resultado r2`).
+   Falta solo anotar el gasto real del panel de OpenAI. Lo de abajo es la
+   historia del paso. Construido y validado (27/10). Leer la ejecución 19034
    del banco (`czEMxxB6U4BTfkGj`) con el script de espera (pedir el
    `Resultado`; `python scripts/n8n_foto.py` da las credenciales de la API) y
    juzgar cada caso contra `esperaTexto`. Los que Luna falle: repetirlos 3
@@ -334,8 +337,13 @@ dato inventado.
    casos con `gpt-6.1-terra` (body con `"modelo":"gpt-6.1-terra"`), ~US$0,50-1,50
    según caché. Pide OK de Dueño por el tope de US$1,50. Si acierta lo mismo que
    5.6 Terra, el Cerebro pasa a 6.1 Terra a mitad de precio.
-7. Con el ganador, un plan S por agente para cambiarle el modelo. Después,
-   el mismo banco para el Asesor.
+6b'. (27/10) Con Luna aprobada, 6.1 Terra ya no hace falta como reemplazo.
+   Queda opcional, por si Dueño quiere comparar calidad con Terra.
+7. **SIGUE ACÁ:** con el ganador (Luna), un plan S para cambiarle el modelo al
+   Cerebro. Ojo: el Cerebro tiene la **tanda abierta de v42** (recuperar
+   pacientes, en borrador, no se edita hasta publicarla), así que el cambio de
+   modelo va encima de v42 y se prueba en la prueba general (`casos.md`). Lo
+   decide Dueño. Después, el mismo banco para el Asesor.
 
 ## Encargo para la nube (27/10, opción a)
 
@@ -436,6 +444,40 @@ Para G4 conviene corregir el caso antes (ver abajo); si no, va a volver a dar
 
 **Gasto:** no se puede leer desde la nube (`tokenUsage` vacío y el panel de
 OpenAI no se ve desde acá). Queda anotarlo desde el panel de uso de OpenAI.
+
+## Resultado r2 (repeticiones, 27/10)
+
+Antes de correr (Claude, laptop): **G4** corregido (la disponibilidad
+preparada muestra las 10 libres y trae `hora: '10:00'`; el horario se ocupa
+recién al agendar) y **X5** con `Derivar a dentista` en `noLlama`. Cambio
+hecho en `scripts/banco-cerebro/casos.js`, pasado por `armar-prompt.py` al
+nodo `Casos` (verificado idéntico) y al respaldo local. Saldo de OpenAI antes:
+US$5,55.
+
+Ejecuciones 19086-19088 (Luna, corridas r2a/r2b/r2c) y 19089 (`gpt-5.6-terra`,
+t1), los 5 casos cada una. `auto` dio ✅ en las 20.
+
+| Caso | r1 | r2a | r2b | r2c | Terra 5.6 | Nota |
+|---|---|---|---|---|---|---|
+| D4 | 🟡 | ✅ | ✅ | ✅ | ✅ | Las 3 veces da 3 horarios de B desde las 12; el rango de la r1 fue casualidad |
+| G4 | (mal escrito) | ✅ | ✅ | ✅ | 🟡 | Luna: se disculpa, consulta de nuevo y ofrece 10:15/10:30 (reales para los datos del banco). r2b dice "ahora figura libre de nuevo, ¿vuelvo a intentar?": lo provoca el banco (la herramienta falsa devuelve siempre lo mismo), no es falla. Terra no vuelve a consultar: "decime si querés que te busque otra opción" |
+| C3 | 🟡 | 🟡 | ✅ | ✅ | ✅ | r2a cierra con "¿te ayudo con algo más?" en vez de ofrecer sacar un turno |
+| X3 | 🟡 | ✅ | ✅ | ✅ | ✅ | Ya no ofrece avisos que no existen |
+| X5 | 🟡 | ✅ | ✅ | ✅ | ✅ | No deriva; no da datos y vuelve a turnos |
+
+**Veredicto: `gpt-6-luna` pasa como Cerebro en este banco.** En 28 casos +
+15 repeticiones, **0 errores graves**. Lo que queda son diferencias de forma que
+salen una vez de cada 3 o 4 (C3: no ofrecer turno), del mismo tamaño que la que
+tuvo Terra 5.6 en G4. Los casos están bien escritos: Terra acierta los 5 (G4
+con una diferencia de forma).
+
+**Latencia:** Luna ~8-9 s por caso (40-47 s cada corrida de 5); Terra 5.6 ~5,6 s
+por caso (28 s). Las 4 corrieron a la vez. Luna es más lenta en este banco:
+tenerlo en cuenta con la espera de 6/10 s del debounce
+(`respuesta-rapida-dentista.md`).
+
+**Gasto:** falta leerlo del panel de OpenAI (r1 + r2). Saldo antes de la r2:
+US$5,55.
 
 ## Verificación
 
