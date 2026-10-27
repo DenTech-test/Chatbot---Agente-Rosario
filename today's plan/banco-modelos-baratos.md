@@ -60,6 +60,7 @@ tokens de entrada por mes por clínica y 41 % de caché, sin la salida.
 |---|---|---|---|
 | `gpt-5.6-terra` (hoy) | 2 / 0,20 / 12 | ~US$136 | Techo del banco |
 | `gpt-6-luna` | 0,10 / 0,01 / 0,50 | ~US$7 | ✅ Primer candidato: mismo nodo de OpenAI, mantiene caché y razonamiento |
+| `gpt-6.1-terra` (sale 26/10) | 1 / 0,05 / 5 (escribir al caché 1,25) | ~US$66-82 | ✅ Candidato si Luna falla: sucesor directo de Terra a la mitad de precio; ya aparece en el nodo con `OpenAI Agente rosario` (27/10) |
 | `claude-haiku-5-5` | 0,10 / a confirmar / 0,50 (hasta 100K de prompt) | ~US$7-11 | ✅ Candidato: Anthropic no entrena con su API. Otro nodo; ver si deja marcar caché |
 | `gpt-5.6-luna` | 0,20 / 0,02 / 1,20 | ~US$14 | 🟡 Control: como Cerebro anduvo peor que 4.1 mini (decisión 5 de `modelo-por-agente.md`) |
 | `gpt-4.1-mini` | 0,40 / 0,10 / 1,60 | ~US$30 | 🟡 Plan B: el doble que 5.6 Luna y fallas de fechas conocidas |
@@ -67,10 +68,18 @@ tokens de entrada por mes por clínica y 41 % de caché, sin la salida.
 | DeepSeek V4.1 Flash | ~0,10-0,30 según proveedor | ~US$11-32 | 🟡 Igual que Qwen. La API directa procesa en China: afuera |
 | Gemini 3.8 Flash | 0,75, sube a 1,50 el 1/1/2027 | ~US$80, después ~US$160 | ❌ Con la suba queda como Terra o peor |
 | Kimi K2.6 / K3 | 0,95 / 3 | ~US$100 o más | ❌ Casi no ahorra o sale más caro |
-| GPT-6 Sol | 2 / — / 10 | ~igual que Terra | ❌ No baja la entrada |
+| GPT-6 Sol / GPT-6.1 Sol | 2 / 0,20 / 10 | ~igual que Terra | ❌ Como barato: no baja la entrada. 🟡 Como reemplazo de Terra al mismo precio (generación nueva), solo si hace falta calidad |
+| `gpt-5.6-sol` | 5 / 0,50 / 30 | ~US$340 | ❌ Es el tope de la familia 5.6: 2,5 veces Terra |
 | `claude-sonnet-5-5` | 2 / 0,20 / 10 | ~igual que Terra | ❌ Mismo precio de entrada. Sigue como reserva del Cerebro |
 | Jev (OpenRouter) | — | — | ❌ 76/86 como clasificador; no puede hacer de Cerebro |
 | OpenCode (Zen / Go) | precio del modelo + comisión | — | ❌ Como vía: comisión de tarjeta, modelos gratis que rotan y algunos entrenan con lo recibido, Go es para programar |
+
+**Nombres (27/10, Dueño preguntó):** "Sol" no ocupa el mismo lugar en las
+dos generaciones. En 5.6: Sol es el tope, Terra el del medio, Luna el chico.
+En 6: Astra es el tope (10 / 50), Sol el del medio, Luna el chico. Terra
+(5.6) y Sol (6 / 6.1) son el mismo escalón y cuestan lo mismo de entrada.
+El 26/10 salió `gpt-6.1-terra`, un escalón debajo de 6.1 Sol: cuesta la mitad
+que 5.6 Terra (1 / 0,05 / 5).
 
 **Por qué**: lo que mueve el gasto es el precio de leer, sobre todo lo que
 vuelve del caché. Un modelo que no baja la entrada no ahorra aunque escriba
@@ -321,8 +330,43 @@ dato inventado.
    de resultados acá y el gasto real del panel de OpenAI. Tope US$1,50.
    Después: pasar el arreglo de `$json` a `respaldos-n8n/banco-cerebro/` (y el
    `Resultado` nuevo ya está en `scripts/banco-cerebro/resultado.js`).
+6b. **Si Luna falla casos graves (27/10, a pedido de Dueño):** correr los 28
+   casos con `gpt-6.1-terra` (body con `"modelo":"gpt-6.1-terra"`), ~US$0,50-1,50
+   según caché. Pide OK de Dueño por el tope de US$1,50. Si acierta lo mismo que
+   5.6 Terra, el Cerebro pasa a 6.1 Terra a mitad de precio.
 7. Con el ganador, un plan S por agente para cambiarle el modelo. Después,
    el mismo banco para el Asesor.
+
+## Encargo para la nube (27/10, opción a)
+
+Dueño se fue de casa; una sesión común en el entorno `auditoria` juzga la
+corrida 19034 sin él. **Solo lee y juzga: no ejecuta workflows, no escribe en
+n8n ni en Supabase, no gasta OpenAI.** Las repeticiones (3 veces con Luna) y
+6.1 Terra quedan para cuando Dueño vuelva (se lanzan desde la laptop con
+`n8n-nativo`).
+
+1. Leer este plan entero (casos graves, criterio de la decisión 3) y
+   `scripts/banco-cerebro/casos.js` (cada caso trae `espera` y `esperaTexto`).
+2. Traer la ejecución **19034** del workflow `czEMxxB6U4BTfkGj` con `n8n-mcp`
+   (`n8n_executions`, acción get, solo el nodo `Resultado`). Si no alcanza,
+   la API de n8n con `N8N_API_URL` / `N8N_API_KEY` (solo GET).
+3. Por cada uno de los 28 casos: la columna `auto` (herramientas y datos) ya
+   viene juzgada; Claude juzga el texto de la respuesta contra `esperaTexto`.
+   Marcar ✅, 🟡 (diferencia menor de forma) o ❌ grave (fecha, hora, dentista
+   o turno equivocado; escribir sin confirmación; decir que hizo algo sin la
+   herramienta; dato inventado). Si un caso parece mal escrito, anotarlo
+   aparte, no como falla de Luna.
+4. Escribir la tabla en este plan, sección nueva `## Resultado r1 (gpt-6-luna)`:
+   caso, grupo, auto, texto, veredicto, y una línea de por qué en los ❌.
+   Al final: total ✅/🟡/❌ y la lista de casos a repetir (todos los ❌ y 🟡).
+   **Con marcadores, nunca datos reales** (nombres de pacientes, dentistas,
+   teléfonos): pasar `python scripts/hooks/check_datos.py "today's plan/banco-modelos-baratos.md"` a mano antes del commit,
+   porque en la nube el pre-commit no corre.
+5. Commit y push a la rama `claude/banco-luna-r1-2026-10-27`.
+6. Avisar por Telegram (variables `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID`), un
+   mensaje corto sin datos reales: `Banco Luna r1: X ✅ · Y 🟡 · Z ❌ de 28.
+   Rama claude/banco-luna-r1-2026-10-27.` Si algo falla, avisar igual con
+   `python scripts/avisar_telegram.py fallo "<paso>: <detalle>"`.
 
 ## Verificación
 
