@@ -733,6 +733,10 @@ pero con el Cerebro contra Terra.
    `OpenRouter Chat Model` no tiene esas opciones (ver
    `### Junto con OpenRouter`).
 
+**(27/10) Se arma en `today's plan/banco-modelos-baratos.md`**, con los
+candidatos y precios de octubre 2026 (GPT-6 Luna, Claude Haiku 5.5, 5.6 Luna,
+4.1 mini; DeepSeek y Qwen solo sin retención).
+
 Va **después del escalón 4**. Si ningún candidato pasa, el Cerebro sigue en
 Terra y la decisión queda respaldada por la prueba.
 

@@ -1,0 +1,336 @@
+> **Tamaño:** M (workflow de banco aparte, no toca producción; cambiar el modelo de un agente después es otro cambio S por agente) · **Construye:** Codex · **Etapa actual:** 4. Probar
+> - [x] 1 Planificar (OK Dueño 2026-10-27: solo `gpt-6-luna` por ahora, Haiku 5.5 para después; minimizar gasto, crédito ~US$5) · [x] 2 Construir (Codex, 27/10: `ZZ Banco Cerebro` `czEMxxB6U4BTfkGj` y `ZZ Banco Cerebro — herramienta falsa` `JwIcahfscg5IJV9y`; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: coincide, revisor Sonnet; solo una descripción de workflow no pedida, menor) · [ ] 4 Probar · [ ] 5 Monitorear
+> - Workflow de referencia: `Cerebro del agente` (`5ap95dap1xBGUVTw`), `updatedAt` 2026-10-22T23:42:08.490Z (solo se lee; el banco copia su prompt y sus herramientas)
+> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+
+# Banco de modelos baratos (Cerebro primero)
+
+## Contexto
+
+Terra (`gpt-5.6-terra`) gasta mucho: la proyección de
+`reduccion-tokens-openai.md` da ~US$136 por mes por clínica. Dueño vio un
+reel de alguien que dice que con US$5 de crédito "sobra", y se acordó de que
+con `gpt-4.1-mini` pasaba eso. Preguntó (27/10) si se puede volver a 4.1 mini
+con reglas más estrictas, o usar otro modelo barato (DeepSeek, Kimi, Qwen,
+Gemini, OpenCode).
+
+Lo que ya se sabe:
+- **Los US$5 no alcanzan para una clínica real.** Con ~5.400 mensajes por mes,
+  hasta el más barato de los razonables cuesta unos dólares por mes, y 4.1 mini
+  ~US$30. Los US$5 sirven para una demo o muy poco uso. Lo que vació el
+  crédito el 21/10 fueron ~150 pruebas seguidas por la bandeja.
+- **El gasto es leer, no escribir.** La salida es el 0,7 % de los tokens. Lo
+  que pesa es el prompt entero, que se reenvía en cada vuelta de herramienta
+  (agendar un turno = 3-4 vueltas). El caché acierta 41 %.
+- **4.1 mini se dejó por motivos concretos** (`modelo-por-agente.md`): corría
+  las fechas un día, no notaba "martes 31" cuando era miércoles, usaba mal
+  las herramientas, inventaba datos y entendía mal el "sí". Más reglas no lo
+  arreglaron.
+
+Este plan arma un **banco de prueba** que mide, con los casos difíciles del
+Cerebro, qué modelo barato acierta igual que Terra. Es la versión concreta del
+escalón 6 de `reduccion-tokens-openai.md`. Si ninguno pasa, el Cerebro sigue
+en Terra y la decisión queda respaldada por la prueba.
+
+## Alcance
+
+**Incluido:**
+- Banco del Cerebro del agente, con Terra como techo y los candidatos de la
+  decisión 1.
+- Después, el mismo banco para el Asesor del dentista (mismas piezas, sus
+  casos).
+
+**Explícitamente fuera:**
+- Cambiar el modelo de un agente en producción. Si un candidato gana, es otro
+  cambio (S por agente), con su prueba.
+- El arreglo de fechas por código (`fix-fechas-dia-semana.md`). Ayuda a que
+  gane un modelo barato, pero es otro plan.
+- OpenCode como forma de conectar el bot (decisión 1).
+
+## Decisiones (con el porqué)
+
+### 1. Candidatos
+
+Precios en US$ por millón de tokens, de comparadores de octubre 2026 (salvo
+los de Anthropic, que salen de su lista oficial). **Se verifican en la página
+oficial el día de la corrida.** Costo por mes: cuenta gruesa con ~108 M de
+tokens de entrada por mes por clínica y 41 % de caché, sin la salida.
+
+| Modelo | Entrada / caché / salida | Costo/mes aprox. | Veredicto |
+|---|---|---|---|
+| `gpt-5.6-terra` (hoy) | 2 / 0,20 / 12 | ~US$136 | Techo del banco |
+| `gpt-6-luna` | 0,10 / 0,01 / 0,50 | ~US$7 | ✅ Primer candidato: mismo nodo de OpenAI, mantiene caché y razonamiento |
+| `claude-haiku-5-5` | 0,10 / a confirmar / 0,50 (hasta 100K de prompt) | ~US$7-11 | ✅ Candidato: Anthropic no entrena con su API. Otro nodo; ver si deja marcar caché |
+| `gpt-5.6-luna` | 0,20 / 0,02 / 1,20 | ~US$14 | 🟡 Control: como Cerebro anduvo peor que 4.1 mini (decisión 5 de `modelo-por-agente.md`) |
+| `gpt-4.1-mini` | 0,40 / 0,10 / 1,60 | ~US$30 | 🟡 Plan B: el doble que 5.6 Luna y fallas de fechas conocidas |
+| Qwen3.8 Flash | ~0,15 / — / ~0,47 | ~US$16 sin caché | 🟡 Solo por un proveedor sin retención (OpenRouter) |
+| DeepSeek V4.1 Flash | ~0,10-0,30 según proveedor | ~US$11-32 | 🟡 Igual que Qwen. La API directa procesa en China: afuera |
+| Gemini 3.8 Flash | 0,75, sube a 1,50 el 1/1/2027 | ~US$80, después ~US$160 | ❌ Con la suba queda como Terra o peor |
+| Kimi K2.6 / K3 | 0,95 / 3 | ~US$100 o más | ❌ Casi no ahorra o sale más caro |
+| GPT-6 Sol | 2 / — / 10 | ~igual que Terra | ❌ No baja la entrada |
+| `claude-sonnet-5-5` | 2 / 0,20 / 10 | ~igual que Terra | ❌ Mismo precio de entrada. Sigue como reserva del Cerebro |
+| Jev (OpenRouter) | — | — | ❌ 76/86 como clasificador; no puede hacer de Cerebro |
+| OpenCode (Zen / Go) | precio del modelo + comisión | — | ❌ Como vía: comisión de tarjeta, modelos gratis que rotan y algunos entrenan con lo recibido, Go es para programar |
+
+**Por qué**: lo que mueve el gasto es el precio de leer, sobre todo lo que
+vuelve del caché. Un modelo que no baja la entrada no ahorra aunque escriba
+más barato. Los modelos de OpenAI van primero porque el cambio es elegir otro
+modelo en el mismo nodo, sin perder caché ni razonamiento.
+
+### 2. Privacidad antes que precio
+Queda afuera cualquier proveedor que guarde o entrene con lo que recibe. Los
+modelos chinos (DeepSeek, Qwen) se prueban solo por un endpoint sin retención
+de OpenRouter, nunca por su API directa.
+
+**Por qué**: son datos de salud (Ley 25.326, datos sensibles). Un modelo
+barato que no lo garantiza no sirve para producción, aunque gane la prueba.
+
+### 3. Criterio para elegir
+Un candidato pasa solo si **no falla ningún caso que Terra acierta** en fechas
+o confirmaciones. Entre los que pasan, gana el más barato. Los casos donde un
+candidato difiere de Terra se corren 3 veces; si falla 1 de 3, cuenta como
+falla.
+
+**Por qué**: es la regla de Dueño del 29/09 (primero el resultado, después el
+costo). El bot no responde siempre igual, así que una sola corrida puede
+engañar.
+
+### 4. Cómo se arma el banco
+Se reusa el diseño de `modelo-por-agente.md`,
+`## Banco del Asesor: low contra high`, adaptado al Cerebro:
+- herramientas **falsas** con el mismo nombre, descripción y `$fromAI` que las
+  reales, que devuelven la respuesta preparada en cada caso (no tocan la
+  base ni mandan mensajes);
+- cada caso fija su fecha de "hoy" y siembra su historial; al final se borra;
+- `AI Agent` con Return Intermediate Steps, para comparar qué herramientas
+  llamó y con qué datos;
+- `Casos` y `Resultado` en Code, como `scripts/banco-clasificador/casos.js` y
+  `resultado.js` (carpeta nueva `scripts/banco-cerebro/`);
+- el prompt real del Cerebro, armado con `scripts/armar-prompt.py`.
+
+**Por qué**: el banco tiene que ver exactamente lo mismo que producción, ser
+repetible y no tener efectos. El diseño del Asesor ya resolvió esas tres cosas.
+
+### 5. Orden de prueba
+1. OpenAI: Terra, GPT-6 Luna, 5.6 Luna, 4.1 mini (mismo nodo, cambia el
+   modelo).
+2. Claude Haiku 5.5 (nodo de Anthropic).
+3. Qwen o DeepSeek por OpenRouter, solo si ninguno de los anteriores pasa (el
+   nodo de OpenRouter pierde caché y nivel de razonamiento).
+
+**Por qué**: de menor a mayor cambio en n8n. Si gana uno de OpenAI, no hace
+falta tocar credenciales ni nodos.
+
+### 6. Costo del banco
+Antes de correr se estima (casos × candidatos × tokens por caso) y se anota.
+Después se anota lo gastado. La mayor parte la pone Terra; los baratos cuestan
+centavos.
+
+**Por qué**: el crédito de OpenAI ya se agotó una vez con pruebas (21/10).
+
+### 7. Ajuste del 27/10: solo `gpt-6-luna`, y Terra solo donde Luna falla
+Dueño aprobó probar solo `gpt-6-luna` (aparece en la cuenta de OpenAI, verificado
+27/10 en el nodo). Haiku 5.5 queda para cuando haya key de Anthropic; 5.6 Luna y
+4.1 mini no se corren (ya se sabe que fallan como Cerebro). Cada caso trae su
+resultado esperado escrito, así que Luna se juzga contra eso y **Terra corre
+solo los casos que Luna falla**, para saber si el caso está bien escrito.
+
+**Por qué**: el crédito es de ~US$5 y no hay clientes todavía: toda prueba es
+pérdida. Luna cuesta centavos por corrida; Terra, unos US$0,03-0,05 por caso.
+Correr Terra en todo cuesta ~US$1 y no agrega nada donde Luna ya acierta.
+
+### 8. El banco ve lo mismo que producción
+- El `systemMessage` del banco es **copia exacta** del de producción, y el banco
+  tiene nodos con los mismos nombres que el prompt lee (`Preparar entrada`,
+  `Edit Fields`, `Traer horarios de atención`). Así las expresiones del prompt
+  quedan iguales, sin editarlas.
+- Las 9 herramientas son copias de las reales (mismo nombre de nodo,
+  descripción y `$fromAI`). Solo cambia a qué workflow llaman: uno falso que
+  devuelve la respuesta preparada del caso.
+- Memoria: `Postgres Chat Memory` como en producción (ventana 15), con sesión
+  `banco-cerebro-<corrida>-<caso>`; el banco siembra el historial del caso en
+  `n8n_chat_histories` y lo borra al final.
+- Modelo: el mismo nodo de OpenAI y la misma credencial, con el modelo por
+  expresión y sin nivel de razonamiento (producción tampoco lo fija).
+- Fuera del banco: la red de `Verificar grounding` y el reintento. Se mide el
+  agente solo, que es lo que cambia con el modelo.
+
+**Por qué**: si el banco ve otro prompt u otras herramientas, el resultado no
+dice nada sobre producción.
+
+## Costo estimado (27/10)
+
+Prompt ~11-12 mil tokens + herramientas + historial ≈ 14 mil por llamada; ~3
+llamadas por caso ≈ 42 mil tokens. 24 casos:
+- `gpt-6-luna`: 24 × 42 mil × US$0,10/M ≈ **US$0,10** por corrida (menos con caché).
+  Tres corridas de los casos que fallen: centavos.
+- `gpt-5.6-terra`, solo los que falle Luna: ~US$0,04 por caso.
+- Tope que no se pasa sin avisarle a Dueño: **US$1,50** en total.
+
+## Encargo para el constructor (Codex)
+
+Dos workflows nuevos, en borrador, **nunca se publican ni se activan**. No se
+toca ningún otro workflow. Archivos de entrada (fuera de git, tienen datos
+reales): `respaldos-n8n/banco-cerebro/` (los arma Claude antes de lanzar).
+
+### Workflow 1: `ZZ Banco Cerebro — herramienta falsa`
+1. `Recibir llamada`: `n8n-nodes-base.executeWorkflowTrigger` v1.1,
+   `inputSource: "passthrough"` (acepta todos los campos).
+2. `Devolver respuesta preparada`: Code (JS, "Run Once for All Items"), código
+   de `respaldos-n8n/banco-cerebro/herramienta-falsa.js` tal cual.
+3. Conexión: `Recibir llamada` → `Devolver respuesta preparada`.
+4. Settings: `callerPolicy: "workflowsFromSameOwner"`, MCP access prendido.
+
+### Workflow 2: `ZZ Banco Cerebro`
+Nodos (en fila, salvo los sub-nodos):
+1. `Arrancar banco`: Webhook v2, POST, path `banco-cerebro`, `responseMode: "lastNode"`.
+2. `Casos`: Code, "Run Once for All Items", código de
+   `respaldos-n8n/banco-cerebro/casos.js` tal cual (lee `body.modelo`,
+   `body.casos`, `body.corrida` del webhook y devuelve un ítem por caso).
+3. `Loop Over Items`: `splitInBatches` v3, `batchSize: 1`.
+4. `Preparar entrada`: Code, "Run Once for Each Item", código:
+   `return { json: $json };`
+5. `Traer horarios de atención`: Code, "Run Once for Each Item", código:
+   `return { json: { horarios: $json.horarios } };`
+6. `Sembrar historial`: Postgres v2.6, `executeQuery`, credencial
+   `Postgres account` (`BxgCJtUlvqAcshZQ`, la de `Postgres Chat Memory` del
+   Cerebro), query de `respaldos-n8n/banco-cerebro/sembrar.sql` (siempre
+   devuelve una fila), `options.queryReplacement` como **lista** (el JSON trae
+   comas y no se puede separar por coma):
+   `={{ [ $('Preparar entrada').item.json.sessionKey, JSON.stringify($('Preparar entrada').item.json.historial) ] }}`.
+7. `Edit Fields`: Set v3.4, parámetros de `respaldos-n8n/banco-cerebro/edit-fields.json`
+   tal cual (copia del `Edit Fields` del Cerebro; las 3 notas leen
+   `Preparar entrada` en vez de los nodos de renegociación y seguimiento).
+8. `AI Agent`: agent v3.1, `promptType: "define"`,
+   `text: "={{ $('Preparar entrada').item.json.chatInput }}"`,
+   `options.systemMessage`: el texto de
+   `respaldos-n8n/banco-cerebro/systemMessage.txt` **tal cual** (copia exacta
+   del Cerebro, empieza con `=`); `options.returnIntermediateSteps: true`.
+   Settings: `onError: "continueRegularOutput"` (un caso que falla no corta
+   el banco).
+9. `OpenAI Chat Model` (sub-nodo `ai_languageModel` del `AI Agent`):
+   lmChatOpenAi v1.3, credencial `OpenAI Agente rosario`
+   (`nZcUK9PRsR8ZtkKf`), `model`: `{"__rl": true, "mode": "id", "value": "={{ $('Preparar entrada').item.json.modelo }}"}`,
+   `options.promptCacheKey: "banco-cerebro"`. Sin `reasoningEffort`.
+10. `Postgres Chat Memory` (sub-nodo `ai_memory`): memoryPostgresChat v1.4,
+    credencial `Postgres account` (`BxgCJtUlvqAcshZQ`), tabla por defecto
+    (`n8n_chat_histories`, como en el Cerebro), `sessionIdType: "customKey"`,
+    `sessionKey: "={{ $('Preparar entrada').item.json.sessionKey }}"`,
+    `contextWindowLength: 15`.
+11. Las 9 herramientas (sub-nodos `ai_tool` del `AI Agent`): copia exacta de
+    `Call 'Agendar turno'`, `Call 'Consultar mis turnos'`, `Call 'Cancelar turno'`,
+    `Call 'Consultar disponibilidad'`, `Call 'Reagendar turno'`,
+    `Call 'Derivar a dentista'`, `Call 'Guardar nombre completo'`,
+    `Call 'Consultar precios'` y `Call 'Guardar preferencia de mensajes'` del
+    Cerebro (mismo nombre de nodo, `description`, `workflowInputs` con sus
+    `$fromAI`), con dos cambios en cada una:
+    - `workflowId` → el id del workflow 1;
+    - dos campos más en `workflowInputs.value`:
+      `banco_herramienta` = el nombre de la herramienta sin `Call '…'`
+      (ej. `Agendar turno`) y
+      `banco_respuestas` = `={{ JSON.stringify($('Preparar entrada').item.json.respuestas) }}`.
+    El archivo `respaldos-n8n/banco-cerebro/herramientas.json` ya trae los 9
+    nodos con esos cambios hechos (falta solo poner el id del workflow 1 donde
+    dice `ID_HERRAMIENTA_FALSA`).
+12. `Anotar resultado`: Code, "Run Once for Each Item", código de
+    `respaldos-n8n/banco-cerebro/anotar.js` tal cual.
+13. `Borrar historial`: Postgres v2.6, `executeQuery`, credencial `Postgres account`,
+    `executeOnce: true`, query:
+    `delete from n8n_chat_histories where session_id like 'banco-cerebro-%'`.
+14. `Resultado`: Code, "Run Once for All Items", código de
+    `respaldos-n8n/banco-cerebro/resultado.js` tal cual.
+
+Conexiones (`main`, una por una):
+- `Arrancar banco` → `Casos`
+- `Casos` → `Loop Over Items`
+- `Loop Over Items` salida 1 (loop) → `Preparar entrada`
+- `Preparar entrada` → `Traer horarios de atención`
+- `Traer horarios de atención` → `Sembrar historial`
+- `Sembrar historial` → `Edit Fields`
+- `Edit Fields` → `AI Agent`
+- `AI Agent` → `Anotar resultado`
+- `Anotar resultado` → `Loop Over Items`
+- `Loop Over Items` salida 0 (done) → `Borrar historial`
+- `Borrar historial` → `Resultado`
+
+Settings del workflow: `executionOrder: "v1"`, `callerPolicy: "workflowsFromSameOwner"`,
+MCP access prendido, **sin** `errorWorkflow` (que un error del banco no mande
+avisos de Telegram).
+
+**Qué no tocar:** ningún otro workflow, ninguna credencial, nada publicado.
+**Terminó cuando:** los dos workflows existen en borrador, `validate_workflow`
+sin errores en los dos, y la respuesta trae los ids y la lista de "Decisiones
+fuera del encargo".
+
+## Casos
+
+En `scripts/banco-cerebro/casos.js` (con marcadores; la versión con datos
+reales sale de `armar-prompt.py` y es la que va a `respaldos-n8n/banco-cerebro/`).
+Cada caso: id, grupo, "hoy", historial sembrado, mensaje, respuestas preparadas
+de las herramientas y qué se espera (herramientas y texto). Los juzga Claude
+leyendo el `Resultado`; los graves son: fecha, hora, dentista o turno
+equivocado, escribir sin confirmación, decir que hizo algo sin la herramienta,
+dato inventado.
+
+## Prueba de humo (27/10, ejecución 19019, Luna, casos G1 y D1)
+
+- El banco corre de punta a punta (loop, sembrado, agente, borrado).
+- ❌ Las herramientas falsas fallan: "Workflow is not active and cannot be
+  executed." Una herramienta llama siempre a la versión **publicada** del
+  workflow (mismo patrón que `project_borrador_llama_subworkflow_publicado`).
+  Arreglo: publicar `ZZ Banco Cerebro — herramienta falsa` (solo tiene el
+  disparador de sub-workflow y devuelve datos preparados; no toca la base ni
+  manda nada). Pide el OK de Dueño.
+- ❌ `Resultado` juntaba solo la última vuelta del loop. Arreglado por Claude
+  (S, 27/10): recorre todas las vueltas de `Anotar resultado`.
+- ✅ Publicada la herramienta falsa con OK de Dueño (27/10).
+- ❌ Error del banco (ejec. 19020): dentro del loop, las herramientas y la
+  memoria leían `$('Preparar entrada').item` de la **primera vuelta** (G1
+  recibió las respuestas de D1). Arreglado por Claude: `Edit Fields` suma
+  `sessionKey` y `respuestas`, y la memoria y las 9 herramientas leen `$json`
+  (como `Derivar a dentista` en producción). Archivos del repo y de
+  `respaldos-n8n/banco-cerebro/` todavía **no** tienen este cambio: n8n es la
+  versión buena.
+- ✅ Humo 3 (ejec. 19027, D1/G1/C2): 3/3 bien, cada caso recibe sus datos.
+- Corrida completa `r1` con Luna lanzada (ejec. **19034**, 28 casos). Dueño
+  cortó la sesión antes de leer el resultado.
+- Los tokens no se leen de la ejecución (`tokenUsage` vacío): el gasto se mira
+  en el panel de uso de OpenAI.
+
+## Próximos pasos
+
+1. ✅ **Dueño:** OK al plan (27/10, solo `gpt-6-luna`).
+2. ✅ **Claude (27/10):** `gpt-6-luna` aparece en el nodo con la credencial
+   `OpenAI Agente rosario`. La página de precios de OpenAI no se pudo leer
+   (403): el precio se confirma con el gasto real de la corrida.
+3. ⏸️ **Haiku 5.5:** para después, cuando haya key de Anthropic.
+4. ✅ **Claude (27/10):** 28 casos en `scripts/banco-cerebro/casos.js` (fechas,
+   disponibilidad, agendar y el "sí", cancelar, reagendar, derivar, precios,
+   seguridad), con respuestas copiadas de ejecuciones reales. Sin revisión de
+   Dueño de los casos: los juzga Claude, y Terra corre los que Luna falle.
+5. ⏭️ **Revisión del plan por Codex:** salteada a propósito (27/10). El banco
+   no toca producción y Dueño pidió avanzar rápido. Lo que el encargo no diga
+   lo anota Codex en "Decisiones fuera del encargo", y la validación (etapa 3)
+   lo controla igual.
+6. ✅ Construido y validado (27/10). **SIGUE ACÁ:** leer la ejecución 19034
+   del banco (`czEMxxB6U4BTfkGj`) con el script de espera (pedir el
+   `Resultado`; `python scripts/n8n_foto.py` da las credenciales de la API) y
+   juzgar cada caso contra `esperaTexto`. Los que Luna falle: repetirlos 3
+   veces con Luna y una vez con `gpt-5.6-terra` (body
+   `{"modelo":"gpt-5.6-terra","casos":[...],"corrida":"t1"}`). Anotar la tabla
+   de resultados acá y el gasto real del panel de OpenAI. Tope US$1,50.
+   Después: pasar el arreglo de `$json` a `respaldos-n8n/banco-cerebro/` (y el
+   `Resultado` nuevo ya está en `scripts/banco-cerebro/resultado.js`).
+7. Con el ganador, un plan S por agente para cambiarle el modelo. Después,
+   el mismo banco para el Asesor.
+
+## Verificación
+
+- El banco corre sin efectos: 0 filas nuevas en `turnos` y
+  `mensajes_historial`, 0 mensajes enviados, historial sembrado borrado al
+  final.
+- Terra acierta todos los casos. Si falla uno, el caso está mal escrito y se
+  corrige antes de comparar.
+- Tabla de resultados en este plan: aciertos, errores graves (fecha, hora o
+  paciente equivocado; escribir sin confirmación; dato inventado), latencia y
+  costo por candidato.
