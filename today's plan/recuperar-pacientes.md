@@ -1625,6 +1625,10 @@ filas de prueba de `n8n_chat_histories` las borra Dueño (memoria
    (`### Preparación`), B8, B9, P1-P7, D1, X14-X16 y `casos.md` entero;
    después la `### Limpieza`, el OK para publicar y las etapas 5-7 (en la 7,
    borrar `ZZ Chatwoot API`).
+   ⚠️ (27/10) El borrador del Cerebro también trae `gpt-6-luna` en vez de
+   `gpt-5.6-terra` (decisión de Dueño, `banco-modelos-baratos.md`, paso 7):
+   al publicar v42 sale Luna. Si un caso falla en la prueba, repetirlo con
+   `gpt-6.1-terra` para saber si es el prompt o el modelo.
 6. Cuidado con el orden: los 6 workflows de los avisos de cambios de turno
    esperan a los temas 50 y 54. Este plan no toca esos workflows, pero el
    Cerebro sí. Si los temas 50/54 todavía están en Probar cuando se

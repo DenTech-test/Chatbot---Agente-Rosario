@@ -340,7 +340,18 @@ dato inventado.
    5.6 Terra, el Cerebro pasa a 6.1 Terra a mitad de precio.
 6b'. (27/10) Con Luna aprobada, 6.1 Terra ya no hace falta como reemplazo.
    Queda opcional, por si Dueño quiere comparar calidad con Terra.
-7. **SIGUE ACÁ:** con el ganador (Luna), un plan S para cambiarle el modelo al
+7. ✅ (27/10, S, OK de Dueño) **Luna puesta en el borrador del Cerebro**:
+   `OpenAI Chat Model` `gpt-5.6-terra` → `gpt-6-luna` (solo `model.value` y
+   `cachedResultName`; respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-27-2240.json`,
+   updatedAt nuevo 2026-10-27T22:38:48.690Z). Validado por el revisor (única
+   diferencia: el modelo). Probado por `ZZ Probar sub-workflow` (ejec.
+   19227/19228, cliente 35): usó `gpt-6-luna`, consultó disponibilidad y
+   ofreció 8:30/8:45/9:00, que están en la respuesta real; memoria (7940-7943)
+   e historial (2 filas) borrados. **Sin publicar:** sale con v42 en la prueba
+   general (`casos.md`, fila "Cerebro con gpt-6-luna"). Volver atrás = el
+   mismo campo a `gpt-5.6-terra` o `gpt-6.1-terra`. Al publicar, actualizar
+   `nodos/2-Paciente/Cerebro del agente/15-ai-agent.md` y `16-openai-chat-model.md`.
+   Historia del paso: con el ganador (Luna), un plan S para cambiarle el modelo al
    Cerebro. Ojo: el Cerebro tiene la **tanda abierta de v42** (recuperar
    pacientes, en borrador, no se edita hasta publicarla), así que el cambio de
    modelo va encima de v42 y se prueba en la prueba general (`casos.md`). Lo
