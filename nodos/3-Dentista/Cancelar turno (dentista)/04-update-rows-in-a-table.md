@@ -77,7 +77,15 @@
   | `Update rows in a table` | `main` / 0 | `Cerrar renegociación (cancelar dentista)` / 0 |
 
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - `modificado_por = 'dentista'`: atribuye el cancelado a quien lo pidió (dentista).
@@ -102,3 +110,4 @@
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
 
 - 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.

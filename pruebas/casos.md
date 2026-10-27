@@ -305,6 +305,7 @@ se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
 | Stock, tanda 4 | Publicar los 4 sub-workflows (OK de Dueño) y su parte de `casos.md` | `today's plan/tanda-4-crons-stock.md`, `## Resultado de las pruebas` → "Falta" |
 | "Estoy demorado" (26/10, en borrador) | Publicar `Avisar demora a pacientes` (`Yjdh37M8CtBZx34R`) antes que el Asesor; B1-B8, N2 (banco del Clasificador, 94 casos ≥92 + frases de demora), N3, N4; borrar la memoria de las charlas 355 y 359 | `today's plan/estoy-demorado.md`, `## Verificación` → "Con OpenAI" |
 | WhatsApp real (26/10: Evolution reconectada, el "hola" de Dueño llegó, ejec. 18914/18915) | 1 mensaje real de Dueño como paciente (ficha 13): sacar y cancelar un turno; si ya está el integrador, hacerlo por el WhatsApp nuevo | `today's plan/reunion-y-salida.md`, `## Partes`, fila 3 |
+| Lote 45/52/53 (publicado 26/10) | Con OpenAI: dentista agrega un insumo sin cantidad y con mínimo "2 cajas" (Stock debe pedir el dato, no decir "error del sistema"); dentista bloquea un día con un turno afectado (renegociación real, caso B6-B7); agenda para un paciente sin charla (el dentista oye "no se pudo avisar al paciente"). Sin probar: bloqueo de varios tramos / repetido, `ok_sin_memoria` y falla del envío | `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`, `## Verificación` y `## Resultado de las pruebas` |
 | Todo | `casos.md` entero, con los críticos 2-3 veces, y la `## Limpieza` | Este archivo |
 
 Mientras tanto, **nadie edita el prompt del Cerebro ni el del Asesor**: los
@@ -326,6 +327,7 @@ demorado") están sin publicar.
 | 2026-10-19 | 14:04:18 | mar 27/10 | Horario por dentista, 2ª tanda: A3-A4, A7, A7b, A7d, A8, B11, B15, D1-D3, D5, D6 ✅; H5, H5b, H5c, H5d, H6 ✅. B2 ⚠️ pidió el "sí" dos veces (la memoria perdió la búsqueda del paciente de 15702 y la repitió al "sí", Asesor 15708: patrón "memoria pierde llamadas"; ya pasó el 02/10). 226 ejecuciones, 0 en error | `Archivo/Consultar disponibilidad/planes/2026-10-20.md`, "Resultados de Probar" |
 | 2026-10-20 | 12:44 | mar 27/10 | **Corrida entera (R del aviso de derivación por Chatwoot + H7): A1-A20, P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅.** B5 falló 2 veces por DNS de la red del VPS (ejec. 16453 y 16459, `HTTP Request` de envío a Chatwoot, `EAI_AGAIN`); a la 3ª ✅ | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (H7) y `Archivo/derivación/planes/2026-10-20.md` (R) |
 | 2026-10-25 | 22:03 | mar 3/11 | Temas 50/54, 3ª sentada (solo lo que traba): H3, H4, A7b-A7e, A9, A10 y críticos del paciente 3ª corrida (A3-A5, A7, A8), todos ✅; firma true en paciente y dentista (R4b). B2 ⚠️ pidió el "sí" dos veces (igual que el 19/10). 121 ejecuciones en `success`, 0 en error. A13-A15 a la prueba general | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" |
+| 2026-10-26 | 23:29:47 | — | Lote 45/52/53 (`Agregar insumo`, `Bloquear horario`, `Agendar turno (dentista)`), por `ZZ Probar sub-workflow`, sin OpenAI: S1-S9 ✅, 0 ejecuciones en error | Ver abajo |
 
 ### 2026-10-02 — línea de base
 
@@ -415,3 +417,31 @@ conversación nueva: después de P10, "¿cuánto sale?" se tomó, con razón,
 como la corona. Detalle en
 `Archivo/cerebro del agente/planes/2026-10-18-precios.md`, "Resultados de
 Probar (18/10)".
+
+### 2026-10-26 — lote 45/52/53 (`Agregar insumo`, `Bloquear horario`, `Agendar turno (dentista)`)
+
+Por `ZZ Probar sub-workflow` (los tres son sub-workflows), sin OpenAI. Se
+repiten cada vez que se toque uno de los tres. Dentista de prueba con
+consultorio para Stock, dentista y cliente de prueba para turnos y bloqueos.
+
+| # | Workflow | Entrada | Respuesta esperada |
+|---|---|---|---|
+| S1 | Agregar insumo | sin `stock_inicial` | `stock_inicial_invalido` con mensaje que pide el número |
+| S2 | Agregar insumo | `stock_inicial` 10, `stock_minimo` "2 cajas" | `stock_minimo_invalido` (no "error del sistema") |
+| S3 | Agregar insumo | `stock_inicial` 0 / mínimo "1,5" con inicial 10 | `ok` (0 movimientos / 1 movimiento, mínimo 1,5) |
+| S4 | Agregar insumo | nombre existente (otra mayúscula), con y sin `stock_inicial` | `ya_existe` en los dos |
+| S5 | Agregar insumo | `stock_inicial` −5 / `stock_minimo` −1 | `stock_inicial_invalido` / `stock_minimo_invalido` |
+| S6 | Agregar insumo | dentista sin consultorio | `sin_consultorio` |
+| S7 | Bloquear horario | franja sin turnos | `bloqueo_nuevo: true`, sin `aviso_pacientes_fallo` |
+| S8 | Bloquear horario | falla de `Detectar` (ver abajo) | `aviso_pacientes_fallo: true` + `mensaje_para_el_dentista`; llega el Telegram con "N de M tramos" |
+| S9 | Agendar (dentista) | paciente con conversación / sin conversación | `Turno agendado con éxito.` / `…pero no se pudo avisar al paciente…`, y 0 filas en `mensajes_historial` |
+
+**Provocar la falla de S8** (excepción a "sembrar sin `id`"): leer `last_value`
+de `renegociaciones_activas_id_seq`, sembrar con `db.py` un turno confirmado en
+la franja y una fila de `renegociaciones_activas` en estado `vencida` con
+`id` = `last_value + 1`, ejecutar y comprobar que `Call 'Detectar turnos
+afectados'` salió con `duplicate key…renegociaciones_activas_pkey`. Limpiar
+siempre: la fila, el turno y sus `turnos_eventos`, y el bloqueo.
+
+**Limpieza de Stock:** `claude_pruebas` no escribe en `insumos`; el SQL de
+borrado (insumos de prueba y sus `movimientos_stock`) lo corre Dueño.

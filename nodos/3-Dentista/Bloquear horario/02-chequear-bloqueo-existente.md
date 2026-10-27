@@ -70,11 +70,15 @@
   - Nodo(s) anterior(es): `When Executed by Another Workflow`.
   - Nodo(s) siguiente(s): `Calcular tramos sin cubrir`.
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true` — si no
-  hay ningún bloqueo que se solape, igual entrega 1 ítem (`{}` vacío) en vez
-  de cortar la ejecución; el Code siguiente filtra ese caso explícitamente
-  (`row.id !== undefined`), coherente con el patrón estándar del proyecto
-  para Postgres + 0 filas.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - **Este nodo ya existía antes del rediseño de cobertura parcial** —
@@ -93,3 +97,4 @@
     propia hasta este lote.
   - 2026-09-24 (L5): nota nueva, escrita contra n8n (updatedAt
     2026-09-11T23:19:35.699Z).
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:29:28.909Z`.

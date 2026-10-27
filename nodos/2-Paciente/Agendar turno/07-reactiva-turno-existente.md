@@ -53,10 +53,17 @@ UPDATE turnos SET estado = 'confirmado', modificado_por = 'paciente' WHERE id = 
   - Nodo(s) siguiente(s): `Preparar id para sync`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
-  - `modificado_por = 'undefined'`: atribuye el reintento de agendado a quien lo pidió (dentista).
+  - `modificado_por = 'paciente'`: atribuye el reintento de agendado a quien lo pidió (paciente).
   El plan `today's plan/corrección de duplicados en db.md` nombra este
   nodo como `Reactivar turno existente` (con "r" final); el nombre real en
   n8n es `Reactiva turno existente` — se documenta el nombre real.
@@ -69,3 +76,4 @@ UPDATE turnos SET estado = 'confirmado', modificado_por = 'paciente' WHERE id = 
   - 2026-08-23 (aprox.): nodo creado como parte del fix de duplicados.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`.

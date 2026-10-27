@@ -1,32 +1,19 @@
-# Nodo 13: Responder éxito (Reagendar turno (dentista))
+# Nodo 13: Responder éxito
 
 - **ID en n8n**: `c58605c5-e30e-4750-bc23-955960a37a5e`
-
 - **Workflow / archivo**: "Reagendar turno (dentista)" (`lY33QUWMDnhzyZMX`).
-
-- **Tipo**: Set / Edit Fields (`n8n-nodes-base.set`, v3.4)
-
+- **Tipo**: `n8n-nodes-base.set`, v3.4.
 - **Nombre visible**: Responder éxito
+- **Grupo funcional**: 3-Dentista — Reagendar turno (dentista).
+- **Estado**: Productivo; versión publicada idéntica al borrador.
 
-- **Grupo funcional**: Respuesta de éxito al agente
+- **Descripción**: Devuelve la confirmación del turno reagendado después de intentar el aviso al paciente.
 
-- **Estado**: Productivo.
-
-- **Descripción**:
-
-  Arma la respuesta que recibe el `AI Agent` de "Asesor dentista" cuando el
-  turno se reagendó y sincronizó bien.
-
-- **Rol en el sistema**:
-
-  Es lo que el `AI Agent` usa para confirmarle al dentista que el turno
-  quedó reagendado.
+- **Rol en el sistema**: Devuelve la confirmación del turno reagendado después de intentar el aviso al paciente.
 
 - **Credenciales**: N/A.
 
-- **Entradas**:
-
-  - Ítem de `Guardar aviso en historial (reagendar dentista)` → `Responder éxito` (`main`, output 0 → input 0).
+- **Entradas**: `Call 'Avisar al paciente'` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
 
 - **Parámetros técnicos**:
 
@@ -52,50 +39,40 @@
 }
 ```
 
-- **Expresiones clave**:
 
-  N/A (valores fijos).
 
-- **Comportamiento**:
+- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
 
-  - Reemplaza el ítem entrante por los campos configurados. Es la respuesta final de negocio, después de completar la cadena que lo precede.
+- **Comportamiento**: Devuelve la confirmación del turno reagendado después de intentar el aviso al paciente.
 
-- **Salidas**:
-
-```json
-{
-  "disponible": true,
-  "mensaje": "Turno reagendado con éxito"
-}
-```
-
-  - Nodo terminal; devuelve este objeto al workflow que lo invocó.
+- **Salidas**: `{ disponible: true, mensaje: "Turno reagendado con éxito" }`.
 
 - **Conexiones**:
 
-  - Nodo(s) anterior(es):
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Call 'Avisar al paciente'` | `main` / 0 | `Responder éxito` / 0 |
 
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Guardar aviso en historial (reagendar dentista)` | `main` / 0 | `Responder éxito` / 0 |
-
-  - Nodo(s) siguiente(s): `None`.
+Nodo terminal: devuelve su resultado al llamador.
 
 - **Manejo de errores (configuración)**:
 
-  - `onError`: no configurado; un error detiene el workflow.
-  - `retryOnFail`: no configurado; sin reintento explícito.
+  - `onError`: no configurado.
+  - `retryOnFail`: no configurado.
+  - `maxTries`: no configurado.
+  - `waitBetweenTries`: no configurado.
   - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
-- **Notas / gotchas**:
-
-  - La respuesta queda después del aviso o su historial; el resultado del último servicio ya no reemplaza el objeto que recibe el agente.
+- **Notas / gotchas**: No inspecciona `enviado`; la confirmación no garantiza que el paciente haya recibido el aviso.
 
 - **Historial de cambios**:
 
-  - 2026-09-12/16 (aprox.): nodo creado.
+- 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
 
 - 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:40.784Z). Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
   - 2026-10-25: documentado W4 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.
+  - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.

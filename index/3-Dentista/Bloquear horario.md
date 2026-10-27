@@ -2,111 +2,125 @@
 
 ## Visión global
 
-Sub-workflow invocado como tool por "Asesor dentista" (pipeline 3), para
-bloquear un rango de fecha(s)/hora(s) en la agenda de un dentista
-(vacaciones, licencias, imprevistos). Calcula qué parte del rango pedido
-todavía no está cubierta por un bloqueo existente (cobertura parcial),
-inserta solo esos tramos, los refleja en Google Calendar (un evento por
-tramo) y dispara "Detectar turnos afectados" para arrancar la cascada de
-renegociación con los pacientes que tenían turno en el rango bloqueado.
+Calcula los tramos aún sin cubrir, guarda los bloqueos y sus eventos de Calendar e invoca Detectar turnos afectados por tramo. Agrupa los resultados y, si contienen error, intenta Telegram. Devuelve un único resumen: el bloqueo se conserva y la advertencia indica que puede haber pacientes sin avisar.
+
+- **ID**: `pysarHA4RAN2DVit`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-26T23:29:28.909Z`; versión `343ede31-5f27-4ff8-ae4c-bfefb342c5a7`.
 
 ## Nodos principales
 
-**Cálculo de cobertura parcial**
-- `01-trigger-bloquear-horario.md` → recibe el rango pedido.
-- `02-chequear-bloqueo-existente.md` → trae los bloqueos existentes que se
-  solapan con el rango.
-- `03-calcular-tramos-sin-cubrir.md` → resta, día por día, lo que falta
-  cubrir.
-- `04-if-hay-bloqueo-existente.md` → bifurca según si queda algo por
-  insertar.
-
-**Rama principal — bloqueo nuevo/parcial**
-- `05-insertar-bloqueo.md` → inserta cada tramo sin cubrir.
-- `06-buscar-calendario-del-dentista.md` → busca el `google_calendar_id`.
-- `07-crear-evento-bloque-en-google-calendar.md` → crea el evento en Google
-  Calendar.
-- `08-guardar-google-event-id-en-bloqueo.md` → guarda el `google_event_id`.
-- `09-call-detectar-turnos-afectados.md` → dispara la cascada de
-  renegociación.
-- `10-responder-resultado-del-bloqueo.md` → arma la respuesta final
-  (`bloqueo_nuevo`/`bloqueo_parcial`).
-
-**Rama lateral — ya bloqueado**
-- `11-bloqueo-ya-existente.md` → responde con `ya_bloqueado: true`, sin
-  insertar nada.
+- [01-trigger-bloquear-horario.md](<../../nodos/3-Dentista/Bloquear horario/01-trigger-bloquear-horario.md>) — Recibe los inputs declarados por el llamador.
+- [02-chequear-bloqueo-existente.md](<../../nodos/3-Dentista/Bloquear horario/02-chequear-bloqueo-existente.md>) — Busca bloqueos que puedan cubrir el rango solicitado.
+- [03-calcular-tramos-sin-cubrir.md](<../../nodos/3-Dentista/Bloquear horario/03-calcular-tramos-sin-cubrir.md>) — Calcula únicamente los tramos que faltan cubrir.
+- [04-if-hay-bloqueo-existente.md](<../../nodos/3-Dentista/Bloquear horario/04-if-hay-bloqueo-existente.md>) — Si está totalmente cubierto devuelve bloqueo existente; si no, inserta los tramos pendientes.
+- [05-insertar-bloqueo.md](<../../nodos/3-Dentista/Bloquear horario/05-insertar-bloqueo.md>) — Persiste los tramos sin cubrir en bloqueos_agenda.
+- [06-buscar-calendario-del-dentista.md](<../../nodos/3-Dentista/Bloquear horario/06-buscar-calendario-del-dentista.md>) — Consulta el calendario donde debe reflejarse el bloqueo.
+- [07-crear-evento-bloque-en-google-calendar.md](<../../nodos/3-Dentista/Bloquear horario/07-crear-evento-bloque-en-google-calendar.md>) — Crea el evento de Calendar de cada tramo.
+- [08-guardar-google-event-id-en-bloqueo.md](<../../nodos/3-Dentista/Bloquear horario/08-guardar-google-event-id-en-bloqueo.md>) — Guarda el identificador de Calendar en el bloqueo.
+- [09-call-detectar-turnos-afectados.md](<../../nodos/3-Dentista/Bloquear horario/09-call-detectar-turnos-afectados.md>) — Ejecuta Detectar por tramo; conserva resultados vacíos o errores para el resumen.
+- [10-responder-resultado-del-bloqueo.md](<../../nodos/3-Dentista/Bloquear horario/10-responder-resultado-del-bloqueo.md>) — Devuelve un solo resumen de tramos y agrega la advertencia de pacientes solo si hubo fallo.
+- [11-bloqueo-ya-existente.md](<../../nodos/3-Dentista/Bloquear horario/11-bloqueo-ya-existente.md>) — Devuelve que el rango ya estaba cubierto sin repetir el bloqueo ni la detección.
+- [12-resumir-deteccion.md](<../../nodos/3-Dentista/Bloquear horario/12-resumir-deteccion.md>) — Agrupa los ítems recibidos y cuenta cuáles contienen error.
+- [13-fallo-la-deteccion-if.md](<../../nodos/3-Dentista/Bloquear horario/13-fallo-la-deteccion-if.md>) — Con fallo true intenta Telegram; con false devuelve el resultado directamente.
+- [14-avisar-falla-de-deteccion-por-telegram.md](<../../nodos/3-Dentista/Bloquear horario/14-avisar-falla-de-deteccion-por-telegram.md>) — Intenta avisar que el bloqueo está guardado pero puede haber pacientes sin contactar.
 
 ## Conexiones y lógica
 
-### Cálculo de cobertura parcial
+### When Executed by Another Workflow → Chequear bloqueo existente
 
-- **`When Executed by Another Workflow` → `Chequear bloqueo existente`**
-  - **Razón**: antes de insertar nada, hace falta saber qué bloqueos
-    existentes se solapan con el rango pedido.
-  - **Lógica**: `SELECT` con `generate_series` + `CASE WHEN` por
-    primer/último día, comparando contra `bloqueos_agenda`.
+- **`When Executed by Another Workflow` → `Chequear bloqueo existente`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Busca bloqueos que puedan cubrir el rango solicitado.
+  - **Lógica**: Salida regular; Busca bloqueos que puedan cubrir el rango solicitado.
 
-- **`Chequear bloqueo existente` → `Calcular tramos sin cubrir`**
-  - **Razón**: hace falta lógica de fusión de intervalos (bloqueos
-    existentes que se tocan entre sí) no expresable con una sola query
-    simple.
-  - **Lógica**: resta, día por día, la ventana pedida menos los bloqueos
-    existentes fusionados. Si no queda ningún tramo sin cubrir, marca
-    `ya_bloqueado: true` sobre los bloqueos existentes.
+### Chequear bloqueo existente → Calcular tramos sin cubrir
 
-- **`Calcular tramos sin cubrir` → `If: ¿Hay bloqueo existente?`**
-  - **Razón**: bifurca según si hay que insertar algo.
-  - **Lógica**: condición `{{ $json.ya_bloqueado === true }}`.
+- **`Chequear bloqueo existente` → `Calcular tramos sin cubrir`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Calcula únicamente los tramos que faltan cubrir.
+  - **Lógica**: Salida regular; Calcula únicamente los tramos que faltan cubrir.
 
-| Rama / output | Condición | Nodo destino |
+### Calcular tramos sin cubrir → If: ¿Hay bloqueo existente?
+
+- **`Calcular tramos sin cubrir` → `If: ¿Hay bloqueo existente?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Si está totalmente cubierto devuelve bloqueo existente; si no, inserta los tramos pendientes.
+  - **Lógica**: Salida regular; Si está totalmente cubierto devuelve bloqueo existente; si no, inserta los tramos pendientes.
+
+### If: ¿Hay bloqueo existente? → Bloqueo ya existente
+
+- **`If: ¿Hay bloqueo existente?` → `Bloqueo ya existente`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve que el rango ya estaba cubierto sin repetir el bloqueo ni la detección.
+  - **Lógica**: Rama true; condición literal: `={{ $json.ya_bloqueado === true }}` / `boolean.true`.
+
+### If: ¿Hay bloqueo existente? → Insertar bloqueo
+
+- **`If: ¿Hay bloqueo existente?` → `Insertar bloqueo`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Persiste los tramos sin cubrir en bloqueos_agenda.
+  - **Lógica**: Rama false; condición literal: `={{ $json.ya_bloqueado === true }}` / `boolean.true`.
+
+### Insertar bloqueo → Buscar calendario del dentista
+
+- **`Insertar bloqueo` → `Buscar calendario del dentista`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Consulta el calendario donde debe reflejarse el bloqueo.
+  - **Lógica**: Salida regular; Consulta el calendario donde debe reflejarse el bloqueo.
+
+### Buscar calendario del dentista → Crear evento bloque en google calendar
+
+- **`Buscar calendario del dentista` → `Crear evento bloque en google calendar`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Crea el evento de Calendar de cada tramo.
+  - **Lógica**: Salida regular; Crea el evento de Calendar de cada tramo.
+
+### Crear evento bloque en google calendar → Guardar google_event_id en bloqueo
+
+- **`Crear evento bloque en google calendar` → `Guardar google_event_id en bloqueo`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Guarda el identificador de Calendar en el bloqueo.
+  - **Lógica**: Salida regular; Guarda el identificador de Calendar en el bloqueo.
+
+### Guardar google_event_id en bloqueo → Call 'Detectar turnos afectados'
+
+- **`Guardar google_event_id en bloqueo` → `Call 'Detectar turnos afectados'`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Ejecuta Detectar por tramo; conserva resultados vacíos o errores para el resumen.
+  - **Lógica**: Salida regular; Ejecuta Detectar por tramo; conserva resultados vacíos o errores para el resumen.
+
+### Call 'Detectar turnos afectados' → Resumir detección
+
+- **`Call 'Detectar turnos afectados'` → `Resumir detección`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Agrupa los ítems recibidos y cuenta cuáles contienen error.
+  - **Lógica**: Salida regular; Agrupa los ítems recibidos y cuenta cuáles contienen error.
+
+### Resumir detección → If: ¿Falló la detección?
+
+- **`Resumir detección` → `If: ¿Falló la detección?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Con fallo true intenta Telegram; con false devuelve el resultado directamente.
+  - **Lógica**: Salida regular; Con fallo true intenta Telegram; con false devuelve el resultado directamente.
+
+### If: ¿Falló la detección? → Avisar falla de detección por Telegram
+
+- **`If: ¿Falló la detección?` → `Avisar falla de detección por Telegram`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Intenta avisar que el bloqueo está guardado pero puede haber pacientes sin contactar.
+  - **Lógica**: Rama true; condición literal: `={{ $json.fallo === true }}` / `boolean.true`.
+
+### Avisar falla de detección por Telegram → Responder resultado del bloqueo
+
+- **`Avisar falla de detección por Telegram` → `Responder resultado del bloqueo`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve un solo resumen de tramos y agrega la advertencia de pacientes solo si hubo fallo.
+  - **Lógica**: Salida regular; Devuelve un solo resumen de tramos y agrega la advertencia de pacientes solo si hubo fallo.
+
+### If: ¿Falló la detección? → Responder resultado del bloqueo
+
+- **`If: ¿Falló la detección?` → `Responder resultado del bloqueo`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Devuelve un solo resumen de tramos y agrega la advertencia de pacientes solo si hubo fallo.
+  - **Lógica**: Rama false; condición literal: `={{ $json.fallo === true }}` / `boolean.true`.
+
+## Llamadas a otros workflows
+
+| Nodo | Workflow llamado (ID) | Espera / finalidad |
 |---|---|---|
-| Output 0 (true) | `$json.ya_bloqueado === true` | `Bloqueo ya existente` |
-| Output 1 (false) | tramos a insertar | `Insertar bloqueo` |
-
-### Rama principal — bloqueo nuevo/parcial
-
-- **`Insertar bloqueo` → `Buscar calendario del dentista` → `Crear evento bloque en google calendar` → `Guardar google_event_id en bloqueo`**
-  - **Razón**: mismo patrón 1:1 fila-evento que usa `turnos`/
-    `google_event_id` — cada tramo insertado en `bloqueos_agenda` se refleja
-    como un evento propio en el calendario de Google del dentista.
-  - **Lógica**: `Insertar bloqueo` corre un `INSERT` por tramo (rediseñado,
-    ya no `generate_series` en la misma sentencia); los 3 nodos siguientes
-    corren, cada uno, una vez por tramo.
-
-- **`Guardar google_event_id en bloqueo` → `Call 'Detectar turnos afectados'`**
-  - **Razón**: cada tramo bloqueado puede haber dejado turnos confirmados
-    "adentro" que ahora hay que renegociar con el paciente.
-  - **Lógica**: `Execute Workflow` en `mode: each` — una ejecución de
-    "Detectar turnos afectados" por tramo.
-
-- **`Call 'Detectar turnos afectados'` → `Responder resultado del bloqueo`**
-  - **Razón**: el `AI Agent` de "Asesor dentista" necesita un resumen único
-    (no uno por tramo) para decidir qué decirle al dentista.
-  - **Lógica**: junta todos los tramos (`$('Calcular tramos sin
-    cubrir').all()`) en un solo ítem con `bloqueo_nuevo: true` y
-    `bloqueo_parcial` (`true` si algún tramo tenía un bloqueo previo
-    pegado).
-
-### Rama lateral — ya bloqueado
-
-- **`If: ¿Hay bloqueo existente?` → `Bloqueo ya existente`** (rama true)
-  - **Razón**: corto circuito — nada nuevo que insertar ni que renegociar.
-  - **Lógica**: agrega `ya_bloqueado: true` a los bloqueos existentes que
-    cubren el rango, sin tocar la base ni disparar la cascada.
+| `Call 'Detectar turnos afectados'` | `QQNHlE4sFH5Lt74l` | `waitForSubWorkflow`: no configurado (predeterminado: espera); Ejecuta Detectar por tramo; conserva resultados vacíos o errores para el resumen. |
 
 ## Estado actual del flujo
 
-- **Implementados**: los 11 nodos, activo y en producción (id
-  `pysarHA4RAN2DVit`).
-- **En desarrollo**: ninguno.
-- **Pendientes**:
-  - Sin probar el caso "Google Calendar falla": por diseño la cascada
-    sigue igual y el bloqueo queda sin `google_event_id` (notas 07 y 08).
-## Llamadas a otros workflows
-
-| Nodo | Workflow llamado (ID) | Para qué |
-|---|---|---|
-| `Call 'Detectar turnos afectados'` | Detectar turnos afectados (`QQNHlE4sFH5Lt74l`) | Arrancar la cascada de renegociación de los turnos que quedaron dentro del bloqueo |
+- **Implementados**: 14 nodos publicados y 14 conexiones contrastadas una por una.
+- **En desarrollo**: N/A en este alcance documental.
+- **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
 ## Historial de cambios
 
@@ -131,3 +145,4 @@ renegociación con los pacientes que tenían turno en el rango bloqueado.
   cierre del lote: sacado el "pendiente" sobre el workflow duplicado
   `GsDehwDC9UZrV8px` — confirmado con `n8n_get_workflow` que ya no existe
   (`404`), ver `01-trigger-bloquear-horario.md`.
+- 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.

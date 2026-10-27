@@ -68,7 +68,14 @@
   - Nodo(s) siguiente(s): `¿Slot libre?` (output 0).
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto: un error detiene el workflow; sin reintentos ni continuación configurados).
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - Las comparaciones estrictas permiten intervalos pegados: terminar justo al inicio del otro no cuenta como superposición.
@@ -81,3 +88,4 @@
   - 2026-09-12: nodo clonado del original "Agendar turno".
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-04: documentada la versión publicada (`c859501a-cf2c-415d-baa1-de091fd7e57c`; `updatedAt 2026-10-04T18:31:58.434Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22).
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:27:52.226Z`.

@@ -47,7 +47,15 @@
   - Nodo(s) anterior(es): `Crear evento bloque en google calendar`.
   - Nodo(s) siguiente(s): `Call 'Detectar turnos afectados'`.
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - El nombre del campo (`$json.id`) es ambiguo si se lee fuera de
@@ -79,3 +87,4 @@
   - 2026-09-24 (L5): nota revisada, renumerada de 14 a 08. Verificado contra
     n8n (updatedAt 2026-09-11T23:19:35.699Z): conexión de salida
     confirmada, query sin cambios.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:29:28.909Z`.

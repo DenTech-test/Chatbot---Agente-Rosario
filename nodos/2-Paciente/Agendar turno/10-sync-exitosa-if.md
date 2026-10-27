@@ -1,56 +1,80 @@
 # Nodo 10: ¿Sync exitosa?
 
 - **ID en n8n**: `beaebb2d-3d07-421a-8f64-b124be67a81b`
-- **Workflow / archivo**: `"Agendar turno"` (`mzjO31ZGj9opz0d4`)
-- **Tipo**: If (`n8n-nodes-base.if`, v2.3)
+- **Workflow / archivo**: "Agendar turno" (`mzjO31ZGj9opz0d4`).
+- **Tipo**: `n8n-nodes-base.if`, v2.3.
 - **Nombre visible**: ¿Sync exitosa?
-- **Grupo funcional**: Sincronización con Google Calendar
-- **Estado**: Productivo
+- **Grupo funcional**: 2-Paciente — Agendar turno.
+- **Estado**: Productivo; versión publicada idéntica al borrador.
 
-- **Descripción**:
-  Bifurca según si la sincronización con Google Calendar salió bien.
+- **Descripción**: Con Calendar sincronizado solicita el aviso al dentista; si falló, marca el turno con error.
 
-- **Rol en el sistema**:
-  Decide si el sub-workflow responde éxito al agente o si hay que marcar
-  el turno con error y avisar.
+- **Rol en el sistema**: Con Calendar sincronizado solicita el aviso al dentista; si falló, marca el turno con error.
 
-- **Credenciales**:
-  N/A
+- **Credenciales**: N/A.
 
-- **Entradas**:
-  - `{ sync_exitosa: boolean }` — viene de `Call 'Sincronizar turno con
-    Calendar'`.
+- **Entradas**: `Call 'Sincronizar turno con Calendar'` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
 
 - **Parámetros técnicos**:
-  - Condición: `{{ $json.sync_exitosa }}` — operador `true` (boolean,
-    single value), case sensitive, type validation strict.
 
-- **Expresiones clave**:
-  - `{{ $json.sync_exitosa }}`
+```json
+{
+  "conditions": {
+    "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 3
+    },
+    "conditions": [
+      {
+        "id": "6a6fb7cd-0437-4f56-8cad-5c41f8ac0e48",
+        "leftValue": "={{ $json.sync_exitosa }}",
+        "rightValue": "",
+        "operator": {
+          "type": "boolean",
+          "operation": "true",
+          "singleValue": true
+        }
+      }
+    ],
+    "combinator": "and"
+  },
+  "options": {}
+}
+```
 
-- **Comportamiento**:
-  Si `sync_exitosa == true`, responde éxito. Si `sync_exitosa == false`,
-  marca el turno con `estado = 'error'` y avisa por Telegram.
 
-- **Salidas**:
-  - Sin transformar el item, solo enruta.
+
+- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
+
+- **Comportamiento**: Con Calendar sincronizado solicita el aviso al dentista; si falló, marca el turno con error.
+
+- **Salidas**: Salida 0: Call Avisar cambio al dentista; salida 1: Marcar turno con error de sync.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Call 'Sincronizar turno con Calendar'`
-  - Nodo(s) siguiente(s):
 
-    | Rama / output | Condición | Nodo destino |
-    |---|---|---|
-    | Output 0 (true) | `sync_exitosa == true` | `Responder éxito` |
-    | Output 1 (false) | `sync_exitosa == false` | `Marcar turno con error de sync` |
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Call 'Sincronizar turno con Calendar'` | `main` / 0 | `¿Sync exitosa?` / 0 |
+| `¿Sync exitosa?` | `main` / 0 | `Call 'Avisar cambio al dentista'` / 0 |
+| `¿Sync exitosa?` | `main` / 1 | `Marcar turno con error de sync` / 0 |
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
 
-- **Notas / gotchas**:
-  N/A
+  - `onError`: no configurado.
+  - `retryOnFail`: no configurado.
+  - `maxTries`: no configurado.
+  - `waitBetweenTries`: no configurado.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
+
+- **Notas / gotchas**: N/A
 
 - **Historial de cambios**:
-  - Fecha exacta no registrada: nodo creado junto con la extracción de la
+
+- Fecha exacta no registrada: nodo creado junto con la extracción de la
     sincronización a sub-workflow.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
+  - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`.

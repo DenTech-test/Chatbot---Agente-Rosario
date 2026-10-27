@@ -57,9 +57,15 @@
   - Nodo(s) anterior(es): `When Executed by Another Workflow`.
   - Nodo(s) siguiente(s): `If`.
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true` — con 0
-  filas (turno inexistente/no autorizado) emite un ítem vacío y el `If`
-  siguiente lo manda a `Edit Fields`. `onError`: por defecto.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - **Turno que ya no está vigente**: con `alwaysOutputData: true`, un
@@ -86,3 +92,4 @@
     real (la nota vieja documentaba una versión anterior, más chica, del
     `SELECT`) y el gotcha de sub-workflow sin respuesta.
   - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo (antes: sin respuesta con 0 filas). Revisada contra n8n (updatedAt 2026-10-02T23:55:58.523Z); query sin cambios.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.

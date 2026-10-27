@@ -39,11 +39,15 @@
   - Nodo(s) anterior(es): `If: ¿Slot libre?` (rama false, "libre").
   - Nodo(s) siguiente(s): `Calcular nueva_hora_fin`.
 
-- **Manejo de errores (configuración)**: N/A. (Mismo riesgo teórico que se
-  vio en "Asesor dentista" — si `tratamiento_id` fuera inválido, `.first()`
-  del nodo siguiente explotaría; en este flujo `tratamiento_id` siempre
-  viene de un turno real ya validado, no de `$fromAI`, así que el riesgo es
-  mucho menor que en `Consultar disponibilidad`.)
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**: N/A.
 
@@ -51,3 +55,4 @@
   - 2026-08-09: nodo clonado tal cual del original.
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt 2026-09-16T22:54:36.622Z); renumerada de 28 a 08; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.

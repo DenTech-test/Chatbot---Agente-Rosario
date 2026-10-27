@@ -3,7 +3,7 @@
 - **ID del workflow**: `8vA87uY3ucUcZoJ7`
 - **Grupo**: `7-Stock`
 - **Estado**: Productivo (activo)
-- **`updatedAt` documentado**: 2026-09-28T19:31:31.750Z
+- **`updatedAt` documentado**: 2026-10-26T23:27:53.014Z
 
 ## Propósito
 Da de alta un insumo nuevo en el consultorio del dentista (con stock inicial
@@ -55,13 +55,23 @@ existe AS (
     AND lower(unaccent(trim(i.nombre))) = lower(unaccent(trim($2)))
   LIMIT 1
 ),
+p AS (
+  SELECT NULLIF(trim($4::text), '') AS ini_txt, NULLIF(trim($5::text), '') AS min_txt
+),
+v AS (
+  SELECT
+    (ini_txt ~ '^[0-9]+([.,][0-9]+)?$') AS ini_ok,
+    (min_txt IS NULL OR min_txt ~ '^[0-9]+([.,][0-9]+)?$') AS min_ok,
+    CASE WHEN ini_txt ~ '^[0-9]+([.,][0-9]+)?$' THEN replace(ini_txt, ',', '.')::numeric END AS ini,
+    CASE WHEN min_txt ~ '^[0-9]+([.,][0-9]+)?$' THEN replace(min_txt, ',', '.')::numeric END AS minimo
+  FROM p
+),
 ins AS (
   INSERT INTO insumos (consultorio_id, nombre, unidad_consumo, unidad_compra,
                        consumo_por_compra, stock_actual, stock_minimo)
-  SELECT d.consultorio_id, trim($2), trim($3), trim($3), 1, $4::numeric,
-         NULLIF(trim($5), '')::numeric
-  FROM d
-  WHERE NOT EXISTS (SELECT 1 FROM existe) AND $4::numeric >= 0
+  SELECT d.consultorio_id, trim($2), trim($3), trim($3), 1, v.ini, v.minimo
+  FROM d, v
+  WHERE NOT EXISTS (SELECT 1 FROM existe) AND COALESCE(v.ini_ok, false) AND v.min_ok
   RETURNING id, nombre, unidad_consumo, stock_actual, stock_minimo
 ),
 mov AS (
@@ -74,12 +84,16 @@ SELECT json_build_object(
   'resultado', CASE WHEN NOT EXISTS (SELECT 1 FROM d) THEN 'sin_consultorio'
                     WHEN EXISTS (SELECT 1 FROM existe) THEN 'ya_existe'
                     WHEN EXISTS (SELECT 1 FROM ins) THEN 'ok'
+                    WHEN NOT COALESCE((SELECT ini_ok FROM v), false) THEN 'stock_inicial_invalido'
+                    WHEN NOT (SELECT min_ok FROM v) THEN 'stock_minimo_invalido'
                     ELSE 'error' END,
   'mensaje', COALESCE(
     (SELECT 'Insumo agregado: ' || nombre || ', ' || stock_actual::float8 || ' ' || unidad_consumo
             || COALESCE(', mínimo ' || stock_minimo::float8, '') || '.' FROM ins),
     (SELECT 'Ya existe un insumo cargado como ' || nombre || '.' FROM existe),
-    CASE WHEN NOT EXISTS (SELECT 1 FROM d) THEN 'Tu usuario no tiene un consultorio asociado.' END,
+    CASE WHEN NOT EXISTS (SELECT 1 FROM d) THEN 'Tu usuario no tiene un consultorio asociado.'
+         WHEN NOT COALESCE((SELECT ini_ok FROM v), false) THEN 'No se agregó nada: falta el stock inicial o no es un número. Preguntale cuántas unidades hay ahora (un número, por ejemplo 20; el 0 también vale).'
+         WHEN NOT (SELECT min_ok FROM v) THEN 'No se agregó nada: el mínimo tiene que ser un número (por ejemplo 5), o dejarlo vacío. Preguntale qué mínimo quiere.' END,
     'No se pudo agregar el insumo.'),
   'consultorio_id', (SELECT consultorio_id FROM d),
   'insumo', (SELECT json_build_object('id', id::int, 'nombre', nombre,
@@ -89,7 +103,7 @@ SELECT json_build_object(
 ) AS resultado
 ```
 
-  `queryReplacement`: `={{ [$json.dentista_id, $json.nombre, $json.unidad, $json.stock_inicial, $json.stock_minimo ?? ''] }}`
+  `queryReplacement`: `={{ [$json.dentista_id, $json.nombre, $json.unidad, $json.stock_inicial ?? '', $json.stock_minimo ?? ''] }}`
 - **Credencial**: "Postgres account" (id `BxgCJtUlvqAcshZQ`).
 - **Manejo de errores**: sin `alwaysOutputData`, sin `onError`. El `SELECT
   json_build_object(...)` siempre devuelve exactamente 1 fila: no hay caso
@@ -120,15 +134,21 @@ return [{ json: $('Agregar insumo a la base').first().json.resultado }];
 - **Manejo de errores**: N/A.
 
 ## Conexiones
-`When Executed by Another Workflow` (Output 0) → `Agregar insumo a la base` (Output 0) → `Call 'Sincronizar pantalla de stock'` (Output 0) → `Respuesta`.
+`When Executed by Another Workflow` (salida 0) → `Agregar insumo a la base` (entrada 0).
 
-Total: 3 conexiones. Sin ramas.
+`Agregar insumo a la base` (salida 0) → `Call 'Sincronizar pantalla de stock'` (entrada 0).
+
+`Call 'Sincronizar pantalla de stock'` (salida 0) → `Respuesta` (entrada 0).
 
 ## Salida
-`{ resultado: 'ok' | 'ya_existe' | 'sin_consultorio' | 'error', mensaje: string, consultorio_id: number|null, insumo: { id, nombre, stock_actual, unidad, stock_minimo } | null, movimientos: number }`.
-Siempre hay 1 ítem de salida.
+`{ resultado: 'ok' | 'ya_existe' | 'sin_consultorio' | 'stock_inicial_invalido' | 'stock_minimo_invalido' | 'error', mensaje: string, consultorio_id: number|null, insumo: { id, nombre, stock_actual, unidad, stock_minimo } | null, movimientos: number }`.
+`Respuesta` devuelve 1 ítem cuando recibe salida del Call de sincronización. El Call no tiene `alwaysOutputData`: si el sub-workflow devolviera 0 ítems, la cadena se corta antes de `Respuesta` y no responde; `continueRegularOutput` cubre errores, no una salida vacía.
 
 ## Notas / gotchas
+- Valida antes de convertir: inicial obligatorio, mínimo opcional; acepta 0 y decimales con punto o coma. Rechaza negativos, texto, `+5`, `.5` y `1e2`; no inserta insumo ni movimiento si el dato es inválido.
+- Orden de resultado: `sin_consultorio`, `ya_existe`, `ok`, errores del inicial/mínimo. Un duplicado devuelve `ya_existe` aun sin inicial.
+- En resultados inválidos igualmente llama a sincronizar la pantalla y luego devuelve el resultado de la consulta.
+
 - **`consultorio_id ?? 1`**: si la consulta no devuelve consultorio
   (`sin_consultorio`), la sincronización igual corre contra el consultorio 1.
   El consultorio 1 fijo es la decisión 24 de `today's plan/control-de-stock.md`
@@ -147,3 +167,5 @@ Siempre hay 1 ítem de salida.
   (n8n `createdAt` 2026-09-26).
 - 2026-09-28 (L10a): nota nueva, escrita contra n8n (updatedAt
   2026-09-28T19:31:31.750Z).
+
+- 2026-10-26: C1 documentado contra publicado = borrador; query completa, validación numérica y nuevos resultados.

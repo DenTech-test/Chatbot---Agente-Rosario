@@ -846,7 +846,14 @@ de la prueba salió bien; queda un tema nuevo.
   campo de texto que empieza con `="` sin `{{ }}` = expresión que nunca se
   evalúa.
 
-### 45. 🟡 Si falla `Detectar turnos afectados`, el bloqueo queda guardado pero el dentista escucha "no pude"
+### 45. ✅ (26/10) ~~Si falla `Detectar turnos afectados`, el bloqueo queda guardado pero el dentista escucha "no pude"~~
+
+> **Resuelto el 26/10** (publicado, plan archivado en `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`): `Call 'Detectar turnos afectados'`
+> sigue ante errores; un Code resume (`fallo`, `fallidos`, `total`), un If manda un Telegram y la respuesta trae
+> `aviso_pacientes_fallo` y `mensaje_para_el_dentista` (sin afirmar que nadie fue avisado: el loop puede haber avisado a algunos).
+> Probado con la colisión de id del 12/10 (ejec. 18976/18977). La excepción del paso 6 del pipeline 3 del prompt del Asesor ✅ ya está en el borrador de v31
+> (sin publicar; sale con v31 en la prueba general).
+
 
 - Visto el 12/10 en la bandeja de la tanda de Renegociación (ejec. 13780 →
   13781 → 13782). La falla la provocó la preparación de la prueba:
@@ -1026,7 +1033,12 @@ del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-
   (multi-clínica), que no lo incluía. Revisar también los avisos de Cancelar y
   Reagendar (dentista).
 
-### 52. 🟡 `Agendar turno (dentista)`: si el aviso al paciente no sale, el historial lo guarda como enviado
+### 52. ✅ (26/10) ~~`Agendar turno (dentista)`: si el aviso al paciente no sale, el historial lo guarda como enviado~~
+
+> **Resuelto el 26/10** (plan archivado en `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`): la cadena de seis nodos ya no existía (tema 47: `Avisar al paciente`,
+> que no guarda el historial si el envío falla y avisa por Telegram). Faltaba que `Responder éxito` lo dijera: ahora avisa
+> "no se pudo avisar al paciente". Cancelar y Reagendar (dentista) ya llaman a `Avisar al paciente`; solo su documentación estaba vieja (corregida).
+
 
 - **Qué pasa:** los seis nodos de la cadena de aviso tienen
   `onError: continueRegularOutput` y ningún If revisa si el paso anterior
@@ -1041,7 +1053,11 @@ del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-
   misma cadena. Se puede juntar con el tema 47 (avisos por `Avisar al
   paciente`).
 
-### 53. 🟢 `Agregar insumo`: sin stock inicial, o con un mínimo que no es número, el "no se pudo" no dice por qué
+### 53. ✅ (26/10) ~~`Agregar insumo`: sin stock inicial, o con un mínimo que no es número, el "no se pudo" no dice por qué~~
+
+> **Resuelto el 26/10** (plan archivado en `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`): `Agregar insumo` devuelve `stock_inicial_invalido` o `stock_minimo_invalido` con un mensaje
+> que dice qué falta; acepta "1,5". Probado (ejec. 18933-18968).
+
 
 - **Qué pasa:** el `INSERT` exige `$4::numeric >= 0`. Si `stock_inicial` llega
   vacío, cae en el mensaje genérico "No se pudo agregar el insumo.". Si
@@ -1053,7 +1069,7 @@ del ciclo). Reporte entero, con la evidencia: `auditoria nocturna/reportes/2026-
   mensaje que diga qué falta, y tipar `stock_minimo` como `number` en el
   trigger. Tamaño S.
 
-**Documentación desfasada (sin tema propio, va al próximo lote de Codex):** el
+**Documentación desfasada (✅ 26/10, hecha en el lote de Codex del plan archivado arriba):** el
 reporte lista 8 notas de `nodos/` que no coinciden con n8n. En los dos Agendar:
 los "Pendientes" del `_index` (ya resueltos), `07` (`modificado_por`), `15` y
 `02` (dicen "sin reintentos", pero tienen 3), `18` y `23` del dentista. En Stock:
@@ -1134,7 +1150,7 @@ Salieron de las pruebas de los dos planes, archivados en
    vuelve a correr su caso en `pruebas/casos.md`.
 5d. Temas 50 a 53 (primera auditoría en la nube, 19/10): ✅ el 50 (con el
    54, 25/10). El 51 va con el tema 15. El 52
-   se puede juntar con el 47. El 53 es menor. La documentación desfasada va
-   al próximo lote de Codex.
+   se puede juntar con el 47. El 53 es menor. ✅ 26/10: 45, 52, 53 y la
+   documentación desfasada (lote archivado).
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).

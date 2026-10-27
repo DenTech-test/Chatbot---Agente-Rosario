@@ -82,7 +82,7 @@ nodo entero.
 
 **Prompts (M):** `python scripts/armar-prompt.py "<prompt>.md"`, reemplazar el
 `systemMessage` en el borrador y actualizar la copia en `prompt de agentes/`.
-Ojo: el script no reemplaza "Dentista A-D" ni "Dueño" (hallazgo del 02/10).
+El script también reemplaza "Dentista A-D" y "Dueño" (resuelto el 26/10).
 Revisar el texto armado antes de pegarlo.
 
 Marcar `[x] 2 Construir`. **Nadie publica todavía.**

@@ -10,6 +10,19 @@ Envía un aviso al paciente por Chatwoot y lo guarda en el historial y la memori
 - **Configuración del workflow**: `{"executionOrder":"v1","availableInMCP":true,"errorWorkflow":"GauPCQRT2vpzfG9C"}`.
 - **Ubicación**: 4-Compartidas; aviso reusable, junto a Avisar derivación a dentista.
 
+## Quién lo llama
+
+Verificado con n8n-nativo el 2026-10-26; todos usan `Call 'Avisar al paciente'` (Execute Workflow) y esperan su resultado.
+
+| Workflow (ID) | Estado de la llamada |
+|---|---|
+| Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`) | publicado |
+| Cancelar turno (dentista) (`dOYqA4iAM1OVenKT`) | publicado |
+| Reagendar turno (dentista) (`lY33QUWMDnhzyZMX`) | publicado |
+| Avisar demora a pacientes (`Yjdh37M8CtBZx34R`) | borrador sin publicar, apagado |
+| Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | publicado |
+| Enviar recordatorios de turnos (`I8WHgH3sbXWp5EE8`) | Borrador sin publicar, apagado |
+
 ## Nodos principales
 
 - [01 When Executed by Another Workflow](<../../nodos/4-Compartidas/Avisar al paciente/01-when-executed-by-another-workflow.md>) — Recibe teléfono, texto y origen como strings para enviar un aviso reutilizable.

@@ -17,6 +17,11 @@ Compartidas reúne Consultar disponibilidad, Derivar a dentista, Avisar derivaci
 |---|---|---|
 | Derivar a dentista → `Call 'Avisar derivación a dentista'` | Avisar derivación a dentista (`pU7IB0AHZpsh0brO`) | Execute Workflow, `waitForSubWorkflow: false`; no demora la respuesta al paciente |
 | Avisar derivación a dentista → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | Error workflow para fallos no capturados del aviso asíncrono |
+| Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Cancelar turno (dentista) (`dOYqA4iAM1OVenKT`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Reagendar turno (dentista) (`lY33QUWMDnhzyZMX`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Avisar demora a pacientes (`Yjdh37M8CtBZx34R`, borrador sin publicar, apagado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Avisar cambio al dentista (`30sSU3xC2lEeiRWb`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
 | Enviar recordatorios de turnos (8-Programados, borrador apagado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Espera el envío y su resultado; cron apagado hasta salida |
 | Avisar al paciente → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | Errores no capturados del aviso |
 
@@ -28,3 +33,5 @@ Los llamadores de Consultar disponibilidad y Derivar a dentista figuran en `inde
 - 2026-10-12: tanda-renegociacion; agregado Avisar derivación a dentista y las relaciones asíncrona y de errores, verificadas contra n8n-nativo.
 
 - 2026-10-16: recordatorios-configurables; Avisar al paciente publicado y Enviar recordatorios de turnos en borrador apagado hasta salida. Llamada y errorWorkflow de ambos contrastados con n8n-nativo.
+
+- 2026-10-26: llamadas al aviso compartido verificadas con n8n-nativo; se distingue lo publicado de los borradores apagados.

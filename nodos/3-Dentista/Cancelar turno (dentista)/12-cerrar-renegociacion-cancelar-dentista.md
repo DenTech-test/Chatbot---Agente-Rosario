@@ -1,4 +1,4 @@
-# Nodo 15: Cerrar renegociación (cancelar dentista)
+# Nodo 12: Cerrar renegociación (cancelar dentista)
 
 - **ID en n8n**: `45576ef8-6e71-45bf-bea1-9537af9d56db`
 

@@ -215,6 +215,22 @@ un bug, sumarla a "Decisiones intencionales".
     Visto en el Cerebro con `Traer horarios de atención` (horario por
     dentista, Ronda 1, 18/10, `Archivo/Consultar disponibilidad/planes/2026-10-20.md`).
 
+39. **Un `Call` con `continueRegularOutput` seguido de una respuesta que
+    afirma el éxito.** Si el sub-workflow falla, el item que sale lleva
+    `error` y todo lo que sigue corre igual: el bot dice "listo" sobre algo
+    que quedó a medias (bloqueo guardado sin avisar a los pacientes; turno
+    agendado sin avisar al paciente). Al revisar un `Call` o un nodo
+    `onError: continueRegularOutput` que alimenta la respuesta: buscar quién
+    mira `error` o `enviado`. Arreglo estándar: un Code `runOnceForAllItems`
+    que resuma (`fallo`, `fallidos`, `total`), un If sobre ese único item
+    (así un tramo fallido no repite el aviso por cada tramo), Telegram al
+    administrador y un campo `mensaje_para_el_dentista` en la respuesta.
+    El texto no afirma lo que no sabe ("no puedo confirmar que todos hayan
+    sido avisados"), porque el loop del sub-workflow puede haber avisado a
+    algunos antes de fallar. Visto en `Bloquear horario` (tema 45) y
+    `Agendar turno (dentista)` (tema 52), 26/10,
+    `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`.
+
 ## Decisiones intencionales (no son bugs)
 
 - **El buffer de Redis usa `LPUSH`** a propósito: es parte del debounce. Los

@@ -1,4 +1,4 @@
-# Nodo 24: ¿Tratamiento existe?
+# Nodo 21: ¿Tratamiento existe?
 
 - **ID en n8n**: `10fa3deb-d8c7-4caa-ac76-02815feade0b`
 - **Workflow / archivo**: "Agendar turno (dentista)" (`2LPXRyLlHfLdU4lH`).

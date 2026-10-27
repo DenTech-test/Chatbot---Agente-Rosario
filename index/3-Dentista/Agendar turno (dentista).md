@@ -2,196 +2,182 @@
 
 ## Visión global
 
-Sub-workflow de n8n (`2LPXRyLlHfLdU4lH`) invocado por "Asesor dentista" como
-tool para agendarle un turno nuevo a un paciente existente, por nombre. Es un
-clon de "Agendar turno" (paciente, `mzjO31ZGj9opz0d4`) con una cadena extra:
-si el turno se confirma y sincroniza bien con Google Calendar, avisa al
-paciente por WhatsApp de que el dentista le agendó un turno (Función 1 de
-`today's plan/notificacion-acciones-dentista.md`). Revalida disponibilidad,
-evita duplicar turnos en reintentos, calcula la hora de fin, inserta (o
-reactiva) el turno, sincroniza con Calendar invocando al sub-workflow
-compartido, y avisa al paciente. Los seis nodos del aviso tienen `onError: continueRegularOutput`: una falla de esa cadena no anula la confirmación del turno.
+Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniza Calendar. Después consulta los datos de contacto, prepara el mensaje y espera a `Avisar al paciente`. La respuesta conserva el éxito del turno y advierte si el envío al paciente falló; `ok_sin_memoria` conserva el éxito normal.
 
-Verificado con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.
+- **ID**: `2LPXRyLlHfLdU4lH`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-26T23:27:52.226Z`; versión `1b52287d-a467-49d1-8644-b254119d8864`.
 
 ## Nodos principales
 
-- `01-agendar-turno-trigger.md` → recibe `cliente_id`, `dentista_id`, `tratamiento_id`, `fecha`, `hora_inicio` desde "Asesor dentista".
-- `02-revalidar-slot-libre.md` → revalida en DB que el horario sigue libre.
-- `03-slot-libre-if.md` → bifurca según disponibilidad.
-- `04-responder-no-dispobible.md` → responde error si el slot ya no está libre.
-- `05-buscar-turno-error-existente.md` → busca un intento fallido previo con las mismas características (fix de duplicados).
-- `06-existe-turno-error-previo-if.md` → bifurca según si hay que reutilizar una fila `error` o insertar una nueva.
-- `07-reactiva-turno-existente.md` → reactiva la fila `error` encontrada.
-- `08-preparar-id-para-sync.md` → nodo de fusión entre la ruta de fila nueva y la de fila reutilizada.
-- `09-call-sincronizar-turno-con-calendar.md` → invoca al sub-workflow compartido de Calendar.
-- `10-sync-exitosa-if.md` → bifurca según si la sincronización salió bien.
-- `11-responder-exito.md` → responde éxito al agente.
-- `12-marcar-turno-con-error-de-sync.md` → marca el turno como `error` si falló la sincronización.
-- `13-responder-error-de-sincronizacion.md` → responde error al agente.
-- `14-send-a-text-message.md` → avisa por Telegram a Dueño.
-- `15-duracion-del-tratamiento.md` → trae duración y nombre del tratamiento (ruta sin turno error previo).
-- `16-calcular-hora-fin.md` → calcula `hora_fin` sumando duración a `hora_inicio`.
-- `17-insertar-turno.md` → inserta el turno nuevo en la tabla `turnos` (estado `confirmado`).
-- `18-traer-datos-de-contacto.md` → trae teléfono/nombre del paciente y nombre del dentista, para el aviso.
-- `19-buscar-contacto-en-chatwoot-agendar-dentista.md` → busca el contacto de Chatwoot del paciente.
-- `20-buscar-conversacion-vigente-agendar-dentista.md` → trae las conversaciones del contacto.
-- `21-preparar-mensaje-de-agendado.md` → arma el texto del aviso y la conversación destino.
-- `22-avisar-al-paciente-agendar-dentista.md` → manda el aviso por Chatwoot.
-- `23-guardar-aviso-en-historial-agendar-dentista.md` → guarda el aviso en `mensajes_historial`.
-
-- `24-tratamiento-existe-if.md` → Comprueba que el SELECT devolvió `duracion_minutos` antes de calcular el fin del turno.
-- `25-responder-tratamiento-no-encontrado.md` → Devuelve una respuesta de negocio para un ID de tratamiento inexistente.
+- [01-agendar-turno-trigger.md](<../../nodos/3-Dentista/Agendar turno (dentista)/01-agendar-turno-trigger.md>) — Recibe paciente, dentista, tratamiento, fecha y hora para agendar.
+- [02-revalidar-slot-libre.md](<../../nodos/3-Dentista/Agendar turno (dentista)/02-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno.
+- [03-slot-libre-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/03-slot-libre-if.md>) — Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
+- [04-responder-no-dispobible.md](<../../nodos/3-Dentista/Agendar turno (dentista)/04-responder-no-dispobible.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [05-buscar-turno-error-existente.md](<../../nodos/3-Dentista/Agendar turno (dentista)/05-buscar-turno-error-existente.md>) — Busca una fila error del mismo paciente, dentista, tratamiento, fecha y hora.
+- [06-existe-turno-error-previo-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/06-existe-turno-error-previo-if.md>) — Con id reutiliza la fila error; sin id consulta el tratamiento.
+- [07-reactiva-turno-existente.md](<../../nodos/3-Dentista/Agendar turno (dentista)/07-reactiva-turno-existente.md>) — Pasa el turno error a confirmado y devuelve su id.
+- [08-preparar-id-para-sync.md](<../../nodos/3-Dentista/Agendar turno (dentista)/08-preparar-id-para-sync.md>) — Unifica el id obtenido por inserción o reactivación.
+- [09-call-sincronizar-turno-con-calendar.md](<../../nodos/3-Dentista/Agendar turno (dentista)/09-call-sincronizar-turno-con-calendar.md>) — Sincroniza el turno por id con el workflow compartido de Calendar.
+- [10-sync-exitosa-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/10-sync-exitosa-if.md>) — Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
+- [11-responder-exito.md](<../../nodos/3-Dentista/Agendar turno (dentista)/11-responder-exito.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [12-marcar-turno-con-error-de-sync.md](<../../nodos/3-Dentista/Agendar turno (dentista)/12-marcar-turno-con-error-de-sync.md>) — Marca estado error y modificado_por sistema por el id unificado.
+- [13-responder-error-de-sincronizacion.md](<../../nodos/3-Dentista/Agendar turno (dentista)/13-responder-error-de-sincronizacion.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [14-send-a-text-message.md](<../../nodos/3-Dentista/Agendar turno (dentista)/14-send-a-text-message.md>) — Intenta avisar por Telegram del fallo de Calendar y continúa en serie.
+- [15-duracion-del-tratamiento.md](<../../nodos/3-Dentista/Agendar turno (dentista)/15-duracion-del-tratamiento.md>) — Consulta duración del tratamiento para calcular la hora de fin.
+- [16-calcular-hora-fin.md](<../../nodos/3-Dentista/Agendar turno (dentista)/16-calcular-hora-fin.md>) — Suma la duración a la hora inicial.
+- [17-insertar-turno.md](<../../nodos/3-Dentista/Agendar turno (dentista)/17-insertar-turno.md>) — Inserta el turno confirmado atribuido al rol que lo solicitó.
+- [18-traer-datos-de-contacto.md](<../../nodos/3-Dentista/Agendar turno (dentista)/18-traer-datos-de-contacto.md>) — Consulta teléfono y nombres del paciente y dentista.
+- [19-preparar-mensaje-de-agendado.md](<../../nodos/3-Dentista/Agendar turno (dentista)/19-preparar-mensaje-de-agendado.md>) — Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
+- [20-call-avisar-al-paciente.md](<../../nodos/3-Dentista/Agendar turno (dentista)/20-call-avisar-al-paciente.md>) — Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+- [21-tratamiento-existe-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/21-tratamiento-existe-if.md>) — Con duración presente calcula el fin; sin duración devuelve tratamiento_no_encontrado.
+- [22-responder-tratamiento-no-encontrado.md](<../../nodos/3-Dentista/Agendar turno (dentista)/22-responder-tratamiento-no-encontrado.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 
 ## Conexiones y lógica
 
-### Agendar turno
+### Agendar turno → Revalidar slot libre
 
-- **`Agendar turno` → `Revalidar slot libre`** (Output 0, entrada 0)
-  - **Razón**: Consulta ocupación en la base antes de insertar o reactivar.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Agendar turno` → `Revalidar slot libre`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Consulta ocupación y superposición antes de escribir el turno.
+  - **Lógica**: Salida regular; Consulta ocupación y superposición antes de escribir el turno.
 
-### Revalidar slot libre
+### Revalidar slot libre → ¿Slot libre?
 
-- **`Revalidar slot libre` → `¿Slot libre?`** (Output 0, entrada 0)
-  - **Razón**: Evalúa `ocupado`; true significa ocupado, pese al nombre del nodo.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Revalidar slot libre` → `¿Slot libre?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
+  - **Lógica**: Salida regular; Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
 
-### ¿Slot libre?
+### ¿Slot libre? → Responder no dispobible
 
-- **`¿Slot libre?` → `Responder no dispobible`** (Output 0, entrada 0)
-  - **Razón**: Horario ocupado: devuelve la respuesta de no disponibilidad.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+- **`¿Slot libre?` → `Responder no dispobible`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Rama true; condición literal: `={{$json.ocupado}}` / `boolean.true`.
 
-- **`¿Slot libre?` → `Buscar turno error existente`** (Output 1, entrada 0)
-  - **Razón**: Horario libre: busca un turno `error` del mismo paciente, dentista, tratamiento, fecha y hora.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+### ¿Slot libre? → Buscar turno error existente
 
-### Buscar turno error existente
+- **`¿Slot libre?` → `Buscar turno error existente`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Busca una fila error del mismo paciente, dentista, tratamiento, fecha y hora.
+  - **Lógica**: Rama false; condición literal: `={{$json.ocupado}}` / `boolean.true`.
 
-- **`Buscar turno error existente` → `¿existe turno error previo?`** (Output 0, entrada 0)
-  - **Razón**: La consulta tiene `alwaysOutputData: true`; decide si hay un ID reutilizable.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### Buscar turno error existente → ¿existe turno error previo?
 
-### ¿existe turno error previo?
+- **`Buscar turno error existente` → `¿existe turno error previo?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Con id reutiliza la fila error; sin id consulta el tratamiento.
+  - **Lógica**: Salida regular; Con id reutiliza la fila error; sin id consulta el tratamiento.
 
-- **`¿existe turno error previo?` → `Reactiva turno existente`** (Output 0, entrada 0)
-  - **Razón**: Con ID previo: cambia estado a `confirmado` y devuelve el ID.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+### ¿existe turno error previo? → Reactiva turno existente
 
-- **`¿existe turno error previo?` → `Duración del tratamiento`** (Output 1, entrada 0)
-  - **Razón**: Sin turno error previo: trae `duracion_minutos` y `nombre` por `tratamiento_id`.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+- **`¿existe turno error previo?` → `Reactiva turno existente`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Pasa el turno error a confirmado y devuelve su id.
+  - **Lógica**: Rama true; condición literal: `={{ $json.id ? String($json.id) : '' }}` / `string.notEmpty`.
 
-### Reactiva turno existente
+### Reactiva turno existente → Preparar id para sync
 
-- **`Reactiva turno existente` → `Preparar id para sync`** (Output 0, entrada 0)
-  - **Razón**: Normaliza el ID desde inserción o reactivación.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Reactiva turno existente` → `Preparar id para sync`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Unifica el id obtenido por inserción o reactivación.
+  - **Lógica**: Salida regular; Unifica el id obtenido por inserción o reactivación.
 
-### Duración del tratamiento
+### Preparar id para sync → Call 'Sincronizar turno con Calendar'
 
-- **`Duración del tratamiento` → `¿Tratamiento existe?`** (Output 0, entrada 0)
-  - **Razón**: `alwaysOutputData: true` entrega `{}` con 0 filas; `number exists` comprueba `$json.duracion_minutos` con validación loose.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Sincroniza el turno por id con el workflow compartido de Calendar.
+  - **Lógica**: Salida regular; Sincroniza el turno por id con el workflow compartido de Calendar.
 
-### ¿Tratamiento existe?
+### Call 'Sincronizar turno con Calendar' → ¿Sync exitosa?
 
-- **`¿Tratamiento existe?` → `Calcular hora_fin`** (Output 0, entrada 0)
-  - **Razón**: Tratamiento encontrado: suma la duración a `hora_inicio`.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
+  - **Lógica**: Salida regular; Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
 
-- **`¿Tratamiento existe?` → `Responder tratamiento no encontrado`** (Output 1, entrada 0)
-  - **Razón**: Sin duración: devuelve `disponible: false`, `motivo: "tratamiento_no_encontrado"` y el mensaje de corrección del ID; no inserta ni sincroniza.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+### ¿Sync exitosa? → Traer datos de contacto
 
-### Calcular hora_fin
+- **`¿Sync exitosa?` → `Traer datos de contacto`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Consulta teléfono y nombres del paciente y dentista.
+  - **Lógica**: Rama true; condición literal: `={{ $json.sync_exitosa }}` / `boolean.true`.
 
-- **`Calcular hora_fin` → `Insertar turno`** (Output 0, entrada 0)
-  - **Razón**: Persiste el turno nuevo con estado `confirmado`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### Traer datos de contacto → Preparar mensaje de agendado
 
-### Insertar turno
+- **`Traer datos de contacto` → `Preparar mensaje de agendado`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
+  - **Lógica**: Salida regular; Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 
-- **`Insertar turno` → `Preparar id para sync`** (Output 0, entrada 0)
-  - **Razón**: Normaliza el ID desde inserción o reactivación.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### Preparar mensaje de agendado → Call 'Avisar al paciente'
 
-### Preparar id para sync
+- **`Preparar mensaje de agendado` → `Call 'Avisar al paciente'`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+  - **Lógica**: Salida regular; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
 
-- **`Preparar id para sync` → `Call 'Sincronizar turno con Calendar'`** (Output 0, entrada 0)
-  - **Razón**: Pasa el ID como `turno_id` al sub-workflow compartido y espera el resultado.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### Call 'Avisar al paciente' → Responder éxito
 
-### Call 'Sincronizar turno con Calendar'
+- **`Call 'Avisar al paciente'` → `Responder éxito`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Salida regular; Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 
-- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (Output 0, entrada 0)
-  - **Razón**: Evalúa `sync_exitosa` de Calendar.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+### ¿Sync exitosa? → Marcar turno con error de sync
 
-### ¿Sync exitosa?
+- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Marca estado error y modificado_por sistema por el id unificado.
+  - **Lógica**: Rama false; condición literal: `={{ $json.sync_exitosa }}` / `boolean.true`.
 
-- **`¿Sync exitosa?` → `Traer datos de contacto`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue el resultado exitoso de Calendar.
-  - **Lógica**: `sync_exitosa == true`. Inicia el aviso al paciente; el historial precede a `Responder éxito`.
+### Marcar turno con error de sync → Send a text message
 
-- **`¿Sync exitosa?` → `Marcar turno con error de sync`** (`main`, output 1 → input 0).
-  - **Razón**: Gestiona el fallo de Calendar antes de responder.
-  - **Lógica**: `sync_exitosa == false`.
+- **`Marcar turno con error de sync` → `Send a text message`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Intenta avisar por Telegram del fallo de Calendar y continúa en serie.
+  - **Lógica**: Salida regular; Intenta avisar por Telegram del fallo de Calendar y continúa en serie.
 
-### Traer datos de contacto
+### Send a text message → Responder error de sincronización
 
-- **`Traer datos de contacto` → `Buscar contacto en Chatwoot (agendar dentista)`** (Output 0, entrada 0)
-  - **Razón**: Busca por teléfono. `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Send a text message` → `Responder error de sincronización`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Salida regular; Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 
-### Marcar turno con error de sync
+### ¿existe turno error previo? → Duración del tratamiento
 
-- **`Marcar turno con error de sync` → `Send a text message`** (`main`, output 0 → input 0).
-  - **Razón**: Marca el turno con error antes del aviso interno.
-  - **Lógica**: Tras escribir `estado = 'error'`, intenta Telegram y después ejecuta `Responder error de sincronización`.
+- **`¿existe turno error previo?` → `Duración del tratamiento`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Consulta duración del tratamiento para calcular la hora de fin.
+  - **Lógica**: Rama false; condición literal: `={{ $json.id ? String($json.id) : '' }}` / `string.notEmpty`.
 
-### Buscar contacto en Chatwoot (agendar dentista)
+### Duración del tratamiento → ¿Tratamiento existe?
 
-- **`Buscar contacto en Chatwoot (agendar dentista)` → `Buscar conversación vigente (agendar dentista)`** (Output 0, entrada 0)
-  - **Razón**: Lee las conversaciones del contacto. `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Duración del tratamiento` → `¿Tratamiento existe?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Con duración presente calcula el fin; sin duración devuelve tratamiento_no_encontrado.
+  - **Lógica**: Salida regular; Con duración presente calcula el fin; sin duración devuelve tratamiento_no_encontrado.
 
-### Send a text message
+### ¿Tratamiento existe? → Calcular hora_fin
 
-- **`Send a text message` → `Responder error de sincronización`** (`main`, output 0 → input 0).
-  - **Razón**: Continúa en serie después del intento de aviso interno.
-  - **Lógica**: `onError: continueRegularOutput` mantiene la salida aunque Telegram falle; el destino arma la respuesta final de negocio.
+- **`¿Tratamiento existe?` → `Calcular hora_fin`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Suma la duración a la hora inicial.
+  - **Lógica**: Rama true; condición literal: `={{ $json.duracion_minutos }}` / `number.exists`.
 
-### Buscar conversación vigente (agendar dentista)
+### Calcular hora_fin → Insertar turno
 
-- **`Buscar conversación vigente (agendar dentista)` → `Preparar mensaje de agendado`** (Output 0, entrada 0)
-  - **Razón**: Elige la conversación más reciente y arma fecha en lenguaje natural y hora `HH:MM`. `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Calcular hora_fin` → `Insertar turno`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Inserta el turno confirmado atribuido al rol que lo solicitó.
+  - **Lógica**: Salida regular; Inserta el turno confirmado atribuido al rol que lo solicitó.
 
-### Preparar mensaje de agendado
+### Insertar turno → Preparar id para sync
 
-- **`Preparar mensaje de agendado` → `Avisar al paciente (agendar dentista)`** (Output 0, entrada 0)
-  - **Razón**: Envía el mensaje por Chatwoot. `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Insertar turno` → `Preparar id para sync`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Unifica el id obtenido por inserción o reactivación.
+  - **Lógica**: Salida regular; Unifica el id obtenido por inserción o reactivación.
 
-### Avisar al paciente (agendar dentista)
+### ¿Tratamiento existe? → Responder tratamiento no encontrado
 
-- **`Avisar al paciente (agendar dentista)` → `Guardar aviso en historial (agendar dentista)`** (Output 0, entrada 0)
-  - **Razón**: Intenta guardar el mismo texto en `mensajes_historial`, aun si el envío falló. `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`¿Tratamiento existe?` → `Responder tratamiento no encontrado`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Rama false; condición literal: `={{ $json.duracion_minutos }}` / `number.exists`.
 
-### Guardar aviso en historial (agendar dentista)
+## Llamadas a otros workflows
 
-- **`Guardar aviso en historial (agendar dentista)` → `Responder éxito`** (`main`, output 0 → input 0).
-  - **Razón**: Devuelve al agente la respuesta de negocio después de guardar el aviso.
-  - **Lógica**: `alwaysOutputData: true` mantiene la salida con 0 filas y `onError: continueRegularOutput` permite responder aunque falle el historial.
+| Nodo | Workflow llamado (ID) | Espera / finalidad |
+|---|---|---|
+| `Call 'Sincronizar turno con Calendar'` | `EiYAShjmkhLNSSpj` | `waitForSubWorkflow`: no configurado (predeterminado: espera); Sincroniza el turno por id con el workflow compartido de Calendar. |
+| `Call 'Avisar al paciente'` | `JZEfWBgoX5MWKhxJ` | `waitForSubWorkflow`: true; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle. |
 
 ## Estado actual del flujo
 
-- **Implementados**: los 25 nodos, activos desde el 2026-09-12.
-- **En desarrollo**: ninguno.
-- **Pendientes**: N/A para este recableado. El aviso de Telegram toma el ID de `Preparar id para sync`; `Marcar turno con error de sync` configura `modificado_por = 'sistema'`. La revalidación del dentista conserva su consulta sin comprobar `horarios_atencion`.
+- **Implementados**: 22 nodos publicados y 22 conexiones contrastadas una por una.
+- **En desarrollo**: N/A en este alcance documental.
+- **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
 ## Historial de cambios
 
@@ -205,3 +191,4 @@ Verificado con n8n-nativo: publicado = borrador; `updatedAt` `2026-10-20T23:01:2
   publicada `1238d9a0-c31f-4b7b-9ffe-777920fb7426` (updatedAt 2026-10-06T22:18:23.817Z);
   nodos nuevos y respuestas para resultados vacíos documentados.
 - 2026-10-25: W2 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 25/25 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.
+- 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.

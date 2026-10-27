@@ -40,6 +40,8 @@ Consultar precios: `nodos/2-Paciente/Consultar precios/workflow.md` contiene el 
 | Agendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Crear/actualizar el evento del turno nuevo |
 | Reagendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Actualizar el evento con el nuevo horario |
 | Cancelar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado |
+| Agendar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow sin espera; notifica el agendado del paciente |
+
 
 ## Historial de cambios
 
@@ -49,3 +51,5 @@ Consultar precios: `nodos/2-Paciente/Consultar precios/workflow.md` contiene el 
   (Cerebro del agente, documentado en el L2, más las 5 tools documentadas
   en este lote) y la tabla de llamadas entre workflows, juntando lo que ya
   documentaban los índices de cada uno.
+
+- 2026-10-26: llamada asíncrona del agendado verificada contra su versión publicada.

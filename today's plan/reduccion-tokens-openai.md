@@ -672,10 +672,11 @@ Parameters tenía `==`), corregidos antes de cualquier ejecución.
 `15-ai-agent` del Cerebro, con prompt v32) y el `updatedAt` en
 `project status/node-list-sistema.md`. Ninguna nota menciona todavía
 `otros_dentistas_ids`.
-**Hallazgo aparte:** `scripts/armar-prompt.py` reemplaza los marcadores
-`{{...}}`, pero no los nombres "Dentista A-D" ni "Dueño". Un prompt armado así
-no se puede pegar entero en el Cerebro. Falta decidir si el script suma esos
-reemplazos.
+**Hallazgo aparte:** ✅ (26/10) resuelto. `scripts/armar-prompt.py` reemplazaba
+los marcadores `{{...}}`, pero no los nombres "Dentista A-D" ni "Dueño". Ahora
+también los reemplaza con los valores de `config/datos-clinica.local.md` (si la
+fila está vacía avisa que quedó sin valor) y escribe con `\n`, no con `\r\n`.
+Probado con los tres prompts: 0 "Dentista A-D", 0 "Dueño" y 0 `\r` en lo armado.
 Hoy, si la hora pedida no está libre, el pipeline 2 paso 4 del Cerebro obliga
 a llamar a `Consultar disponibilidad` una vez por cada dentista (3-4 vueltas,
 ~9 mil tokens cada una).

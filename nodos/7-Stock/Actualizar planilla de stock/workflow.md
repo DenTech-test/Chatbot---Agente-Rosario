@@ -2,9 +2,9 @@
 
 - **ID del workflow**: `Dr5qi021lbslILWt`
 - **Grupo**: `7-Stock`
-- **Estado**: Productivo pero apagado a propósito (`active: false`) hasta el
+- **Estado**: Borrador sin publicar (`active: false`, `activeVersionId: null`) hasta el
   paso a datos reales (paso 46 de `today's plan/control-de-stock.md`)
-- **`updatedAt` documentado**: 2026-09-26T19:18:51.171Z
+- **`updatedAt` documentado**: 2026-10-22T03:21:44.363Z
 
 ## Propósito
 Cron diario que refresca la planilla de stock a las 07:00, para que la
@@ -46,7 +46,7 @@ la planilla solo se actualizaría después de un ajuste, cierre, recuento o alta
   `index/7-Stock/Sincronizar pantalla de stock.md`.
 
 ## Conexiones
-`Schedule Trigger` (Output 0) → `Call 'Sincronizar pantalla de stock'` (Output 0).
+`Schedule Trigger` (salida 0) → `Call 'Sincronizar pantalla de stock'` (entrada 0).
 
 Total: 1 conexión. Sin ramas.
 
@@ -54,19 +54,16 @@ Total: 1 conexión. Sin ramas.
 Lo que devuelva el sub-workflow (un ítem por mes escrito, respuesta de la API
 de Sheets); un cron no entrega el resultado a nadie. Si el sub-workflow no
 devuelve ítems (por ejemplo, 0 insumos activos) o falla, la ejecución del
-cron queda en error o vacía y nadie se entera (ver "Notas / gotchas").
+cron queda vacía o en error. Tiene errorWorkflow configurado en el borrador para fallos de producción cuando se publique; una salida de 0 ítems no equivale por sí sola a un error.
 
 ## Notas / gotchas
 - **Apagado**: `active: false`, `activeVersionId: null`. Se prende con el
   paso 46 (datos reales).
-- **Sin `settings.errorWorkflow`**: si falla, nadie se entera. Se debería
-  prender con "Notificación de error" (`GauPCQRT2vpzfG9C`) cuando se active
-  (decisión 2 de `today's plan/hallazgos-auditoria-final.md`); ya anotado en
-  "A confirmar" del node-list para el L10c.
+- **`settings.errorWorkflow`**: `GauPCQRT2vpzfG9C` (Notificación de error), ya configurado en el borrador. No se verificó su ejecución ni entrega de Telegram: el cron está apagado y sin publicar.
 - **Zona horaria**: el `Schedule Trigger` corre en la zona del workflow
   (`settings.timezone` = `America/Argentina/Buenos_Aires`), no en la de n8n
   (Nueva York). Ajustes del workflow: `callerPolicy: workflowsFromSameOwner`,
-  `availableInMCP: false`, `timeSavedMode: fixed`.
+  `availableInMCP: true`, `timeSavedMode: fixed`.
 - **`consultorio_id` fijo en 1** (decisión 24).
 - No escribe en `turnos`.
 
@@ -75,3 +72,5 @@ cron queda en error o vacía y nadie se entera (ver "Notas / gotchas").
   creado (cron de las 07:00 de la planilla).
 - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
   2026-09-26T19:18:51.171Z).
+
+- 2026-10-26: cotejado con n8n-nativo; sin versión publicada; nodos y conexión del borrador verificados, updatedAt actualizado.

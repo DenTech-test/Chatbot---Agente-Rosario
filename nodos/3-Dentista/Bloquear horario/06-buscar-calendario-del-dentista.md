@@ -44,7 +44,15 @@
   - Nodo(s) anterior(es): `Insertar bloqueo`.
   - Nodo(s) siguiente(s): `Crear evento bloque en google calendar`.
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - Correr la misma consulta N veces (una por día del rango) es redundante
@@ -62,3 +70,4 @@
     sin cambios — sigue recibiendo un ítem por tramo/día de "Insertar
     bloqueo" (rediseñado, ver `05-insertar-bloqueo.md`), el shape de entrada
     no cambió para este nodo.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:29:28.909Z`.

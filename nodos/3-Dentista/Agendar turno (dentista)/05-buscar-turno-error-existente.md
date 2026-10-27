@@ -56,7 +56,15 @@
   - Nodo(s) anterior(es): `¿Slot libre?` (rama false).
   - Nodo(s) siguiente(s): `¿existe turno error previo?`.
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true`. Resto, default de n8n.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**: Idéntico en lógica al nodo homónimo de "Agendar turno"
   (paciente) — mismo fix de deduplicación, clonado tal cual.
@@ -64,3 +72,4 @@
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:27:52.226Z`.

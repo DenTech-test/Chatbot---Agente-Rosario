@@ -107,6 +107,12 @@ Al resolver una charla, Chatwoot dispara `Devolver charla al bot` (`bT36b1QCEpSZ
 | Avisar a dentistas del consultorio (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Registrar compra (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Avisar críticos (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Cancelar turno (dentista) (`dOYqA4iAM1OVenKT`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Reagendar turno (dentista) (`lY33QUWMDnhzyZMX`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Avisar demora a pacientes (`Yjdh37M8CtBZx34R`, borrador sin publicar, apagado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Avisar cambio al dentista (`30sSU3xC2lEeiRWb`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Agendar turno (`mzjO31ZGj9opz0d4`) → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow; asíncrono (`waitForSubWorkflow: false`), publicado |
 | Enviar recordatorios de turnos (borrador sin publicar, apagado hasta la salida) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow — `waitForSubWorkflow: true` |
 | Avisar al paciente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Enviar recordatorios de turnos (borrador; `settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
@@ -140,3 +146,5 @@ solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 - 2026-10-16: recordatorios-configurables; Avisar al paciente publicado y Enviar recordatorios de turnos en borrador apagado hasta salida. Llamada y errorWorkflow de ambos contrastados con n8n-nativo.
 
 - 2026-10-20: entrada externa Chatwoot → Devolver charla al bot, y su errorWorkflow, confirmados en el publicado; no agrega Execute Workflow ni toolWorkflow.
+
+- 2026-10-26: llamadas al aviso compartido verificadas con n8n-nativo; se distingue lo publicado de los borradores apagados.

@@ -6,6 +6,13 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
+**2026-10-26 (noche) — v31, dos avisos de falla (temas 45 y 52, `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`):**
+en el paso 6 del pipeline 3, si "Bloquear horario" trae `aviso_pacientes_fallo: true`
+no se dice que los pacientes están siendo contactados (se dice el
+`mensaje_para_el_dentista`); en el paso 8 del pipeline 6, si "Agendar turno" avisa que
+no se pudo avisar al paciente, se le dice al dentista que avise él. Cargado en el
+borrador de n8n (sin publicar) el 26/10, verificado carácter por carácter.
+
 **2026-10-26 — v31, avisar una demora (`today's plan/estoy-demorado.md`, Cambio 4):**
 pipeline 12 nuevo ("Avisar una demora"): con "voy N minutos atrasado", la
 herramienta nueva "Avisar demora" en modo `ver` calcula a qué pacientes de hoy
@@ -929,6 +936,11 @@ Habla así la gente en Argentina, resolvé cada expresión con esta tabla:
      aclarale que **los pacientes afectados ya están siendo contactados
      para reprogramar** — no hace falta que haga nada más, ni que te dicte
      turno por turno.
+     → Excepción: si la respuesta de "Bloquear horario" trae
+     `aviso_pacientes_fallo: true`, **no** digas que están siendo
+     contactados: el bloqueo quedó hecho, pero falló la búsqueda de los
+     pacientes. Decile al dentista el `mensaje_para_el_dentista` tal cual y
+     no le pidas que repita el bloqueo.
    - Herramienta: ninguna.
 
 ### 4. Cancelar el turno de un paciente
@@ -1050,6 +1062,10 @@ Habla así la gente en Argentina, resolvé cada expresión con esta tabla:
 8. Recién con la confirmación, llamá a "Agendar turno" (`dentista_id` se
    completa solo).
    - Herramienta: Agendar turno.
+   → Si el `mensaje` de la respuesta dice que el turno quedó agendado pero
+   que no se pudo avisar al paciente, decíselo tal cual al dentista: el
+   turno está agendado y tiene que avisarle él al paciente. No digas que el
+   paciente ya fue avisado.
 
 ### 7. Derivar a Stock
 

@@ -56,7 +56,7 @@
 - **Salidas**:
 
   - Respuesta de Telegram o ítem de error por la salida regular; no es la respuesta final del sub-workflow.
-  - Sigue por `Send a text message` → `Buscar contacto en Chatwoot (cancelar dentista)` (`main`, output 0 → input 0).
+  - Sigue por `Send a text message` → `Preparar mensaje de cancelación` (`main`, output 0 → input 0).
 
 - **Conexiones**:
 
@@ -70,7 +70,7 @@
 
   | Origen | Tipo / output | Destino / input |
   |---|---|---|
-  | `Send a text message` | `main` / 0 | `Buscar contacto en Chatwoot (cancelar dentista)` / 0 |
+  | `Send a text message` | `main` / 0 | `Preparar mensaje de cancelación` / 0 |
 
 - **Manejo de errores (configuración)**:
 
@@ -87,3 +87,5 @@
   - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-25: documentado W6 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.
+
+  - 2026-10-26: destino cotejado con n8n: Preparar mensaje de cancelación.

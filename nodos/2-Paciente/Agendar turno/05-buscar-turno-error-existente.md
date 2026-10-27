@@ -63,7 +63,14 @@
   - Nodo(s) siguiente(s): `¿existe turno error previo?`
 
 - **Manejo de errores (configuración)**:
-  `alwaysOutputData`: `true`. Resto, comportamiento por defecto de n8n.
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   Nodo agregado por el fix de deduplicación (`today's plan/corrección de
@@ -79,3 +86,4 @@
   - 2026-09-24: Nota creada — el nodo no tenía nota individual, solo el
     plan `today's plan/corrección de duplicados en db.md` que lo definía
     como pendiente de armar. Verificado contra n8n: el fix está aplicado.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`.

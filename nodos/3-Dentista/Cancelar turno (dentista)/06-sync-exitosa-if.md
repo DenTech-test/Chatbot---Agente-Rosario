@@ -1,35 +1,19 @@
-# Nodo 06: ¿Sync exitosa? (Cancelar turno (dentista))
+# Nodo 06: ¿Sync exitosa?
 
 - **ID en n8n**: `74296567-5083-459c-9025-eaf2cb706345`
-
 - **Workflow / archivo**: "Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`).
-
-- **Tipo**: If (`n8n-nodes-base.if`, v2.3)
-
+- **Tipo**: `n8n-nodes-base.if`, v2.3.
 - **Nombre visible**: ¿Sync exitosa?
+- **Grupo funcional**: 3-Dentista — Cancelar turno (dentista).
+- **Estado**: Productivo; versión publicada idéntica al borrador.
 
-- **Grupo funcional**: Bifurcación según resultado de la sincronización con Calendar
+- **Descripción**: Decide si puede preparar el aviso al paciente o debe avisar primero del fallo de Calendar por Telegram.
 
-- **Estado**: Productivo.
-
-- **Descripción**:
-
-  Evalúa si `Call 'Sincronizar turno con Calendar'` borró bien el evento.
-
-- **Rol en el sistema**:
-
-  A diferencia de "Agendar"/"Reagendar" (dentista), acá **ambas** ramas
-  confirman la cancelación al dentista — la única diferencia es si además se
-  avisa a Dueño por Telegram del fallo de borrado (decisión 3 de
-  `notificacion-acciones-dentista.md`: la cancelación en base ya es
-  irreversible en este punto).
+- **Rol en el sistema**: Decide si puede preparar el aviso al paciente o debe avisar primero del fallo de Calendar por Telegram.
 
 - **Credenciales**: N/A.
 
-- **Entradas**:
-
-  - Ítem de `Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?` (`main`, output 0 → input 0).
-  - Recibe `{ sync_exitosa: boolean }` del sub-workflow de Calendar.
+- **Entradas**: `Call 'Sincronizar turno con Calendar'` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
 
 - **Parámetros técnicos**:
 
@@ -60,51 +44,37 @@
 }
 ```
 
-- **Expresiones clave**:
 
-```text
-={{ $json.sync_exitosa }}
-```
 
-- **Comportamiento**:
+- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
 
-  - Output 0 (true): sigue a `Buscar contacto en Chatwoot (cancelar dentista)`.
-  - Output 1 (false): sigue a `Send a text message`.
-  - Ambas rutas llegan a la cadena de aviso al paciente; la falsa pasa antes por Telegram. La respuesta de cancelación va al final del historial.
+- **Comportamiento**: Decide si puede preparar el aviso al paciente o debe avisar primero del fallo de Calendar por Telegram.
 
-- **Salidas**:
-
-  - El mismo ítem de entrada, dirigido a la rama correspondiente.
-  - Sigue por `¿Sync exitosa?` → `Buscar contacto en Chatwoot (cancelar dentista)` (`main`, output 0 → input 0).
-  - Sigue por `¿Sync exitosa?` → `Send a text message` (`main`, output 1 → input 0).
+- **Salidas**: Salida 0: Preparar mensaje de cancelación; salida 1: Send a text message.
 
 - **Conexiones**:
 
-  - Nodo(s) anterior(es):
-
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Call 'Sincronizar turno con Calendar'` | `main` / 0 | `¿Sync exitosa?` / 0 |
-
-  - Nodo(s) siguiente(s):
-
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `¿Sync exitosa?` | `main` / 0 | `Buscar contacto en Chatwoot (cancelar dentista)` / 0 |
-  | `¿Sync exitosa?` | `main` / 1 | `Send a text message` / 0 |
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `¿Sync exitosa?` | `main` / 0 | `Preparar mensaje de cancelación` / 0 |
+| `¿Sync exitosa?` | `main` / 1 | `Send a text message` / 0 |
+| `Call 'Sincronizar turno con Calendar'` | `main` / 0 | `¿Sync exitosa?` / 0 |
 
 - **Manejo de errores (configuración)**:
 
-  - `onError`: no configurado; un error detiene el workflow.
-  - `retryOnFail`: no configurado; sin reintento explícito.
+  - `onError`: no configurado.
+  - `retryOnFail`: no configurado.
+  - `maxTries`: no configurado.
+  - `waitBetweenTries`: no configurado.
   - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
-- **Notas / gotchas**:
-
-  - La conexión de cada salida está en la tabla; no hay respuesta en paralelo con la cadena de aviso.
+- **Notas / gotchas**: N/A
 
 - **Historial de cambios**:
 
-  - 2026-09-12/16 (aprox.): nodo creado.
+- 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-25: documentado W6 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.
+  - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.

@@ -12,7 +12,7 @@ grupo `5-Renegociación`).
 
 "Agendar turno (dentista)", "Cancelar turno (dentista)" y "Reagendar turno
 (dentista)" son clones de sus equivalentes de paciente (`2-Paciente`), con la
-autorización cambiada de `cliente_id` a `dentista_id` y una cadena extra que
+autorización cambiada de `cliente_id` a `dentista_id` y una llamada al sub-workflow compartido `Avisar al paciente` que
 avisa al paciente por WhatsApp cuando el dentista actúa sobre su turno (ver
 `today's plan/notificacion-acciones-dentista.md`). Los tres invocan a
 `Sincronizar turno con Calendar` (`6-Calendar`), igual que sus equivalentes
@@ -52,6 +52,10 @@ de paciente.
 | Agendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Crear el evento del turno agendado en Google Calendar |
 | Cancelar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado en Google Calendar |
 | Reagendar turno (dentista) → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Actualizar el evento del turno reagendado en Google Calendar |
+| Agendar turno (dentista) (`2LPXRyLlHfLdU4lH`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Cancelar turno (dentista) (`dOYqA4iAM1OVenKT`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+| Reagendar turno (dentista) (`lY33QUWMDnhzyZMX`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
+
 
 ## Historial de cambios
 
@@ -63,3 +67,5 @@ de paciente.
   `Sincronizar turno con Calendar` (`6-Calendar`).
 - 2026-09-28 (L11): revisados contra n8n Asesor dentista, Consultar agenda propia, Consultar bloqueos propios y Reagendar turno (dentista); las llamadas entre workflows no cambiaron.
 - 2026-10-01: Asesor dentista revisado contra n8n (escalón 4: clasificador antes del agente, 31 nodos); suma la llamada `Call 'Stock'2` a Stock.
+
+- 2026-10-26: llamadas al aviso compartido verificadas con n8n-nativo; se distingue lo publicado de los borradores apagados.

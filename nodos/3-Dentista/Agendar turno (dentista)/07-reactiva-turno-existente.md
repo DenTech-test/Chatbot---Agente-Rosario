@@ -48,13 +48,22 @@ UPDATE turnos SET estado = 'confirmado', modificado_por = 'dentista' WHERE id = 
   - Nodo(s) anterior(es): `¿existe turno error previo?` (rama true).
   - Nodo(s) siguiente(s): `Preparar id para sync`.
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
-  - `modificado_por = 'undefined'`: atribuye el reintento de agendado a quien lo pidió (dentista).
+  - `modificado_por = 'dentista'`: atribuye el reintento de agendado a quien lo pidió (dentista).
   No recalcula el horario: conserva la fecha/hora de la fila reutilizada.
 
 - **Historial de cambios**:
   - 2026-09-12: nodo clonado del original.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-26T23:27:52.226Z`.

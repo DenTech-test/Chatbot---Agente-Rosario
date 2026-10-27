@@ -40,8 +40,15 @@
   - Nodo(s) anterior(es): `¿existe turno error previo?` (Output 1, false).
   - Nodo(s) siguiente(s): `¿Tratamiento existe?` (Output 0).
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin `onError` ni reintentos.
-  Con 0 filas el flujo continúa hacia la guarda; un error SQL detiene la ejecución.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - Un tratamiento inexistente termina en `Responder tratamiento no encontrado`,
@@ -59,3 +66,4 @@
     entrada.
   - 2026-10-06 (tanda 1): `alwaysOutputData: true` y conexión a `¿Tratamiento existe?`; SQL sin cambios. Verificado contra la versión publicada
     `8ab19472-3cc1-48eb-a8bd-fc61981d2eea` (updatedAt 2026-10-06T22:18:23.328Z).
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`.

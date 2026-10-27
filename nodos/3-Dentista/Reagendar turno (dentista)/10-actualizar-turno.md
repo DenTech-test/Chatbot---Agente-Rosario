@@ -67,7 +67,15 @@
   - Nodo(s) anterior(es): `Calcular nueva_hora_fin`.
   - Nodo(s) siguiente(s): `Call 'Sincronizar turno con Calendar'`.
 
-- **Manejo de errores (configuración)**: N/A.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - `modificado_por = 'dentista'`: atribuye el reagendado a quien lo pidió (dentista).
@@ -81,3 +89,4 @@
     Calendar'`); agregado el gotcha de `modificado_por`.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.

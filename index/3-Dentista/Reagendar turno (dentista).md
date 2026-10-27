@@ -2,167 +2,162 @@
 
 ## Visión global
 
-Reagenda un turno del dentista y sincroniza Calendar. Tras sincronización exitosa cierra la renegociación pendiente como resuelta antes de responder al Asesor y avisar al paciente.
+Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actualiza el turno, sincroniza Calendar y revierte el horario si falla. Con sync exitosa cierra la renegociación pendiente, prepara el mensaje y espera a Avisar al paciente antes de responder; la confirmación no evalúa la entrega del aviso.
 
-ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-20T23:01:44.963Z` · versión publicada = borrador, verificado con n8n-nativo.
+- **ID**: `lY33QUWMDnhzyZMX`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`; versión `4c5578d9-bb04-4d0a-9b5c-4d7cafd353c0`.
 
 ## Nodos principales
 
-- [01-reagendar-turno-trigger.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/01-reagendar-turno-trigger.md>) → Reagendar turno.
-- [02-traer-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/02-traer-turno.md>) → Traer turno.
-- [03-if-turno-existe.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/03-if-turno-existe.md>) → If: ¿turno existe?.
-- [04-turno-es-futuro-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/04-turno-es-futuro-if.md>) → ¿Turno es futuro?.
-- [05-revalidar-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/05-revalidar-slot-libre.md>) → Revalidar slot libre.
-- [06-if-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/06-if-slot-libre.md>) → If: ¿Slot libre?.
-- [07-horario-no-disponible.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/07-horario-no-disponible.md>) → horario no disponible.
-- [08-duracion-del-tratamiento.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/08-duracion-del-tratamiento.md>) → Duración del tratamiento.
-- [09-calcular-nueva-hora-fin.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/09-calcular-nueva-hora-fin.md>) → Calcular nueva_hora_fin.
-- [10-actualizar-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/10-actualizar-turno.md>) → Actualizar turno.
-- [11-call-sincronizar-turno-con-calendar.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/11-call-sincronizar-turno-con-calendar.md>) → Call 'Sincronizar turno con Calendar'.
-- [12-sync-exitosa-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/12-sync-exitosa-if.md>) → ¿Sync exitosa?.
-- [13-responder-exito.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/13-responder-exito.md>) → Responder éxito.
-- [14-revertir-turno-a-horario-anterior.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/14-revertir-turno-a-horario-anterior.md>) → Revertir turno a horario anterior.
-- [15-responder-error-de-sincronizacion.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/15-responder-error-de-sincronizacion.md>) → Responder error de sincronización.
-- [16-responder-turno-ya-pasado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/16-responder-turno-ya-pasado.md>) → Responder turno ya pasado.
-- [17-edit-fields.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/17-edit-fields.md>) → Edit Fields.
-- [18-buscar-contacto-en-chatwoot-reagendar-dentista.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/18-buscar-contacto-en-chatwoot-reagendar-dentista.md>) → Buscar contacto en Chatwoot (reagendar dentista).
-- [19-buscar-conversacion-vigente-reagendar-dentista.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/19-buscar-conversacion-vigente-reagendar-dentista.md>) → Buscar conversación vigente (reagendar dentista).
-- [20-preparar-mensaje-de-reagendado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/20-preparar-mensaje-de-reagendado.md>) → Preparar mensaje de reagendado.
-- [21-avisar-al-paciente-reagendar-dentista.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/21-avisar-al-paciente-reagendar-dentista.md>) → Avisar al paciente (reagendar dentista).
-- [22-guardar-aviso-en-historial-reagendar-dentista.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/22-guardar-aviso-en-historial-reagendar-dentista.md>) → Guardar aviso en historial (reagendar dentista).
-- [23-cerrar-renegociacion-si-corresponde.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/23-cerrar-renegociacion-si-corresponde.md>) → Cerrar renegociación si corresponde.
+- [01-reagendar-turno-trigger.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/01-reagendar-turno-trigger.md>) — Reagendar turno.
+- [02-traer-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/02-traer-turno.md>) — Busca un turno confirmado del dentista e incluye los datos de contacto del paciente.
+- [03-if-turno-existe.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/03-if-turno-existe.md>) — Con turno encontrado verifica si es futuro; sin turno responde turno_no_encontrado.
+- [04-turno-es-futuro-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/04-turno-es-futuro-if.md>) — Si es futuro revalida la nueva franja; si ya pasó responde sin moverlo.
+- [05-revalidar-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/05-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno.
+- [06-if-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/06-if-slot-libre.md>) — Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
+- [07-horario-no-disponible.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/07-horario-no-disponible.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [08-duracion-del-tratamiento.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/08-duracion-del-tratamiento.md>) — Consulta duración del tratamiento para calcular la hora de fin.
+- [09-calcular-nueva-hora-fin.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/09-calcular-nueva-hora-fin.md>) — Suma la duración a la nueva hora inicial.
+- [10-actualizar-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/10-actualizar-turno.md>) — Guarda la nueva fecha y horas con modificado_por dentista.
+- [11-call-sincronizar-turno-con-calendar.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/11-call-sincronizar-turno-con-calendar.md>) — Sincroniza el turno por id con el workflow compartido de Calendar.
+- [12-sync-exitosa-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/12-sync-exitosa-if.md>) — Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
+- [13-responder-exito.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/13-responder-exito.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [14-revertir-turno-a-horario-anterior.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/14-revertir-turno-a-horario-anterior.md>) — Si falla Calendar restaura la fecha y horas previas con modificado_por sistema.
+- [15-responder-error-de-sincronizacion.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/15-responder-error-de-sincronizacion.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [16-responder-turno-ya-pasado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/16-responder-turno-ya-pasado.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [17-edit-fields.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/17-edit-fields.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [18-preparar-mensaje-de-reagendado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/18-preparar-mensaje-de-reagendado.md>) — Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
+- [19-call-avisar-al-paciente.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/19-call-avisar-al-paciente.md>) — Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+- [20-cerrar-renegociacion-si-corresponde.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/20-cerrar-renegociacion-si-corresponde.md>) — Cierra como resuelta la renegociación antes de preparar el aviso.
 
 ## Conexiones y lógica
 
-### Reagendar turno
+### Reagendar turno → Traer turno
 
-- **`Reagendar turno` → `Traer turno`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`Reagendar turno` → `Traer turno`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Busca un turno confirmado del dentista e incluye los datos de contacto del paciente.
+  - **Lógica**: Salida regular; Busca un turno confirmado del dentista e incluye los datos de contacto del paciente.
 
-### Traer turno
+### Traer turno → If: ¿turno existe?
 
-- **`Traer turno` → `If: ¿turno existe?`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`Traer turno` → `If: ¿turno existe?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Con turno encontrado verifica si es futuro; sin turno responde turno_no_encontrado.
+  - **Lógica**: Salida regular; Con turno encontrado verifica si es futuro; sin turno responde turno_no_encontrado.
 
-### If: ¿turno existe?
+### If: ¿turno existe? → ¿Turno es futuro?
 
-- **`If: ¿turno existe?` → `¿Turno es futuro?`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `If: ¿turno existe?`.
-  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
+- **`If: ¿turno existe?` → `¿Turno es futuro?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Si es futuro revalida la nueva franja; si ya pasó responde sin moverlo.
+  - **Lógica**: Rama true; condición literal: `={{ $json.dentista_id }}` / `string.notEmpty`.
 
-- **`If: ¿turno existe?` → `Edit Fields`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `If: ¿turno existe?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.dentista_id }}` / `string.notEmpty` / ``.
+### ¿Turno es futuro? → Revalidar slot libre
 
-### ¿Turno es futuro?
+- **`¿Turno es futuro?` → `Revalidar slot libre`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Consulta ocupación y superposición antes de escribir el turno.
+  - **Lógica**: Rama true; condición literal: `={{ $json.es_futuro }}` / `boolean.true`.
 
-- **`¿Turno es futuro?` → `Revalidar slot libre`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `¿Turno es futuro?`.
-  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{ $json.es_futuro }}` / `boolean.true` / ``.
+### Revalidar slot libre → If: ¿Slot libre?
 
-- **`¿Turno es futuro?` → `Responder turno ya pasado`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `¿Turno es futuro?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{ $json.es_futuro }}` / `boolean.true` / ``.
+- **`Revalidar slot libre` → `If: ¿Slot libre?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
+  - **Lógica**: Salida regular; Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
 
-### Revalidar slot libre
+### If: ¿Slot libre? → horario no disponible
 
-- **`Revalidar slot libre` → `If: ¿Slot libre?`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`If: ¿Slot libre?` → `horario no disponible`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Rama true; condición literal: `={{$json.ocupado}}` / `boolean.true`.
 
-### If: ¿Slot libre?
+### If: ¿Slot libre? → Duración del tratamiento
 
-- **`If: ¿Slot libre?` → `horario no disponible`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue la rama verdadera de las condiciones literales de la nota de `If: ¿Slot libre?`.
-  - **Lógica**: Output 0: true; combinador `and`. Condiciones: `={{$json.ocupado}}` / `boolean.true` / ``.
+- **`If: ¿Slot libre?` → `Duración del tratamiento`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Consulta duración del tratamiento para calcular la hora de fin.
+  - **Lógica**: Rama false; condición literal: `={{$json.ocupado}}` / `boolean.true`.
 
-- **`If: ¿Slot libre?` → `Duración del tratamiento`** (`main`, output 1 → input 0).
-  - **Razón**: Sigue la rama falsa de las condiciones literales de la nota de `If: ¿Slot libre?`.
-  - **Lógica**: Output 1: false; combinador `and`. Condiciones: `={{$json.ocupado}}` / `boolean.true` / ``.
+### Duración del tratamiento → Calcular nueva_hora_fin
 
-### Duración del tratamiento
+- **`Duración del tratamiento` → `Calcular nueva_hora_fin`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Suma la duración a la nueva hora inicial.
+  - **Lógica**: Salida regular; Suma la duración a la nueva hora inicial.
 
-- **`Duración del tratamiento` → `Calcular nueva_hora_fin`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+### Calcular nueva_hora_fin → Actualizar turno
 
-### Calcular nueva_hora_fin
+- **`Calcular nueva_hora_fin` → `Actualizar turno`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Guarda la nueva fecha y horas con modificado_por dentista.
+  - **Lógica**: Salida regular; Guarda la nueva fecha y horas con modificado_por dentista.
 
-- **`Calcular nueva_hora_fin` → `Actualizar turno`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+### Actualizar turno → Call 'Sincronizar turno con Calendar'
 
-### Actualizar turno
+- **`Actualizar turno` → `Call 'Sincronizar turno con Calendar'`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Sincroniza el turno por id con el workflow compartido de Calendar.
+  - **Lógica**: Salida regular; Sincroniza el turno por id con el workflow compartido de Calendar.
 
-- **`Actualizar turno` → `Call 'Sincronizar turno con Calendar'`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+### Call 'Sincronizar turno con Calendar' → ¿Sync exitosa?
 
-### Call 'Sincronizar turno con Calendar'
+- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
+  - **Lógica**: Salida regular; Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
 
-- **`Call 'Sincronizar turno con Calendar'` → `¿Sync exitosa?`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+### ¿Sync exitosa? → Cerrar renegociación si corresponde
 
-### ¿Sync exitosa?
+- **`¿Sync exitosa?` → `Cerrar renegociación si corresponde`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Cierra como resuelta la renegociación antes de preparar el aviso.
+  - **Lógica**: Rama true; condición literal: `={{ $json.sync_exitosa }}` / `boolean.true`.
 
-- **`¿Sync exitosa?` → `Cerrar renegociación si corresponde`** (`main`, output 0 → input 0).
-  - **Razón**: Sigue el resultado exitoso de Calendar.
-  - **Lógica**: `sync_exitosa == true`.
+### Cerrar renegociación si corresponde → Preparar mensaje de reagendado
 
-- **`¿Sync exitosa?` → `Revertir turno a horario anterior`** (`main`, output 1 → input 0).
-  - **Razón**: Gestiona el fallo de Calendar antes de responder.
-  - **Lógica**: `sync_exitosa == false`.
+- **`Cerrar renegociación si corresponde` → `Preparar mensaje de reagendado`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
+  - **Lógica**: Salida regular; Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 
-### Cerrar renegociación si corresponde
+### Preparar mensaje de reagendado → Call 'Avisar al paciente'
 
-- **`Cerrar renegociación si corresponde` → `Buscar contacto en Chatwoot (reagendar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Cierra la renegociación antes de continuar en serie.
-  - **Lógica**: `alwaysOutputData: true` y `onError: continueRegularOutput` mantienen el recorrido; el aviso al paciente y el historial preceden a `Responder éxito`.
+- **`Preparar mensaje de reagendado` → `Call 'Avisar al paciente'`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+  - **Lógica**: Salida regular; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
 
-### Revertir turno a horario anterior
+### Call 'Avisar al paciente' → Responder éxito
 
-- **`Revertir turno a horario anterior` → `Responder error de sincronización`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`Call 'Avisar al paciente'` → `Responder éxito`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Salida regular; Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 
-### Buscar contacto en Chatwoot (reagendar dentista)
+### ¿Sync exitosa? → Revertir turno a horario anterior
 
-- **`Buscar contacto en Chatwoot (reagendar dentista)` → `Buscar conversación vigente (reagendar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`¿Sync exitosa?` → `Revertir turno a horario anterior`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Si falla Calendar restaura la fecha y horas previas con modificado_por sistema.
+  - **Lógica**: Rama false; condición literal: `={{ $json.sync_exitosa }}` / `boolean.true`.
 
-### Buscar conversación vigente (reagendar dentista)
+### Revertir turno a horario anterior → Responder error de sincronización
 
-- **`Buscar conversación vigente (reagendar dentista)` → `Preparar mensaje de reagendado`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`Revertir turno a horario anterior` → `Responder error de sincronización`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Salida regular; Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 
-### Preparar mensaje de reagendado
+### ¿Turno es futuro? → Responder turno ya pasado
 
-- **`Preparar mensaje de reagendado` → `Avisar al paciente (reagendar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`¿Turno es futuro?` → `Responder turno ya pasado`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Rama false; condición literal: `={{ $json.es_futuro }}` / `boolean.true`.
 
-### Avisar al paciente (reagendar dentista)
+### If: ¿turno existe? → Edit Fields
 
-- **`Avisar al paciente (reagendar dentista)` → `Guardar aviso en historial (reagendar dentista)`** (`main`, output 0 → input 0).
-  - **Razón**: Entrega el resultado al siguiente paso del recorrido; su nota detalla el contrato y las expresiones.
-  - **Lógica**: Aplica los parámetros documentados en su nota y entrega el ítem al destino indicado.
+- **`If: ¿turno existe?` → `Edit Fields`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+  - **Lógica**: Rama false; condición literal: `={{ $json.dentista_id }}` / `string.notEmpty`.
 
-### Guardar aviso en historial (reagendar dentista)
+## Llamadas a otros workflows
 
-- **`Guardar aviso en historial (reagendar dentista)` → `Responder éxito`** (`main`, output 0 → input 0).
-  - **Razón**: Devuelve al agente la respuesta de negocio después de guardar el aviso.
-  - **Lógica**: `alwaysOutputData: true` mantiene la salida con 0 filas y `onError: continueRegularOutput` permite responder aunque falle el historial.
+| Nodo | Workflow llamado (ID) | Espera / finalidad |
+|---|---|---|
+| `Call 'Sincronizar turno con Calendar'` | `EiYAShjmkhLNSSpj` | `waitForSubWorkflow`: no configurado (predeterminado: espera); Sincroniza el turno por id con el workflow compartido de Calendar. |
+| `Call 'Avisar al paciente'` | `JZEfWBgoX5MWKhxJ` | `waitForSubWorkflow`: true; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle. |
 
 ## Estado actual del flujo
 
-- **Implementados**: 23 nodos publicados.
-- **En desarrollo**: N/A para esta tanda.
-- **Pendientes / límites**: N/A para esta tanda; este mantenimiento documenta la configuración publicada y no ejecuta pruebas.
+- **Implementados**: 20 nodos publicados y 19 conexiones contrastadas una por una.
+- **En desarrollo**: N/A en este alcance documental.
+- **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
 ## Historial de cambios
 
@@ -189,3 +184,4 @@ ID `lY33QUWMDnhzyZMX` · `updatedAt` `2026-10-20T23:01:44.963Z` · versión publ
 - 2026-10-03 (fecha-en-avisos): fecha en lenguaje natural en el aviso y en `Responder turno ya pasado`; `onError: continueRegularOutput` en los 3 nodos finales de la cadena. Conexiones sin cambios.
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
 - 2026-10-25: W4 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 22/22 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.
+- 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.

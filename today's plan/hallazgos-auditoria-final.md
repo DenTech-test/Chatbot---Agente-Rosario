@@ -107,10 +107,7 @@ mismas de Reagendar.
   devuelve `[]` y termina la corrida: las sesiones siguientes no se purgan. Es
   raro, pero si pasa se repite en cada corrida con la misma sesión. Arreglo:
   que el loop siga con la sesión siguiente.
-- **b) Aviso de Telegram al agendar (dentista)**: "Agendar turno (dentista)",
-  `Send a text message`, usa `$('Insertar turno')` en vez de `Preparar id para
-  sync`. Es el mismo problema que la pregunta b del tema 8 de
-  `hallazgos-documentacion.md` (flujo del paciente). Se corrigen los dos juntos.
+- **b) ✅ (verificado 26/10) Aviso de Telegram al agendar (dentista), 13b; pregunta 8b del flujo paciente también resuelta**: en los dos `Send a text message` publicados, el número de turno sale de `$('Preparar id para sync').item.json.id`, válido tanto para insertar como para reactivar. Verificado con `get_workflow_details` de n8n-nativo: publicado = borrador en `2LPXRyLlHfLdU4lH` (`updatedAt` `2026-10-26T23:27:52.226Z`) y `mzjO31ZGj9opz0d4` (`2026-10-25T23:57:13.094Z`). Confirmación por lectura, sin ejecutar ni modificar n8n. `hallazgos-documentacion.md` queda sin cambios por alcance del encargo.
 - **c) Hook de pre-commit** (decisión 3; trabajo en el repo, sin n8n):
   - reforzar `scripts/hooks/check_datos.py` para que detecte un valor partido
     entre dos líneas y la variante sin tilde de un nombre;
@@ -174,8 +171,7 @@ caminos que la documentación encontró frágiles.
 3. **Tema 11**: Claude redacta el `description` nuevo y Dueño lo pega en n8n.
 4. **Tema 10**: **recién después** de aplicar el tema 1 (+9) de
    `hallazgos-documentacion.md`.
-5. **13a y 13b**: cuando se toque cada workflow (13b junto con la pregunta b
-   del tema 8 de `hallazgos-documentacion.md`).
+5. **13a**: cuando se toque ese workflow. **13b y pregunta 8b**: resueltos en lo publicado, confirmados por lectura el 26/10 (ver arriba).
 6. **13d**: una línea en `Archivo/Reagendar turno/planes/2026-09-28.md`.
 7. Después de cada cambio en n8n, actualizar la documentación del workflow en
    `nodos/` y el `updatedAt` en `project status/node-list-sistema.md` (regla de

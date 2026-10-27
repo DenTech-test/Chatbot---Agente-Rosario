@@ -1,33 +1,19 @@
 # Nodo 07: Responder cancelación confirmada
 
 - **ID en n8n**: `5ed10600-0917-4c58-ae22-f0767dec2158`
-
 - **Workflow / archivo**: "Cancelar turno (dentista)" (`dOYqA4iAM1OVenKT`).
-
-- **Tipo**: Set / Edit Fields (`n8n-nodes-base.set`, v3.4)
-
+- **Tipo**: `n8n-nodes-base.set`, v3.4.
 - **Nombre visible**: Responder cancelación confirmada
+- **Grupo funcional**: 3-Dentista — Cancelar turno (dentista).
+- **Estado**: Productivo; versión publicada idéntica al borrador.
 
-- **Grupo funcional**: Respuesta de éxito al agente
+- **Descripción**: Devuelve la respuesta de cancelación después de intentar el aviso al paciente.
 
-- **Estado**: Productivo.
-
-- **Descripción**:
-
-  Arma la respuesta que recibe el `AI Agent` de "Asesor dentista" confirmando
-  la cancelación — sin importar si la sincronización con Calendar salió bien
-  o mal.
-
-- **Rol en el sistema**:
-
-  Es lo que el `AI Agent` usa para confirmarle al dentista que el turno
-  quedó cancelado.
+- **Rol en el sistema**: Devuelve la respuesta de cancelación después de intentar el aviso al paciente.
 
 - **Credenciales**: N/A.
 
-- **Entradas**:
-
-  - Ítem de `Guardar aviso en historial (cancelar dentista)` → `Responder cancelación confirmada` (`main`, output 0 → input 0).
+- **Entradas**: `Call 'Avisar al paciente'` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
 
 - **Parámetros técnicos**:
 
@@ -53,51 +39,39 @@
 }
 ```
 
-  - Posición en el lienzo: `[1888,432]`, después del historial.
 
-- **Expresiones clave**:
 
-  N/A (valores fijos).
+- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
 
-- **Comportamiento**:
+- **Comportamiento**: Devuelve la respuesta de cancelación después de intentar el aviso al paciente.
 
-  - Reemplaza el ítem entrante por los campos configurados. Es la respuesta final de negocio, después de completar la cadena que lo precede.
-
-- **Salidas**:
-
-```json
-{
-  "cancelado": true,
-  "mensaje": " Listo, tu turno quedó cancelado."
-}
-```
-
-  - Nodo terminal; devuelve este objeto al workflow que lo invocó.
+- **Salidas**: `{ cancelado: true, mensaje: " Listo, tu turno quedó cancelado." }`; respuesta terminal.
 
 - **Conexiones**:
 
-  - Nodo(s) anterior(es):
+| Origen | Tipo / output | Destino / input |
+|---|---|---|
+| `Call 'Avisar al paciente'` | `main` / 0 | `Responder cancelación confirmada` / 0 |
 
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Guardar aviso en historial (cancelar dentista)` | `main` / 0 | `Responder cancelación confirmada` / 0 |
-
-  - Nodo(s) siguiente(s): `None`.
+Nodo terminal: devuelve su resultado al llamador.
 
 - **Manejo de errores (configuración)**:
 
-  - `onError`: no configurado; un error detiene el workflow.
-  - `retryOnFail`: no configurado; sin reintento explícito.
+  - `onError`: no configurado.
+  - `retryOnFail`: no configurado.
+  - `maxTries`: no configurado.
+  - `waitBetweenTries`: no configurado.
   - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
-- **Notas / gotchas**:
-
-  - Confirma la cancelación aunque falle Calendar: el turno ya está cancelado en la base. Se conserva el espacio inicial del mensaje, tal como está publicado.
+- **Notas / gotchas**: No inspecciona `enviado` del aviso: su respuesta refleja la cancelación, incluso si el aviso falló.
 
 - **Historial de cambios**:
 
-  - 2026-08-09: nodo clonado tal cual del original "Cancelar turno" (como
+- 2026-08-09: nodo clonado tal cual del original "Cancelar turno" (como
     `Edit Fields`, antes de que la sincronización pasara al sub-workflow).
   - 2026-09-12/16 (aprox.): recableado para recibir ambas ramas de `¿Sync exitosa?`.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-25: documentado W6 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.
+  - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.

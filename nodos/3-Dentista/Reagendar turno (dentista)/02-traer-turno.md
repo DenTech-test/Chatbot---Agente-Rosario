@@ -56,9 +56,15 @@
   - Nodo(s) anterior(es): `Reagendar turno` (trigger).
   - Nodo(s) siguiente(s): `If: ¿turno existe?`.
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true` — con 0
-  filas emite un ítem vacío y el `If` siguiente lo manda a `Edit Fields`.
-  `onError`: por defecto.
+- **Manejo de errores (configuración)**:
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: `true`.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - **Turno que ya no está vigente**: con `alwaysOutputData: true`, un
@@ -91,3 +97,4 @@
     (`AT TIME ZONE`). Publicado y verificado.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido; la query ya traía el `AT TIME ZONE` (cambio del 2026-09-26, ya descrito arriba).
   - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo (antes: sin respuesta con 0 filas). Revisada contra n8n (updatedAt 2026-10-02T23:55:58.842Z); query sin cambios.
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.

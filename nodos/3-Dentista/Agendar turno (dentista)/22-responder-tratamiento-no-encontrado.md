@@ -1,4 +1,4 @@
-# Nodo 25: Responder tratamiento no encontrado
+# Nodo 22: Responder tratamiento no encontrado
 
 - **ID en n8n**: `1078691d-403e-41cc-810a-f7e0e64a2ae6`
 - **Workflow / archivo**: "Agendar turno (dentista)" (`2LPXRyLlHfLdU4lH`).

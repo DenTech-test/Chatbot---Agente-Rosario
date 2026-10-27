@@ -72,7 +72,14 @@
   - Nodo(s) siguiente(s): `If: ¿Slot libre?` (output 0).
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto: un error detiene el workflow; sin reintentos ni continuación configurados).
+
+  - `onError`: no configurado.
+  - `retryOnFail`: `true`.
+  - `maxTries`: `3`.
+  - `waitBetweenTries`: `3000`.
+  - `alwaysOutputData`: no configurado.
+  - `executeOnce`: no configurado.
+  - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
 - **Notas / gotchas**:
   - Las comparaciones estrictas permiten intervalos pegados: terminar justo al inicio del otro no cuenta como superposición.
@@ -91,3 +98,4 @@
     anterior real (`¿Turno es futuro?`, no `If: ¿turno existe?` directo).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
   - 2026-10-04: documentada la versión publicada (`30b18c98-6e1c-44ea-b627-efa1131a8f07`; `updatedAt 2026-10-04T18:31:59.151Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22).
+  - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.
