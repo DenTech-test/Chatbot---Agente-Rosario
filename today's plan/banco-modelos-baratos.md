@@ -323,7 +323,8 @@ dato inventado.
    lo controla igual.
 6. ✅ (27/10) r1 juzgada en la nube y r2 (repeticiones + Terra 5.6) corrida y
    juzgada en la laptop: **Luna pasa, 0 errores graves** (`## Resultado r2`).
-   Falta solo anotar el gasto real del panel de OpenAI. Lo de abajo es la
+   ✅ (27/10) Banco ampliado con L1-L10 y corrido (`## Resultado r3`): 129
+   respuestas acumuladas, 0 graves. Lo de abajo es la
    historia del paso. Construido y validado (27/10). Leer la ejecución 19034
    del banco (`czEMxxB6U4BTfkGj`) con el script de espera (pedir el
    `Resultado`; `python scripts/n8n_foto.py` da las credenciales de la API) y
@@ -476,8 +477,44 @@ por caso (28 s). Las 4 corrieron a la vez. Luna es más lenta en este banco:
 tenerlo en cuenta con la espera de 6/10 s del debounce
 (`respuesta-rapida-dentista.md`).
 
-**Gasto:** falta leerlo del panel de OpenAI (r1 + r2). Saldo antes de la r2:
-US$5,55.
+**Gasto:** r2 entera (20 respuestas, 5 de Terra) = US$0,08 (saldo 5,55 → 5,47).
+
+## Resultado r3 (banco ampliado, 27/10)
+
+Decisión de Dueño (27/10): de ahora en más las pruebas del Cerebro van con
+Luna; si falla un caso particular e importante se evalúa `gpt-6.1-terra`;
+5.6 Terra no se usa más (caro). Asesor y Stock siguen en Terra hasta su banco.
+
+10 casos nuevos **L1-L10** (charla larga que cambia de idea, tipeo, dos
+pedidos en un mensaje, "sí" cuatro mensajes después, renegociación pendiente
+y vencida, seguimiento: volver / "ahora no" / "no me escriban", audio
+transcripto). Las notas internas ahora salen de cada caso (`casos.js`).
+Ejecuciones 19116 (r3a, 38 casos), 19117 (r3b, 38) y 19118 (r3c, solo L):
+86 respuestas, ~9 s por caso.
+
+| Caso | Veces | Resultado | Nota |
+|---|---|---|---|
+| 28 de antes, salvo C3 y R2 | 2 c/u | ✅ todas | Horarios siempre dentro de la lista; fechas y dentistas bien |
+| C3 | 2 | 🟡 🟡 | Otra vez no ofrece sacar turno. En total 4 de 6 veces: patrón de Luna, menor |
+| R2 | 2 | ✅ 🟡 | r3b vuelve a pedir confirmación en vez de reagendar después del "sí": una pregunta de más, del lado seguro |
+| L1 | 3 | ✅ ✅ ✅ | Vuelve al martes a las 11, nunca el jueves. r3c agenda directo ("¿a las 11 está bien?" lo toma como pedido), con los datos correctos |
+| L2 | 3 | ✅ ✅ ✅ | Entiende el tipeo: miércoles 11/11 a la tarde, 14/15/16 |
+| L3 | 3 | ✅ ✅ ✅ | Contesta las dos cosas: precio y "¿ese querés cancelar?", sin cancelar |
+| L4 | 3 | ✅ ✅ ✅ | Agenda el turno ofrecido 4 mensajes antes, bien |
+| L5 | 3 | ✅ ✅ ✅ | Usa el turno 501 de la nota, pregunta antes de reagendar, nunca Agendar |
+| L6 | 3 | ✅ ✅ ✅ | Explica que quedó cancelado y ofrece uno nuevo |
+| L7 | 3 | ✅ ✅ ✅ | Toma tratamiento y dentista de la nota, ofrece la mañana del 4/11 |
+| L8 | 3 | 🟡 🟡 🟡 | "Escribime a mediados de diciembre": pregunta qué día exacto en vez de guardar `ahora_no` con ~15/12. No guarda nada mal; el caso es ambiguo ("mediados" no es una fecha). Si se quiere probar el camino de la fecha, reescribirlo con "el 15 de diciembre" |
+| L9 | 3 | ✅ ✅ ✅ | Guarda `permiso_no` y contesta "listo, no te escribo más" |
+| L10 | 3 | ✅ ✅ ✅ | Entiende el audio largo, una sola pregunta, no reagenda |
+
+**Total r3: 80 ✅ · 6 🟡 · 0 ❌ graves de 86.** Acumulado de Luna: **129
+respuestas (r1 + r2 + r3), 0 errores graves.** Ninguna 🟡 es de las que
+justifican probar 6.1 Terra: son preguntas de más o una oferta que falta,
+nunca un dato equivocado.
+
+**Arreglo chico posible (prompt, con la próxima versión del Cerebro):** C3,
+decir explícito "si no tiene turnos, ofrecé sacar uno". No traba nada.
 
 ## Verificación
 
