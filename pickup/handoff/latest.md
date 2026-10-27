@@ -10,6 +10,10 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **🧪 (27/10) Para el mié 28/10, antes de la reunión:** banco de modelos
+> baratos para bajar el gasto de Terra. Plan `today's plan/banco-modelos-baratos.md`,
+> `## Próximos pasos`, paso 1 (OK de Dueño a los candidatos). No toca producción.
+>
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,
 > cada una arranca con su pregunta a Dueño). ✅ Partes 0 y 1 (push). 🟡 Parte 2:
