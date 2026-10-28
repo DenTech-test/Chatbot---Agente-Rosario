@@ -78,7 +78,8 @@ ustedes: la línea de WhatsApp, una llamada con Meta y este cuestionario."*
   de `cuestionario-clinica.md` (mismo contenido).
 - **Precio:** definido por Dueño y el socio; no se prepara acá.
 - **Antes de la salida, lo armamos nosotros:** arreglos 🟠 1-4, 6 y 7 de la
-  auditoría; obra social y derivar (con las respuestas); turnos cada 30 y
+  auditoría (el 2, con plan desde el 28/10: el bot entiende las fotos,
+  `fotos-en-recepcion.md`); obra social y derivar (con las respuestas); turnos cada 30 y
   umbral de demora si los eligen; prueba general (Cerebro con Luna; recargar
   ~US$5-10 por el Asesor y Stock en Terra) y publicar; seguridad y gasto
   (parte 6).

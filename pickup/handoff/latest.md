@@ -39,7 +39,19 @@
 > (encabezado + `## Verificación`). Tanda abierta: no editar en n8n Agendar,
 > Reagendar, Agendar/Reagendar/Cancelar (dentista). El 2 y el 6 antes de la
 > salida; recargar ~US$5-10 de OpenAI antes de la sentada. Los 🟡/🟢 sin
-> repartir todavía.
+> repartir todavía. **🟠 2 (28/10, madrugada, Opus): plan escrito**, con una
+> decisión de Dueño: el bot **entiende las fotos** (rama de imagen en
+> `Recepción anterior` con `gpt-4.1-mini`; salud → deriva, contexto → lo
+> suma, pregunta → contesta; precio de otra clínica → solo el nuestro;
+> comprobantes → "la clínica lo revisa"). Otros adjuntos y comprobantes
+> confirmados solos, a `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
+> **Sigue:** leer la revisión de Codex (lanzada 28/10 ~03:30 hora AR,
+> salida en el scratchpad de la sesión: si no está, relanzarla con
+> `encargos.md`, "Revisión del plan"), incorporarla → OK de Dueño → etapa 2.
+> La etapa 4 pide publicar antes de probar (la firma bloquea el borrador) y
+> ~US$0,50-1 de crédito. Plan `today's plan/fotos-en-recepcion.md`
+> (encabezado + `## Próximos pasos`). El 🟠 6 sigue sin plan (crons de stock
+> apagados: no apura).
 >
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,

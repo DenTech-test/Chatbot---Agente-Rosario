@@ -251,7 +251,8 @@ numerada (`000N`, plan `actualizar-clinicas.md`).
 5. Etapa 2, **después de publicar Cerebro v42** (recuperar pacientes) o encima
    de su borrador, y **en la misma versión del Cerebro que
    `asignar-dentista.md`** si los dos están listos (una sola tanda de prueba
-   con OpenAI).
+   con OpenAI). (28/10) En esa misma versión entra la regla de las fotos:
+   `fotos-en-recepcion.md`, `## Alcance` ("No entra", primer punto).
 6. Lo que pide al bot, a la prueba general (`casos.md`).
 
 ## Verificación (borrador)
