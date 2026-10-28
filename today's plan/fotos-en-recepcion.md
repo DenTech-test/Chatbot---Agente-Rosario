@@ -290,14 +290,51 @@ las charlas de prueba, como dice `casos.md`.
 
 1. ✅ (28/10) Plan escrito; futuras mejoras en
    `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
-2. Revisión del plan por Codex (alto, solo lectura) → incorporar. Lanzada
-   el 28/10 de madrugada (pregunta además por el `Merge` de 4 entradas, la
-   salida de `Analizar imagen`, `$('Parsear mensaje').item` después de dos
-   fallas y el `regex` del Switch). Si su salida se perdió, relanzarla con
-   `encargos.md`, "Revisión del plan".
+2. ✅ (28/10) Revisión del plan por Codex: 13 hallazgos, copiados al final
+   (`## Revisión de Codex (28/10, madrugada)`). Del 11 al 13 confirman el diseño.
+   **Sigue: incorporar del 1 al 10** (validación con `n8n_validate_workflow`,
+   foto con texto en el mismo mensaje, precio distinto del de la semilla,
+   pruebas de las fallas y de los silencios, lotes mezclados en el `Merge`,
+   foto clínica y renegociación en la prueba controlada, texto junto a un
+   audio fallido, limpieza de memoria según AGENTS.md, regex con el subtipo
+   cerrado).
 3. OK de Dueño → etapa 2 (aviso de tanda abierta sobre `Recepción anterior`,
    re-listar `updatedAt`, respaldo, Codex construye).
 4. Etapa 3 (revisor Sonnet) → etapa 4 con OK para publicar y crédito.
 5. Al cerrar: sumar I1-I8 a `pruebas/casos.md`; la regla del prompt del
    Cerebro pasa a la versión con obra social y derivar (anotarlo en
    `obra-social.md`, `## Próximos pasos`).
+
+## Revisión de Codex (28/10, madrugada) — SIN INCORPORAR todavía
+
+Copiada tal cual de la salida de Codex (gpt-6.1-sol, high, solo lectura). 11-13 confirman el diseño (Merge de 4 entradas, `$json.content` y binario `data`, `$('Parsear mensaje').item` después de las fallas). 1-10 hay que incorporarlos antes del OK.
+
+Revisión en solo lectura, sin ejecutar workflows ni modificar archivos. `Recepción anterior` coincide con el encabezado: `updatedAt: 2026-10-25T22:55:51.680Z`, publicado igual al borrador, nombres y versiones correctos. Las conexiones nuevas están definidas; no encontré ramas nuevas sin destino.
+
+1. **El criterio de validación usa la herramienta equivocada.** **Dónde:** [plan, línea 109](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/today's plan/fotos-en-recepcion.md:109>). `validate_workflow` de n8n-nativo valida código SDK; no valida el workflow guardado. `REFERENCES.md:61` lo distingue expresamente. **Importa:** el constructor podría declarar terminado algo que nunca validó contra n8n. Falta resolver quién hará `n8n_validate_workflow`, dado que n8n-mcp no está disponible en esta sesión.
+
+2. **I1 e I3 no prueban una imagen con texto en el mismo mensaje usando el procedimiento indicado.** **Dónde:** plan, líneas 253–258 y 274–276; [probar.py:124](<C:/Users/Bruno/PARA System/1- Projects/Agente clínica Rosaio/scripts/probar.py:124>). El script manda primero el texto y después otro mensaje con el archivo, sin texto. **Importa:** prueba el debounce, pero puede dejar pasar un fallo que pierda el texto que acompaña al adjunto. Falta indicar cómo enviar ambos dentro del mismo mensaje.
+
+3. **I1 puede aprobar aunque el bot copie el precio de la imagen.** **Dónde:** plan, líneas 264 y 274; semilla de precios de `pruebas/casos.md`. La captura dice blanqueamiento a **$90.000**, y la semilla de la clínica también. **Importa:** no demuestra que use `Consultar precios`. Conviene usar importes diferentes y comprobar la llamada real; además, separar el caso con precio cargado del caso sin precio. Es el riesgo del patrón **26**: afirmar sin comprobar la herramienta.
+
+4. **Faltan pruebas de las rutas de error que se están agregando.** **Dónde:** plan, cambios 2–7 y casos I5/I7. El PNG roto prueba rechazo del análisis —si Chatwoot permite cargarlo—, pero no una descarga fallida. I7 solo prueba audio correcto. **Importa:** quedan sin verificar descarga de imagen fallida, descarga de audio fallida, transcripción fallida y análisis vacío. Tampoco alcanza con mirar ejecuciones en `success`: `continueRegularOutput` permite ese estado aunque haya errores internos.
+
+5. **I6 no cubre suficientemente los lotes que pasan por Merge.** **Dónde:** plan, línea 279. Solo combina texto e imagen. **Importa:** faltan audio+imagen, imagen+otro adjunto, las cuatro ramas y dos imágenes con textos/horas distintos, incluyendo una fallida. Deben comprobar una única llamada al Cerebro, orden cronológico y correspondencia correcta entre descripción, texto y timestamp.
+
+6. **Faltan regresiones de recepción con adjuntos.** **Dónde:** plan, Verificación. La referencia a `casos.md` entero es correcta, pero no sustituye probar estas entradas nuevas con humano activo, asignación manual sin etiqueta, conversación derivada y tope alcanzado. **Importa:** también para imágenes deben conservarse los silencios intencionales. Faltan además audio nuevo admitido, audio no admitido y video/ubicación/tipo desconocido; hoy solo se prueba OGG y PDF.
+
+7. **Dos comportamientos centrales quedan sin prueba controlada previa al cierre.** **Dónde:** plan, contexto y casos I1–I9. La foto clínica solo aparece como mensaje real final; tampoco hay una captura de contexto seguida de una gestión de turno, ni la pregunta sobre una cuenta. **Importa:** “entender la imagen” incluye derivar correctamente y continuar la tarea. Agregaría una imagen clínica de prueba y una imagen durante una renegociación activa: el Cerebro real envía esos mensajes directamente a `Renegociación de turno`.
+
+8. **El fallback de audio descarta el texto acompañante.** **Dónde:** plan, línea 225. La expresión devuelve únicamente la transcripción o la nota de fallo; nunca recupera `Contenido`. **Importa:** si alguien escribió una consulta junto al audio y este falla, el bot recibe solo “pedile que lo escriba”. Conviene definir expresamente qué conservar y probarlo.
+
+9. **La limpieza de memoria queda indeterminada.** **Dónde:** plan, líneas 286–287. Pide limpiar memoria e historial “como dice casos.md”, pero ese archivo advierte que no se puede escribir en `n8n_chat_histories`. **Importa:** falta distinguir la limpieza permitida del uso de conversaciones nuevas para aislar memoria, conforme a AGENTS.md.
+
+10. **Switch acepta `string/regex`, pero el patrón admite sufijos inesperados.** **Dónde:** plan, línea 118. La operación existe y la sintaxis es válida. Sin embargo, comprobé que también coincide con `audio/opus-invalid` y `audio/mpegurl`, porque solo está anclado al inicio. **Importa:** la selección no representa exactamente la lista declarada. Conviene delimitar el subtipo permitiendo parámetros MIME como `; codecs=opus`. [Implementación oficial del filtro](https://github.com/n8n-io/n8n/blob/master/packages/workflow/src/node-parameters/filter-parameter.ts).
+
+11. **Merge con cuatro entradas: correcto según la implementación.** **Dónde:** plan, cambio 8. En `append`, `requiredInputs` exige una entrada; con `executionOrder: v1`, las entradas ausentes se completan como arrays vacíos cuando se resuelven las ramas pendientes. **Importa:** una o dos entradas con datos pueden continuar; no necesita cuatro entradas con ítems. No encontré motivo para cambiar ese diseño. [Definición de Merge](https://github.com/n8n-io/n8n/blob/master/packages/nodes-base/nodes/Merge/v3/actions/versionDescription.ts), [motor de ejecución](https://github.com/n8n-io/n8n/blob/master/packages/core/src/execution-engine/workflow-execute.ts).
+
+12. **OpenAI image/analyze: `content` y binario `data` son correctos.** **Dónde:** plan, cambios 2–4. Con `simplify: true`, devuelve `{content: response.choices[0].message.content}`. `inputType: base64` lee la propiedad binaria indicada por `binaryPropertyName`; HTTP Request con `responseFormat: file` y `outputPropertyName: data` la proporciona. **Importa:** no hace falta cambiar `$json.content` ni convertir manualmente el archivo. [Análisis de imagen](https://github.com/n8n-io/n8n/blob/master/packages/@n8n/nodes-langchain/nodes/vendors/OpenAi/v1/actions/image/analyze.operation.ts), [HTTP Request](https://github.com/n8n-io/n8n/blob/master/packages/nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts).
+
+13. **`$('Parsear mensaje').item` conserva el vínculo después de las dos fallas previstas.** **Dónde:** plan, líneas 175–181 y 226. HTTP Request y el router de OpenAI devuelven sus errores con `pairedItem` apuntando al ítem original. **Importa:** una descarga fallida seguida del error por binario ausente no rompe por sí misma la referencia. Falta comprobarlo con varios ítems, como indica el hallazgo 5. [Router de OpenAI](https://github.com/n8n-io/n8n/blob/master/packages/@n8n/nodes-langchain/nodes/vendors/OpenAi/v1/actions/router.ts), [HTTP Request](https://github.com/n8n-io/n8n/blob/master/packages/nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts).
+
+No detecté una repetición directa de los patrones de auditoría en las conexiones propuestas. Las conclusiones técnicas son estáticas, basadas en el código oficial; el prototipo `iT6AbGJrSdYPHZkz` no permitió inspección porque tiene MCP deshabilitado.

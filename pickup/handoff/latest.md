@@ -45,9 +45,9 @@
 > suma, pregunta → contesta; precio de otra clínica → solo el nuestro;
 > comprobantes → "la clínica lo revisa"). Otros adjuntos y comprobantes
 > confirmados solos, a `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
-> **Sigue:** leer la revisión de Codex (lanzada 28/10 ~03:30 hora AR,
-> salida en el scratchpad de la sesión: si no está, relanzarla con
-> `encargos.md`, "Revisión del plan"), incorporarla → OK de Dueño → etapa 2.
+> **Sigue:** incorporar la revisión de Codex (ya terminó: 13 hallazgos, los
+> 1-10 a incorporar, sobre todo pruebas que faltan; copiada al final del plan,
+> `## Revisión de Codex (28/10, madrugada)`) → OK de Dueño → etapa 2.
 > La etapa 4 pide publicar antes de probar (la firma bloquea el borrador) y
 > ~US$0,50-1 de crédito. Plan `today's plan/fotos-en-recepcion.md`
 > (encabezado + `## Próximos pasos`). El 🟠 6 sigue sin plan (crons de stock
