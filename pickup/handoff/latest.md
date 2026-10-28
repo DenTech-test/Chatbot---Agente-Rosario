@@ -30,10 +30,16 @@
 > escalón 6 (⚠️ 27/10). ✅ (27/10) Reporte de la auditoría (🟠 8 · 🟡 13 ·
 > 🟢 6) y orden de la prueba general leídos y traídos a master
 > (`auditoria nocturna/reportes/2026-10-26.md`, `pruebas/orden-prueba-general.md`);
-> filas 4 y 5 de `reunion-y-salida.md` anotadas. **Sigue:** arreglar los 🟠
-> 1, 3, 4 y 7 antes de la prueba general (y el 2 y el 6 antes de la salida),
-> por el ciclo; recargar ~US$5-10 de OpenAI antes de la sentada. Los 🟡/🟢
-> sin repartir todavía.
+> filas 4 y 5 de `reunion-y-salida.md` anotadas. ✅ (27/10, Opus) 🟠 1 y 7
+> **no hacían falta** (1 ya arreglado el 26/10, ejec. 18874; 7 no pasa, ejec.
+> 18183). 🟠 3 y 4 (más Agendar/Reagendar del dentista, decisión de Dueño):
+> **construidos por Codex y validados ("Coincide"), en borrador sin publicar**.
+> **Sigue:** etapa 4, 16 casos sin OpenAI un día hábil entre 10 y 19 hs →
+> OK de Dueño para publicar. Plan `today's plan/arreglos-auditoria-26-10.md`
+> (encabezado + `## Verificación`). Tanda abierta: no editar en n8n Agendar,
+> Reagendar, Agendar/Reagendar/Cancelar (dentista). El 2 y el 6 antes de la
+> salida; recargar ~US$5-10 de OpenAI antes de la sentada. Los 🟡/🟢 sin
+> repartir todavía.
 >
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,
