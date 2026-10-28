@@ -71,8 +71,14 @@
 > `## Revisión de Codex (28/10, madrugada)`) → OK de Dueño → etapa 2.
 > La etapa 4 pide publicar antes de probar (la firma bloquea el borrador) y
 > ~US$0,50-1 de crédito. Plan `today's plan/fotos-en-recepcion.md`
-> (encabezado + `## Próximos pasos`). El 🟠 6 sigue sin plan (crons de stock
-> apagados: no apura).
+> (encabezado + `## Próximos pasos`). **🟠 6 (28/10, Opus): plan escrito** y
+> revisado por Codex (12 puntos incorporados): la marca va después del envío,
+> reintento solo a las 13 y 17, y se suma el 🟡 16. OK de Dueño, construido
+> por Codex y validado ("Coincide") el 28/10, en borrador. **Sigue:** etapa 4
+> (Probar, sin OpenAI, con Dueño en el SQL Editor; mejor en sesión Sonnet,
+> ver `## Próximos pasos` 3b). No editar ese workflow en
+> la pantalla de n8n. Plan `today's plan/lista-de-compra-marca-tarde.md`
+> (encabezado + `## Próximos pasos`). Crons de stock apagados: no apura.
 >
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,
