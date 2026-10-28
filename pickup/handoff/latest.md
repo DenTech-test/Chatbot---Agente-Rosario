@@ -22,6 +22,18 @@
 > dentista); el texto de `cuestionario-clinica.md` (sección D, "Cómo funciona…")
 > se puede precisar así si Dueño quiere.
 >
+> **🔍 (28/10, Sonnet) Relevamiento BSUID (pacientes sin teléfono) hecho en
+> solo lectura.** Hoy un paciente solo-BSUID rompería `Crear cliente nuevo` y
+> el insert a `mensajes_historial.telefono` (NOT NULL); el rol cae en
+> "cliente". Nada cambiado en n8n ni en la base. **Falta:** versión real de
+> Chatwoot y en cuál quedó el arreglo (la mira Dueño en el panel), leer los
+> nodos no revisados y probar en DEV un webhook solo-BSUID; con eso se decide
+> la columna de id alternativo. Resultado y lista de nodos:
+> `today's plan/lecciones-agentkit.md`, `**Resultado del relevamiento (28/10,
+> Claude, solo lectura)**` (dentro de la decisión 5); pendientes:
+> `## Próximos pasos`, ítem 1. También abierto: `n8n_chat_histories` sin RLS
+> (aviso de Supabase, sin tocar).
+>
 > **🟡 (28/10) Mod 11 `/pasar`:** uso 1 **construido** (Sonnet, esfuerzo
 > medio; Dueño eligió el comando slash) en `~/.claude/mods/sala-equipo/` v0.2.0:
 > `/pasar <sesión> <tema>` hace que Claude arme y mande un encargo con punteros

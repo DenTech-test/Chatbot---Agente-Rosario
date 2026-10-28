@@ -152,6 +152,52 @@ pacientes actuales siguen llegando con número. El riesgo real son los
 15/10. Va primero porque es solo lectura y puede cambiar la prioridad del
 resto.
 
+**Resultado del relevamiento (28/10, Claude, solo lectura)**
+
+1. **Chatwoot.** Instalada: v4.18.0 (dato de `defensa-de-seguridad.md`, 22/10;
+   la imagen es `latest`). El issue #13837 se cerró el 10/09/2026 y Chatwoot
+   dice que soporta BSUID en bandejas de WhatsApp Cloud API; con Twilio
+   depende de lo que mande Twilio. **No se sabe en qué versión quedó el
+   arreglo** (ni el issue ni la guía lo dicen): falta mirar las notas de
+   release o la versión real en el panel.
+2. **Supabase.** No hay `pacientes` ni `dentistas`: es una sola tabla
+   `clientes` con `rol`. Usan el teléfono: `clientes.numero` (texto único, es
+   la clave de búsqueda; 22 de 29 filas ya son ids de texto de prueba, así que
+   acepta ids que no son teléfono), `mensajes_historial.telefono` (**NOT
+   NULL**, todo `+…`) y `resumenes_conversaciones.telefono` (admite null). La
+   memoria del chat (`n8n_chat_histories.session_id`) usa el id de la
+   conversación, no el teléfono. El resto de las tablas apunta a
+   `clientes.id`.
+3. **Nodos.**
+   - `Recepción anterior`: `Edit Fields` toma `body.sender.phone_number`;
+     `Buscar rol` hace `SELECT rol FROM clientes WHERE numero = $1`; `Unir
+     mensajes` lo pasa como `telefono` al Cerebro.
+   - `Cerebro del agente`: `Buscar cliente por telefono`, `Crear cliente
+     nuevo` (inserta `numero = telefono`), `Guardar mensaje del usuario` y
+     `Execute a SQL query` (insertan en `mensajes_historial.telefono`),
+     `Preparar entrada` (rol) y `If: ¿es dentista?`.
+   - `Avisar al paciente` (lo usan recordatorios, recuperación y avisos):
+     busca el contacto con `contacts/search?q=<telefono>`.
+   - **No revisados**: las herramientas del Cerebro que reciben el teléfono,
+     `Asesor dentista`, los flujos de recuperación y recordatorios, y
+     `Sanitizar formato`.
+4. **Integrador.** El plan recomienda Twilio (`integrador-whatsapp.md`). Según
+   Twilio, `ExternalUserId` trae el BSUID en todos los mensajes; `From` trae
+   el número si existe y, si no, el BSUID (`whatsapp:BR.<código>`). Si el
+   usuario cambia de número, Meta genera otro BSUID. **Sin confirmar**: qué
+   pone Chatwoot en `sender.phone_number` y `sender.identifier` cuando solo
+   hay BSUID.
+
+**Qué pasaría hoy con un paciente solo-BSUID** (si `phone_number` llega vacío;
+sin probar): `Buscar cliente por telefono` no lo encuentra, `Crear cliente
+nuevo` inserta un cliente con `numero` null, el insert en `mensajes_historial`
+falla por el NOT NULL y el bot contesta que hubo un error. Además el rol cae
+en "cliente" por defecto, así que un dentista sin teléfono visible no se
+reconocería como dentista.
+
+**Para decidir la columna de id alternativo** falta la prueba del punto 4 en
+DEV (un webhook simulado solo-BSUID) y leer lo no revisado del punto 3.
+
 ### 7. Simulador de chat contra DEV
 
 Un script (en `scripts/`) que manda al webhook de DEV mensajes falsos con la
@@ -166,9 +212,10 @@ mensajes a pacientes reales. Se engancha con el ciclo automático de trabajo
 
 ## Próximos pasos
 
-1. **Relevamiento BSUID** (decisión 5). Lo hace Claude en solo lectura (MCP de
-   Supabase y n8n), salvo la versión de Chatwoot, que la mira Dueño en el
-   panel.
+1. **Relevamiento BSUID** (decisión 5). Hecho el 28/10 en solo lectura (ver
+   `Resultado del relevamiento`). Falta: la versión de Chatwoot que trae el
+   arreglo y la real instalada (la mira Dueño en el panel), leer los nodos no
+   revisados y probar en DEV un webhook solo-BSUID.
 2. **Firma** (`pase-a-produccion.md` §8) y **repetidos + liberar** (decisiones
    2 y 3). Se arman juntos al principio de `Recepción anterior`, en modo
    profesor.
