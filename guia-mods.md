@@ -25,7 +25,8 @@
 | `/revisa [nota]` | Después de mandarle mensajes de prueba al bot: me pasa los ids de las ejecuciones nuevas y voy directo a esas |
 | `/ejecuciones` | Panel con las últimas ejecuciones de n8n (✅/❌). Abrilo mientras probás el bot |
 | `/rename <nombre>` | **Al abrir cada sesión cuando vas a tener varias** ("stock", "seguridad"). Así el candado, `/standup` y `/equipo` las muestran por nombre |
-| `/standup [nota]` | Con 2 o más sesiones abiertas, para saber en qué anda cada una sin ir ventana por ventana. Cada una contesta en una línea |
+| `/standup [nota]` | Con 2 o más sesiones abiertas, para saber en qué anda cada una sin ir ventana por ventana. Cada una contesta en una línea. Si una está en pleno trabajo (ej. esperando a Codex), contesta su mod al instante con una línea ⏳ (hace cuánto está ocupada, qué dice su tablero, qué comando corre) y su Claude no se entera |
+| `/pasar <sesión> <tema>` | Cuando en una sesión elegiste una tarea y conviene trabajarla en otra, limpia. Ej.: `/pasar stock tema 42`. El nombre es el del `/rename` (puede llevar espacios; con dos iguales, escribí `stock [aaaaaa]`). Yo armo el encargo con punteros (archivo y sección, decisiones tomadas, qué no tocar) y se lo mando; la otra sesión lo lee, te dice en 2-3 líneas qué entendió y **espera tu OK**. Esta sesión deja ese tema |
 | `/equipo` | Panel con lo que se mandaron las sesiones (lo nuevo arriba). Abrilo antes o después de un `/standup` |
 | `/candados` | Si el candado te frenó y querés ver qué sesión tiene qué archivo |
 | `/costos` | Al cerrar una sesión larga, o para comparar una tarea hecha conmigo solo contra una con subagente |
@@ -38,6 +39,27 @@
 3. Probás el bot → `/revisa`.
 4. Con varias sesiones: `/standup` y miramos `/equipo`.
 5. Terminamos → `/cerrar` → `/clear` → `/seguir` para lo siguiente.
+
+## Sesiones que se pasan tareas (no es un mod)
+
+`/standup` y `/equipo` **no hacen que las sesiones trabajen juntas**: solo piden
+estados y muestran lo que se mandaron. Lo que sí hace que se pasen trabajo viene
+de fábrica en Claude Code y no hay que construir nada:
+
+- Cada sesión con su `/rename`. Desde otra la nombrás con `@nombre` y el
+  mensaje le llega (lo uso yo; vos solo me lo pedís).
+- Ejemplo: a la sesión "stock" le decís "cuando publiques, avisale a
+  @seguridad que ya puede revisar el workflow". Al terminar le escribo y la
+  otra arranca sola cuando termina lo que estaba haciendo (no la corta).
+- Los mensajes llevan texto, no archivos: lo que haya que pasar va en el repo
+  (misma carpeta).
+- Un mensaje de otra sesión **no aprueba nada**: los permisos y los OK para
+  publicar te siguen llegando a vos en cada ventana.
+
+Úsalo puntual, para avisar "ya terminé, seguí vos". No como una cadena fija de
+roles (el ejemplo prospector → outreach → manager del PDF de OpusJake): acá
+casi cada etapa necesita tu OK, Codex y los subagentes ya hacen de "segundo
+trabajador" más barato, y dos sesiones sobre lo mismo chocan con el candado.
 
 Yo no puedo escribir ninguno de estos comandos por vos. Si en algún momento
 conviene uno, te lo digo.

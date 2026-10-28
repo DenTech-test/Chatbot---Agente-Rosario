@@ -37,7 +37,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | ✅ prueba real OK (26/10) |
 | 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 principal OK (26/10); la parte de subagentes se ve en el piloto del 10 |
 | 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | 🟡 escritos (25/10), falta el piloto medido |
-| 11 | `pasar` (`/pasar`, en `sala-equipo`) | Mandar a otra sesión el contexto de UNA tarea elegida para que la cargue y espere el OK; y avisar "terminé, commiteá vos" cuando dos comparten un archivo | 📝 anotado (28/10), sin construir |
+| 11 | `pasar` (`/pasar`, en `sala-equipo`) | Mandar a otra sesión el contexto de UNA tarea elegida para que la cargue y espere el OK; y avisar "terminé, commiteá vos" cuando dos comparten un archivo | 🟡 uso 1 (`/pasar`) construido 28/10, falta prueba real; uso 2 ("terminé") sin construir |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
 
@@ -203,7 +203,7 @@ modelo `candado-sesiones/`: `register.ts` + `logica.ts` pura + tests; todo hook 
 
 Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
 
-### Mod 11 — `/pasar` (encargo de contexto) — anotado 28/10, sin construir
+### Mod 11 — `/pasar` (encargo de contexto)
 
 - **Por qué:** Dueño pide "qué falta" en una sesión y después elige una tarea. Si la
   trabaja ahí, arrastra todo el relevamiento en cada mensaje (más costo, menos foco). La
@@ -217,7 +217,22 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
 - **Cómo:** comando en `sala-equipo`. Reusa `$.session.send({ to: { sessionId } })` y la
   lista de sesiones vivas de `/standup`; destino por el nombre de `/rename`; se ve en `/equipo`.
 - **Alternativa sin mod:** puntero en el handoff + "leé el handoff, tema X". El mod solo
-  ahorra ese paso; vale si se usa seguido.
+  ahorra ese paso; vale si se usa seguido. **Decisión de Dueño (28/10): comando slash**,
+  porque con varias tareas a la vez habría que aclarar a qué marcador se refiere cada una.
+- **Construido (28/10, uso 1)** en `~/.claude/mods/sala-equipo/` v0.2.0 (respaldo de la
+  v0.1 en el scratchpad de la sesión). `/pasar <sesión> <tema>`: el mod resuelve el
+  destino con `ListAgents` (nombre de `/rename`, puede llevar espacios; gana el más largo;
+  dos iguales piden `nombre [ref]`; solo sesiones `interactive`) y le da a **Claude de la
+  sesión que manda** un contexto oculto + el mensaje "Pasá a la sesión X el tema: …". Claude
+  arma el encargo (punteros, decisiones, temas relacionados, qué no tocar), lo manda con
+  `SendMessage` empezando por "Encargo de Dueño desde la sesión "yo": <tema>" y termina con
+  las reglas fijas del receptor (leer solo los punteros, contestar 2-3 líneas en su
+  conversación, esperar el OK, no editar). Por qué no lo manda el mod directo: los
+  punteros solo los sabe la conversación. El receptor no necesita hook: las reglas viajan
+  en el texto. Se ve en `/equipo` por el registro que ya existía. 8 tests ✅,
+  `claude plugin validate` ✅, `tsc` ✅ (con `npx -y -p typescript@5 tsc -p`; `tsc` no está
+  en el PATH). **Falta la prueba real** (carga al reiniciar o con la recarga del próximo
+  turno): dos sesiones con `/rename`, `/pasar <nombre> tema X` ⇒ la otra resume y espera.
 - **Prueba:** dos sesiones con `/rename`, `/pasar <nombre> tema X` ⇒ la otra resume y
   espera, sin editar nada.
 - **Segundo uso, "terminé" (agregado 28/10):** dos sesiones trabajan partes del mismo
@@ -531,3 +546,9 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
       y que el Claude de esa sesión no conteste después; salen en el uso diario.
       Nota: un `sleep`/`Start-Sleep` en primer plano lo frena el sistema y lo
       manda a segundo plano; ahí la sesión queda libre y contesta su Claude.
+16. 🟡 (28/10) Mod 11, uso 1 `/pasar` construido (ver `### Mod 11`). **Falta:** prueba
+    real con dos sesiones con `/rename` (carga al reiniciar). El uso 2 ("terminé,
+    commiteá vos", con los roces del candado y de `/cerrar`) sigue sin construir: se
+    hace solo si `/pasar` anda y se usa seguido. Agente elegido para construir: Sonnet
+    5.5, esfuerzo medio (alcanza porque el diseño estaba decidido y se copió el patrón
+    de `/standup`); el uso 2 pediría esfuerzo alto por tocar dos mods que ya andan.

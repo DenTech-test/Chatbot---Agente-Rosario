@@ -22,11 +22,14 @@
 > dentista); el texto de `cuestionario-clinica.md` (sección D, "Cómo funciona…")
 > se puede precisar así si Dueño quiere.
 >
-> **💡 (28/10) Mod 11 `/pasar` anotado, sin construir:** pasar a otra sesión
-> el contexto de una tarea elegida (punteros, espera el OK) y el aviso
-> "terminé, commiteá vos" cuando dos sesiones comparten un archivo (roces con
-> candado y `/cerrar` anotados). `/standup` queda solo para estado. Detalle:
-> `plan-mods.md`, `### Mod 11`.
+> **🟡 (28/10) Mod 11 `/pasar`:** uso 1 **construido** (Sonnet, esfuerzo
+> medio; Dueño eligió el comando slash) en `~/.claude/mods/sala-equipo/` v0.2.0:
+> `/pasar <sesión> <tema>` hace que Claude arme y mande un encargo con punteros
+> a la otra sesión, que resume y espera el OK. Validación, tipos y 8 tests ✅.
+> **Sigue:** prueba real con dos sesiones con `/rename` (carga al reiniciar);
+> después, si anda y se usa seguido, el uso 2 ("terminé, commiteá vos", roces
+> con candado y `/cerrar`), sin construir. Detalle: `plan-mods.md`,
+> `### Mod 11 — /pasar (encargo de contexto)`.
 >
 > **🧪 (27/10) Banco de modelos baratos (Cerebro con `gpt-6-luna`):**
 > **Luna pasa** (27/10): 129 respuestas (28 casos + 10 difíciles, repetidos),
