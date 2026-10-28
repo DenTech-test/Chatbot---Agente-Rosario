@@ -10,11 +10,41 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **🧪 (27/10) Banco de modelos baratos (Cerebro con `gpt-6-luna`):**
+> **Luna pasa** (27/10): 129 respuestas (28 casos + 10 difíciles, repetidos),
+> 0 errores graves. **Decisión de Dueño:** las pruebas del Cerebro van con Luna;
+> si falla un caso importante, se evalúa 6.1 Terra; 5.6 Terra no se usa más.
+> ✅ Luna ya está en el **borrador** del Cerebro (junto con v42, sin publicar;
+> validado y probado con 1 mensaje). Sale con la prueba general (`casos.md`,
+> fila "Cerebro con gpt-6-luna"). Plan `today's plan/banco-modelos-baratos.md`,
+> `## Próximos pasos`, paso 7.
+>
+> **☁️ (27/10) Las RUTINAS gastan el plan, no el crédito de la nube.** Las 3
+> corridas de la madrugada (prueba del entorno, auditoría de 27 workflows,
+> orden de la prueba general) fueron por rutina y se llevaron ~7 % del uso
+> semanal de Dueño; el crédito quedó en US$94 (vence el 5/11). **Nada de
+> rutinas:** lo que corra en la nube va como sesión común en el entorno
+> `auditoria`, probando antes con algo chico. Las 3 rutinas están apagadas y
+> no corren solas; Dueño las borra a mano (desde una sesión no se puede).
+> Detalle y resultados: `today's plan/auditoria-nocturna.md`, `## Etapa 2`,
+> escalón 6 (⚠️ 27/10). ✅ (27/10) Reporte de la auditoría (🟠 8 · 🟡 13 ·
+> 🟢 6) y orden de la prueba general leídos y traídos a master
+> (`auditoria nocturna/reportes/2026-10-26.md`, `pruebas/orden-prueba-general.md`);
+> filas 4 y 5 de `reunion-y-salida.md` anotadas. **Sigue:** arreglar los 🟠
+> 1, 3, 4 y 7 antes de la prueba general (y el 2 y el 6 antes de la salida),
+> por el ciclo; recargar ~US$5-10 de OpenAI antes de la sentada. Los 🟡/🟢
+> sin repartir todavía.
+>
 > **🗓️ (26/10) PRIORIDAD: reunión con los dentistas el mié 28/10 a la noche.**
 > Plan `today's plan/reunion-y-salida.md`, `## Partes` (0-7, parte por parte,
 > cada una arranca con su pregunta a Dueño). ✅ Partes 0 y 1 (push). 🟡 Parte 2:
 > documento para los dentistas en borrador, falta la revisión de Dueño (link en
-> el plan). **Nuevo (26/10): parte 8**, cuatro funciones que pasan a la salida
+> el plan). ✅ (27/10) Documento revisado contra la auditoría (no promete nada
+> roto) y con el plazo nuevo ("dos a tres semanas desde línea + llamada +
+> cuestionario"); el formato del cuestionario lo arma Dueño en otra
+> conversación; precio definido (memoria del abono). Lo que se promete para
+> la salida: `reunion-y-salida.md`, `## Para la reunión y lo que se promete
+> para la salida`. **Nuevo (26/10): parte 8**, cuatro funciones que pasan a la salida
 > (obra social, turnos cada 30 min, "estoy demorado", derivar a otro dentista);
 > la salida se corre. (26/10) Dueño repartió: una conversación hace la parte
 > 3 (WhatsApp) y otra la 8. **Parte 8:** (b) turnos cada 30 min **pospuesta**
@@ -269,7 +299,12 @@
 >   reales de mucha lectura, medido con `/costos`; prueba también los
 >   subagentes del 9). Con eso se archiva el plan. Detalle en `plan-mods.md`,
 >   `## Próximos pasos` paso 15. Guía de uso para Dueño: `guia-mods.md` (no
->   se lee sola, no gasta contexto).
+>   se lee sola, no gasta contexto). (26/10, noche) Mod 8: aclarado que pasarse
+>   tareas entre sesiones (`@nombre`) viene de fábrica y no se construye; la
+>   cadena de roles del PDF no entra (`guia-mods.md`, `## Sesiones que se
+>   pasan tareas`). ✅ `/standup` ya no espera a una sesión ocupada: contesta
+>   su mod al instante con una línea ⏳ (prueba real OK). Sin probar todavía:
+>   la parte del tablero en esa línea (`plan-mods.md`, paso 15, último ítem).
 > - (22/10) Guía "Captain" evaluada: descartada; fila en
 >   `nutrición/bandeja.md`, `## Evaluadas`. Nada pendiente.
 >

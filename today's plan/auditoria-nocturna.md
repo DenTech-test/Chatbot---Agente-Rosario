@@ -338,6 +338,26 @@ cupo gratis no cubre Terra).
    Ajustar el ruido (`patrones.md`/`instrucciones.md`) y programar lunes,
    miércoles y viernes a las 3:00 de Argentina. Ojo con la zona horaria del cron
    (GitHub usa UTC: 3:00 ART = 6:00 UTC).
+   ⚠️ (27/10) **Las rutinas no usan el crédito: gastan el plan.** La
+   madrugada del 27/10 corrieron 3 rutinas (prueba del entorno, auditoría de
+   27 workflows con 5 lectores + verificador, orden de la prueba general) y
+   se llevaron ~7 % del uso semanal de Dueño; el crédito quedó en US$94. La
+   corrida del 19/10 sí usó crédito porque fue una sesión común, antes de
+   crear la rutina. De acá en adelante, lo que corra en la nube va como
+   **sesión común** en el entorno `auditoria`, nunca como rutina, y se prueba
+   primero con algo chico mirando el crédito antes y después.
+   Resultados del 27/10: auditoría de 27 workflows (🟠 8 · 🟡 13 · 🟢 6) en
+   la rama `claude/auditoria-2026-10-26`; orden de la
+   prueba general en `claude/orden-prueba-general-2026-10-27`. ✅ (27/10)
+   Los dos leídos y traídos a master (`auditoria nocturna/reportes/2026-10-26.md`,
+   `pruebas/orden-prueba-general.md`); esa noche Codex no corrió, solo Opus +
+   verificador. Qué se hace con cada 🟠: `reunion-y-salida.md`, parte 5. Prueba del
+   entorno 4 de 5 ✅ (n8n-mcp, hooksPath y n8n andan; el chequeo del hook con
+   un dato real lo frenó el clasificador de permisos). Ojo: en la nube el
+   pre-commit **no corre** (el archivo no es ejecutable en el clon); la
+   corrida de la prueba general pasó `check_datos.py` a mano. Las 3 rutinas
+   están apagadas; Dueño las borra a mano en claude.ai/code/routines
+   (desde una sesión no se pueden borrar).
 7. Primera mañana real: leer el reporte y pasar los arreglos por el ciclo.
 
 ### Verificación
