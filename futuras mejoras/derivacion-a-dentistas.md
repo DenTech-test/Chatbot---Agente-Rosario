@@ -122,3 +122,32 @@ la tabla `clientes` no tiene esa columna) y después una regla en el prompt
 que la use para elegir a quién avisar/asignar. No bloquea nada de lo que
 sigue — mientras no esté, la derivación genérica actual sigue funcionando,
 solo que sin ese nivel de precisión.
+
+## Pendiente de diseñar (2026-10-28): avisar al sillón del dentista, no solo a él
+
+Surgió al revisar el texto de D en `today's plan/cuestionario-clinica.md`.
+Hoy `Buscar dentistas a avisar` (flujo `Avisar derivación a dentista`) elige
+así: el dentista del próximo turno confirmado del paciente; si no hay, el del
+último turno que no fue error; si el paciente nunca tuvo turno, **todos** los
+dentistas. No mira `consultorio_id`.
+
+**Lo que se descartó:** filtrar por consultorio al paciente que nunca tuvo
+turno. No se puede: el paciente escribe al único WhatsApp de la clínica y el
+sistema no sabe a qué consultorio "fue" (`consultorio_id` está solo en los
+dentistas). Para una clínica grande, ese caso ya lo cubre D2 (avisar a la
+persona de recepción de A6, o a un dentista en particular).
+
+**Lo que quedó como idea:** para el paciente **con** historial, avisar a su
+dentista **y a los que comparten su sillón**. Ejemplo: el paciente es de
+Dentista A, Dentista A no contesta, Dentista B (mismo sillón) no se entera. En una
+clínica familiar alcanza con el dentista del paciente (o todos); en una
+grande conviene su sillón, sin avisar a los de los otros sillones. El dato ya
+existe, así que el cambio es chico: agregar a la consulta los dentistas con el
+mismo `consultorio_id` que el elegido, y una opción nueva en D2.
+
+**Por qué no se hace ahora:** con la clínica actual (pocos dentistas, se
+conocen) avisar a todos funciona y no cambia nada (Dueño, 28/10). Decidirlo
+junto con el modo familiar / comercial de `today's plan/asignar-dentista.md`
+(M1), que responde a la misma pregunta de fondo: qué tan "de un dentista" es el
+paciente. Reabrir cuando entre una clínica con varios sillones y varios
+dentistas por sillón.

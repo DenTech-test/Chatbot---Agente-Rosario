@@ -10,6 +10,18 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **💡 (28/10) Idea anotada, sin trabajo pendiente:** avisar al dentista del
+> paciente **y a los de su mismo sillón** (hoy se avisa a uno o, si el paciente
+> no tuvo turnos, a todos). Dueño: no hace falta para la clínica actual.
+> Detalle y por qué no se filtra por consultorio a un paciente sin turno:
+> `futuras mejoras/derivacion-a-dentistas.md`, `## Pendiente de diseñar
+> (2026-10-28): avisar al sillón del dentista, no solo a él`. Se reabre junto
+> con `today's plan/asignar-dentista.md` (M1) o con una clínica de varios
+> sillones. Aclaración para el cuestionario: el aviso de derivación lo manda el
+> bot desde la línea de la clínica (el paciente nunca ve el número del
+> dentista); el texto de `cuestionario-clinica.md` (sección D, "Cómo funciona…")
+> se puede precisar así si Dueño quiere.
+>
 > **🧪 (27/10) Banco de modelos baratos (Cerebro con `gpt-6-luna`):**
 > **Luna pasa** (27/10): 129 respuestas (28 casos + 10 difíciles, repetidos),
 > 0 errores graves. **Decisión de Dueño:** las pruebas del Cerebro van con Luna;
