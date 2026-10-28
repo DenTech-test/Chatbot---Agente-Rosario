@@ -37,6 +37,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 8 | `sala-equipo` (Team Room: `/equipo` + `/standup`) | Que las sesiones en paralelo se avisen y se distingan por nombre | ✅ prueba real OK (26/10) |
 | 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 principal OK (26/10); la parte de subagentes se ve en el piloto del 10 |
 | 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | 🟡 escritos (25/10), falta el piloto medido |
+| 11 | `pasar` (`/pasar`, en `sala-equipo`) | Mandar a otra sesión el contexto de UNA tarea elegida para que la cargue y espere el OK; y avisar "terminé, commiteá vos" cuando dos comparten un archivo | 📝 anotado (28/10), sin construir |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
 
@@ -201,6 +202,37 @@ modelo `candado-sesiones/`: `register.ts` + `logica.ts` pura + tests; todo hook 
   `lector` con Sonnet; si fallan los dos, se descarta y se anota el porqué.
 
 Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
+
+### Mod 11 — `/pasar` (encargo de contexto) — anotado 28/10, sin construir
+
+- **Por qué:** Dueño pide "qué falta" en una sesión y después elige una tarea. Si la
+  trabaja ahí, arrastra todo el relevamiento en cada mensaje (más costo, menos foco). La
+  tarea elegida conviene llevarla a una sesión limpia. El 28/10 se hizo con `/standup`,
+  pero `/standup` es para estado, no para encargos: queda solo para eso.
+- **Qué manda:** punteros, no copias. Archivo + sección del detalle, decisiones ya
+  tomadas, temas relacionados y qué no tocar (misma regla que el handoff).
+- **Quien recibe:** lee solo esos punteros, contesta en 2-3 líneas qué entendió y espera
+  el OK de Dueño. No arranca sola.
+- **Quien manda:** deja ese tema (que no lo trabajen dos sesiones).
+- **Cómo:** comando en `sala-equipo`. Reusa `$.session.send({ to: { sessionId } })` y la
+  lista de sesiones vivas de `/standup`; destino por el nombre de `/rename`; se ve en `/equipo`.
+- **Alternativa sin mod:** puntero en el handoff + "leé el handoff, tema X". El mod solo
+  ahorra ese paso; vale si se usa seguido.
+- **Prueba:** dos sesiones con `/rename`, `/pasar <nombre> tema X` ⇒ la otra resume y
+  espera, sin editar nada.
+- **Segundo uso, "terminé" (agregado 28/10):** dos sesiones trabajan partes del mismo
+  archivo y una sola commitea. La otra, al terminar, manda "terminé mi parte de
+  `archivo`, commiteá vos"; la que recibe revisa el diff y hace un único commit con las
+  dos partes. Por qué: git commitea archivos enteros, no partes; si commitean las dos,
+  una se lleva lo de la otra o sube algo a medias (pasó con `plan-mods.md` el 28/10).
+  - Roce con el candado (mod 5): la que commitea tiene que poder marcar el archivo como
+    compartido con la otra sesión; si no, el candado frena a la segunda. Se libera al commitear.
+  - Roce con `/cerrar` (mod 3): la que no commitea cierra sin commit; en la que
+    commitea, `/cerrar` espera el "terminé" de la otra o pregunta antes de commitear.
+  - Preferir repartir por archivos; mismo archivo solo con secciones bien separadas
+    (cada edición de una obliga a la otra a releer: no rompe, pero es fricción).
+  - Prueba: dos sesiones editan secciones distintas de un archivo del scratchpad; la
+    segunda manda "terminé" ⇒ la primera hace un solo commit con las dos partes.
 
 ## Verificación
 
@@ -462,3 +494,40 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
     `/rename` fue antes o después del `/standup` (nombre viejo, paso 14). Con
     (a)-(c) hecho, se archiva el plan; `guia-mods.md` queda como referencia
     de Dueño.
+    - Visto en el uso diario (26/10): `/standup` **no interrumpe** a una sesión
+      en pleno turno. El mod solo manda el mensaje (`session.send`), sin
+      cancelar nada. Con una sesión esperando a Codex en un `sleep` de Bash
+      (8 min), el pedido apareció en su `/equipo` y el comando siguió; contestó
+      recién al terminar esa espera. El standup tarda lo que tarde la tarea
+      larga de la otra sesión; `✓ <nombre>` solo dice "entregado", no
+      "contestó". Cierra la duda de si corta una ejecución.
+    - Aclarado con Dueño (26/10): el mod 8 es solo el "escritorio del
+      manager" del PDF (panel + pedir estados). Que las sesiones se pasen
+      tareas viene de fábrica (`/rename` + `@nombre`, herramienta de
+      mensajes) y no se construye. **La cadena fija de roles del PDF
+      (prospector → outreach → manager) no entra:** casi cada etapa necesita
+      el OK de Dueño, Codex y los subagentes ya hacen de segundo trabajador
+      más barato, y dos sesiones sobre lo mismo chocan con el candado. Se usa
+      puntual ("ya terminé, seguí vos"). Explicado en `guia-mods.md`,
+      "Sesiones que se pasan tareas". Probado: un mensaje mandado con la
+      herramienta (no con `/standup`) a la sesión "prueba" ⇒ contestó, y
+      `/equipo` mostró `→ prueba` y `← prueba`. El panel ya ve esos envíos;
+      no hay que tocar el mod.
+    - **Standup con la sesión ocupada (26/10, pedido de Dueño):** antes
+      contestaba recién al terminar el turno (hoy, ~7 min esperando a una
+      sesión con Codex). Ahora el mod de la sesión que recibe anota en
+      `$.state` (`ocupada`) cuándo empezó el turno (`turn.start`/`turn.complete`
+      del principal) y qué herramienta corre (`tool.call`, con "esperando a
+      Codex" si el comando lo lanza). Si llega un pedido de standup con la
+      sesión ocupada, el mod contesta al instante con una línea ⏳ (tiempo
+      ocupada, tablero de esa sesión, herramienta en curso) y lo consume
+      (`consumed`: su Claude no lo ve, no contesta dos veces). Si el envío
+      falla, el pedido pasa al Claude como antes. Libre: igual que antes.
+      Validación, tipos y 6 tests OK; respaldo de la versión anterior en el
+      scratchpad de la sesión. Prueba real: "prueba" corriendo un `ping` de
+      90 s ⇒ en segundos llegó `⏳ ocupada hace menos de 1 min · ahora: Bash:
+      Comando largo de prueba del standup …` firmado `from-plugin="sala-equipo"`.
+      Sin probar: la parte del tablero (la sesión de prueba no lo había usado)
+      y que el Claude de esa sesión no conteste después; salen en el uso diario.
+      Nota: un `sleep`/`Start-Sleep` en primer plano lo frena el sistema y lo
+      manda a segundo plano; ahí la sesión queda libre y contesta su Claude.

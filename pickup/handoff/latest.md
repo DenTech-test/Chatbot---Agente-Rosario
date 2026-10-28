@@ -22,6 +22,12 @@
 > dentista); el texto de `cuestionario-clinica.md` (sección D, "Cómo funciona…")
 > se puede precisar así si Dueño quiere.
 >
+> **💡 (28/10) Mod 11 `/pasar` anotado, sin construir:** pasar a otra sesión
+> el contexto de una tarea elegida (punteros, espera el OK) y el aviso
+> "terminé, commiteá vos" cuando dos sesiones comparten un archivo (roces con
+> candado y `/cerrar` anotados). `/standup` queda solo para estado. Detalle:
+> `plan-mods.md`, `### Mod 11`.
+>
 > **🧪 (27/10) Banco de modelos baratos (Cerebro con `gpt-6-luna`):**
 > **Luna pasa** (27/10): 129 respuestas (28 casos + 10 difíciles, repetidos),
 > 0 errores graves. **Decisión de Dueño:** las pruebas del Cerebro van con Luna;
