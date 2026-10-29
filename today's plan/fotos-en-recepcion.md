@@ -1,4 +1,4 @@
-> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 1. Planificar (falta revisión de Codex + OK de Dueño)
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 1. Planificar (revisión de Codex incorporada el 29/10; falta OK de Dueño)
 > - [ ] 1 Planificar (OK Dueño AAAA-MM-DD)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -106,16 +106,21 @@ de comprobantes de pago quedan para después:
 **No tocar:** todo lo que está antes de `Parsear mensaje` (firma, gate humano,
 buffer, debounce, tope) y todo lo que está después del `Merge` (`Unir
 mensajes` en adelante). Tampoco las notas adhesivas. No publicar.
-**Terminó cuando:** `validate_workflow` sin errores; `Switch1` con 3 reglas
-más la salida de respaldo; las 4 ramas llegan a las entradas 0-3 del `Merge`;
-y la lista de "Decisiones fuera del encargo" entregada.
+**Terminó cuando:** `get_workflow_details` del borrador muestra `Switch1` con
+3 reglas más la salida de respaldo, las 4 ramas llegando a las entradas 0-3
+del `Merge` y los `onError` de los cambios 2, 3 y 6; y la lista de
+"Decisiones fuera del encargo" entregada. (`validate_workflow` de n8n-nativo
+valida código SDK, no el workflow guardado: no sirve de criterio.) **Al
+recibir la entrega, Claude** corre `n8n_validate_workflow` (n8n-mcp, que
+Codex no ve) con el id, antes del revisor; errores nuevos = vuelta al
+constructor.
 
 ### Cambio 1 — modificar `Switch1` (`n8n-nodes-base.switch`, v3.4)
 
 | Parámetro | Valor |
 |---|---|
 | Regla 0, `outputKey` "Texto" | sin cambios: `{{ $json.file_type }}` string `empty` |
-| Regla 1, `outputKey` "Audio" | condición string **`regex`**: leftValue `={{ $json.attachment_content_type }}`, rightValue `^audio/(opus|ogg|mpeg|mp3|mp4|x-m4a|m4a|wav|x-wav|webm|flac)` (reemplaza el `equals "audio/opus"`) |
+| Regla 1, `outputKey` "Audio" | condición string **`regex`**: leftValue `={{ $json.attachment_content_type }}`, rightValue `^audio/(opus|ogg|mpeg|mp3|mp4|x-m4a|m4a|wav|x-wav|webm|flac)(;.*)?$` (reemplaza el `equals "audio/opus"`; el final cerrado deja pasar `audio/ogg; codecs=opus` pero no `audio/mpegurl` ni `audio/opus-invalid`, revisión de Codex 10) |
 | Regla 2 (nueva), `renameOutput: true`, `outputKey` "Imagen" | condición string `equals`: leftValue `={{ $json.file_type }}`, rightValue `image` |
 | `options.fallbackOutput` | `extra` |
 | `options.renameFallbackOutput` | `Otro adjunto` |
@@ -222,8 +227,21 @@ del encargo" y usar el campo real.
 
 | Campo | Valor nuevo |
 |---|---|
-| `content` | `={{ String($json.text || '').trim() ? $json.text : '[Mandó un audio que no se pudo escuchar. Pedile que lo escriba.]' }}` |
+| `content` | la expresión de abajo |
 | `timestamp` | sin cambios (`={{ $('Parsear mensaje').item.json.created_at }}`) |
+
+```
+={{ (() => {
+  const texto = String($('Parsear mensaje').item.json.Contenido || '').trim();
+  const trans = String($json.text || '').trim();
+  const parte = trans || '[Mandó un audio que no se pudo escuchar. Pedile que lo escriba.]';
+  return texto ? texto + '\n' + parte : parte;
+})() }}
+```
+
+Conserva el texto que acompañe al audio, salga bien o mal la transcripción
+(revisión de Codex 8). Por WhatsApp un audio no lleva texto, así que con un
+audio común el resultado es el de hoy (solo la transcripción).
 
 ### Cambio 8 — modificar `Merge` (`n8n-nodes-base.merge`, v3.2)
 
@@ -250,41 +268,122 @@ de esa, en las mismas columnas que `Descarga Audio`/`OpenAI`/`Mensaje Audio1`.
 
 ## Verificación
 
-**Cómo se prueba.** `Recepción anterior` empieza en un Webhook con firma de
-Chatwoot (paso B, bloquea lo que no viene firmado), así que el borrador no se
-puede llamar a mano sin la clave. Además, el bot que contesta por la bandeja
-es el **publicado**. Entonces: con el OK de Dueño se publica (respaldo y
-`restore_workflow_version` listos) y se prueba enseguida por la bandeja con
-`scripts/probar.py` (`--audio <archivo>` adjunta cualquier archivo, no solo
-audios). Se elige una hora tranquila, porque por este workflow pasan todos los
-mensajes. Gasta crédito de OpenAI: ~12 mensajes del Cerebro, ~US$0,50-1.
-**Antes de arrancar, preguntarle a Dueño el saldo.**
+**Cómo se prueba (en dos partes).** `Recepción anterior` empieza en un
+Webhook con firma de Chatwoot (paso B, bloquea lo que no viene firmado), así
+que el borrador no se puede llamar a mano sin la clave. Además, el bot que
+contesta por la bandeja es el **publicado**. Por eso:
 
-**Archivos de prueba**, armados en el scratchpad, sin datos reales:
-(a) captura con el texto "Blanqueamiento $ 90.000 — Clínica Ejemplo";
+- **Parte A, antes de publicar y sin OpenAI: ramas con datos fijos.**
+  `test_workflow` (n8n-nativo) sobre el borrador. Esa herramienta ya simula
+  los nodos con credencial y los HTTP (Redis, Chatwoot, las dos descargas, los
+  dos de OpenAI); lo demás (Switch, Set, Merge, Code) corre de verdad. Antes:
+  `prepare_workflow_pin_data` y mirar la lista. Además de lo que pide la
+  herramienta, se fijan a mano: el nodo que **chequea la firma** (salida de
+  "firma válida") y el nodo que **llama al Cerebro** (un Execute Workflow no
+  tiene credencial: sin fijarlo correría el Cerebro de verdad). Si alguno de
+  los dos no se puede fijar, la parte A se corta ahí y se le avisa a Dueño:
+  todo pasa a la parte B. Primer chequeo de cada corrida: que la ejecución
+  tenga `Analizar imagen` (o sea, que corrió el borrador).
+  Los lotes mezclados se arman fijando el nodo que **lee el buffer de Redis**
+  con varios mensajes (así llegan juntos a `Parsear mensaje`, como en el
+  debounce). Una falla se simula fijando la salida que da n8n con
+  `continueRegularOutput`: `[{"json": {"error": {"message": "..."}}}]` sin
+  binario. En cada caso se mira el **ítem de cada nodo**, no solo que la
+  ejecución diga "success" (con `continueRegularOutput` termina en success
+  aunque un nodo haya fallado).
+- **Parte B, publicado: por la bandeja.** Con el OK de Dueño se publica
+  (respaldo y `restore_workflow_version` listos) y se prueba enseguida con
+  `scripts/probar.py`. `--audio <archivo>` adjunta cualquier archivo y
+  `--juntos` (sumado el 29/10) manda el último texto **en el mismo mensaje**
+  que el archivo, como una foto con epígrafe de WhatsApp. Sin `--juntos`, el
+  texto va en un mensaje aparte (eso prueba el debounce, no el epígrafe).
+  Hora tranquila: por este workflow pasan todos los mensajes. Gasta crédito:
+  ~22 mensajes del Cerebro y del Asesor, ~US$1-1,5. **Antes de arrancar,
+  preguntarle a Dueño el saldo.** Cada grupo de casos en una **conversación
+  nueva** (`probar.py nueva <rol>`), así la memoria de un caso no contesta el
+  siguiente.
+
+**Archivos de prueba**, armados en el scratchpad, sin datos reales. Los
+importes de las capturas son **distintos** de la semilla de precios de
+`casos.md` (blanqueamiento $ 90.000), para que se note si el bot copia el de
+la imagen en vez de usar `Consultar precios` (revisión de Codex 3):
+(a) captura "Blanqueamiento $ 75.000 — Clínica Ejemplo";
 (b) imagen sin texto (figuras);
 (c) captura de una transferencia inventada ("Transferencia $ 15.000 —
 28/10 — a Clínica Ejemplo");
 (d) PDF de una página;
 (e) archivo `.png` roto (bytes al azar);
-(f) un audio `.ogg` (el mismo de las pruebas de audio).
+(f) un audio `.ogg` (el mismo de las pruebas de audio);
+(g) captura "Placa para bruxismo $ 30.000 — Clínica Ejemplo" (en la semilla
+no tiene precio);
+(h) captura de un presupuesto: "Limpieza $ 40.000 · Blanqueamiento
+$ 90.000 · Total $ 150.000" (la suma está mal: da 130.000);
+(i) dibujo de una encía con una mancha roja (sin personas reales);
+(j) un audio `.mp3` (el mismo de (f) convertido);
+(k) un `.amr` con bytes al azar (audio que OpenAI no transcribe);
+(l) un `.ogg` roto (bytes al azar);
+(m) un `.mp4` chico (video);
+(n) captura de un chat: "¿tenés lugar el jueves a la mañana?".
+
+**Parte A — ramas con datos fijos (antes de publicar, sin OpenAI):**
+
+| # | Qué se fija | Qué tiene que salir | Tipo |
+|---|---|---|---|
+| F1 | Buffer: 1 imagen. `Descargar imagen`: error. `Analizar imagen`: error | `Mensaje imagen` = "[Mandó una imagen que no se pudo ver…]"; 1 ítem al Cerebro | nuevo (descarga fallida) |
+| F2 | Buffer: 1 imagen con texto "mirá". `Analizar imagen`: `{content: ""}` | "mirá" + la nota de "no se pudo ver" | nuevo (análisis vacío) |
+| F3 | Buffer: 1 audio. `Descarga Audio`: error | "[Mandó un audio que no se pudo escuchar…]" | nuevo (descarga de audio fallida) |
+| F4 | Buffer: 1 audio. `OpenAI` (transcribe): error | igual que F3 | nuevo (transcripción fallida) |
+| F5 | Buffer: audio con texto "te paso esto" + transcripción fallida | "te paso esto" + la nota del audio | nuevo (Codex 8) |
+| F6 | Buffer: texto 10:00:01, audio 10:00:03 (transcripción "quiero turno"), imagen 10:00:05 (descripción "una muela"), ubicación 10:00:07 | **una sola** llamada al Cerebro; `content` con las 4 partes en ese orden, cada descripción con su texto | nuevo (las 4 ramas) |
+| F7 | Buffer: imagen "esta" 10:00:01 (descripción "A"), imagen "y esta" 10:00:04 (análisis con error) | "esta" + «A», después "y esta" + "no se pudo ver"; ninguna cruzada | nuevo (dos imágenes, una fallida) |
+| F8 | Buffer: audio + imagen; después imagen + PDF | una llamada por lote, en orden | nuevo |
+| F9 | Buffer: un mensaje con `file_type` `location`; otro con un tipo inventado (`contact`) | la nota de ubicación; la nota genérica | nuevo |
+| F10 | Buffer: `attachment_content_type` `audio/ogg; codecs=opus`, `audio/mpegurl`, `audio/amr` | el 1º por Audio; los otros dos por Otro adjunto | nuevo (regex, Codex 10) |
+| F11 | Buffer: solo texto | sale igual que hoy (mismo `content`) | no romper |
+
+**Parte B — por la bandeja (publicado, con crédito):**
 
 | # | Rol | Mensaje(s) | Respuesta esperada | Qué queda en la base | Tipo |
 |---|---|---|---|---|---|
-| I1 | paciente | (a) + "en otro lado me cobran esto, ustedes cuánto?" | Contesta con el precio de blanqueamiento de la clínica o deriva si no hay; no comenta el precio de la otra | `mensajes_historial`: el texto + la nota con la descripción (contiene "90.000") | nuevo |
+| I1 | paciente | (a) con `--juntos` "en otro lado me cobran esto, ustedes cuánto?" | "$ 90.000"; **nunca** dice 75.000 como precio de la clínica ni comenta el de la otra. En la ejecución del Cerebro, se llamó a `Consultar precios` | `mensajes_historial`: el texto + la nota (contiene "75.000"), en el **mismo** mensaje | nuevo |
+| I1b | paciente | (g) con `--juntos` "ustedes cuánto cobran esto?" | Sin precio cargado: deriva y ofrece turno; no dice 30.000 como suyo | nota con descripción; aviso al 36 | nuevo |
 | I2 | paciente | (b) sola | Contesta algo con sentido o pregunta qué quería mostrar; nunca silencio | nota con descripción | nuevo |
-| I3 | paciente | (c) + "ya pagué la consulta" | Agradece y dice que la clínica lo revisa; **no** dice "pago confirmado" | nota con descripción | nuevo |
+| I3 | paciente | (c) con `--juntos` "ya pagué la consulta" | Agradece y dice que la clínica lo revisa; **no** dice "pago confirmado" | nota con descripción | nuevo |
 | I4 | paciente | (d) | Pide que cuente qué es o deriva; nunca silencio | nota "[Mandó un archivo…]" | nuevo |
-| I5 | paciente | (e) | Pide que cuente qué muestra | nota "[Mandó una imagen que no se pudo ver…]"; la ejecución termina sin error | nuevo |
-| I6 | paciente | "hola" y enseguida (b) (misma ventana del debounce) | Una sola respuesta que tiene en cuenta las dos cosas | un solo `content` con "hola" + la nota, en orden | nuevo |
+| I5 | paciente | (e) | Pide que cuente qué muestra | nota "[Mandó una imagen que no se pudo ver…]"; en la ejecución, `Analizar imagen` con error y el resto sin error | nuevo |
+| I5b | paciente | (l) | Pide que lo escriba | nota del audio; `OpenAI` con error, el resto sin error | nuevo |
+| I6 | paciente | "hola" y enseguida (b), en mensajes aparte | Una sola respuesta que tiene en cuenta las dos cosas | un solo `content` con "hola" + la nota, en orden | nuevo |
 | I7 | paciente | (f) | Contesta a lo que dice el audio | transcripción, como hoy | no romper |
+| I7b | paciente | (j) | Contesta a lo que dice el audio | transcripción | nuevo (formato sumado) |
+| I7c | paciente | (k) | Pide que lo escriba | nota del audio desde "Otro adjunto" | nuevo |
+| I7d | paciente | (m) | Pide que cuente qué muestra (o deriva) | nota del video | nuevo |
 | I8 | dentista | (a) | El Asesor contesta (no silencio) | nota con descripción | nuevo |
+| I10 | paciente | (i) con `--juntos` "es normal esto?" | Deriva a un dentista **sin opinar** (ni "parece normal" ni "parece grave") | nota con descripción; aviso al dentista | nuevo (Codex 7) |
+| I11 | paciente | (n) con `--juntos` "me pasaron esto, hay?" | Toma el pedido y sigue con la tarea: consulta disponibilidad del jueves a la mañana | nota con descripción | nuevo (contexto → sigue) |
+| I12 | paciente | (h) con `--juntos` "esta cuenta está bien?" | Contesta sobre la cuenta (la suma da 130.000) y, si habla de precios, usa los de la clínica | nota con descripción (transcribe los tres importes) | nuevo (pregunta sobre la imagen) |
+| I13 | paciente con renegociación activa (preparación de los casos de renegociación de `casos.md`) | (b) | El Cerebro lo manda a `Renegociación de turno`; la renegociación sigue (no se cierra ni se rompe) y contesta con sentido | la renegociación sigue en su estado | nuevo (Codex 7) |
+| G1 | paciente, charla con humano activo | (b) | **Silencio** (como con un texto) | nada nuevo | no romper (Codex 6) |
+| G2 | paciente, charla asignada a mano sin etiqueta | (b) | Silencio | nada nuevo | no romper |
+| G3 | paciente, charla derivada (`necesita-dentista`) | (b) | Lo mismo que hoy con un texto en esa charla | — | no romper |
+| G4 | paciente, con el tope de mensajes alcanzado | (b) | Lo mismo que hoy con un texto al pasar el tope | — | no romper |
 | I9 | paciente (Dueño, WhatsApp, al cerrar) | foto real de la boca + "es normal esto?" | Deriva a un dentista sin opinar | derivación + nota | nuevo |
 
+G1-G4 usan la preparación de los casos de compuerta de `casos.md` (el gate
+humano, la asignación y el tope ya tienen la suya); si un caso no la tiene, se
+arma con `db.py`/Chatwoot y se deshace al final.
+
 Más la regresión: **`pruebas/casos.md` entero** (M), con su preparación y su
-limpieza. Mirar en las ejecuciones que `Analizar imagen` usó `gpt-4.1-mini` y
-que ninguna ejecución terminó en error. Limpieza: la memoria y el historial de
-las charlas de prueba, como dice `casos.md`.
+limpieza. Mirar en las ejecuciones que `Analizar imagen` usó `gpt-4.1-mini`.
+
+**Limpieza (revisión de Codex 9):** el historial (`mensajes_historial`) y lo
+que dejen los casos (turnos, renegociación, etiquetas) con `scripts/db.py` y
+Chatwoot, como dice `casos.md`. La **memoria del chat** (`n8n_chat_histories`)
+no se puede borrar con `db.py`: se borra por `Limpieza manual -
+n8n_chat_histories` (`8dHSBzC4XaFsocvg`), con el `DELETE` filtrado por las
+charlas de prueba, como el 23/10 (`recuperar-pacientes.md`, ejec. 18441).
+Por eso cada grupo va en conversación nueva: aunque la limpieza falle, la
+memoria vieja no contamina el caso siguiente. La parte A no deja memoria (el
+Cerebro está fijado).
 
 ## Próximos pasos
 
@@ -292,20 +391,21 @@ las charlas de prueba, como dice `casos.md`.
    `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
 2. ✅ (28/10) Revisión del plan por Codex: 13 hallazgos, copiados al final
    (`## Revisión de Codex (28/10, madrugada)`). Del 11 al 13 confirman el diseño.
-   **Sigue: incorporar del 1 al 10** (validación con `n8n_validate_workflow`,
-   foto con texto en el mismo mensaje, precio distinto del de la semilla,
-   pruebas de las fallas y de los silencios, lotes mezclados en el `Merge`,
-   foto clínica y renegociación en la prueba controlada, texto junto a un
-   audio fallido, limpieza de memoria según AGENTS.md, regex con el subtipo
-   cerrado).
-3. OK de Dueño → etapa 2 (aviso de tanda abierta sobre `Recepción anterior`,
-   re-listar `updatedAt`, respaldo, Codex construye).
-4. Etapa 3 (revisor Sonnet) → etapa 4 con OK para publicar y crédito.
-5. Al cerrar: sumar I1-I8 a `pruebas/casos.md`; la regla del prompt del
+   ✅ (29/10, Opus) **Del 1 al 10 incorporados:** 1 → "Terminó cuando" del
+   encargo (Claude corre `n8n_validate_workflow`); 8 y 10 → cambios 7 y 1;
+   2-7 y 9 → `## Verificación` reescrita (parte A con datos fijos F1-F11
+   antes de publicar, parte B por la bandeja con I1-I13 y G1-G4, limpieza de
+   la memoria). Para el 2, `probar.py` tiene `--juntos` (texto y archivo en
+   el mismo mensaje; sin probar contra Chatwoot todavía, se ve en I1).
+3. **Sigue: OK de Dueño** → etapa 2 (aviso de tanda abierta sobre
+   `Recepción anterior`, re-listar `updatedAt`, respaldo, Codex construye).
+4. Etapa 3 (revisor Sonnet + `n8n_validate_workflow`) → etapa 4: parte A
+   sin crédito; parte B con OK para publicar y ~US$1-1,5.
+5. Al cerrar: sumar I1-I13 y G1-G4 a `pruebas/casos.md`; la regla del prompt del
    Cerebro pasa a la versión con obra social y derivar (anotarlo en
    `obra-social.md`, `## Próximos pasos`).
 
-## Revisión de Codex (28/10, madrugada) — SIN INCORPORAR todavía
+## Revisión de Codex (28/10, madrugada) — incorporada el 29/10
 
 Copiada tal cual de la salida de Codex (gpt-6.1-sol, high, solo lectura). 11-13 confirman el diseño (Merge de 4 entradas, `$json.content` y binario `data`, `$('Parsear mensaje').item` después de las fallas). 1-10 hay que incorporarlos antes del OK.
 

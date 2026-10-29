@@ -4,7 +4,8 @@ Uso:
   python scripts/probar.py alta <rol> <nombre> <telefono>   crea el contacto de prueba
   python scripts/probar.py nueva <rol>                      abre una conversación nueva
   python scripts/probar.py <rol> "mensaje" ["otro" ...]     manda y espera la respuesta
-      --audio <archivo>   adjunta un audio (prueba la transcripción)
+      --audio <archivo>   adjunta un archivo (audio, imagen, PDF...); va después de los textos
+      --juntos            con --audio: el último texto viaja en el mismo mensaje que el archivo
       --espera <seg>      tope de espera (default 120)
   --config <ruta>   (en cualquier comando) usa otro archivo con la misma forma
                     que pruebas.local.json, ej. config/pruebas-ensayo.local.json;
@@ -117,18 +118,19 @@ def mensajes(cfg, c):
     return llamar(cfg, "GET", f"/contacts/{c['source_id']}/conversations/{c['conversacion']}/messages")
 
 
-def probar(cfg, rol, textos, audio, espera):
+def probar(cfg, rol, textos, audio, espera, juntos=False):
     c = contacto(cfg, rol)
     ultimo = max((m["id"] for m in mensajes(cfg, c)), default=0)
     ruta = f"/contacts/{c['source_id']}/conversations/{c['conversacion']}/messages"
+    pie = textos.pop() if juntos and audio and textos else ""
     for i, texto in enumerate(textos):
         llamar(cfg, "POST", ruta, {"content": texto})
         print(f"> {texto}")
         if i < len(textos) - 1:
             time.sleep(2)  # dentro de los 10 s del buffer: llegan como un solo lote
     if audio:
-        llamar(cfg, "POST", ruta, archivo=pathlib.Path(audio))
-        print(f"> [audio {audio}]")
+        llamar(cfg, "POST", ruta, {"content": pie}, archivo=pathlib.Path(audio))
+        print(f"> [adjunto {audio}]" + (f" + {pie}" if pie else ""))
 
     inicio = time.time()
     visto = time.time()
@@ -161,6 +163,7 @@ def main():
     if args[0] == "nueva" and len(args) == 2:
         return nueva(cfg, args[1])
     audio = None
+    juntos = False
     espera = 120
     textos = []
     resto = args[1:]
@@ -168,13 +171,17 @@ def main():
         a = resto.pop(0)
         if a == "--audio":
             audio = resto.pop(0)
+        elif a == "--juntos":
+            juntos = True
         elif a == "--espera":
             espera = int(resto.pop(0))
         else:
             textos.append(a)
     if not textos and not audio:
         sys.exit(__doc__)
-    probar(cfg, args[0], textos, audio, espera)
+    if juntos and not audio:
+        sys.exit("--juntos va con --audio.")
+    probar(cfg, args[0], textos, audio, espera, juntos)
 
 
 if __name__ == "__main__":

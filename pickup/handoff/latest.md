@@ -78,11 +78,10 @@
 > suma, pregunta → contesta; precio de otra clínica → solo el nuestro;
 > comprobantes → "la clínica lo revisa"). Otros adjuntos y comprobantes
 > confirmados solos, a `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
-> **Sigue:** incorporar la revisión de Codex (ya terminó: 13 hallazgos, los
-> 1-10 a incorporar, sobre todo pruebas que faltan; copiada al final del plan,
-> `## Revisión de Codex (28/10, madrugada)`) → OK de Dueño → etapa 2.
-> La etapa 4 pide publicar antes de probar (la firma bloquea el borrador) y
-> ~US$0,50-1 de crédito. Plan `today's plan/fotos-en-recepcion.md`
+> ✅ (29/10, Opus) Revisión de Codex (1-10) incorporada; `probar.py`
+> tiene `--juntos` (texto y archivo en el mismo mensaje). **Sigue: OK de
+> Dueño** → etapa 2. La etapa 4 va en dos partes: A con datos fijos por
+> `test_workflow`, sin crédito; B publicada, por la bandeja, ~US$1-1,5. Plan `today's plan/fotos-en-recepcion.md`
 > (encabezado + `## Próximos pasos`). **🟠 6 (28/10, Opus): plan escrito** y
 > revisado por Codex (12 puntos incorporados): la marca va después del envío,
 > reintento solo a las 13 y 17, y se suma el 🟡 16. OK de Dueño, construido
