@@ -1,5 +1,18 @@
 # Plan maestro de mejora — índice
 
+> **Estado al 29/10 (la tabla de abajo es del 10/09 y está vieja).** Casi
+> toda la carpeta quedó superada por lo construido: los items G, H, I, K y el
+> bloqueo con cascada del documento 2 están hechos (temas 52, 41 y 39, plan
+> "Horario por dentista", `Calcular tramos sin cubrir` en n8n); E pasó a
+> `obra-social.md`; J sigue sin plan. El documento 3 lo reemplazó
+> `cuestionario-clinica.md`. Falta confirmar si se cerró el retest de
+> renegociación (`retest-renegociacion-pendientes.md`, `4-cancelar-desde-
+> renegociacion-pruebas.md`); `Vencer renegociaciones` está activo desde el
+> 09/09 y su tema 39 se cerró el 12/10. La carpeta **no se mueve a `Archivo/`
+> todavía**: unos 48 archivos (notas de nodo, prompts, índices) la nombran, y
+> moverla es trabajo del Plan Omega (`today's plan/plan-omega.md`, Fase 0).
+> Estado completo: `today's plan/triage-pendientes-2026-10-29.md`.
+
 Cruce de `resultados esperados/Comportamiento esperado del bot.md` (la foto del
 "debería ser" completo del bot) contra los 3 prompts vivos (Cerebro, Asesor,
 Renegociación). Los gaps que salieron se parten en 4 documentos hermanos, que

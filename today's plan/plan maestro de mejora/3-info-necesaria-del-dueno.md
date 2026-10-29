@@ -1,5 +1,11 @@
 # Plan maestro de mejora — 3. Info que necesito de Dueño (y de los dentistas)
 
+> **Estado al 29/10:** superado por `today's plan/cuestionario-clinica.md`
+> (12/10), que es lo que se les manda a los dentistas; la sección 6 de acá ya
+> decía que nunca se mandó. La lista de stock ya llegó (punto 1 y 2 de la
+> tabla de stock). Lo demás sigue sin contestar y se pide con el cuestionario.
+> Se conserva como historia.
+
 ## Contexto
 
 Tercer documento del plan maestro de mejora (ver `_LEEME.md`). Los documentos 1

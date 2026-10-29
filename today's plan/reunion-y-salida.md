@@ -77,9 +77,10 @@ ustedes: la línea de WhatsApp, una llamada con Meta y este cuestionario."*
 - **Cuestionario:** el formato lo arma Dueño en otra conversación, a partir
   de `cuestionario-clinica.md` (mismo contenido).
 - **Precio:** definido por Dueño y el socio; no se prepara acá.
-- **Antes de la salida, lo armamos nosotros:** arreglos 🟠 1-4, 6 y 7 de la
-  auditoría (el 2, con plan desde el 28/10: el bot entiende las fotos,
-  `fotos-en-recepcion.md`); obra social y derivar (con las respuestas); turnos cada 30 y
+- **Antes de la salida, lo armamos nosotros:** arreglos 🟠 2, 3, 4 y 6 de la
+  auditoría (el 1 y el 7 no hacían falta, 27/10; el 2, con plan desde el
+  28/10: el bot entiende las fotos, `fotos-en-recepcion.md`; los 🟡 y los
+  demás 🟠 están repartidos en `triage-pendientes-2026-10-29.md`); obra social y derivar (con las respuestas); turnos cada 30 y
   umbral de demora si los eligen; prueba general (Cerebro con Luna; recargar
   ~US$5-10 por el Asesor y Stock en Terra) y publicar; seguridad y gasto
   (parte 6).

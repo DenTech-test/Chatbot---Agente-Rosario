@@ -10,6 +10,19 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **🧹 (29/10, Sonnet) Triage de pendientes hecho y limpieza de documentos.**
+> Cruzó el plan maestro, la auditoría del 26/10, `hallazgos-documentacion.md`
+> y `futuras mejoras/`, y repartió lo que no tenía dueño en 5 tandas (turnos,
+> fotos/audio, paso 46 de stock, 2ª clínica, `google-oauth-produccion`).
+> **Sigue:** planificar cada tanda en una conversación nueva (decisión de
+> Dueño); la primera es la de turnos (🟡 18, 19, 12, 13 y 🟠 5 con texto
+> vacío). Ojo: los temas 16 al 19 y 21 de hallazgos están arreglados **solo
+> en el borrador**, no en producción. Detalle:
+> `today's plan/triage-pendientes-2026-10-29.md`, `## Próximos pasos`. De
+> paso, `/pasar` se usó en vivo: dos encargos (a `sonnet-prueba` y a `opus`)
+> llegaron por `SendMessage`; falta que Dueño confirme que las dos sesiones
+> los resumieron y esperaron el OK (`plan-mods.md`, Mod 11).
+>
 > **🟠 (29/10, Opus) Obra social + asignar dentista: etapa 2, Construir.**
 > La reunión no dejó valores: se construyen apagadas para esta clínica (el
 > bot hace lo de hoy) y se prenden después cargando valores. Plan aprobado

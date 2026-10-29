@@ -1,5 +1,11 @@
 # Plan maestro de mejora — 2. Revisión de sistema (lo que necesita n8n)
 
+> **Estado al 29/10:** casi todo este registro quedó superado. G, H, K, I y el
+> bloqueo con cascada ya están hechos (temas 52, 41 y 39, plan "Horario por
+> dentista" y `Calcular tramos sin cubrir` en n8n); F ya avisa al paciente; E
+> está en `obra-social.md`; J sigue sin plan. Detalle y fuentes:
+> `today's plan/triage-pendientes-2026-10-29.md`. Se conserva como historia.
+
 ## Contexto
 
 Segundo documento del plan maestro de mejora (ver `_LEEME.md`). El documento 1
@@ -89,7 +95,10 @@ le sirve al paciente, renegociarlo.
 
 **Estado hoy:** los pipelines 4 (cancelar) y 5 (reagendar) del Asesor llaman a
 `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`) / `Reagendar turno (dentista)`
-(`lY33QUWMDnhzyZMX`) y terminan. **Ninguno contacta al paciente.** La cascada de
+(`lY33QUWMDnhzyZMX`) y terminan. **Ninguno contacta al paciente.**
+*(Actualización 29/10: desde entonces los dos llaman a `Avisar al paciente`,
+según la auditoría del 26/10 y el tema 52; lo de abrir una renegociación desde
+cero no se verificó.)* La cascada de
 renegociación (`Renegociación de turno` `qaIjHARdOqVI2nIt`, ya probada en prod)
 tiene un único disparador: la tool `Bloquear horario` (causa raíz confirmada en
 el handoff del 2026-09-03).

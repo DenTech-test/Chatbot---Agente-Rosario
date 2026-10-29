@@ -210,6 +210,8 @@ encuentren.
 ### 16. 🟡 `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta — pestaña Stock ✅ (06/10), pestañas mensuales pendientes
 
 > **06/10 (tanda 1):** consulta antes de borrar (`Clear sheet` con `executeOnce`) y `Recuperar filas de stock` (con 0 insumos escribe "Sin insumos activos"). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. Queda la otra mitad para la tanda 4 (ver abajo).
+>
+> **29/10 (verificado en n8n):** la otra mitad **está hecha solo en el borrador** (22/10): `Consultar movimientos del mes` corre antes de `Vaciar pestaña del mes`. **El publicado (16/10) sigue con el orden viejo** (vacía y después consulta). Se cierra al publicar los sub-workflows de stock en la prueba general.
 
 - `Clear sheet` borra la pestaña Stock **antes** de consultar la base: si la
   consulta falla, la planilla queda vacía hasta la próxima sincronización.
@@ -227,6 +229,8 @@ encuentren.
 ### 17. 🟡 `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos — rama ✅ (06/10), escritura en dos pasos pendiente
 
 > **06/10 (tanda 1):** `Respuesta no encontrado` en la salida false de `If: ¿insumo resuelto?`. Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. La escritura en dos pasos (sin transacción) y `confirmado` van con la tanda 4.
+>
+> **29/10 (verificado en n8n):** `Respuesta no encontrado` está en el publicado y en el borrador. La escritura en dos pasos **está arreglada solo en el borrador** (22/10): un solo nodo con una CTE que inserta el movimiento con `confirmado = true` y actualiza el saldo. El publicado sigue con los dos nodos separados. Se cierra al publicar.
 
 - `If: ¿insumo resuelto?` → la salida false no tiene nada conectado: puede dar
   "The workflow did not return a response" y el agente contestaría "error del
@@ -237,6 +241,8 @@ encuentren.
   movimiento sin el saldo actualizado. Además no manda `confirmado`.
 
 ### 18. 🟢 Detalles menores
+
+> **29/10 (verificado en n8n):** los casts `::int` / `::float8` de `Consultar stock` y de `Buscar insumo` están **solo en el borrador** (22/10); el publicado no los tiene. Los 6 crons ya tienen `errorWorkflow` en el borrador (ninguno está publicado). Siguen sin verificar: la tabla de `Postgres Chat Memory` del agente Stock y el filtro de `NO_RESPONDER`.
 
 - ✅ (08/10, tanda 2) ~~`Registrar cierre de día`: el `UPDATE turnos` no completa `modificado_por`
   (mismo tema 5; sumarlo en `historial-de-turnos.md`).~~ Ahora `dentista` si
@@ -257,6 +263,8 @@ encuentren.
   la lista se manda a los dentistas y `proxima_compra` avanza sola.
 
 ### 19. 🟡 Crons de Stock: blindarlos antes de activarlos (lote L10c)
+
+> **29/10 (verificado en n8n, todo en el borrador; ninguno de los 6 crons está publicado):** los 6 tienen `errorWorkflow`; en `Enviar cierre de día` y `Preguntar por turno terminado` el `Call` tiene `onError: continueErrorOutput` y los 3 Telegram `continueRegularOutput`; `Enviar recuento` tiene el If `¿Hay insumos?` y manda **un** Telegram por dentista sin conversación. Siguen abiertos: la hora fija 20:00 (tema 15) y los menores solo de las notas. Falta además lo que anotó la auditoría del 26/10 (🟡 11, 14, 17, 20, 21), que va al paso 46.
 
 Los 4 crons (`Enviar cierre de día`, `Preguntar por turno terminado`, `Enviar
 recuento`, `Barrido de turnos sin confirmar`) están apagados a propósito hasta
@@ -333,6 +341,8 @@ el paso 46 de stock. Antes de prenderlos:
 ## Agregado 2026-09-28: auditoría de Opus de L10-L11
 
 ### 21. 🔴 (cuando se prenda el cron) `Enviar recuento` falla siempre: nombre de nodo equivocado
+
+> **29/10 (verificado en n8n):** corregido **en el borrador** (`Armar mensaje de recuento` usa `$('Loop Over Items1').first()`). `Enviar recuento` no tiene versión publicada, así que no hay nada vivo que corregir; queda cerrado al probarlo con una corrida manual antes de prender el cron (paso 46).
 
 - En `Enviar recuento` (`edqoK2zhxq12Gl84`), el Code `Armar mensaje de
   recuento` empieza con `$('Loop Over Items').item.json.dentista_nombre`, pero

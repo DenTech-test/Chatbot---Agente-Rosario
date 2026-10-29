@@ -1,4 +1,4 @@
-# Precio de los tratamientos — pendiente
+# Precio de los tratamientos — HECHO (histórico)
 
 > **Histórico (18/10):** construido y publicado. Plan archivado en
 > `Archivo/cerebro del agente/planes/2026-10-18-precios.md` (tabla

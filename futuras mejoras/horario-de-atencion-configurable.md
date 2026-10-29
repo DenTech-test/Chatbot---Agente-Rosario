@@ -1,4 +1,4 @@
-# Horario de atención configurable (en vez de hardcodeado) — pendiente
+# Horario de atención configurable (en vez de hardcodeado) — HECHO (histórico)
 
 > **Histórico (20/10).** Resuelto por el plan "Horario por dentista": el
 > horario sale de la tabla `horarios_atencion`, una fila por franja y por

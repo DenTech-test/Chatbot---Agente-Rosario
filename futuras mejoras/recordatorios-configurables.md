@@ -1,8 +1,11 @@
 # Recordatorios al paciente configurables — plan escrito
 
 > **12/10: el plan está en `Archivo/Recordatorios/planes/2026-10-16.md`**
-> (tamaño L, nada construido). Lo de abajo es la nota original; las
-> decisiones vigentes están en el plan.
+> (tamaño L). **Estado (29/10):** el plan se cerró el 16/10 y quedó
+> construido y apagado hasta la salida (publicarlo prende los recordatorios;
+> `reunion-y-salida.md`, `## Para la reunión y lo que se promete para la
+> salida`). Lo de abajo es la nota original; las decisiones vigentes están en
+> el plan.
 
 ## Qué se decidió (Dueño, 2026-10-12)
 
