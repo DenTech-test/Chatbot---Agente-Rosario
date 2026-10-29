@@ -10,6 +10,19 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **🟠 (29/10, Opus) Obra social + asignar dentista: etapa 2, Construir.**
+> La reunión no dejó valores: se construyen apagadas para esta clínica (el
+> bot hace lo de hoy) y se prenden después cargando valores. Plan aprobado
+> por Dueño; migración `0002` y permisos de `claude_pruebas` **aplicados**.
+> **Sigue:** construir los pasos 2-5 (avisar la tanda abierta: Cerebro,
+> `Agendar turno`, `Sincronizar turno con Calendar`, `Consultar agenda
+> propia`, `Consultar disponibilidad`; re-listar `updatedAt` y respaldar
+> antes). Plan `today's plan/obra-social.md` (encabezado, `## Encargo
+> conjunto`, `## Verificación`); `asignar-dentista.md` apunta ahí. Aparte,
+> para después: `today's plan/reagendar-con-otro-dentista.md` (problema
+> viejo: el bot ofrece otro dentista al reagendar y la herramienta no
+> puede; en esta tanda deja de ofrecerlo).
+>
 > **💡 (28/10) Idea anotada, sin trabajo pendiente:** avisar al dentista del
 > paciente **y a los de su mismo sillón** (hoy se avisa a uno o, si el paciente
 > no tuvo turnos, a todos). Dueño: no hace falta para la clínica actual.
@@ -113,9 +126,21 @@
 > `today's plan/obra-social.md` (O1-O6 = A7-A8) y
 > `today's plan/asignar-dentista.md` (M1-M3 = D14 nueva del cuestionario);
 > las preguntas ya están en el documento de los dentistas. Sin respuesta, las
-> dos quedan en "lo de hoy". **Sigue:** después de la reunión, cargar los
-> valores en `## Qué se pregunta en la reunión` de cada plan → revisión de
-> Codex → OK → construirlas juntas en una versión del Cerebro encima de v42.
+> dos quedan en "lo de hoy". (29/10, Opus) La reunión no dejó valores: **se
+> construyen igual**, apagadas para esta clínica (obra social decisión 9,
+> asignar decisión 7); agente aparte de obras sociales descartado. Revisión
+> de Codex hecha (18 puntos, incorporados en `obra-social.md`, `## Revisión
+> de Codex (29/10)`; tanda conjunta L, prompt con módulos por clínica).
+> ✅ (29/10) Encargo conjunto escrito: `obra-social.md`, `## Encargo
+> conjunto` (6 workflows; `Agendar turno (dentista)` lo cubre un trigger) y
+> `## Verificación`. ✅ OK de Dueño y migración 0002 aplicada (29/10).
+> Permisos de `claude_pruebas` aplicados (29/10). **Sigue:** construir los pasos 2-5 encima
+> del borrador actual del Cerebro (v42 + Luna). Los valores
+> se cargan cuando la clínica conteste. (29/10) Problema viejo encontrado:
+> al reagendar, el bot ofrece otro dentista pero `Reagendar turno` no puede
+> cambiarlo. En esta tanda el bot deja de ofrecerlo; el arreglo completo
+> tiene plan propio, `today's plan/reagendar-con-otro-dentista.md` (sacar el
+> nuevo y cancelar el viejo dentro de `Reagendar turno`), para después.
 > **Parte 3 (26/10):** ✅ WhatsApp anda de nuevo (Evolution reconectada,
 > verificado con un mensaje de Dueño). **Sigue:** arrancar la cuenta del
 > integrador (Meta tarda días): leer `integrador-whatsapp.md`, `## Próximos

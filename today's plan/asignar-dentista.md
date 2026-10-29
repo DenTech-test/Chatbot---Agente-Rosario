@@ -1,5 +1,5 @@
-> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 1. Planificar (diseño con opciones; espera las respuestas de la reunión del 28/10)
-> - [ ] 1 Planificar (falta: valores de la reunión, revisión de Codex, OK de Dueño)
+> **Tamaño:** L (29/10: se construye junto con `obra-social.md`; crea tabla) · **Construye:** Codex · **Etapa actual:** 1. Planificar (29/10: se construye sin las respuestas, decisión 7; revisión de Codex y encargo conjunto en `obra-social.md`)
+> - [x] 1 Planificar (OK Dueño 2026-10-29; se construye con `obra-social.md`, que lleva el estado de la tanda)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** `Cerebro del agente` (`5ap95dap1xBGUVTw`, borrador con v42 de recuperar pacientes sin publicar) · `Consultar disponibilidad` (`O0HPAy2gzbT3uveh`, compartido con el Asesor y Renegociación). Los `updatedAt` se toman al arrancar la etapa 2.
@@ -156,36 +156,39 @@ insert into public.asignacion_ajustes default values;
 Por qué: es el patrón de `recordatorios_ajustes` y `recuperacion_ajustes`, y
 el panel web va a poder editarla sin migración. RLS prendido, sin políticas.
 
-## Encargo para el constructor (borrador; se completa con los valores de la reunión)
+### 7. Se construye sin las respuestas (29/10, Dueño)
 
-1. **Migración** de arriba (la aplica Claude con OK).
-2. **`Consultar disponibilidad`**, nodo `Calcular slots libres`: si hay
-   `otrosIds` y no hay `horaDeseada`, sumar `slots_en_otros` (misma cuenta de
-   slots que el dentista original, por cada id; `atiende_ese_dia` igual que en
-   `hora_deseada_en_otros`). Nada más en ese workflow.
-3. **Cerebro**: consulta nueva `Traer dentista de siempre` (la CTE `proximo` /
-   `ultimo` de `Buscar dentistas a avisar`, más el filtro de
-   `mostrar_a_pacientes` y `habitual_meses`, con `alwaysOutputData` y guarda
-   si viene vacía) y lectura de `asignacion_ajustes`; `Preparar entrada` o
-   `Edit Fields` arma las dos líneas del contexto.
-4. **Prompt del Cerebro** (lo arma Claude): pipeline 2, paso 1 (quién se
-   ofrece según el modo), pasos 4-5 (orden según la decisión 4, y cómo
-   ofrecer `slots_en_otros`); pipeline 4, paso 5; actualizar la descripción
-   de la tool `Consultar disponibilidad` con el campo nuevo. Con `modo =
-   'preguntar'`, el texto tiene que dar exactamente lo de hoy.
+La reunión del 28/10 no dejó valores. Se construye igual con esta clínica en
+`modo = 'preguntar'` (lo de hoy); cuando conteste, se cambian los valores de
+`asignacion_ajustes`. Mismo pedido que la decisión 9 de `obra-social.md`:
+con `preguntar`, las instrucciones de los otros modos no cargan al bot, sin
+romper el caché (el mecanismo lo propone la revisión de Codex, igual para los
+dos planes).
+
+## Encargo
+
+Va junto con obra social, en `obra-social.md`, `## Encargo conjunto`
+(29/10): migración (paso 1, con `asignacion_ajustes`), `Calcular slots
+libres` (paso 3), contexto del Cerebro con la consulta exacta del dentista
+de siempre (paso 4) y prompt con módulos (paso 5). Las pruebas también
+están allá (`## Verificación`, casos D1-D4, C1-C4 y AD-B*). Cambios contra
+este plan, por la revisión de Codex: la consulta del dentista de siempre
+ya no es la de derivación (decisión 1, que no se toca), y **reagendar deja
+de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
 
 ## Próximos pasos
 
-1. Reunión 28/10: M1-M3 (pregunta nueva para el cuestionario, D14).
-2. Cargar los valores en este plan.
-3. Revisión del plan por Codex (alto, solo lectura).
+1. ✅ Reunión 28/10: sin respuestas para M1-M3 (decisión 7).
+2. Cargar los valores en este plan **cuando la clínica conteste** (no traba
+   la construcción).
+3. ✅ Revisión de Codex (29/10), incorporada en `obra-social.md`.
 4. OK de Dueño.
 5. Etapa 2 en la **misma versión del Cerebro que `obra-social.md`**, encima de
    v42 (una sola tanda de prueba con OpenAI). El cambio de `Consultar
    disponibilidad` se puede construir y probar antes, sin OpenAI (es aditivo).
 6. Lo que pide al bot, a la prueba general (`casos.md`).
 
-## Verificación (borrador)
+## Verificación (borrador, reemplazada por la conjunta de `obra-social.md`)
 
 Sin OpenAI (por `ZZ Probar sub-workflow`):
 - S1 `Consultar disponibilidad` con `otros_dentistas_ids` y sin
