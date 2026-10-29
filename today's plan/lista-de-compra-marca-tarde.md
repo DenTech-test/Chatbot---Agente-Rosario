@@ -1,6 +1,6 @@
-> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 4. Probar (falta arrancar; necesita a Dueño en el SQL Editor)
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 4. Probar ✅ (29/10, Sonnet: L1-L4 y R1-R2 pasaron, ver `### Resultado`); sigue 5. Monitorear
 > - [x] 1 Planificar (OK Dueño 2026-10-28)
-> - [x] 2 Construir (Codex, 28/10; respaldo `Ih33GYNAknuIGfEu-2026-10-28-1331.json`; updatedAt nuevo 2026-10-28T16:32:54.652Z; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrones 39 y 22 ya aceptados en las decisiones 6 y 7) · [ ] 4 Probar · [ ] 5 Monitorear
+> - [x] 2 Construir (Codex, 28/10; respaldo `Ih33GYNAknuIGfEu-2026-10-28-1331.json`; updatedAt nuevo 2026-10-28T16:32:54.652Z; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrones 39 y 22 ya aceptados en las decisiones 6 y 7) · [x] 4 Probar (29/10, Sonnet; ejecuciones 19293, 19296, 19300, 19301, 19307, 19311; sin OpenAI) · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** `Generar lista de compra` (`Ih33GYNAknuIGfEu`, borrador y apagado, updatedAt al planificar: 2026-10-22T03:21:44.675Z)
 > **Se leen pero no se tocan:** `Generar lista de compras` (`01UuCF3kex78L22W`, publicado, 2026-10-02T20:59:44.271Z) y `Avisar a dentistas del consultorio` (`otYrSWpO3WHdnBSQ`, publicado, 2026-10-16T20:54:53.841Z)
@@ -336,7 +336,14 @@ WHERE id = <CP>;
 
 ### Casos
 
-**Inicio de la prueba (UTC):** —
+**Inicio de la prueba (UTC):** 2026-10-29 04:30 (Sonnet). Ids reales leídos
+ese día: `<CP>` = 2 (el 3 del plan de stock ya no existe), `<D2>` = 12; el 36
+es `clientes.id` 36 con charla (`conversation_id` 99) y tiene
+`consultorio_id` NULL antes de la prueba (`db.py` lo pasó a 2). Valores de
+antes: consultorios 1 y 2 con `proxima_compra`, `dias_entre_compras` y
+`lista_enviada_para` NULL y `avisos_stock_activos` false; insumos de `<CP>`:
+20 con `stock_actual` 0 y 21 con 10; `listas_compra` vacía (0 filas en total);
+los dentistas 9, 10 y 12 sin historial (sin charla).
 
 Van en este orden: el recordatorio (R) usa las listas que deja L4, y L5 las
 vence. Nunca se corre una ejecución a mano mientras otra sigue corriendo
@@ -354,6 +361,30 @@ vence. Nunca se corre una ejecución a mano mientras otra sigue corriendo
 | R3 | `Schedule Trigger` otra vez | No llega otro recordatorio | Sin cambios | no romper |
 | L5 | Lista vacía: reinicio; Dueño sube el `stock_actual` de los insumos de `<CP>` a 1000 → `Reintento de la lista` → otra vez | 1ª: al 36 le llega "Por ahora no hace falta comprar nada"; 2ª: nada | `lista_enviada_para` = mañana; ninguna lista nueva | nuevo |
 | L6 | Falla del generador, falla entera de `Avisar a dentistas…`, falla definitiva de una marca | No se pueden forzar sin cambiar la estructura de la base (`consumo_por_compra` tiene un CHECK > 0) | Se revisa en Validar: error del generador → Telegram, sin marca; `Armar mensaje de lista` usa `itemMatching` (Codex confirmó en el código que el enlace sigue por la salida de error, hallazgo 10); `enviados` ausente → false; marcas con `queryBatching: independently` y reintento | lectura |
+
+### Resultado (29/10, Sonnet; `lector` leyó las ejecuciones)
+
+El workflow siguió en borrador, sin publicar, y sin cambios. Todos los casos
+dieron lo esperado:
+
+| # | Ejecución | Resultado |
+|---|---|---|
+| L1 | 19293 | Envío con 404 (conversación 999999): Telegram "falló el envío" (36) y "sin conversación" (`<D2>`), `enviados: 0`, Telegram "no le llegó a ningún dentista" con el id 2; sin marca, lista 18 `pendiente` |
+| L2 | 19296 | Sin la fila 999999 le llegó al 36 (Chatwoot 6036); `listas_vencidas: 1` (la 18), lista 19 nueva; `Marcar lista enviada` corrió; `lista_enviada_para` = mañana |
+| L3 | 19300 | `Consultorios que compran mañana` con 0 filas; no corrió ningún otro nodo |
+| L4 | 19301 | Dos consultorios en la misma corrida: la lista de `<CP>` (id 2) llegó con sus insumos (6037), Telegram "sin conversación" de los dentistas 9 y 10 y "no le llegó" con el id **1**; el 2 marcado y el 1 sigue NULL (🟡 16 ✅) |
+| R1 | 19307 | Recordatorio con envío fallido: Telegram "el recordatorio no le llegó a ningún dentista" (177); `recordada_at` NULL; `Avisar críticos` sin avisos |
+| R2 | 19311 | Un recordatorio al 36 (6038) con los dos proveedores; `lista_ids` = "21,22" y las dos listas con `recordada_at` (la coma funciona) |
+| R3 | — | Leído con la misma consulta del workflow: 0 candidatas, no saldría otro recordatorio |
+| L0, L5, L6 | — | No corridos. L0 lo cubre L3 (0 filas corta todo, aunque con el reinicio hecho y no con ambos apagados). L5 (lista vacía) **no se probó ni se leyó**: queda sin cubrir. L6 se revisó en Validar |
+
+Ids reales: `<CP>` = 2, `<D2>` = 12. Dos cosas que el plan no decía: el
+consultorio de prueba del plan de stock (id 3) ya no existe, y para probar la
+coma de R2 sumé a mano una segunda lista pendiente con proveedor. Limpieza
+hecha el mismo día: consultorios 1 y 2 en NULL/false, `listas_compra` y sus
+ítems en 0, insumos 20 = 0 y 21 = 10 como estaban, cliente 36 en NULL y sus
+mensajes de prueba (desde 04:30 UTC) borrados. Falta lo de la bandeja con
+crédito (`casos.md`, `## Prueba general pendiente`).
 
 R1-R3 corren por `Schedule Trigger`, así que también corren `Avanzar fechas
 de compra` y `Avisar críticos`: con `proxima_compra` = mañana no avanza nada, y
@@ -383,11 +414,11 @@ cambia ningún agente ni nada que llamen), así que se anota en `casos.md`,
 2. ✅ (28/10) Revisión de Codex: 12 puntos, todos incorporados (abajo,
    `## Revisión de Codex (28/10)`).
 3. ✅ (28/10) OK de Dueño, construido por Codex y validado ("Coincide").
-3b. **Sigue: etapa 4 (Probar)**, con Dueño en el SQL Editor. Se dejó para
-   otra sentada para cuidar la cuota semanal (28/10). Para que pese menos:
-   correrla en una sesión Sonnet, que las ejecuciones las lea el subagente
-   `lector`, y si hace falta recortar, solo L1-L4 y R1-R2 (L0, R3 y L5 se
-   revisan leyendo el workflow).
+3b. ✅ (29/10, Sonnet) Etapa 4 (Probar): L1-L4 y R1-R2 pasaron, R3 leído
+   con la consulta del workflow; limpieza hecha. Detalle en `### Resultado`.
+   **Sigue: etapa 5 (Monitorear)**, y de ahí la 7. Pendiente de la etapa 4:
+   anotar en `casos.md`, `## Prueba general pendiente`, la regresión con
+   crédito.
 4. En la 7: marcar ✅ el 🟠 6 y el 🟡 16 en el reporte del 26/10 y anotar en
    el paso 46 de `control-de-stock.md` que la lista ya se reintenta sola.
 

@@ -98,9 +98,12 @@
 > (encabezado + `## Próximos pasos`). **🟠 6 (28/10, Opus): plan escrito** y
 > revisado por Codex (12 puntos incorporados): la marca va después del envío,
 > reintento solo a las 13 y 17, y se suma el 🟡 16. OK de Dueño, construido
-> por Codex y validado ("Coincide") el 28/10, en borrador. **Sigue:** etapa 4
-> (Probar, sin OpenAI, con Dueño en el SQL Editor; mejor en sesión Sonnet,
-> ver `## Próximos pasos` 3b). No editar ese workflow en
+> por Codex y validado ("Coincide") el 28/10, en borrador. **✅ Etapa 4
+> (29/10, Sonnet):** L1-L4 y R1-R2 pasaron, R3 leído; base limpia (detalle en
+> `### Resultado` del plan; L5 sin probar, anotado en `casos.md` `## Prueba
+> general pendiente`). **Sigue:** etapa 5 (Monitorear) y la 7, donde se marcan
+> ✅ el 🟠 6 y el 🟡 16 del reporte del 26/10 y se anota en el paso 46 de
+> `control-de-stock.md` que la lista se reintenta sola. No editar ese workflow en
 > la pantalla de n8n. Plan `today's plan/lista-de-compra-marca-tarde.md`
 > (encabezado + `## Próximos pasos`). Crons de stock apagados: no apura.
 >
