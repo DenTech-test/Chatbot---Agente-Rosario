@@ -233,8 +233,19 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
   `claude plugin validate` ✅, `tsc` ✅ (con `npx -y -p typescript@5 tsc -p`; `tsc` no está
   en el PATH). **Falta la prueba real** (carga al reiniciar o con la recarga del próximo
   turno): dos sesiones con `/rename`, `/pasar <nombre> tema X` ⇒ la otra resume y espera.
+- **Agregado 31/10 (v0.3.0, 11 tests ✅, `plugin validate` ✅, `tsc` ✅):** (1) `@` con
+  lista: hook `prompt.autocomplete` que, con el borrador `/pasar @…`, suma filas con las
+  sesiones abiertas (prefijo del nombre, o una palabra suelta en cualquier parte; nombres
+  con espacios; duplicados con `[ref]`) y la fila `@todas`; lista cacheada 5 s. El `@` es
+  opcional al ejecutar. (2) `/pasar @todas <mensaje>`: el mod manda el mensaje tal cual a
+  todas las sesiones abiertas (sobre "Mensaje de Dueño desde la sesión X" + "si te pide
+  avisar, contestá con SendMessage a X"); sin Claude de por medio, sin punteros ni OK previo.
+  Motivo: sesión repartidora (Sonnet) → varias de Opus, "cuando terminen avisenme; el commit
+  único lo hago yo". El uso 2 ("terminé, commiteá vos") sigue sin comando propio: por ahora
+  va en el texto. **Falta probar en real:** que el motor dispare `prompt.autocomplete`
+  dentro de un `/comando` y que las filas no queden tapadas por las del `@archivo`.
 - **Prueba:** dos sesiones con `/rename`, `/pasar <nombre> tema X` ⇒ la otra resume y
-  espera, sin editar nada.
+  espera, sin editar nada. Nueva: `/pasar @op` ⇒ lista; `/pasar @todas …` ⇒ llega a todas.
 - **Segundo uso, "terminé" (agregado 28/10):** dos sesiones trabajan partes del mismo
   archivo y una sola commitea. La otra, al terminar, manda "terminé mi parte de
   `archivo`, commiteá vos"; la que recibe revisa el diff y hace un único commit con las
