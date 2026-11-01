@@ -111,7 +111,10 @@ Los temas 9 al 13 están en `hallazgos-auditoria-final.md`, que no se leyó.
 ## Próximos pasos
 
 1. ✅ (29/10) Triage y limpieza de documentos.
-2. **Planificar la tanda 1 (turnos)** en una conversación nueva, por el ciclo:
+2. ✅ (31/10-01/11) Tanda 1 (turnos) planificada, construida, probada sin
+   OpenAI y publicada: `today's plan/turnos-antes-de-salida.md` (falta la
+   etapa 7 y la parte B en la prueba general). Texto original del paso:
+   **Planificar la tanda 1 (turnos)** en una conversación nueva, por el ciclo:
    leer este archivo (`## 2`) y el reporte `auditoria nocturna/reportes/2026-10-26.md`
    (hallazgos 🟡 18, 19, 12, 13 y 🟠 5); re-listar `updatedAt` de los 4
    workflows antes de tocarlos.
