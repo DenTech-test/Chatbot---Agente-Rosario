@@ -1,10 +1,10 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir, **Ronda 1** (31/10: el filtro de obra social pasa del prompt a `Consultar disponibilidad` y `Agendar turno`; ver `## Ronda 1`; falta revisión de Codex del encargo y OK de Dueño). Antes: 4. Probar, parte A ✅ (29/10, 05:55-06:07 UTC; `#### Resultado de la parte A`). **Después de la ronda sigue:** OK de Dueño para publicar (primero los 5 de abajo, el Cerebro al final) y la parte B en la prueba general (`casos.md`). Construido y validado el 29/10, en borrador y sin publicar. Detalle por paso en las notas ✅ de `## Encargo conjunto`. `updatedAt` de la tanda:
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir, **Ronda 1** (31/10: el filtro de obra social pasa del prompt a `Consultar disponibilidad` y `Agendar turno`; ver `## Ronda 1`; encargo revisado por Codex; OK de Dueño 2026-11-01). **Etapas 2-3 y parte A de la ronda ✅ 01/11** (`#### Resultado de la ronda 1`). **Falta:** OK de Dueño para publicar. Nada publicado. Antes: 4. Probar, parte A ✅ (29/10, 05:55-06:07 UTC; `#### Resultado de la parte A`). **Después de la ronda sigue:** OK de Dueño para publicar (primero los 5 de abajo, el Cerebro al final) y la parte B en la prueba general (`casos.md`). Construido y validado el 29/10, en borrador y sin publicar. Detalle por paso en las notas ✅ de `## Encargo conjunto`. `updatedAt` de la tanda:
 >   - `Guardar obra social` `ylvu7DtlZ2iRpja2` 05:16:03.245Z
->   - `Consultar disponibilidad` 05:23:09.101Z
->   - `Agendar turno` 05:23:23.589Z
+>   - `Consultar disponibilidad` 2026-11-01T18:33:56.532Z
+>   - `Agendar turno` 2026-11-01T18:33:59.603Z
 >   - `Sincronizar turno con Calendar` 05:23:38.145Z
 >   - `Consultar agenda propia` 05:23:46.429Z
->   - Cerebro 05:50:54.911Z (v43; respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-29-0251.json`)
+>   - Cerebro 2026-11-01T18:34:04.617Z (prompt cargado igual al armado de v44 con perfil apagado; respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-11-01-1537.json`)
 >
 >   **Tanda abierta:** no editar esos 6 en la pantalla de n8n hasta publicar.
 > - [x] 1 Planificar (OK Dueño 2026-10-29; los valores se cargan cuando la clínica conteste)
@@ -1083,6 +1083,90 @@ al 31/10:
 `Consultar agenda propia`, `Agendar turno (dentista)` (el dentista agenda
 lo que quiere), el Asesor y `Renegociación de turno`. No publicar.
 
+### Construcción de la ronda 1 (01/11)
+
+Puntos 1-10 construidos por Codex en borrador (18:31-18:34 UTC). `updatedAt`
+nuevos: `Consultar disponibilidad` 18:33:56.532Z, `Agendar turno`
+18:33:59.603Z, Cerebro 18:34:04.617Z. Respaldos: antes
+`respaldos-n8n/<id>-2026-11-01-1531.json`, después `...-1537.json`.
+
+Puntos 11-17 (prompt v44) hechos por Claude en
+`prompt de agentes/cerebro/prompt-cerebro.md`. Comprobado: con el perfil por
+defecto, el cuerpo armado es igual al `systemMessage` del borrador, sin contar
+un salto de línea inicial y salvo el título y la nota de versión, que no se
+cargan. Por eso **no hay que cargar nada en n8n** para esta clínica; el texto
+nuevo entra al prender `pide`.
+
+**Decisiones fuera del encargo**
+- Codex: `validate_workflow` de `n8n-nativo` solo acepta código SDK, así que
+  validó una representación sin guardarla. Claude repitió la validación por ID
+  con `n8n_validate_workflow`.
+- Claude, punto 11: el aviso al paciente y las dos salidas van solo si el
+  dentista que nombró o que le propuso el bot está en `dentistas_ids`. Si
+  `no_toman_su_obra_social` trae solo otros dentistas (caso F4) o el paciente
+  no eligió a nadie ("primero libre"), no se le menciona, y si no vinieron
+  horarios se vuelve a consultar con `la_toman_ids` (decisión 6). Tal como
+  estaba escrito, el bot le hablaría de un dentista que el paciente no pidió.
+- Claude, punto 16: se conserva la salida de `aceptada` false. Si la obra
+  social se conoce recién al confirmar y no está en la lista, la herramienta no
+  filtra, así que volver a consultar no la detectaría y el turno se agendaría
+  sin avisar.
+
+**Validación (etapa 3, vuelta 1):** `n8n_validate_workflow` por ID sin errores
+en `Consultar disponibilidad` y `Agendar turno`; el Cerebro lo validó Codex por
+representación SDK (0 errores, advertencias ya existentes). Revisor Sonnet de
+los puntos 1-10: "Coincide", sin patrones repetidos. Revisor Codex del prompt,
+dos diferencias, las dos menores:
+
+| # | Diferencia | Origen | Qué se hizo |
+|---|---|---|---|
+| 1 | Con `mismo_dentista`, "le propusiste" y "no eligió a nadie" se contradecían | Error de redacción de Claude | Corregido: "no nombró a nadie y vos tampoco le propusiste a nadie" |
+| 2 | El título y la nota de versión cambian el texto armado | Hueco del encargo (punto 17) | Sin cambio: no se cargan en n8n. El cuerpo sigue igual al borrador, comprobado después de la corrección |
+
+#### Resultado de la ronda 1 (01/11, inicio 18:42 UTC, Claude, sin OpenAI)
+
+Por `ZZ Probar sub-workflow`, sobre el borrador. Correspondencia con el plan:
+A = 12, B = 9, C = 10, D oculto = 36. Fechas: 4 y 5/11.
+
+- **F1-F5 ✅** (ejec. 19685-19693). F1: `slots` de A vacíos, `slots_en_otros`
+  solo B y C, `la_toman_ids` = 9, 10, sin el 36. F2: hora no disponible con A y
+  libre en los otros. F3: sin otros, `la_toman_ids` igual. F4: B con horarios,
+  otros solo C, avisa A. F5: particular, sin filtro.
+- **F6 ✅** (19695-19705). Sin filtro: `particular`, vacía, inactiva y fuera de
+  la lista. OS-2: todos menos el oculto. Alias "os uno": igual que F1.
+- **F7 ✅** (19721, 19723, 19725). `informa`, `no_trabaja` y `sin_configurar`
+  dan `filtra: false`. Se leyó ese campo, no la respuesta entera: con `filtra`
+  false el código usa la misma lista de antes.
+- **F8 ✅** (19708, 19709, 19719). Sin `cliente_id`, inexistente y vacío: sin
+  filtro.
+- **F9 ✅** (19712, 19713). Turno `particular`: sin filtro. Foto OS-2 con ficha
+  OS-1: manda la foto.
+- **F10 ✅** (19717, 19719). Un turno del 10 (incompatible, mismo consultorio)
+  sigue ocupando el horario del 9, y su bloqueo también. Variante: "B" = 9,
+  con una OS-4 que solo toma él.
+- **Falla de la consulta en `Consultar disponibilidad` ✅** (19715, `cliente_id`
+  no numérico): no filtra y responde, como pide la decisión 5.
+- **F11 ✅** (19731): `no_toma_obra_social`; el turno 362 sigue en `error`, sin
+  fila nueva ni evento.
+- **F12 ✅**: incompatible con `como_particular` (19733) → turno 364 `particular`;
+  compatible (19736) → turno 365 OS-1, los dos con evento.
+- **F13 ✅** (19727): con `sin_configurar` agenda como hoy, turno 361.
+- **F14 ✅ con una variante** (19744): `error_obra_social`, nada insertado. Se
+  forzó la falla con un `cliente_id` no numérico en vez de una copia del
+  workflow con una tabla inexistente: es el mismo camino (la consulta falla,
+  `filtra` no llega) y no hubo que crear ni archivar otro workflow.
+- **Regresión:** D1 y D2 quedan cubiertos por las respuestas de F5 y F8, D3 por
+  19719. T1 (365), T2 (364) y T3 (19740, turno 363 reactivado) ✅. No se
+  repitieron T4-T7 ni G1-G13: esos caminos no cambiaron en esta ronda. D1 no se
+  comparó con llamar a cada dentista por separado.
+- **Limpieza ✅ (18:48 UTC):** 4 eventos borrados por `Sincronizar turno con
+  Calendar` (19747-19753); turnos 358-365, su historial, bloqueo 131, pacientes
+  61-67 y obras sociales de ejemplo borrados; el 35 sin obra social, el 36
+  oculto de nuevo, modo `sin_configurar`. Sin ejecuciones en error en
+  `Consultar disponibilidad` ni `Agendar turno` desde las 18:30 UTC.
+- **Sin probar (parte B, con OpenAI):** que el Cerebro pase `cliente_id` y
+  `como_particular` a la herramienta, y que el bot siga el prompt v44 con `pide`.
+
 ### Pruebas de la ronda 1 (parte A, sin OpenAI)
 
 **Preparación** (con `db.py`, marcadores de `pruebas/casos.md`): perfil
@@ -1171,8 +1255,10 @@ en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
    el archivo (igualdad exacta; el resto del Cerebro sin cambios).
    ✅ (29/10) Parte A de `## Verificación`. **(31/10) Ronda 1** (filtro de
    obra social al código, `## Ronda 1`): encargo revisado por Codex.
-   **Sigue:** OK de Dueño al encargo de la ronda → Codex construye →
-   validar → F1-F14 + repetir la parte A → OK para publicar. Antes de prender `mismo_dentista` en una
+   ✅ (01/11) Construida, validada y probada sin OpenAI (`#### Resultado de
+   la ronda 1`). **Sigue:** OK de Dueño para publicar (recomendación: esperar
+   la clave de OpenAI, porque antes del Cerebro va una pasada por la bandeja;
+   mientras tanto `reagendar-con-otro-dentista.md` sigue trabado). Antes de prender `mismo_dentista` en una
    clínica: S aparte para pasar `Buscar dentistas a avisar` a la misma
    regla de "dentista de siempre" (nota del paso 4). Antes de prender
    `pide`: `tratamientos.pide_obra_social` y el número guardado al contexto

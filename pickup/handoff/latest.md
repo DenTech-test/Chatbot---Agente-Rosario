@@ -50,13 +50,15 @@
 > llegaron por `SendMessage`; falta que Dueño confirme que las dos sesiones
 > los resumieron y esperaron el OK (`plan-mods.md`, Mod 11).
 >
-> **🟠 (31/10, opus3) Obra social + asignar dentista: vuelve a construir
-> (Ronda 1). NO PUBLICAR la tanda todavía.** Con OK de Dueño, el filtro
-> "quién toma la obra social" pasa del prompt a `Consultar disponibilidad` y
-> `Agendar turno`. Encargo revisado por Codex (15 puntos incorporados).
-> **Sigue:** OK de Dueño al encargo → Codex construye → validar → repetir la
-> parte A + F1-F14 → publicar. Plan `today's plan/obra-social.md`:
-> `## Ronda 1` y `## Próximos pasos` paso 4. Además, reconfirmar la obra
+> **🟠 (01/11, opus1) Obra social + asignar dentista: Ronda 1 construida,
+> validada y probada sin OpenAI; falta el OK para publicar.** El filtro "quién
+> toma la obra social" ya está en el borrador de `Consultar disponibilidad` y
+> `Agendar turno`, y el prompt v44 en el repo. F1-F14 ✅. Lo que falta probar
+> con el bot va a la parte B. Nada publicado; la limpieza está hecha. Dueño
+> todavía no decidió si publicar ahora; la recomendación es esperar la clave
+> de OpenAI (hace falta para la pasada por la bandeja antes del Cerebro). Plan
+> `today's plan/obra-social.md`: `#### Resultado de la ronda 1` y
+> `## Próximos pasos` paso 4. Además, reconfirmar la obra
 > social pasa a cada 180 días por defecto (tabla de la reunión, O6, y
 > "Valores por defecto sugeridos").
 >
