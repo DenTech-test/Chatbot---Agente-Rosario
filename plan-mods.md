@@ -38,6 +38,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 | 9 | Registro de costos por turno (en `tablero-modelos`) | Medir el costo de cada turno, principal y subagentes | 🟡 principal OK (26/10); la parte de subagentes se ve en el piloto del 10 |
 | 10 | Subagentes de lectura `lector` (Haiku) y `revisor` (Sonnet) | Tareas de mucha lectura sin arrastrar la conversación (en vez del Saver) | 🟡 escritos (25/10), falta el piloto medido |
 | 11 | `pasar` (`/pasar`, en `sala-equipo`) | Mandar a otra sesión el contexto de UNA tarea elegida para que la cargue y espere el OK; y avisar "terminé, commiteá vos" cuando dos comparten un archivo | 🟡 uso 1 (`/pasar`) construido 28/10, falta prueba real; uso 2 ("terminé") sin construir |
+| 12 | Candado con espera automática (cambio al mod 5) | Que B no le pregunte a Dueño: queda en espera y se despierta sola cuando A termina su turno, commitea o se cierra | 🟡 construido 31/10 (v0.2.0), falta prueba real con 2 terminales (ver `### Mod 12`) |
 
 Orden acordado con Dueño (10/10): 1 y 2 → 4a → 4b → 3 → 5.
 
@@ -259,6 +260,101 @@ Orden: 6 → 9 → 7 → 8 → 10 (el piloto necesita el 9).
     (cada edición de una obliga a la otra a releer: no rompe, pero es fricción).
   - Prueba: dos sesiones editan secciones distintas de un archivo del scratchpad; la
     segunda manda "terminé" ⇒ la primera hace un solo commit con las dos partes.
+
+### Mod 12 — Candado con espera automática (31/10, planificado con Dueño)
+
+**Construido el 31/10 (v0.2.0)** en `~/.claude/mods/candado-sesiones/` (respaldo de la v0.1 en
+el scratchpad de la sesión, `respaldo-candado-v0.1/`). `tsc` ✅, `claude plugin validate` ✅,
+17 tests ✅ (9 nuevos). Carga al reiniciar Claude Code. **Falta la prueba real** (lista abajo).
+Cómo quedó, con lo que se decidió construyendo:
+- **Ya no pregunta nunca.** Se sacó la pregunta "¿lo edito igual?". La salida manual es
+  `/candados forzar [archivo]` (sin archivo, suelta todo lo que esa sesión espera; vale hasta el `/clear`).
+- **"Tomado" ahora exige que el dueño esté en medio de un turno** (`ocupada` en su archivo de
+  `.candados/`, `turn.start`/`turn.complete`). Consecuencia directa de la decisión "A terminó =
+  termina su turno": si A está quieta entre turnos, B edita sin esperar (antes preguntaba). Sesiones
+  de la versión anterior sin el campo cuentan como ocupadas.
+- **Mensajes con marca:** `[candado:espera]` (a A; su mod lo consume y muestra un toast, no
+  despierta a su Claude) y `[candado:libre]` (a B; despierta a su Claude y saca la espera de su
+  lista; si ya se había despertado por el respaldo, lo consume). Dos avisos de "libre" no despiertan dos veces.
+- **Avisa en 3 momentos:** `turn.complete`, un Bash que dejó limpio algo (commit) y `session.end`
+  (incluye `/clear`). Solo avisa de archivos que A había tomado y que no tiene tomados nadie más.
+- **Respaldo:** el latido de B (60 s) revisa cada 3 min solo si tiene esperas; al pasar los 30 min
+  se despierta con "sigue tomado, avisale a Dueño".
+- **Espera cruzada: no se construyó detección.** Se resuelve sola porque cada negativa le dice a
+  Claude que termine su respuesta, y al terminar el turno se libera lo suyo. Solo se trabaría si las
+  dos siguen en turnos largos con otro trabajo; ahí manda el tope de 30 min.
+- **Lo que no cubre (igual que antes):** Bash no se frena de antemano.
+- **Pruebas reales pendientes** (2 terminales, archivo de prueba en el scratchpad, sin commitear):
+  (1) A edita; B lo intenta ⇒ B no pregunta, queda anotada y A ve el toast. (2) A termina el turno ⇒
+  B se despierta sola con el aviso. (3) Ídem con un commit de A en medio del turno. (4) Cerrar A ⇒
+  B se despierta. (5) Ctrl+C a A ⇒ B se libera por el respaldo (≤ 3 min tras el latido muerto).
+  (6) `/candados` muestra `⏳ espera …` y `/candados forzar` la suelta. (7) El latido sigue
+  corriendo con la sesión quieta.
+
+#### Diseño original (planificado)
+
+- **Por qué:** hoy, si la sesión B quiere un archivo que A tiene sin commitear, el candado
+  frena a B con una pregunta a Dueño ("¿lo edito igual?"). Dueño tiene que decidir cada vez.
+  Idea de Dueño: mantener el aviso, pero que B le diga a A "avisame cuando termines", y
+  que cuando A termine B reciba el aviso y edite sola.
+- **Qué cambia en el candado (mod 5):** al detectar el choque ya **no pregunta**. B queda
+  en lista de espera y Claude recibe la negativa con instrucciones. El resto del mod 5
+  (reglas fijas de `flows/`, pregunta de publicar en n8n, `/candados`, Bash antes/después)
+  queda como está.
+- **Flujo:**
+  1. Choque: el mod de B escribe en su archivo de `~/.claude/mods/.candados/<id>.json` un
+     campo `esperando: [{ruta, de: <id de A>, desde}]` y niega el Edit/Write con: "Lo tiene
+     la sesión A (nombre de `/rename`). Quedaste anotada: te aviso cuando termine. Terminá
+     tu turno o seguí con otra cosa; no esperes con `sleep` ni lo cambies por Bash."
+  2. Aviso a A: el mod de B manda `$.session.send({to:{sessionId:A}})` "B espera `<ruta>`
+     (desde las HH:MM)". Se ve en `/equipo`. El mod de A lo **consume** (`session.receive`
+     con `consumed`, como el truco del standup ocupada) y muestra un `toast`: no despierta a
+     su Claude ni le gasta un turno. La liberación no depende de que A conteste.
+  3. Detección, **primario = mensaje de A (corregido 31/10):** cuando A termina su turno
+     (`turn.complete`) o su Bash commitea, el mod de A lee `.candados/`, busca las sesiones
+     con un `esperando` apuntando a A y a cada una le manda `$.session.send` "`<ruta>`
+     quedó libre". El mod de B lo recibe (`session.receive`) y despierta a su Claude con
+     `$.prompt.submit`: "Releelo antes de editar: cambió." Instantáneo, sin revisar nada.
+     **Respaldo = revisión de B**, solo mientras tenga `esperando` (sin esperas no hace
+     nada) y cada 3 min, no cada 60 s: cubre lo que el mensaje no puede (A se cuelga o se
+     cierra con Ctrl+C, otra sesión commitea el archivo, o el mensaje se pierde). 3 min =
+     el plazo en que el latido de A se da por muerto, así que revisar más seguido no gana nada.
+  4. B edita. Si A vuelve a tocar el archivo, el mismo candado frena a A y A queda en espera.
+- **Cuándo "A terminó" (decisión de Dueño 31/10):** lo primero que pase entre (a) A
+  termina su turno (`turn.complete` del principal; el mod de A lo anota en su archivo de
+  `.candados/`, p. ej. `ocupada: false`), (b) A commitea el archivo, (c) A se cierra o su
+  latido lleva más de 3 min apagado. Por qué no solo el commit: puede tardar horas con B
+  parada. Consecuencia aceptada: el archivo queda con lo de las dos partes sin commitear y
+  quien commitee se lleva todo; lo cubre el uso 2 del mod 11 ("terminé, commiteá vos") y
+  que Dueño suele commitear una sola sesión.
+- **Casos borde (resolver al construir):**
+  - **Espera cruzada** (A espera algo de B y B algo de A): el mod lo detecta mirando los
+    `esperando` de las dos; no despierta a nadie y le avisa a Dueño con `$.ui.notify`.
+  - **Tope de espera:** 30 min (constante). Pasado el tope despierta a B con "sigue
+    ocupado" para que se lo cuente a Dueño.
+  - **Fila:** si esperan varias, se despierta primero la que esperaba desde antes; las
+    otras siguen esperando hasta que la primera termine su turno.
+  - **Salida manual:** `/candados forzar <archivo>` agrega el archivo a `permitidos` (lo que
+    hoy hace "Sí, editar igual"), para cuando Dueño sepa que A ya no lo necesita.
+  - **Archivos fuera del repo** (memoria, mods): hoy cuentan 15 min desde la última edición;
+    la espera se libera igual por (a)-(c) o por esos 15 min.
+  - **Limitaciones heredadas:** Bash sigue sin poder frenarse de antemano; el cambio no las
+    empeora.
+- **Cómo:** modificar `~/.claude/mods/candado-sesiones/` (`logica.ts` pura + `register.ts`,
+  con tests). Sumar `turn.complete` y el campo `esperando`/`ocupada` al formato de la sesión
+  (`leerSesion` tiene que aceptar archivos viejos sin esos campos). Respaldar la versión
+  actual antes. Sala-equipo no se toca: solo se aprovecha que ya registra los envíos.
+- **Pruebas:** tests de `logica.ts` (cola, FIFO, ciclo, tope, archivo viejo sin campos),
+  `claude plugin validate`, `tsc -p`, `claude plugin test`. **Prueba real, dos terminales:**
+  (1) A edita un archivo de prueba del scratchpad sin commitear; B lo intenta ⇒ B queda
+  en espera sin preguntar y A ve el toast. (2) A termina su turno ⇒ en ≤60 s B se despierta
+  sola y edita. (3) A commitea ⇒ ídem. (4) Cerrar A con Ctrl+C ⇒ B se libera a los 3 min.
+  (5) Cruce: A espera algo de B y B de A ⇒ nadie se despierta y avisa a Dueño. (6) Confirmar
+  que el temporizador del latido sigue corriendo con la sesión quieta (hoy se vio andar, no
+  medido).
+- **Tamaño:** M (toca el formato compartido entre sesiones y tiene casos borde); conviene
+  esfuerzo alto. Entra al orden del uso diario junto con el paso 15 (sin sesión dedicada
+  solo para esto, salvo que Dueño la pida).
 
 ## Verificación
 
