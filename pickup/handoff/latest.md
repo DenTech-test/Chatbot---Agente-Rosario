@@ -10,6 +10,22 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
+> **🔴 (01/11) La clave de API de OpenAI VENCIÓ: el bot no contesta a nadie**
+> ("401 Your API key has expired", ejec. 19644-19646). Dueño crea una nueva y
+> la carga en la credencial de OpenAI de n8n. Recién ahí siguen las pruebas
+> con bot de cualquier tanda.
+>
+> **🟡 (31/10-01/11, Opus) Tanda 3 del triage (paso 46 de stock) PUBLICADA,
+> faltan las pruebas con bot.** 🟡 11, 14, 17, 20, 21, 🟢 26, 27 y el tema 14
+> en 6 workflows de stock + Stock v17; Codex revisó el plan (9 puntos) y
+> construyó; revisores "Coincide"; sin OpenAI todo ✅ salvo H3 (se corre antes
+> de las 20:00 de BA). Publicados con OK de Dueño los 5 subs (incluida la
+> Parte 1 de la tanda 4) y Stock. Los 6 crons siguen en borrador y apagados.
+> **Sigue:** con la clave nueva, N1, N2 y el bloque C de `casos.md` (C1-C8,
+> C15); H3; etapas 5-7. Plan `today's plan/tanda-4-crons-stock.md`, `## Parte
+> 2`: encabezado, `### Resultado de las pruebas sin OpenAI`, `### Publicación
+> y pruebas con crédito` y `### Próximos pasos de la Parte 2`.
+>
 > **🟢 (31/10-01/11, Opus) Tanda 1 del triage (turnos) PUBLICADA.** 🟡 18,
 > 19, 12, 13 y 🟠 5 (texto vacío) arreglados en `Cancelar turno`,
 > `Cancelar turno (renegociación)`, `Detectar turnos afectados` y `Buscar
@@ -396,11 +412,8 @@
 >   estaba; 4 datos corregidos) y plan archivado en
 >   `Archivo/asesor dentista/planes/2026-09-05-no-atiendo-ese-dia.md`
 >   (`## Próximos pasos`, paso 7).
-> - **Tanda 4, crons de Stock: construida, validada y probada suelta (22/10,
->   sin OpenAI).** Plan `today's plan/tanda-4-crons-stock.md`, `## Resultado
->   de las pruebas` → "Falta": ✅ (22/10) credencial de Google Sheets
->   reconectada, `hora_cierre_dia` en NULL y S6 ✅ por ZZ; con crédito, OK para publicar los 4 sub-workflows → `casos.md` entero por
->   la bandeja → etapas 5-7. Los 6 crons quedan en borrador hasta el paso 46.
+> - **Tanda 4, crons de Stock:** subs publicados el 01/11 junto con la
+>   Parte 2 (ver la entrada del 31/10-01/11 arriba).
 > - Segunda clínica: temas 15, 32 y 14 (con el pase a producción).
 > - Tema 38 (`modificado_por` mal escrito): con el panel web, opción b.
 > - Pospuestos y baja prioridad: tema 3 (grounding, después del 15/10), 4

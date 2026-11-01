@@ -1,5 +1,10 @@
 # Tanda 4: crons de Stock y arreglos pendientes (temas 14, 16, 17, 18, 19 y 21)
 
+> **31/10: se suma la Parte 2** (tanda 3 del triage del 29/10: 🟡 11, 14, 17,
+> 20, 21 y 🟢 26, 27 de la auditoría del 26/10), sobre los mismos borradores.
+> La publicación con crédito de la Parte 1 se hace **una sola vez, junto con
+> la Parte 2**. Estado y encargo en `## Parte 2`.
+
 > **Estado (ciclo de trabajo, tamaño L: 10 workflows)**
 > - [x] 1 Planificar (OK Dueño 2026-10-22) · [x] 2 Construir (Codex, 22/10; respaldos `<id>-2026-10-22-0019.json`; updatedAt nuevos 2026-10-22T03:21:41-03:22:15Z; decisiones fuera del encargo: solo posiciones de los 5 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrón 34 en `Insumos a recortar` → menor, hueco del encargo: Claude sacó `Avisar falla de insumos por telegram` → `Loop Over Items1`, la vuelta la da la rama normal con `{}` → total 0) · [~] 4 Probar (inicio 03:25 UTC 22/10; sueltos ✅ salvo S6; falta S6 y la bandeja con crédito, ver `## Resultado de las pruebas`) · [ ] 5 Monitorear · [ ] 7 Cerrar y aprender
 >
@@ -292,3 +297,473 @@ igual que al principio. Quedan en `mensajes_historial` los 3 mensajes al 36
    17, 19 y 21 (y lo hecho del 18) en `hallazgos-documentacion.md` y anotar en
    el paso 46 de `control-de-stock.md` que la condición del tema 19 está
    cumplida.
+4. (31/10) La etapa 4 de la Parte 1 (publicar con crédito) se junta con la
+   de la Parte 2: una sola publicación, ver `## Parte 2`.
+
+## Parte 2: tanda 3 del triage (31/10)
+
+> **Estado (ciclo de trabajo, tamaño L: 7 workflows, uno es el prompt de Stock)**
+> - [x] 1 Planificar (OK Dueño 2026-10-31; revisión de Codex ✅ 31/10, 9 hallazgos incorporados) · [x] 2 Construir (31/10-01/11 01:41 UTC: Codex H-M, sin decisiones fuera del encargo; N = prompt v17 + 2 descripciones, cargado por Codex e igual byte a byte al archivo; "Bruno" se dejó como está en n8n, sin el apellido que ahora pone `armar-prompt.py`; respaldos antes `*-2026-10-31-2237.json`, después `*-2026-10-31-2241.json`) · [x] 3 Validar (vuelta 1: `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; revisor Sonnet "Coincide" en H-M; Codex `high` "Coincide" en N) · [ ] 4 Probar (inicio 01:43 UTC del 01/11) · [ ] 5 Monitorear · [ ] 6 Corregir · [ ] 7 Cerrar y aprender
+>
+> | Workflow | id | updatedAt (re-listado 31/10) | Estado en n8n | Hallazgo |
+> |---|---|---|---|---|
+> | Preguntar por turno terminado | `anwvewnEPNwMX41E` | 2026-10-22T03:21:43.224Z | borrador, apagado | 🟡 11 |
+> | Barrido de turnos sin confirmar | `E4G8z2LvH7jl2XnI` | 2026-10-22T03:21:43.775Z | borrador, apagado | 🟡 14 |
+> | Consultar stock | `BcSkTYcF7NFZAuyK` | 2026-10-22T03:22:14.160Z | publicado + borrador de la Parte 1 | 🟡 17 |
+> | Registrar recuento | `dMjF0o2XoLA8Ykgn` | 2026-10-22T03:22:12.518Z | publicado + borrador de la Parte 1 (tema 14) | 🟡 20, 🟢 27 |
+> | Enviar recuento | `edqoK2zhxq12Gl84` | 2026-10-22T03:24:56.121Z | borrador, apagado | 🟡 21 |
+> | Agregar insumo | `8vA87uY3ucUcZoJ7` | 2026-10-26T23:27:53.014Z | publicado = borrador | 🟢 26 |
+> | Stock (agente) | `p3z8kXAtFMURi26C` | 2026-10-16T20:23:46.156Z | publicado | descripciones de 2 tools + prompt (17 y 20) |
+>
+> **Se leen pero no se tocan:** `Enviar cierre de día` (`1nqFcnLYryrgBMPw`,
+> 2026-10-22T03:21:42.295Z), `Consultar turnos pendientes de cierre`
+> (`JJPA73cGR1wTesUs`, 2026-10-16T20:54:58.368Z), `Registrar cierre de día`
+> (`fsXcGxrDrZO6IbQS`), `Sincronizar pantalla de stock` (`Cycu3ROINJr965W0`) y
+> las vistas `estado_compra_insumos` y `consumo_diario_insumos`.
+> **Ajustar stock y Sincronizar** no cambian en la Parte 2: se publican con lo
+> de la Parte 1.
+
+### Qué arregla, en simple
+
+- **🟡 11:** a las 20:00 el dentista puede recibir dos mensajes juntos: "¿todo
+  en orden con estos turnos?" y "ya cerró el día, estos siguen sin marcar".
+  Además, después del cierre, la pregunta de las 20:15 a las 21:45 vuelve a
+  listarle los mismos turnos.
+- **🟡 14:** si el barrido de las 06:00 falla con un dentista, nadie se entera.
+- **🟡 17:** el bot y la planilla calculan distinto los "días que dura". Ejemplo:
+  con 46 guantes y un consumo de 10 por día, el bot dice 5 días (redondea) y la
+  planilla dice 4 (corta). Además, el bot puede decir "estás bien" de algo que
+  la planilla marca "Comprar ya", porque no ve ese estado.
+- **🟡 20:** si el dentista dice "2,5" o "medio", ese insumo no se actualiza y
+  el bot igual dice que quedó registrado.
+- **🟢 27:** si el mismo insumo viene dos veces en un recuento, quedan dos
+  movimientos y el saldo final no coincide con la suma de los dos.
+- **🟡 21:** si falla la consulta de insumos en `Enviar recuento`, el loop sigue
+  de casualidad. Basta con sacar un ajuste para que los dentistas que siguen se
+  queden sin recuento.
+- **🟢 26:** `Agregar insumo` reescribe la planilla aunque no haya agregado nada.
+  Si el dentista no tiene consultorio, reescribe la del consultorio 1.
+
+### Decisiones de la Parte 2
+
+11. **🟡 11, dos cambios en `Preguntar por turno terminado`; el cierre no se
+    toca.**
+    - (a) **Se saltea la vuelta de las 20:00.** Los turnos que terminaron
+      entre las 19:30 y las 19:45 igual entran en el cierre, porque `Consultar
+      turnos pendientes de cierre` trae todo lo que ya terminó.
+    - (b) **Si el cierre de esa noche ya salió, no se pregunta más.** El
+      sub-workflow ya calcula `esperando_cierre` (busca "ya cerró el día" en
+      las últimas 14 h), pero hoy `Preguntar` no le pasa el `conversationId`,
+      así que siempre da `false`.
+    - **Solo cuenta desde las 20:00** (revisión de Codex, punto 1). Las 14 h
+      del sub-workflow alcanzan al cierre de **ayer**: uno de anoche a las
+      20:00 frenaría las preguntas de hoy hasta las 10:00. Por eso la
+      condición es `esperando_cierre && hora >= 20`. El cierre sale siempre a
+      las 20:00 fijas (`hora_cierre_dia` es solo el interruptor, nota 01 de
+      `Enviar cierre de día`), y a las 20:15 el cierre de ayer ya tiene más de
+      14 h. Las 14 h del sub-workflow no se tocan, porque las usa el agente
+      para entender la respuesta del dentista a la mañana.
+    - **Costo:** un turno que termina después de las 20:00 de un dentista que
+      ya recibió el cierre no se pregunta esa noche. Lo cubre el barrido de las
+      06:00, igual que hoy cubre a los que no contestan (el 🟢 23 de turnos
+      tardíos sigue aparte).
+    - **Por qué no la otra opción del reporte** (cortar la pregunta a las
+      19:45): deja sin preguntar a todos los turnos de la noche, aunque el
+      dentista no haya recibido ningún cierre.
+12. **🟡 14, el arreglo estándar del patrón 39.**
+    - Cada vuelta del loop deja un ítem `{dentista_id, fallo, error}`, que arma
+      un Set después del `Call`. El dentista se toma del ítem del loop
+      (`.item`), no de la posición.
+    - Al terminar el loop, un Code resume y un If manda **un solo** Telegram con
+      los dentistas que fallaron.
+    - El `Call` sigue con `continueRegularOutput`: así un dentista que falla no
+      frena a los demás.
+    - **Cuenta como falla** el error lanzado (`$json.error`) y también la
+      respuesta `{resultado: 'error', mensaje}` que devuelve `Registrar cierre
+      de día` (Codex, punto 3).
+    - **El aviso no afirma lo que no sabe** (Codex, punto 2). Un error del
+      `Call` no prueba que no se haya escrito nada: puede haberse perdido la
+      respuesta después de guardar. El Telegram dice "no pude confirmar".
+13. **🟡 17: `Consultar stock` lee de `estado_compra_insumos`, como la
+    planilla.**
+    - `dias_estimados_restantes` pasa a `floor(stock_actual / consumo_diario)`,
+      con el `consumo_diario` de la vista. Ese consumo sale de las recetas
+      cuando las hay, y si no, del estimado a mano.
+    - Se suma el campo `estado` ("Comprar ya", "Sumar a la próxima compra",
+      "Sin datos", "—").
+    - Todos los campos de hoy se conservan con el mismo nombre. Así lo que
+      recibe el agente solo suma un campo.
+    - El prompt suma **una línea**: si `estado` es "Comprar ya", se lo dice al
+      dentista. Es un cambio de prompt, así que se prueba por la bandeja con
+      crédito.
+14. **🟡 20 y 🟢 27: `Registrar recuento` normaliza y reporta, sin cambiar el
+    `resultado`.**
+    - El `valor` se normaliza: se sacan los espacios, se pasa a minúsculas y
+      la coma decimal pasa a punto ("2,5" → 2.5).
+    - Lo que igual no se entiende va a una lista nueva,
+      `insumos_valor_invalido: [{insumo_id, valor}]`. Ahí entran "medio" y un
+      estado sin `consumo_por_compra`.
+    - Si un insumo viene repetido, **gana el último** (`DISTINCT ON` con el
+      orden de entrada), y queda un solo movimiento.
+    - `resultado` sigue siendo `'ok'`, para no cambiar la forma de la respuesta.
+      El prompt lee la lista nueva y le pregunta al dentista por esos insumos.
+15. **🟡 21: la falla de la consulta de insumos va por la salida normal, como
+    dato.**
+    - `Insumos a recortar` pasa a `continueRegularOutput` y conserva
+      `alwaysOutputData`. Así sale **un solo** ítem, nunca dos (el patrón 34 se
+      evita de raíz, no de casualidad).
+    - `Agrupar insumos` detecta el `error` y lo marca como `fallo: true`.
+    - Un If nuevo manda el aviso por Telegram y de ahí vuelve al loop.
+    - Se quita la salida de error y su conexión al Telegram.
+16. **🟢 26: un If en `Agregar insumo` antes de sincronizar.** Solo se
+    sincroniza si `resultado.resultado === 'ok'`. Se saca el `?? 1`: con `ok`,
+    el `consultorio_id` siempre viene.
+17. **🟠 7 (pairedItem en `Enviar recuento`): no se toca.** El triage del 29/10
+    lo dio por no necesario (27/10), y R1 (ejec. 18183) pasó con varios
+    insumos. Si Codex lo ve distinto, se reabre con la evidencia.
+18. **Afuera, a propósito:** `consultorio_id: 1` fijo en el `Call
+    'Sincronizar…'` de `Registrar recuento` (tema 15, 2ª clínica, decisión 3),
+    🟢 23 (turnos tardíos), "Enviar recuento insiste todos los días" (sospecha,
+    no decisión) y el resto de las sospechas de stock del reporte.
+19. **Nada de esto prende los crons.** Los 6 siguen en borrador. Lo que falta
+    para el paso 46 queda escrito en `### Lista para el paso 46`.
+
+### Encargo para el constructor (Parte 2)
+
+Todo sobre el **borrador**, con `n8n-nativo` `update_workflow`. No publicar ni
+ejecutar. No tocar credenciales. En `setWorkflowSettings` no hace falta nada.
+El Telegram nuevo va igual que en la Parte 1: `n8n-nodes-base.telegram` v1.2,
+`resource: "message"`, `operation: "sendMessage"`, con la credencial y el
+`chatId` de `Avisar gap por telegram` del workflow más cercano que lo tenga
+(en el Barrido no hay: usar los de `Avisar gap por telegram` de `Enviar
+cierre de día`), `additionalFields: {}` y `onError: continueRegularOutput`.
+
+#### H. `Preguntar por turno terminado` (`anwvewnEPNwMX41E`): 🟡 11
+
+1. `Schedule Trigger`: `rule.interval` pasa a **dos** reglas `cronExpression`:
+   `*/15 8-19,21 * * *` y `15,30,45 20 * * *`. Así corre cada 15 min de 08:00
+   a 21:45, salvo a las 20:00. La zona ya está en los settings.
+2. `Call 'Consultar turnos pendientes de cierre'`: en `workflowInputs.value`,
+   sumar `conversationId: "={{ $json.conversation_id }}"`. En `schema`, sumar
+   un campo `conversationId` (tipo `string`, `display: true`, `removed:
+   false`), igual que el de `dentista_id`. Conserva `onError:
+   continueErrorOutput`.
+3. `¿Tiene pendientes?`: segunda condición con `combinator: "and"`:
+   `leftValue: "={{ $json.esperando_cierre === true && $now.hour >= 20 }}"`,
+   operador `boolean` `false` (`singleValue: true`). Sigue con la validación
+   estricta: la expresión siempre da un booleano. `$now` usa la zona del
+   workflow (`America/Argentina/Buenos_Aires`, ya en los settings).
+4. Nada más cambia. La rama false de `¿Tiene pendientes?` ya vuelve al loop.
+
+#### I. `Barrido de turnos sin confirmar` (`E4G8z2LvH7jl2XnI`): 🟡 14
+
+1. Nodo nuevo **`Marcar resultado del dentista`** (Set v3.4, modo manual,
+   `includeOtherFields: false`), con tres campos:
+   - `dentista_id` (number) `={{ $('Loop Over Items').item.json.dentista_id }}`;
+   - `fallo` (boolean) `={{ !!$json.error || $json.resultado === 'error' }}`;
+   - `error` (string) `={{ $json.error ? String($json.error.message ?? $json.error) : ($json.resultado === 'error' ? String($json.mensaje ?? 'resultado error') : '') }}`.
+2. Nodo nuevo **`Resumir barrido`** (Code v2, "Run Once for All Items"):
+   ```js
+   const items = $input.all().map(i => i.json);
+   const fallidos = items.filter(r => r.fallo);
+   return [{ json: {
+     total: items.length,
+     fallo: fallidos.length > 0,
+     fallidos: fallidos.map(r => r.dentista_id),
+     detalle: fallidos.map(r => `${r.dentista_id}: ${r.error}`).join('\n')
+   } }];
+   ```
+3. Nodo nuevo **`¿Hubo fallos?`** (If v2.3, validación estricta):
+   `={{ $json.fallo }}`, `boolean` `true`.
+4. Nodo nuevo **`Avisar fallas del barrido por telegram`** (Telegram, ver
+   arriba), texto:
+   `=El barrido de turnos sin confirmar falló con {{ $json.fallidos.length }} de {{ $json.total }} dentistas (ids {{ $json.fallidos.join(', ') }}). No pude confirmar si sus turnos de ayer se cerraron y descontaron: revisalos.\n{{ $json.detalle }}`
+   Es el último nodo de la rama: si el Telegram falla, `continueRegularOutput`
+   deja la ejecución en `success` sin aviso (igual que los Telegram de la
+   Parte 1).
+5. Conexiones:
+   - quitar `Call 'Registrar cierre de día'` → `Loop Over Items`;
+   - `Call 'Registrar cierre de día'` → `Marcar resultado del dentista`;
+   - `Marcar resultado del dentista` → `Loop Over Items`;
+   - `Loop Over Items` (salida 0, "done") → `Resumir barrido`;
+   - `Resumir barrido` → `¿Hubo fallos?`;
+   - `¿Hubo fallos?` true → `Avisar fallas del barrido por telegram`; la false
+     queda sin conexión.
+
+#### J. `Consultar stock` (`BcSkTYcF7NFZAuyK`): 🟡 17
+
+`Consultar stock del consultorio`: reemplazar **solo la CTE `base`** por:
+```sql
+WITH base AS (
+  SELECT i.id::int AS id, i.nombre, i.unidad_consumo,
+         i.stock_actual::float8 AS stock_actual,
+         i.consumo_diario_estimado::float8 AS consumo_diario_estimado,
+         i.dias_alerta::int AS dias_alerta, i.es_critico,
+         i.stock_minimo::float8 AS stock_minimo,
+         CASE WHEN e.consumo_diario > 0
+              THEN floor(i.stock_actual / e.consumo_diario)::int
+              ELSE NULL END AS dias_estimados_restantes,
+         e.estado
+  FROM insumos i
+  LEFT JOIN estado_compra_insumos e ON e.insumo_id = i.id
+  WHERE i.consultorio_id = (SELECT consultorio_id FROM clientes WHERE id = $1)
+    AND i.activo
+)
+```
+`filtrado`, el `UNION ALL`, el `ORDER BY`, el `queryReplacement`, el reintento
+y `alwaysOutputData` quedan igual. El Code `Code in JavaScript` no cambia: ya
+pasa todos los campos menos `coincide_nombre`.
+
+#### K. `Registrar recuento` (`dMjF0o2XoLA8Ykgn`): 🟡 20 y 🟢 27
+
+1. `Query`: reemplazar **solo** la CTE `entrada` y el `CASE` de `calculado`, y
+   sumar un campo al `SELECT` final. Lo que queda (el `JOIN` por consultorio
+   del tema 14, `insertado`, `actualizado`) no cambia.
+   ```sql
+   WITH entrada AS (
+     SELECT DISTINCT ON (insumo_id) insumo_id, valor, valor_original
+     FROM (
+       SELECT (c->>'insumo_id')::bigint AS insumo_id,
+              replace(lower(btrim(c->>'valor')), ',', '.') AS valor,
+              c->>'valor' AS valor_original,
+              n
+       FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS t(c, n)
+     ) x
+     ORDER BY insumo_id, n DESC
+   ),
+   ```
+   En `calculado`, el `CASE` queda igual pero compara contra el `valor` ya
+   normalizado (las ramas `'lleno'`, `'mitad'`, `'casi_vacio'` y `'vacio'` no
+   cambian; la del número sigue con `'^[0-9]+(\.[0-9]+)?$'`). Sumar a
+   `calculado` la columna `e.valor_original`.
+   En el `SELECT` final, sumar al `jsonb_build_object`:
+   ```sql
+   'insumos_valor_invalido', COALESCE((SELECT jsonb_agg(jsonb_build_object('insumo_id', insumo_id::int, 'valor', valor_original)) FROM calculado WHERE nuevo_valor IS NULL), '[]'::jsonb)
+   ```
+2. `Armar respuesta`, `jsCode`:
+   ```js
+   const r = $('Query').first().json.resultado;
+   return [{ json: { resultado: 'ok', insumos_actualizados: r.insumos_actualizados, insumos_no_encontrados: r.insumos_no_encontrados, insumos_valor_invalido: r.insumos_valor_invalido ?? [] } }];
+   ```
+
+#### L. `Enviar recuento` (`edqoK2zhxq12Gl84`): 🟡 21
+
+1. `Insumos a recortar`: `onError: continueRegularOutput` (conserva
+   `alwaysOutputData: true` y el reintento).
+2. `Agrupar insumos`, `jsCode`:
+   ```js
+   const all = $input.all().map(i => i.json);
+   const fallo = all.some(r => r && r.error);
+   const rows = fallo ? [] : all.filter(r => r && r.insumo_id);
+   return [{ json: {
+     fallo,
+     total: rows.length,
+     numeros: rows.filter(r => r.tipo === 'numero').map(r => `- ${r.nombre} (${r.unidad_consumo})`),
+     estados: rows.filter(r => r.tipo === 'estado').map(r => `- ${r.nombre}`)
+   } }];
+   ```
+3. Nodo nuevo **`¿Falló la consulta de insumos?`** (If v2.3, validación
+   estricta): `={{ $json.fallo }}`, `boolean` `true`.
+4. Conexiones:
+   - quitar `Insumos a recortar` (salida 1) → `Avisar falla de insumos por
+     telegram` y `Agrupar insumos` → `¿Hay insumos?`;
+   - `Agrupar insumos` → `¿Falló la consulta de insumos?`;
+   - `¿Falló la consulta de insumos?` true → `Avisar falla de insumos por
+     telegram`;
+   - `¿Falló la consulta de insumos?` false → `¿Hay insumos?`;
+   - `Avisar falla de insumos por telegram` → `Loop Over Items1`.
+   El resto queda igual. El texto del Telegram ya usa `$('Loop Over
+   Items1').item`, que sigue resolviendo porque el Code devuelve un solo ítem
+   (igual que hoy en `¿Tiene conversación?`).
+
+#### M. `Agregar insumo` (`8vA87uY3ucUcZoJ7`): 🟢 26
+
+1. Nodo nuevo **`¿Se agregó?`** (If v2.3, validación estricta):
+   `={{ $json.resultado.resultado }}`, `string` `equals` `ok`.
+2. `Call 'Sincronizar pantalla de stock'`: `consultorio_id` pasa a
+   `={{ $json.resultado.consultorio_id }}`.
+3. Conexiones:
+   - quitar `Agregar insumo a la base` → `Call 'Sincronizar pantalla de
+     stock'`;
+   - `Agregar insumo a la base` → `¿Se agregó?`;
+   - `¿Se agregó?` true → `Call 'Sincronizar pantalla de stock'`;
+   - `¿Se agregó?` false → `Respuesta`.
+   `Respuesta` ya lee `$('Agregar insumo a la base').first()`: no cambia.
+
+#### N. `Stock` (`p3z8kXAtFMURi26C`): descripciones y prompt (17 y 20)
+
+Lo hace **Claude** (es prompt, regla del ciclo): en
+`prompt de agentes/stock/prompt-stock.md`, después
+`python scripts/armar-prompt.py`, y se carga con el procedimiento de
+`project_cargar_prompt_largo_en_n8n` (verificar igualdad exacta, sin `\r`).
+1. `Call 'Consultar stock'`, `description`: al final de la lista de campos,
+   "…es_critico, dias_estimados_restantes **y estado ('Comprar ya', 'Sumar a la
+   próxima compra', 'Sin datos' o '—', el mismo que muestra la planilla)**."
+2. `Call 'Registrar recuento'`, `description`: reemplazar **solo** la frase
+   "Devuelve …" del final. Lo demás de la descripción (fijar el saldo, formato
+   de `conteos`, estados admitidos) queda igual (Codex, punto 8). Frase nueva:
+   "Devuelve {resultado: ok, insumos_actualizados: [...],
+   insumos_no_encontrados: [insumo_id...], **insumos_valor_invalido:
+   [{insumo_id, valor}] (valores que no se entendieron: ese insumo no se
+   tocó)**}."
+3. Prompt, pipeline de Consultar stock, paso 3: "…avisale que está por
+   agotarse. **Si `estado` es 'Comprar ya', decíselo así aunque los días
+   parezcan alcanzar.**" Paso 4: los marcados aparte suman `estado: 'Comprar
+   ya'`.
+4. Prompt, pipeline de recuento, paso 4: "**Si `insumos_valor_invalido` no
+   está vacío, decile cuáles no pudiste anotar y pedile el número de nuevo
+   (ej. "el adhesivo no lo pude anotar, ¿cuántos te quedan?").**"
+
+#### Cuándo terminó
+
+Los 6 workflows de H a M con los cambios (Codex), y N (Claude). La validación
+por id la corre Claude en la etapa 3 con `n8n_validate_workflow`.
+
+### Casos de prueba (Parte 2)
+
+Sin OpenAI, todo sobre los borradores salvo lo que se marca "con crédito".
+Misma preparación y limitaciones de `db.py` que la Parte 1. `hora_cierre_dia`
+del consultorio 1 lo carga Dueño por el SQL Editor antes de H y L, y lo vuelve
+a NULL al terminar.
+
+| # | Qué | Cómo | Se espera |
+|---|---|---|---|
+| H1 | La vuelta de las 20:00 no existe | Leer el trigger | Dos reglas; ninguna dispara a las 20:00 |
+| H2 | Pregunta normal | Turno de prueba del 36 que terminó hace 15-30 min; borrador a mano | Pregunta al 36 (como P1) |
+| H3 | De mañana, el cierre de anoche no frena | **Antes de las 20:00** (Buenos Aires): correr el borrador de `Enviar cierre de día` (sale "ya cerró el día" al 36) y enseguida H2 con otro turno en la ventana | El 36 **sí** recibe la pregunta (`esperando_cierre` true pero hora < 20; Codex, punto 1) |
+| H4 | Después del cierre, no pregunta | **Después de las 20:00**: lo mismo que H3 | El 36 **no** recibe la pregunta; rama false de `¿Tiene pendientes?`; `success`. Si la sesión termina antes de las 20, H4 queda como lectura de la expresión y pasa a la primera noche del paso 46 |
+| I1 | Barrido sin fallos | No se ejecuta entero (marca turnos y descuenta stock). Leer | Set → loop → done → Resumir → If false |
+| I2 | Barrido con 0 dentistas | Borrador a mano con `hora_cierre_dia` en NULL | `success`, sin Telegram |
+| I3 | Un dentista falla y el siguiente no (Codex, punto 4) | Borrador a mano con `Dentistas a revisar` fijado (pinData) en dos ítems: primero `dentista_id` 999999 (no existe), después el 12 (consultorio de prueba, sin turnos de ayer: no escribe nada). Antes, mirar en el Code de `Registrar cierre de día` qué devuelve con un dentista que no existe; si devuelve `ok`, usar `dentista_id` vacío | El loop da 2 vueltas; `Resumir barrido` con `total` 2 y `fallidos` [999999]; **un solo** Telegram con ese id; `success` |
+| J1 | Consultar stock = planilla | ZZ con el 9, sin nombre; comparar con la consulta de `Consultar stock de planilla` (lectura) para el consultorio 1 | Mismo `dias_estimados_restantes` que `dias_dura` y mismo `estado`, insumo por insumo; mismos insumos y campos que antes, más `estado` |
+| J2 | Nombre que coincide | ZZ con el 9 y el nombre de un insumo cargado | Igual que hoy: el insumo primero, los campos nuevos incluidos |
+| J3 | Nombre sin coincidencia | ZZ con el 9 y `"zzz"` | Igual que hoy: la lista completa |
+| J4 | Cero insumos | ZZ con un dentista de un consultorio sin insumos activos (buscarlo por lectura; si no hay, leer el SQL) | Igual que hoy (lista vacía, sin error) |
+| K1 | Coma decimal y espacios | ZZ con el 9: un insumo de tipo número con su saldo actual escrito `" <saldo>,0 "` (Codex, punto 6) | En `insumos_actualizados`; movimiento con cantidad 0 |
+| K2 | Valor que no se entiende | ZZ: `"medio"` en un insumo | En `insumos_valor_invalido` con `valor: "medio"`; ni saldo ni movimiento |
+| K3 | Insumo repetido | ZZ: el mismo insumo dos veces (primero un valor cualquiera y después su valor actual) | Un solo movimiento; el saldo queda en el segundo valor |
+| K4 | Regresión tema 14 | Repetir S2 de la Parte 1 | Igual que S2 |
+| K5 | Entrada mixta y estado válido | ZZ con el 9: un insumo de tipo estado con `consumo_por_compra` en `" Lleno "`, uno con `"medio"` y uno de otro consultorio | Solo el primero en `insumos_actualizados` (y en la base); el segundo en `insumos_valor_invalido`; el tercero en `insumos_no_encontrados` |
+| L1 | Recuento normal | Repetir R1 de la Parte 1 | Igual que R1: mensaje al 36, un Telegram por dentista sin charla |
+| L2 | Falla de la consulta de insumos | No se puede forzar barato. Leer | Un solo ítem sale de `Insumos a recortar`; `fallo` → Telegram → loop |
+| M1 | Agregar insumo que ya existe | ZZ con el 9 y un nombre cargado | `ya_existe`; **ningún** sub-workflow `Sincronizar` en la ejecución |
+| M2 | Agregar insumo nuevo | ZZ con el 9, nombre `[PRUEBA] Insumo tanda 3`, stock 0 | `ok`; Sincronizar corre con el consultorio 1 |
+| M3 | Sin consultorio (el caso del `?? 1`; Codex, punto 7) | ZZ con un `dentista_id` que no existe (999999) | `sin_consultorio`; **ningún** `Sincronizar` en la ejecución |
+| M4 | Valores inválidos | ZZ con el 9 y stock inicial negativo (o el mínimo que rechace el Code) | El error que da hoy; **ningún** `Sincronizar` |
+| N1 | Con crédito: el bot dice "Comprar ya" | Bandeja, rol dentista: "¿cómo estoy de <insumo con estado Comprar ya>?" | Lo dice |
+| N2 | Con crédito: recuento con un valor que no entra (Codex, punto 5) | Preparación por lectura: anotar el saldo de un insumo de tipo número (A) y elegir uno de tipo estado **sin** `consumo_por_compra` (B). Bandeja: "<A> <saldo de A menos 1, con coma> y <B> por la mitad". Así el bot traduce "por la mitad" a `mitad` (regla 10), que en B no se puede calcular, y el número no dispara la confirmación de v14 (no baja de la mitad) | A anotado; el bot dice que B no lo pudo anotar y pide el número |
+
+**No se puede romper (con crédito):** junto con la Parte 1. OK de Dueño →
+publicar los subs (Registrar recuento, Ajustar stock, Consultar stock,
+Sincronizar, Agregar insumo) → después `Stock` → `pruebas/casos.md` entero
+por la bandeja, con los críticos 2-3 veces. Los crons **no** se publican.
+
+**Limpieza:** la de la Parte 1, más:
+- devolver los saldos que cambiaron (K5 y N2; Codex, punto 9). Borrar el
+  movimiento no devuelve el stock, y `db.py` no escribe `insumos`: se corre
+  `Registrar recuento` por ZZ con el saldo anotado antes de la prueba, y
+  después se borra ese movimiento también;
+- borrar los movimientos de K1-K3, K5, M2 y N2 (`db.py`);
+- el insumo `[PRUEBA] Insumo tanda 3` lo borra Dueño por el SQL Editor
+  (`db.py` no escribe `insumos`);
+- `hora_cierre_dia` de vuelta a NULL;
+- borrar los turnos de prueba de H2-H4;
+- una corrida de `Sincronizar` publicado.
+
+### Resultado de las pruebas sin OpenAI (01/11, 01:43-01:49 UTC)
+
+Sobre los borradores: los subs por `ZZ Probar sub-workflow`, y los crons por
+`test_workflow` con datos simulados. Los nodos con credencial se simulan, así
+que no salió ningún WhatsApp ni Telegram, y la `Call` a los sub-workflows
+corre de verdad. Por eso no hizo falta cargar `hora_cierre_dia`, que sigue en
+NULL en los dos consultorios, ni crear turnos de prueba.
+
+| # | Resultado | Ejecución |
+|---|---|---|
+| J1 | ✅ los 10 insumos del consultorio 1: mismo `dias_estimados_restantes` que `dias_dura` y mismo `estado` que la vista | 19596 |
+| J2 | ✅ "guantes" → 1 insumo, `coincide_nombre: true`, con `estado` | 19598 |
+| J3 | ✅ "zzz" → lista completa, `coincide_nombre: false` | 19600 |
+| J4 | ✅ dentista 999999 → `cantidad: 0`, sin error | 19602 |
+| K1-K5 | ✅ en una llamada: `" 250,0 "` → 250 (mov. 0); `"medio"` → `insumos_valor_invalido`, sin tocar; insumo 4 dos veces → un movimiento, gana el último; `" Lleno "` → 10; insumo de otro consultorio → `insumos_no_encontrados` (tema 14) | 19604 |
+| M1 | ✅ `ya_existe`; `¿Se agregó?` false, sin `Sincronizar` | 19614/19615 |
+| M3 | ✅ `sin_consultorio`, sin `Sincronizar` | 19616 |
+| M4 | ✅ `stock_inicial_invalido`, sin `Sincronizar` | 19618 |
+| M2 | ✅ `ok`; `Sincronizar` recibe `consultorio_id: 1`. **Ojo:** Sincronizar falló porque la credencial de Google Sheets venció ("needs to be reconnected"). No es de esta tanda: la reconecta Dueño | 19620/19622 |
+| I1 | ✅ (la vuelta del 12 en I3, `fallo: false`) | 19625 |
+| I2 | ✅ con `hora_cierre_dia` en NULL: 0 dentistas, nada más | 19634 |
+| I3 | ✅ dentista 0 ("Falta dentista_id") y 12: 2 vueltas, `fallidos [0]`, un solo Telegram | 19625 |
+| H1 | ✅ leído por el revisor | — |
+| H2 | ✅ sin cierre arma la pregunta; el sub-workflow recibe `conversationId` | 19635/19636, 19637 |
+| H4 | ✅ a las 22:48 (BA), con `esperando_cierre: true` → rama false, no pregunta | 19637 |
+| H3 | ⏳ pendiente: se corre antes de las 20:00 (BA), igual que H4 pero de día | — |
+| L1 | ✅ arma el mensaje con números y estados; sin conversación → aviso de gap y sigue | 19639 |
+| L2 | ✅ con error en la consulta de insumos: `fallo: true` → un Telegram por dentista → el loop sigue con el siguiente | 19638 |
+
+Limpieza hecha: el Adhesivo (id 9) se devolvió a 3 con un recuento (19609) y
+los movimientos 497-500 se borraron con `db.py`. **Falta** el insumo id 22
+(`[PRUEBA] Insumo tanda 3`): `db.py` no lo puede borrar (permission denied),
+lo borra Dueño.
+
+### Publicación y pruebas con crédito (01/11)
+
+- Insumo de prueba id 22 borrado (OK de Dueño, conector de Supabase de claude.ai).
+- Con OK de Dueño, `updatedAt` re-listado y respaldo `*-2026-10-31-2252.json`,
+  publicados a las ~01:52 UTC: `Sincronizar pantalla de stock`, `Ajustar
+  stock`, `Registrar recuento`, `Consultar stock`, `Agregar insumo` y, después,
+  `Stock` (v17). Los 6 crons siguen en borrador y apagados.
+- Credencial de Google Sheets reconectada por Dueño: `Sincronizar` publicado
+  corrió bien (ejec. 19640/19641) y dejó la planilla al día.
+- **N1 frenado:** la clave de OpenAI venció ("401 Your API key has expired",
+  ejec. 19644-19646, `Clasificador` del Asesor). Hoy el bot no contesta a
+  nadie. Falta que Dueño cree una clave nueva y la cargue en la credencial de
+  OpenAI de n8n. El 36 volvió a quedar sin consultorio.
+- **Alcance con crédito** (regla del 25/10, solo lo que traba): N1, N2 y el
+  bloque C de `casos.md` (C1-C8 y C15, el agente que cambió). C9-C14 y los
+  bloques A, B y D van a la prueba general.
+- **N2, límite:** todos los insumos tienen `consumo_por_compra`, así que
+  ningún estado da inválido, y el bot convierte solo los números. No hay un
+  mensaje que garantice `insumos_valor_invalido` por la bandeja. N2 se corre
+  igual (coma decimal por el bot) y la rama del prompt queda cubierta por K2 y
+  la revisión de Codex.
+
+### Lista para el paso 46
+
+Al cerrar las dos partes, esto se copia al paso 46 de `control-de-stock.md`:
+1. Condición del tema 19 cumplida (Parte 1) y 🟡 11, 14, 21 (Parte 2).
+2. La lista de compra se reintenta sola a las 13 y a las 17 (lo anota el
+   cierre de `lista-de-compra-marca-tarde.md`).
+3. En el corte: cargar `hora_cierre_dia` y `frecuencia_recuento` reales. Es el
+   interruptor de los 4 crons del dentista.
+4. Publicar los 6 crons en la misma sentada, y vigilar la primera noche
+   (20:00 cierre, 06:00 barrido, 07:00 recuento, 09:00 lista).
+5. Los dentistas 9 y 10 siguen con números falsos hasta que se carguen los
+   reales en el corte.
+
+### Próximos pasos de la Parte 2
+
+1. ✅ (31/10, Opus) Plan escrito, contra los workflows re-listados el 31/10.
+2. ✅ (31/10) Revisión de Codex (`high`, `read-only`): 9 hallazgos, todos
+   incorporados. 1 → decisión 11 y H3/H4; 2 y 3 → decisión 12 y encargo I;
+   4 → I3; 5 → N2; 6 → J2-J4, K1, K5; 7 → M3-M4; 8 → encargo N2; 9 →
+   limpieza. Codex confirmó que los `updatedAt`, nombres y tipos coinciden, y
+   que L evita el patrón 34.
+3. ✅ (31/10-01/11) OK de Dueño → etapa 2 (Codex H-M, Claude N) → etapa 3
+   ("Coincide" en las dos revisiones).
+4. ✅ (01/11) Etapa 4 sin OpenAI: todo ✅ salvo H3. Publicados con OK de
+   Dueño los 5 subs y Stock v17 (`### Publicación y pruebas con crédito`).
+5. **Sigue — falta de Dueño:** clave de API de OpenAI nueva (la actual
+   venció; el bot no contesta a nadie).
+6. **Sigue — Claude:** con la clave nueva, preparación de `casos.md` → N1 (36
+   en el consultorio 2, insumo 20 "Comprar ya") → N2 (36 en el consultorio 1,
+   "guantes 323,5 y barbijos media caja"; devolver los saldos) → C1-C8 y C15 →
+   limpieza de `casos.md` (stock, movimientos del 36, 36 sin consultorio).
+   H3 cualquier día antes de las 20:00 (BA), como H4 con datos simulados.
+   Marcar `[x] 4 Probar`.
+7. Etapa 5 (Codex monitorea desde las 01:43 UTC del 01/11: los 7 workflows)
+   → etapa 7, que cierra las dos partes: patrones (ninguna falla hasta
+   ahora), Codex documenta `nodos/` de los 7 workflows (más `Ajustar stock` y
+   `Sincronizar`, de la Parte 1), marcar ✅ los temas 14, 16, 17, 19, 21 (y lo
+   hecho del 18) en `hallazgos-documentacion.md` y 🟡 11, 14, 17, 20, 21, 🟢
+   26, 27 en el triage; copiar `### Lista para el paso 46` a
+   `control-de-stock.md`; archivar el plan. C9-C14 a la prueba general de
+   `casos.md`.
