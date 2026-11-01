@@ -1,7 +1,15 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir (29/10: paso 1, la migración, ✅; siguen los pasos 2-5 del `## Encargo conjunto`)
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir, **Ronda 1** (31/10: el filtro de obra social pasa del prompt a `Consultar disponibilidad` y `Agendar turno`; ver `## Ronda 1`; falta revisión de Codex del encargo y OK de Dueño). Antes: 4. Probar, parte A ✅ (29/10, 05:55-06:07 UTC; `#### Resultado de la parte A`). **Después de la ronda sigue:** OK de Dueño para publicar (primero los 5 de abajo, el Cerebro al final) y la parte B en la prueba general (`casos.md`). Construido y validado el 29/10, en borrador y sin publicar. Detalle por paso en las notas ✅ de `## Encargo conjunto`. `updatedAt` de la tanda:
+>   - `Guardar obra social` `ylvu7DtlZ2iRpja2` 05:16:03.245Z
+>   - `Consultar disponibilidad` 05:23:09.101Z
+>   - `Agendar turno` 05:23:23.589Z
+>   - `Sincronizar turno con Calendar` 05:23:38.145Z
+>   - `Consultar agenda propia` 05:23:46.429Z
+>   - Cerebro 05:50:54.911Z (v43; respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-29-0251.json`)
+>
+>   **Tanda abierta:** no editar esos 6 en la pantalla de n8n hasta publicar.
 > - [x] 1 Planificar (OK Dueño 2026-10-29; los valores se cargan cuando la clínica conteste)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (29/10) · [x] 3 Validar (pasos 2-4 vuelta 1; prompt vuelta 2 + revisión de Claude) · [ ] 4 Probar · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda 1, 31/10: cambio de diseño, no falla) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo (conjunto con `asignar-dentista.md`):** tabla de `## Encargo conjunto`, con su `updatedAt` del 29/10 (Cerebro, `Agendar turno`, `Sincronizar turno con Calendar`, `Consultar agenda propia`, `Consultar disponibilidad` y el nuevo `Guardar obra social`). `Agendar turno (dentista)` sale de la lista: lo cubre el trigger de la base.
 
 # Obra social: preguntarla una vez y recordarla
@@ -35,15 +43,25 @@ Ejemplo para todas: Juan escribe "quiero una limpieza el jueves", elige las
 | O3 | ¿Se la piden a todos o solo para algunos tratamientos? | a todos / a algunos (cuáles) | Con "solo conductos y extracciones", a Juan (limpieza) no se la pregunta | `tratamientos.pide_obra_social` |
 | O4 | ¿Es necesaria para dar el turno? | el turno se da igual / sin respuesta no se agenda | **se da igual:** si Juan no contesta, el turno se agenda igual y se la pregunta la próxima vez. **sin respuesta no:** el bot no confirma hasta que diga cuál o "particular" | `obra_social_ajustes.obligatoria` |
 | O5 | ¿Para qué la usan? (A8) ¿Necesitan el número de afiliado? | facturación / autorización previa / otra; número sí / no | Con "número sí", el bot pide también el número de afiliado y lo guarda. Con "autorización previa", el aviso al dentista y la agenda muestran la obra social para que la tramiten | `obra_social_ajustes.pide_numero` |
-| O6 | Si el paciente ya la dio, ¿cada cuánto se la vuelve a confirmar? | en cada turno nuevo / cada N meses | **cada turno:** "seguís con OSDE?" en cada turno nuevo (la idea de Dueño). **cada 6 meses:** solo si la confirmó hace más de 6 meses | `obra_social_ajustes.reconfirmar_dias` (0 = en cada turno) |
+| O6 | Si el paciente ya la dio, ¿cada cuánto se la vuelve a confirmar? | en cada turno nuevo / cada N meses | **cada turno:** "seguís con OSDE?" en cada turno nuevo. **cada 6 meses:** solo si la confirmó hace más de 6 meses (**sugerido por defecto**, Dueño 31/10) | `obra_social_ajustes.reconfirmar_dias` (0 = en cada turno) |
 
 **Si no contestan o dicen "lo vemos":** queda `modo = 'sin_configurar'` y el
 bot hace lo de hoy (deriva). Así se puede construir y publicar sin las
 respuestas.
 
 **Valores por defecto sugeridos** (si contestan a medias): pedirla, a todos los
-tratamientos, el turno se da igual, sin número, reconfirmar en cada turno.
-Por qué: es la idea de Dueño y es lo que menos traba al paciente; no
+tratamientos, el turno se da igual, sin número, **reconfirmar cada 180 días**
+(`reconfirmar_dias = 180`; cambiado el 31/10 con Dueño, antes era "en cada
+turno"). Por qué 180: preguntar en cada turno molesta al que viene seguido,
+y dejarlo solo en manos del paciente falla cuando se olvida de avisar (el
+problema aparece en recepción, con otra credencial). Con 180, al que saca
+turno seguido no se le pregunta nunca (cada confirmación reinicia la
+cuenta), y cuando toca va dentro de la confirmación del turno ("te lo dejo
+con IOMA como siempre?"). Si el paciente avisa un cambio en cualquier
+momento, se guarda igual. **Ojo:** la migración 0002 dejó el `default` de la
+columna en 0; al prender la obra social en una clínica se carga 180 en la
+fila de `obra_social_ajustes` (o se cambia el `default` en la próxima
+migración). Sobre el resto: es lo que menos traba al paciente; no
 bloquear el turno evita perder a alguien por no saber el nombre exacto de su
 obra social.
 
@@ -521,6 +539,22 @@ Nodos, en orden: `Recibir pedido` (executeWorkflowTrigger 1.2) →
   [{dentista_id, nombre}], lista_aceptadas: [nombres] (solo en consultar
   sin texto) }`. `aceptada = en_lista && !es_particular`. Ids como número.
 
+> ✅ (29/10, Codex) Construido en borrador: `ylvu7DtlZ2iRpja2`, sin
+> publicar ni ejecutar, credencial `Postgres account`. Decisiones fuera del
+> encargo: motivos `obra_social_vacia` y `obra_social_ambigua`; en
+> `reconfirmar`, la aceptación se resuelve con la obra social guardada; si
+> la operación es inválida y el cliente no existe, gana
+> `operacion_invalida`; `motivo: null` sin impedimentos y
+> `lista_aceptadas: []` fuera de `consultar` sin texto.
+> ✅ Validado (29/10): `n8n_validate_workflow` con 0 errores y 0 avisos; el
+> revisor Sonnet dijo "Coincide". Observaciones menores, que no traban nada
+> (Claude): `trim` no saca tabs ni saltos de línea, y el número no se
+> recorta (el modelo casi nunca los manda); `acepta_este_dentista` da
+> `false`, no `null`, si es particular, no está en la lista o es ambigua
+> (el Cerebro decide con `aceptada`); `lista_aceptadas` no filtra por
+> `mostrar_a_pacientes`; un `dentista_id` no numérico termina en
+> `error_base`. Se ven en la parte A de `## Verificación`.
+
 ### Paso 3. Los otros sub-workflows (Codex)
 
 - **`Consultar disponibilidad` → `Calcular slots libres`:** sacar el bucle
@@ -555,6 +589,19 @@ Nodos, en orden: `Recibir pedido` (executeWorkflowTrigger 1.2) →
 - **`Consultar agenda propia` → `Turnos agendados del dentista`:** suma
   `t.obra_social, t.obra_social_numero` al `SELECT`. El Code ya pasa todo
   con `...$json`.
+
+> ✅ (29/10, Codex) Construido en los borradores, sin decisiones fuera del
+> encargo. Respaldos `respaldos-n8n/<id>-2026-10-29-0221.json`. `updatedAt`
+> nuevos: disponibilidad 2026-10-29T05:23:09.101Z, `Agendar turno`
+> 05:23:23.589Z, Calendar 05:23:38.145Z, agenda propia 05:23:46.429Z.
+> `n8n_validate_workflow`: 0 errores en los 4 (el aviso de `executeOnce` en
+> `Horario de atención` ya estaba). **A mirar en la parte A:** que el
+> `null` de `obra_social` en `Insertar turno` llegue como NULL y no como
+> `''`; si llega `''`, el trigger no copia la obra social del paciente.
+> ✅ Validado (29/10): revisor Sonnet "Coincide" en la vuelta 1 (48 nodos;
+> nada fuera del encargo). Riesgo anotado, no diferencia: `Actualizar
+> evento` siempre manda `description`, así que pisa una descripción
+> escrita a mano en Calendar (lo pide el encargo).
 
 ### Paso 4. Cerebro (Codex)
 
@@ -626,6 +673,33 @@ Nodos, en orden: `Recibir pedido` (executeWorkflowTrigger 1.2) →
 7. **`Call 'Consultar disponibilidad'`:** la descripción suma una oración
    (texto de Claude) sobre `slots_en_otros`. Los parámetros no cambian.
 
+> ✅ (29/10, Codex) Construido en el borrador (lote atómico de 11
+> operaciones), updatedAt 2026-10-29T05:30:24.636Z; respaldo
+> `respaldos-n8n/5ap95dap1xBGUVTw-2026-10-29-0226.json`. Tool nueva sin
+> conectar. Decisiones fuera del encargo: "sin turno pasado" cuando el
+> dentista de siempre sale de un turno futuro y no hay uno pasado;
+> desempate de turnos futuros por `id` ascendente. `n8n_validate_workflow`:
+> 0 errores (avisos de siempre + la tool sin conectar).
+> **Validado (29/10), vuelta 1:** el revisor Sonnet encontró 1 diferencia y
+> el resto coincide (diff de versiones: solo los 3 nodos nuevos, los 3
+> modificados y las conexiones pedidas).
+> - **1. "Dentista de siempre" ≠ aviso de derivación.** El encargo (punto 2)
+>   pide `ultimo` = turno `confirmado` o `atendido`, pasado y dentro de
+>   `habitual_meses`. La decisión 1 de `asignar-dentista.md` y el nodo
+>   `Buscar dentistas a avisar` (`pU7IB0AHZpsh0brO`) usan "último que no sea
+>   `error`", sin tope de fecha y sin `mostrar_a_pacientes`. Ejemplo: un
+>   paciente con un turno `atendido` con el 9 y uno posterior `cancelado`
+>   con el 10. El contexto dice el 9 y el aviso va al 10. **Clasificación
+>   (Claude): hueco del encargo, menor**, porque hoy la asignación está en
+>   `preguntar` y la línea no se usa. Se queda lo del encargo, que es más
+>   correcto: un turno cancelado no hace "dentista de siempre". Para cumplir
+>   la decisión 1 (el aviso y el turno van al mismo dentista), queda
+>   pendiente pasar `Buscar dentistas a avisar` a la misma regla. Ese
+>   workflow no se toca en esta tanda: es un S aparte, antes de prender
+>   `mismo_dentista` en alguna clínica.
+> - Observaciones menores: "1 visitas"; "la toman:" vacío si no queda
+>   ningún dentista mostrable.
+
 ### Paso 5. Prompt con módulos por clínica
 
 - **`scripts/armar-prompt.py`** (Codex, `workspace-write`): acepta bloques
@@ -663,6 +737,60 @@ Nodos, en orden: `Recibir pedido` (executeWorkflowTrigger 1.2) →
 - **Regla de las fotos:** entra en esta misma carga solo si su texto ya
   está escrito en `fotos-en-recepcion.md`; si no, va aparte.
 
+> ✅ (29/10) Script construido por Codex. Pruebas: A, salida idéntica
+> byte a byte con el perfil por defecto; B, 4 perfiles de 4; C, 11 errores
+> de 11. Sin decisiones fuera del encargo. Revisor Sonnet: "Coincide",
+> con riesgos. Por el riesgo 1 (un `<!-- si -->` mal escrito quedaría en el
+> prompt sin aviso), Claude sumó un aviso "Ojo, quedaron comentarios
+> <!--" para las líneas que empiezan con `<!--`. Con el prompt real no
+> salta. Los demás riesgos son errores estrictos y quedan como están.
+> Claves en `config/datos-clinica.example.md`.
+> ✅ (29/10, Claude) Texto v43 en `prompt de agentes/cerebro/prompt-cerebro.md`.
+> Con el perfil por defecto, la diferencia contra el borrador es la
+> esperada: las 2 líneas de contexto y el pipeline 4 paso 5. Además cambia
+> una palabra: el script cambia "Dueño" por el nombre completo de la ficha y
+> en el borrador estaba solo el nombre de pila (una nota interna del
+> prompt). Decisión de Claude en el pipeline 4 paso 5: con otro dentista,
+> **primero se agenda el nuevo y recién después se cancela el viejo**. Así,
+> si el nuevo falla, el paciente no se queda sin turno. Los 3 perfiles
+> prendidos arman sin error. **Validación del texto, vuelta 1 (Codex,
+> high):** 15 hallazgos. Todos, salvo el 15 y parte del 14, son de módulos
+> apagados. Claude los corrigió en el texto:
+> - en `otros_dentistas_ids` van solo los que toman la obra social;
+> - salidas cuando no hay nadie compatible o la obra social no está en la
+>   lista;
+> - elegir particular no saltea la fecha;
+> - "no tengo" no es una incompatibilidad;
+> - "lo pago particular" usa `como_particular` sin cambiar la afiliación;
+> - el número se pide solo junto con la pregunta de la obra social;
+> - prioridad del dentista nombrado sobre el de siempre;
+> - "primero libre" reemplaza los pasos 2-5 y no se frena con
+>   `atiende_ese_dia: false` del primero;
+> - pipeline 6 aclara la excepción de herramienta;
+> - pipeline 10 paso 5 tiene módulo;
+> - pipeline 4 paso 5 arma el turno nuevo desde el paso 1.
+> Con el perfil por defecto siguen siendo las mismas 3 diferencias.
+> **Vuelta 2 (Codex):** 3 puntos a medias y 6 nuevos. Como es la segunda
+> vuelta, Claude los corrigió y revisó el pipeline 2 en persona:
+> - "primero libre" vuelve a consultar si elige en otro mensaje, y con hora
+>   puntual usa los mismos ids;
+> - ambigua: se frena hasta que conteste (también en el pipeline 6);
+> - "sigo con la misma + número" usa `guardar`;
+> - "lo pago particular" no vuelve a ofrecer las salidas;
+> - pipeline 4 paso 5 cancela con el `turno_id` de "Consultar mis turnos"
+>   de ese mismo mensaje;
+> - la excepción de "ofrecer otros: no" vale también en el pipeline 11.
+> **Límite que queda:** el contexto no dice si ya tenemos el número de
+> afiliado. El número se pide solo junto con la pregunta de la obra social,
+> así que un paciente con la obra social guardada sin número y sin
+> reconfirmación pendiente no lo va a dar. Se arregla sumando el dato a
+> `notaObraSocial` si la clínica pide número.
+> **Hueco para activar un perfil:** `tratamientos.pide_obra_social` no lo
+> lee ningún nodo (ni el contexto ni la tool). Mientras se pida a todos los
+> tratamientos (por defecto) no cambia nada. Si la clínica contesta "solo
+> algunos tratamientos", hay que sumarlo al contexto o a la tool antes de
+> prender `pide`.
+
 ### Activar un perfil (cuando la clínica conteste; lo hace Claude)
 
 1. `UPDATE` de `obra_social_ajustes` / `asignacion_ajustes` y carga de
@@ -684,6 +812,351 @@ carga. Validar: `n8n_validate_workflow` en los 6 (Claude) + revisor Sonnet
 contra este encargo. Probar: sección de abajo. Terminó cuando los 6
 workflows validan, el revisor dice "Coincide" y el script pasa su prueba.
 
+## Ronda 1 (31/10): el filtro de obra social pasa del prompt al código
+
+**Origen:** pregunta de Dueño al planificar
+`reagendar-con-otro-dentista.md`. No es una falla vista en una ejecución:
+es un cambio de diseño, decidido con Dueño el 31/10 (sigue la
+recomendación de Claude). Vuelve a la etapa 2. Revisión de Codex del
+encargo (31/10, 15 puntos) incorporada; resumen al final de la ronda.
+
+**Hoy (lo construido el 29/10):** `Consultar disponibilidad` no sabe de
+obras sociales. El contexto le dice al bot "la toman: Dentista B (id),
+Dentista C (id)", y el prompt (módulo `pide`) le pide que meta en
+`otros_dentistas_ids` solo a esos y que no ofrezca al principal si no la
+toma. El cruce lo hace el modelo.
+
+**Por qué cambiarlo:**
+1. Es una regla de sí o no: un dentista toma IOMA o no la toma. Una
+   consulta a la base la resuelve siempre bien. El modelo puede
+   equivocarse al cruzar dos listas, y ya hubo fallas de ese tipo (el bot
+   dice algo que no sale de lo que devolvieron las herramientas).
+2. La misma regla hace falta en el pipeline 2 (sacar turno) y en el 4
+   (reagendar con otro dentista, plan aparte). En código se arregla en un
+   solo lugar.
+3. El prompt queda más corto: solo explica lo que la herramienta devolvió.
+
+**Por qué dentro de `Consultar disponibilidad` y no una herramienta
+aparte:** una herramienta más es un paso más que el modelo puede saltearse.
+Con el filtro adentro, los horarios que ve el bot ya son solo de dentistas
+compatibles. Además, `Agendar turno` rechaza un dentista incompatible, por
+si el bot lo pide igual.
+
+### Decisiones de la ronda
+
+1. **Cuándo filtra** (la misma regla en los dos workflows): `modo` de
+   `obra_social_ajustes` es **`pide`** (no `informa`: en `informa` el bot
+   solo informa, nunca guarda ni filtra, igual que el prompt de hoy), la
+   obra social del paciente se resuelve a un `nombre` activo de
+   `obras_sociales`, y el turno **no** es como particular. Si no se cumple
+   todo eso, no filtra:
+   - sin obra social guardada → como hoy (en `pide` el bot la pregunta antes);
+   - `particular` → la atiende cualquiera;
+   - obra social que no está en la lista → la clínica no la toma con nadie,
+     y el bot ofrece particular (eso ya lo dice el prompt y se queda).
+2. **Qué obra social se mira:**
+   - Si la llamada trae `excluir_turno_id` (reagendar), la del **turno**
+     (`turnos.obra_social`, la "foto" que el turno conserva al reagendar,
+     migración 0002). Si ese turno es `particular`, no filtra. Si la foto
+     está vacía, la de la ficha.
+   - Si no, la de la **ficha** (`clientes.obra_social`).
+   - `Agendar turno` siempre mira la ficha, porque crea un turno nuevo y el
+     trigger le pone la de la ficha. Solo difieren si el paciente cambió de
+     obra social después de sacar el turno y lo pasa a otro dentista. Ahí
+     manda la ficha, que es la que el turno nuevo va a tener.
+3. **Resolver el texto igual que `Guardar obra social`:** minúsculas, sin
+   tildes, espacios, alias y "nombre + plan" ("osde 210" → OSDE). Una
+   ficha corregida a mano tiene que dar lo mismo en las dos herramientas.
+   Se copia la misma lógica en la consulta común (abajo).
+4. **Quién la toma:** filas activas con ese `nombre`; `dentista_id` NULL =
+   todos los `rol = 'dentista'`. Siempre con `mostrar_a_pacientes = true`,
+   igual que `Guardar obra social`.
+5. **Si falla la consulta:**
+   - `Consultar disponibilidad` no filtra (lo de hoy): un horario mostrado
+     de más no saca un turno, porque `Agendar turno` vuelve a comprobar.
+   - `Agendar turno` **no agenda**: contesta `motivo:
+     'error_obra_social'`, "No pude comprobar la obra social, probá de
+     nuevo en un momento". No es fail-open: si `Agendar turno` deja pasar
+     un error, la garantía de la ronda no existe (patrón 39). Con obra
+     social apagada también corta, pero una base que falla aquí también
+     falla en `Revalidar slot libre`, así que no cambia lo que vive el
+     paciente.
+6. **Principal incompatible y sin otros:** `Consultar disponibilidad`
+   devuelve `slots: []` y, en `no_toman_su_obra_social`, la lista
+   `la_toman_ids` (los que sí la toman). El prompt le indica volver a
+   llamar con `dentista_id` = el primero de esa lista que haga el
+   tratamiento y `otros_dentistas_ids` = el resto. Si nadie la toma y hace
+   el tratamiento, ofrecer particular.
+7. **Otros llamadores** (Codex: 70 workflows mirados): `Consultar
+   disponibilidad` la llaman el Cerebro, el Asesor dentista y
+   `Renegociación de turno`. Los dos últimos no mandan `cliente_id`: no
+   filtran, como hoy. `Agendar turno` lo llama solo el Cerebro (y
+   `Reagendar turno` con el plan aparte, que le pasa `cliente_id`).
+
+### Encargo de la ronda 1 (Codex)
+
+`updatedAt` a re-listar antes de construir (leídos 31/10, coinciden):
+`Consultar disponibilidad` 2026-10-29T05:23:09.101Z, `Agendar turno`
+2026-10-29T05:23:23.589Z, Cerebro 05:50:54.911Z. Se construye sobre los
+borradores de esta tanda. Credencial de todo Postgres nuevo: `Postgres
+account` (la de los nodos vecinos). Todo Postgres nuevo: `operation:
+executeQuery`, `alwaysOutputData: true`, retry 3 × 3000,
+`onError: continueRegularOutput`.
+
+**Consulta común** (`$1` = `cliente_id` como texto, `$2` =
+`como_particular`, `$3` = `excluir_turno_id` como texto o `''`). La
+normalización y el cruce con alias son los de `Resolver obra social` de
+`Guardar obra social`, copiados tal cual:
+
+```sql
+WITH aj AS (SELECT modo FROM public.obra_social_ajustes WHERE id = 1),
+turno AS (
+  SELECT t.obra_social FROM public.turnos t
+  WHERE t.id = nullif($3::text, '')::bigint
+    AND t.cliente_id = nullif($1::text, '')::bigint
+),
+pac AS (
+  SELECT coalesce(nullif((SELECT obra_social FROM turno), ''), c.obra_social) AS valor
+  FROM public.clientes c WHERE c.id = nullif($1::text, '')::bigint
+),
+norm AS (
+  SELECT nullif(regexp_replace(lower(public.unaccent(trim(valor))),
+                '[[:space:]]+', ' ', 'g'), '') AS n
+  FROM pac
+),
+activas AS (
+  SELECT o.nombre, o.alias, o.dentista_id,
+         regexp_replace(lower(public.unaccent(trim(o.nombre))),
+                        '[[:space:]]+', ' ', 'g') AS nombre_normalizado
+  FROM public.obras_sociales o WHERE o.activa = true
+),
+os AS (
+  SELECT DISTINCT a.nombre FROM activas a, norm
+  WHERE norm.n IS NOT NULL
+    AND norm.n NOT IN ('particular', 'no tengo', 'ninguna', 'no', 'sin obra social')
+    AND (norm.n = a.nombre_normalizado
+         OR left(norm.n, length(a.nombre_normalizado) + 1) = a.nombre_normalizado || ' '
+         OR EXISTS (SELECT 1 FROM unnest(a.alias) AS al(texto)
+                    WHERE norm.n = regexp_replace(lower(public.unaccent(trim(al.texto))),
+                                                  '[[:space:]]+', ' ', 'g')))
+)
+SELECT
+  coalesce((SELECT modo FROM aj) = 'pide', false)
+    AND coalesce($2::text, '') <> 'true'
+    AND (SELECT count(*) FROM os) = 1 AS filtra,
+  (SELECT min(nombre) FROM os) AS obra_social,
+  coalesce((
+    SELECT jsonb_agg(DISTINCT c.id)
+    FROM public.clientes c
+    WHERE c.rol = 'dentista' AND c.mostrar_a_pacientes = true
+      AND EXISTS (SELECT 1 FROM activas a, os
+                  WHERE a.nombre = os.nombre
+                    AND (a.dentista_id IS NULL OR a.dentista_id = c.id))
+  ), '[]'::jsonb) AS aceptan_ids
+```
+
+(Con 2 o más nombres, o sea ambigua, no filtra: lo resuelve el bot con
+`Guardar obra social`. Cliente inexistente → `filtra = false`. Un
+`cliente_id` no numérico hace fallar la consulta: lo cubre la decisión 5.)
+
+**`Consultar disponibilidad`** (`O0HPAy2gzbT3uveh`)
+1. Trigger: suma los inputs `cliente_id` (string) y `como_particular`
+   (string). Los 6 de hoy quedan igual.
+2. Nodo nuevo `Quién toma su obra social` (Postgres 2.6, la consulta
+   común, `executeOnce: true`), `queryReplacement` =
+   `={{ [String($('Consultar disponibilidad').first().json.cliente_id ?? ''), $('Consultar disponibilidad').first().json.como_particular || '', String($('Consultar disponibilidad').first().json.excluir_turno_id ?? '')] }}`.
+   Conexiones: quitar `Horario de atención` → `Calcular slots libres`;
+   agregar `Horario de atención` → `Quién toma su obra social` y
+   `Quién toma su obra social` → `Calcular slots libres`. Posición
+   [1120, 96]; `Calcular slots libres` pasa a [1344, 96].
+3. `Calcular slots libres`:
+   - inmediatamente después de la línea que arma `otrosIds`:
+     ```js
+     const os = $('Quién toma su obra social').first().json || {};
+     const filtra = os.filtra === true;
+     const aceptan = new Set((Array.isArray(os.aceptan_ids) ? os.aceptan_ids : JSON.parse(os.aceptan_ids || '[]')).map(Number));
+     const principalNoLaToma = filtra && !aceptan.has(dentistaId);
+     const noLaToman = filtra ? [dentistaId, ...otrosIds].filter(id => !aceptan.has(id)) : [];
+     const otrosCompatibles = filtra ? otrosIds.filter(id => aceptan.has(id)) : otrosIds;
+     ```
+   - en los **dos** bloques que hoy usan `otrosIds` (`hora_deseada_en_otros`
+     y `slots_en_otros`), `otrosIds` pasa a `otrosCompatibles`, incluidas
+     sus condiciones `otrosIds.length`;
+   - justo antes de `return [{ json: respuesta }];`:
+     ```js
+     if (principalNoLaToma) {
+       respuesta.slots = [];
+       if (horaDeseada) respuesta.hora_deseada_disponible = false;
+     }
+     if (filtra && noLaToman.length > 0) {
+       respuesta.no_toman_su_obra_social = {
+         obra_social: os.obra_social,
+         dentistas_ids: noLaToman,
+         la_toman_ids: [...aceptan],
+       };
+     }
+     ```
+   - nada más cambia (franjas, ocupados, bloqueos y consultorio compartido
+     siguen viniendo de `Turnos ocupados del día`, sin filtro: un turno de un
+     dentista incompatible sigue ocupando el sillón).
+
+**`Agendar turno`** (`mzjO31ZGj9opz0d4`)
+4. Nodo nuevo `¿Toma su obra social?` (Postgres 2.6, la consulta común),
+   `queryReplacement` =
+   `={{ [String($('Agendar turno').item.json.cliente_id ?? ''), $('Agendar turno').item.json.como_particular || '', ''] }}`.
+   Posición [224, -224].
+5. If nuevo `¿Dentista compatible?` (If 2.3, `typeValidation: strict`),
+   tres salidas con dos If en cadena:
+   - `¿Comprobó la obra social?`: booleano `true` sobre
+     `={{ typeof $json.filtra === 'boolean' }}`. false → `Responder error
+     de obra social`; true → `¿Dentista compatible?`.
+   - `¿Dentista compatible?`: booleano `true` sobre
+     `={{ $json.filtra !== true || (Array.isArray($json.aceptan_ids) ? $json.aceptan_ids : JSON.parse($json.aceptan_ids || '[]')).map(Number).includes(Number($('Agendar turno').item.json.dentista_id)) }}`.
+     true → `Revalidar slot libre`; false → `Responder no toma su obra
+     social`.
+   Posiciones [448, -224] y [672, -224].
+6. Conexiones: quitar `Agendar turno` → `Revalidar slot libre`; agregar
+   `Agendar turno` → `¿Toma su obra social?` → `¿Comprobó la obra
+   social?`, más las salidas del punto 5.
+7. `Revalidar slot libre`: su `queryReplacement` lee `$json` del trigger.
+   Pasa a
+   `={{ [$('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio, $('Agendar turno').item.json.tratamiento_id] }}`.
+8. `Responder no toma su obra social` (Set 3.4, `includeOtherFields:
+   false`): `disponible` (boolean) = false, `motivo` (string) =
+   `no_toma_obra_social`, `mensaje` (string) = "Ese dentista no atiende la
+   obra social del paciente. No se agendó nada. Ofrecé un dentista que la
+   tome o venir como particular." Posición [896, -320].
+9. `Responder error de obra social` (Set 3.4): `disponible` = false,
+   `motivo` = `error_obra_social`, `mensaje` = "No pude comprobar la obra
+   social del paciente. No se agendó nada. Probá de nuevo en un momento."
+   Posición [672, -416].
+
+**Cerebro** (`5ap95dap1xBGUVTw`, borrador v43)
+10. Tool `Call 'Consultar disponibilidad'`: el esquema
+    (`workflowInputs.schema`) suma `cliente_id` y `como_particular`, los
+    dos `type: string`, `display: true`, `removed: false`, como los de hoy.
+    Valores: `cliente_id` = `={{ $('Preparar entrada').item.json.clienteId }}`
+    (fijo, no `$fromAI`); `como_particular` = `={{ $fromAI('como_particular', 'true solo si el paciente eligió venir como particular a este turno; vacío si no', 'string', '') }}`.
+    La descripción de la tool suma esta oración al final: "Si el paciente
+    tiene obra social, la herramienta ya deja afuera a los dentistas que no
+    la toman y lo dice en `no_toman_su_obra_social` (con `la_toman_ids`)."
+
+**Prompt v44** (Claude, después de que Codex construya los 3 workflows;
+cuidado: `armar-prompt.py` no acepta bloques anidados, los bloques nuevos
+van como hermanos). Líneas de `prompt de agentes/cerebro/prompt-cerebro.md`
+al 31/10:
+11. Módulo `pide`, líneas 943-957: se saca "estén en las dos listas" /
+    "usá solo esos también en `otros_dentistas_ids`" / el chequeo del
+    principal. Queda: "Consultar disponibilidad ya deja afuera a los que no
+    toman su obra social. Si devuelve `no_toman_su_obra_social`, eso va
+    antes que cualquier otra respuesta de horarios: decíselo con
+    naturalidad y ofrecé las dos salidas, con ese dentista como particular
+    (volvé a consultar con `como_particular` "true") u otro que la tome
+    (volvé a consultar con `la_toman_ids`, solo los que hacen el
+    tratamiento). Si ninguno de `la_toman_ids` hace el tratamiento,
+    ofrecé particular. Si `Agendar turno` devuelve `no_toma_obra_social`,
+    lo mismo." Se conserva la salida de "no está entre las que acepta la
+    clínica" (952-957).
+12. Módulo `mismo_dentista`, líneas 962-967: se saca "y, si aplica, toma su
+    obra social" y "Si no toma su obra social, decíselo…": lo resuelve la
+    herramienta (punto 11).
+13. "Primero libre", líneas 977-978: "los que pueden atenderlo" = los que
+    hacen el tratamiento (la obra social la filtra la herramienta).
+14. `como_particular` "true" no solo al agendar (líneas 955 y 1102-1114):
+    también en toda consulta y reconsulta de disponibilidad de ese mismo
+    turno, una vez que eligió particular.
+15. Pasos de "no hay horarios" (líneas 999 y 1063-1068) y "ocupado"
+    (1132-1134): antes del caso genérico, si vino
+    `no_toman_su_obra_social` o `no_toma_obra_social`, se usa la regla del
+    punto 11 (no es "no hay lugar ese día"). `error_obra_social`: "no pude
+    confirmarlo, probemos en un rato", sin decir que quedó agendado.
+16. Líneas 1097-1117 (obra social conocida recién al confirmar): se
+    conservan guardar/reconfirmar, ambigüedad, errores, obligatoriedad y
+    la elección particular. 1107-1114 pasa a: "después de guardarla, volvé
+    a llamar a Consultar disponibilidad con el mismo horario: si devuelve
+    `no_toman_su_obra_social`, seguí la regla del punto 11".
+17. Con el perfil por defecto (`sin_configurar` + `preguntar`) el texto
+    armado no cambia: son todos módulos apagados. Se comprueba con la
+    prueba del script (igualdad byte a byte).
+
+**Qué no tocar:** `Guardar obra social`, `Sincronizar turno con Calendar`,
+`Consultar agenda propia`, `Agendar turno (dentista)` (el dentista agenda
+lo que quiere), el Asesor y `Renegociación de turno`. No publicar.
+
+### Pruebas de la ronda 1 (parte A, sin OpenAI)
+
+**Preparación** (con `db.py`, marcadores de `pruebas/casos.md`): perfil
+`modo = 'pide'`; 3 dentistas de prueba A, B y C que hacen el mismo
+tratamiento, con horario el día de prueba (fecha futura, día hábil); B y C
+en un mismo consultorio, A en otro; obras sociales de ejemplo: "OS-1"
+tomada por B y C (filas con su `dentista_id`), "OS-2" con `dentista_id`
+NULL (todos), "OS-3" inactiva, alias "os uno" para OS-1; un dentista D
+oculto (`mostrar_a_pacientes = false`) que toma OS-1; pacientes de prueba
+con OS-1, con OS-2, con "os uno", con `particular`, con OS-3 y sin obra
+social.
+
+`Consultar disponibilidad`:
+- F1 paciente OS-1, principal A, otros B,C → `slots` de A vacíos,
+  `slots_en_otros` solo B y C, `no_toman_su_obra_social` = A, con
+  `la_toman_ids` = B, C (sin D).
+- F2 lo mismo con `hora_deseada` → `hora_deseada_disponible` false,
+  `hora_deseada_en_otros` sin A.
+- F3 principal A sin otros → `slots` vacíos, `la_toman_ids` = B, C.
+- F4 principal B compatible, otros A,C → `slots` de B, `slots_en_otros`
+  solo C, `no_toman_su_obra_social` = A.
+- F5 `como_particular = 'true'` → sin filtro.
+- F6 paciente `particular`, sin obra social, con OS-3 (inactiva) o con una
+  que no está en la lista → sin filtro. Paciente OS-2 → todos (sin D).
+  Paciente "os uno" → igual que F1 (alias).
+- F7 `modo = 'sin_configurar'`, `'no_trabaja'` e `'informa'` → sin filtro:
+  respuesta igual a la de hoy, campo por campo.
+- F8 sin `cliente_id` (como llaman el Asesor, `Renegociación de turno` y el
+  Cerebro publicado), cliente inexistente o vacío → sin filtro.
+- F9 reagendar (`excluir_turno_id`): turno `particular` de un paciente OS-1
+  con A → sin filtro. Turno con foto OS-2 y ficha cambiada a OS-1 → mira
+  OS-2 (todos).
+- F10 sillón: turno confirmado de A (incompatible) a una hora; B,
+  compatible, comparte consultorio con A en la variante → esa hora sigue
+  ocupada para B. Bloqueo de B → sigue ocupando.
+
+`Agendar turno`:
+- F11 dentista incompatible → `no_toma_obra_social`; sin fila nueva, sin
+  reactivar una fila `error` sembrada para ese horario, sin evento de
+  Calendar y sin aviso.
+- F12 incompatible con `como_particular = 'true'` → se agenda,
+  `particular`. Compatible → se agenda como hoy.
+- F13 `modo = 'sin_configurar'` → como hoy.
+- F14 falla de la consulta (en una copia temporal del workflow, con
+  `¿Toma su obra social?` apuntando a una tabla que no existe) →
+  `error_obra_social`, nada insertado. La copia se archiva al terminar.
+
+Además: repetir D1-D3 y los casos de `Agendar turno` de la parte A.
+Volver a `modo = 'sin_configurar'` y limpiar todo al final (turnos,
+eventos, obras sociales, dentistas y pacientes de prueba).
+
+**Parte B** (con OpenAI, en la prueba general): elige particular y en el
+mensaje siguiente pide otro horario (el filtro sigue apagado); obra social
+descubierta al confirmar el horario; perfiles combinados `pide` +
+`mismo_dentista` / `primero_libre`; los críticos 2-3 veces.
+
+`reagendar-con-otro-dentista.md` se apoya en esto: su parte B ya no lleva
+regla propia de obra social, y si el dentista nuevo no la toma,
+`Agendar turno` lo rechaza solo.
+
+### Revisión de Codex de la ronda (31/10)
+
+15 puntos, todos incorporados: `mostrar_a_pacientes` (1); `Agendar turno`
+no agenda si falla la consulta (2, decisión 5); turno particular o con otra
+foto al reagendar, por `excluir_turno_id` (3, decisión 2); principal
+incompatible sin otros, con `la_toman_ids` (4, decisión 6); conexiones,
+`executeQuery`, credencial, tipos y texto de la tool (5); resolución con
+alias igual a `Guardar obra social` (6, decisión 3); líneas exactas del
+prompt a cambiar (7-10, puntos 11-16); ubicación del bloque en `Calcular
+slots libres` (11); otros llamadores (12, decisión 7); casos de borde,
+preparación y regresiones de sillón y bloqueos (13, 14). El 15 confirma que
+la SQL es correcta. Decisión de Claude que no viene de Codex: filtra solo
+en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
+
 ## Próximos pasos
 
 1. ✅ Reunión 28/10: sin respuestas para A7-A8 (decisión 9).
@@ -693,8 +1166,17 @@ workflows validan, el revisor dice "Coincide" y el script pasa su prueba.
 3. ✅ Revisión del plan por Codex (29/10), incorporada; encargo conjunto
    escrito (29/10).
 4. ✅ OK de Dueño (29/10); migración 0002 y permisos de pruebas aplicados.
-   **Sigue: etapa 2, pasos 2-5 del `## Encargo conjunto`** (aviso de tanda
-   abierta, `updatedAt` re-listados, respaldo, Codex de a uno).
+   ✅ (29/10) Etapas 2 y 3: pasos 2-5 construidos y validados (notas ✅ en
+   `## Encargo conjunto`). systemMessage v43 cargado y verificado contra
+   el archivo (igualdad exacta; el resto del Cerebro sin cambios).
+   ✅ (29/10) Parte A de `## Verificación`. **(31/10) Ronda 1** (filtro de
+   obra social al código, `## Ronda 1`): encargo revisado por Codex.
+   **Sigue:** OK de Dueño al encargo de la ronda → Codex construye →
+   validar → F1-F14 + repetir la parte A → OK para publicar. Antes de prender `mismo_dentista` en una
+   clínica: S aparte para pasar `Buscar dentistas a avisar` a la misma
+   regla de "dentista de siempre" (nota del paso 4). Antes de prender
+   `pide`: `tratamientos.pide_obra_social` y el número guardado al contexto
+   (notas del paso 5).
 5. Etapa 2, **después de publicar Cerebro v42** (recuperar pacientes) o encima
    de su borrador, y **en la misma versión del Cerebro que
    `asignar-dentista.md`** si los dos están listos (una sola tanda de prueba
@@ -749,6 +1231,59 @@ el borrador a perfil apagado (prompt por defecto, tool desconectada).
 | C3 | dentista de siempre | `P` con turno futuro; solo pasados; último hace 30 meses; habitual oculto; turno futuro cancelado; sin turnos | el futuro; el último pasado; ninguno; ninguno; no gana el cancelado; ninguno |
 | C4 | paciente nuevo | primer mensaje (pasa por `Crear cliente nuevo`) | las dos notas sin error |
 | S1 | script | `armar-prompt.py` con perfil por defecto | igual al `systemMessage` actual + 2 líneas de contexto; sin `\r`; sin marcadores |
+
+#### Resultado de la parte A (29/10, inicio 05:55 UTC, Claude)
+
+- **G1-G13 ✅** por `ZZ Probar sub-workflow` (ejec. 19318-19348; paciente
+  35, `reconfirmar` sin valor con el 36). En la base: el historial sumó
+  fila solo cuando cambió el valor; la consulta y el caso ambiguo no
+  escribieron; el número se conservó y se borró como pide el encargo.
+- **D1-D4 ✅** (ejec. 19350-19358). D1: `slots_en_otros` del 10 es igual a
+  consultarlo solo. D4: lunes 2/11, el 9 con `atiende_ese_dia: false` y el
+  36 con lugar. Límite: el día no tenía turnos, así que no se probó la
+  cuenta con ocupados (el código de esa cuenta es el mismo de antes).
+- **T1 ✅ en la base:** el trigger copió OSDE y el número al turno 343.
+  `modificado_por` vacío **no es un bug**: el trigger del historial lo
+  vacía a propósito, quedó `origen = 'paciente'` en `turnos_eventos` y los
+  turnos de los últimos 30 días están igual. **El evento de Calendar
+  falló:** la credencial "Google Calendar account - Agente Rosario" hay que
+  volver a conectarla (ejec. 19364, nodo `Crear turno en Google
+  Calendar1`). El turno 343 quedó en `error` (se usa para T3). Es la
+  credencial OAuth en modo Testing, que vence sola, y **también rompe el
+  bot publicado**.
+- **C1-C3 ✅** con la consulta y el Code reales del borrador (sacados del
+  respaldo 0251; consulta por `db.py` y Code por `node`). C2: las dos
+  líneas con el formato del encargo. C3: futuro → 10; solo pasados → 9;
+  hace 30 meses → ninguno; futuro con el 36 oculto → ninguno, sin buscar
+  otro; cancelado futuro → no gana; sin turnos → ninguno.
+- **S1 ✅** (etapa 2): igual al borrador + 2 líneas de contexto +
+  pipeline 4 paso 5 + el nombre de Dueño.
+- **T1-T7 ✅** (Dueño reconectó Calendar, 06:04 UTC). `Agendar turno` en
+  borrador llama al `Sincronizar` **publicado** (sin descripción), así que
+  la descripción se probó corriendo el `Sincronizar` en borrador sobre
+  cada turno.
+  - T1, camino "actualizar": "Obra social: OSDE (n.º 555)", ejec. 19373.
+  - Camino "crear": turno 348 insertado directo, "Obra social: IOMA", ejec.
+    19385.
+  - T2: turno 347 `particular`, el paciente sigue con OSDE, evento sin
+    descripción (ejec. 19379).
+  - T3: el 343 en `error` se reactivó con la foto de ahora.
+  - T4: el paciente pasa a IOMA y el 343 sigue con OSDE.
+  - T5: cubierto por el trigger (348 insertado por otro escritor copió
+    IOMA). No se corrió `Agendar turno (dentista)` porque le avisa al
+    paciente.
+  - T6: reagendado a las 17, la foto no cambia y la descripción se
+    mantiene (ejec. 19391).
+  - T7: la agenda del 36 trae `obra_social` y el número.
+  - De paso, T1 confirma que el `null` del mapeo de `Insertar turno` llega
+    como NULL: se descarta el riesgo anotado en el paso 3.
+- **C4** (paciente nuevo) pide el Cerebro entero, así que pasa a la parte B.
+- **Limpieza ✅ (06:07 UTC):** turnos 343-348 cancelados y sus 3 eventos
+  borrados (`Borrar turno en Google Calendar`, ejec. 19393/19395/19397);
+  `obras_sociales` y `obra_social_cambios` vacías; el paciente 35 sin obra
+  social; ajustes en sus valores por defecto. No se usó el Cerebro, así
+  que no hay memoria de chat para borrar. Hubo avisos de Telegram por el
+  turno que falló con la credencial vencida.
 
 ### B. Con OpenAI (por la bandeja, prueba general)
 

@@ -34,8 +34,24 @@
 > llegaron por `SendMessage`; falta que Dueño confirme que las dos sesiones
 > los resumieron y esperaron el OK (`plan-mods.md`, Mod 11).
 >
-> **🟠 (29/10, Opus) Obra social + asignar dentista: construido y validado,
-> sigue la etapa 4 (Probar).** La función queda apagada para esta clínica:
+> **🟠 (31/10, opus3) Obra social + asignar dentista: vuelve a construir
+> (Ronda 1). NO PUBLICAR la tanda todavía.** Con OK de Dueño, el filtro
+> "quién toma la obra social" pasa del prompt a `Consultar disponibilidad` y
+> `Agendar turno`. Encargo revisado por Codex (15 puntos incorporados).
+> **Sigue:** OK de Dueño al encargo → Codex construye → validar → repetir la
+> parte A + F1-F14 → publicar. Plan `today's plan/obra-social.md`:
+> `## Ronda 1` y `## Próximos pasos` paso 4. Además, reconfirmar la obra
+> social pasa a cada 180 días por defecto (tabla de la reunión, O6, y
+> "Valores por defecto sugeridos").
+>
+> **🟠 (31/10, opus3) Reagendar con otro dentista: plan listo, falta OK al
+> encargo.** Revisado por Codex (14 puntos incorporados). Se construye
+> cuando estén publicados el 🟠 4 y la tanda de obra social con su Ronda 1
+> (la tanda 1 de turnos ya se publicó). Plan
+> `today's plan/reagendar-con-otro-dentista.md`: encabezado, `## Secuencia`
+> y `## Próximos pasos`.
+>
+> **(29/10, Opus) Historia de la tanda de obra social:** construida y validada, parte A ✅. La función queda apagada para esta clínica:
 > el bot hace lo de hoy y se prende después, cargando valores. Pasos 2-5
 > hechos por Codex en borrador, sin publicar:
 > - workflow nuevo `Guardar obra social`;
@@ -45,21 +61,11 @@
 > **Tanda abierta:** no editar en n8n esos 6 workflows. ✅ (29/10) Parte A
 > de `## Verificación` hecha sin OpenAI, todo en verde y limpieza hecha.
 > Dueño reconectó la credencial de Google Calendar, que había vencido y
-> rompía también el bot publicado. **Sigue:** OK de Dueño para publicar
-> (5 sub-workflows primero, Cerebro al final) y parte B en la prueba
-> general. Plan `today's plan/obra-social.md`:
-> encabezado, notas ✅ de `## Encargo conjunto` y `## Próximos pasos`
-> paso 4 (ahí están los pendientes antes de prender `mismo_dentista` o
-> `pide`). `asignar-dentista.md` apunta ahí. **Pregunta abierta para
-> Dueño:** el prompt lleva su nombre completo en una nota interna (antes,
-> solo el nombre de pila); el script lo toma de la ficha. Aparte,
-> para después: `today's plan/reagendar-con-otro-dentista.md` (problema
-> viejo: el bot ofrece otro dentista al reagendar y la herramienta no
-> puede; en esta tanda deja de ofrecerlo). **(31/10, opus3)** Plan
-> revisado por Codex (14 puntos incorporados), encargo parte A completo;
-> falta el OK de Dueño al encargo. Se construye cuando estén publicados el
-> 🟠 4, la tanda 1 de turnos y `Agendar turno` con obra social: ver
-> `## Secuencia` y `## Próximos pasos` del plan.
+> rompía también el bot publicado. Pendientes antes de prender
+> `mismo_dentista` o `pide`: `obra-social.md`, `## Próximos pasos` paso 4.
+> `asignar-dentista.md` apunta ahí. **Pregunta abierta para Dueño:** el
+> prompt lleva su nombre completo en una nota interna (antes, solo el
+> nombre de pila); el script lo toma de la ficha.
 >
 > **💡 (28/10) Idea anotada, sin trabajo pendiente:** avisar al dentista del
 > paciente **y a los de su mismo sillón** (hoy se avisa a uno o, si el paciente

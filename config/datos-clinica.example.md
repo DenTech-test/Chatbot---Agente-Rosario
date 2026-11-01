@@ -38,6 +38,8 @@
 | `{{DIRECCION_PRUEBA_VIEJA}}` | ``  | flujos viejos |
 | `{{HORARIO}}` | ``  | prompts |
 | `{{CIUDAD}}` | ``  | prompts ("hora {{CIUDAD}}"), planes. **No** se reemplaza dentro de nombres de n8n: "Agente rosario", "Google Calendar - Clínica rosario" |
+| `MODO_OBRA_SOCIAL` | `sin_configurar` | módulos del prompt; valores posibles: sin_configurar, no_trabaja, informa, pide |
+| `MODO_ASIGNACION` | `preguntar` | módulos del prompt; valores posibles: preguntar, mismo_dentista, primero_libre |
 
 ## Instalación
 
