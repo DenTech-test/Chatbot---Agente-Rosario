@@ -695,7 +695,7 @@ NULL en los dos consultorios, ni crear turnos de prueba.
 | H1 | ✅ leído por el revisor | — |
 | H2 | ✅ sin cierre arma la pregunta; el sub-workflow recibe `conversationId` | 19635/19636, 19637 |
 | H4 | ✅ a las 22:48 (BA), con `esperando_cierre: true` → rama false, no pregunta | 19637 |
-| H3 | ⏳ pendiente: se corre antes de las 20:00 (BA), igual que H4 pero de día | — |
+| H3 | ✅ (03/11, 19:47 BA, Sonnet) mismos datos simulados que H4: el dentista con `esperando_cierre: true` **sí** recibe la pregunta (turno de las 18:00) y el de `false` también | 20009 |
 | L1 | ✅ arma el mensaje con números y estados; sin conversación → aviso de gap y sigue | 19639 |
 | L2 | ✅ con error en la consulta de insumos: `fallo: true` → un Telegram por dentista → el loop sigue con el siguiente | 19638 |
 
@@ -726,6 +726,40 @@ lo borra Dueño.
   igual (coma decimal por el bot) y la rama del prompt queda cubierta por K2 y
   la revisión de Codex.
 
+### Resultado de las pruebas con crédito (03/11, 22:05-22:35 UTC, Sonnet)
+
+Clave de OpenAI nueva (service account) cargada por Dueño: el `Clasificador`
+ya no da 401 (ejec. 19860-19864). **Cambio de plan:** por ahora hay un solo
+consultorio, así que las pruebas se hicieron como **Dentista A (id 9, Consultorio
+1)** en vez del 36. Dentista A tenía `sin-numero-<dentista A>`: se le puso el teléfono
+falso `<TEL_PRUEBA>09` solo durante las pruebas y se devolvió. N1 se hizo con
+el `[PRUEBA] Adhesivo` (id 9, saldo 0 por recuento → "Comprar ya"), no con el
+insumo 20 del consultorio 2.
+
+| # | Resultado |
+|---|---|
+| N1 | ✅ "Tenés 0 usos de [PRUEBA] Adhesivo. Figura como “Comprar ya”." |
+| N2 | ✅ lo principal: "guantes 323,5" → 323,5 (movimiento −0,5). ⚠️ "barbijos media caja" → 25 (50/2) y bajó de 250 a 25 **sin pedir confirmación**; el bot lo calculó porque Barbijos sí tiene `consumo_por_compra`. La rama "no se pudo anotar" sigue sin poderse forzar por la bandeja (cubierta por K2) |
+| C1 | ✅ 324 pares, "insumo crítico" |
+| C2 | ✅ "Mañana no tenés turnos confirmados" (agenda; no se revisó en la ejecución que no llame a Stock) |
+| C3 | ✅ movimiento −2 de anestesia, aplicó sin preguntar |
+| C4 | ✅ ofrece agregar fresas, sin movimiento |
+| C5 | ✅ pregunta cuántos; con "4" aplica −4 |
+| C6 | ✅ "¿Te resto 78? Quedarían en −1"; con "no" no aplica |
+| C7 | ✅ confirma el −3 antes; con "sí" deja en 74 |
+| C8 | ✅ recuento directo (320 = saldo real, movimiento de 0) |
+| C15 | ✅ "Hoy figuran 324… ¿lo dejo en 3?" sin movimiento |
+
+Aviso de método: `probar.py` con dos textos en una llamada los manda juntos
+(el bot los toma como un mensaje); para los casos de pregunta + respuesta, un
+mensaje por llamada.
+
+Limpieza hecha: saldos 324/250/79/3 (guantes, barbijos, anestesia, adhesivo)
+devueltos con recuento; movimientos de la prueba borrados con `db.py` (quedan
+los 6 anteriores, último id 496); número de Dentista A de vuelta a
+`sin-numero-<dentista A>`; el 36 sigue sin consultorio. H3 corrido después (19:47
+BA, ejec. 20009) ✅: no queda ningún caso de la Parte 2 sin correr.
+
 ### Lista para el paso 46
 
 Al cerrar las dos partes, esto se copia al paso 46 de `control-de-stock.md`:
@@ -751,14 +785,16 @@ Al cerrar las dos partes, esto se copia al paso 46 de `control-de-stock.md`:
    ("Coincide" en las dos revisiones).
 4. ✅ (01/11) Etapa 4 sin OpenAI: todo ✅ salvo H3. Publicados con OK de
    Dueño los 5 subs y Stock v17 (`### Publicación y pruebas con crédito`).
-5. **Sigue — falta de Dueño:** clave de API de OpenAI nueva (la actual
-   venció; el bot no contesta a nadie).
-6. **Sigue — Claude:** con la clave nueva, preparación de `casos.md` → N1 (36
-   en el consultorio 2, insumo 20 "Comprar ya") → N2 (36 en el consultorio 1,
-   "guantes 323,5 y barbijos media caja"; devolver los saldos) → C1-C8 y C15 →
-   limpieza de `casos.md` (stock, movimientos del 36, 36 sin consultorio).
-   H3 cualquier día antes de las 20:00 (BA), como H4 con datos simulados.
-   Marcar `[x] 4 Probar`.
+5. ✅ (03/11) Clave de OpenAI nueva (service account) cargada por Dueño;
+   el `Clasificador` ya no da 401.
+6. ✅ (03/11, Sonnet) N1, N2, C1-C8, C15 y H3 todos ✅, hechos como Dentista A
+   (id 9, Consultorio 1) y con limpieza (`### Resultado de las pruebas con
+   crédito`).
+7. **Sigue — Opus, conversación nueva:** (a) decidir si "barbijos media
+   caja" (250 → 25, sin confirmación) debe pedir confirmación; (b) marcar
+   `[x] 4 Probar` y seguir con las etapas 5-7 del ciclo; (c) copiar la
+   "Lista para el paso 46" a `control-de-stock.md`; (d) opcional: revisar en
+   la ejecución de C2 que el Asesor no llame a Stock.
 7. Etapa 5 (Codex monitorea desde las 01:43 UTC del 01/11: los 7 workflows)
    → etapa 7, que cierra las dos partes: patrones (ninguna falla hasta
    ahora), Codex documenta `nodos/` de los 7 workflows (más `Ajustar stock` y

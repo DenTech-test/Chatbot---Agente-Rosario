@@ -10,21 +10,22 @@
 > de este archivo. Dueño no va a nombrar el plan: lo tiene que encontrar el
 > agente desde acá.
 >
-> **🔴 (01/11) La clave de API de OpenAI VENCIÓ: el bot no contesta a nadie**
-> ("401 Your API key has expired", ejec. 19644-19646). Dueño crea una nueva y
-> la carga en la credencial de OpenAI de n8n. Recién ahí siguen las pruebas
-> con bot de cualquier tanda.
+> **🟢 (03/11, sonnet2) Clave de OpenAI nueva cargada (service account): el
+> bot vuelve a contestar** (Clasificador sin 401, ejec. 19860-19864).
 >
-> **🟡 (31/10-01/11, Opus) Tanda 3 del triage (paso 46 de stock) PUBLICADA,
-> faltan las pruebas con bot.** 🟡 11, 14, 17, 20, 21, 🟢 26, 27 y el tema 14
-> en 6 workflows de stock + Stock v17; Codex revisó el plan (9 puntos) y
-> construyó; revisores "Coincide"; sin OpenAI todo ✅ salvo H3 (se corre antes
-> de las 20:00 de BA). Publicados con OK de Dueño los 5 subs (incluida la
-> Parte 1 de la tanda 4) y Stock. Los 6 crons siguen en borrador y apagados.
-> **Sigue:** con la clave nueva, N1, N2 y el bloque C de `casos.md` (C1-C8,
-> C15); H3; etapas 5-7. Plan `today's plan/tanda-4-crons-stock.md`, `## Parte
-> 2`: encabezado, `### Resultado de las pruebas sin OpenAI`, `### Publicación
-> y pruebas con crédito` y `### Próximos pasos de la Parte 2`.
+> **🟢 (03/11, sonnet2) Tanda 3 del triage (paso 46 de stock): TODAS las
+> pruebas ✅.** N1, N2, C1-C8, C15 y H3 (ejec. 20009), hechas como **Dentista A
+> (id 9, Consultorio 1)** porque por ahora hay un solo consultorio (Dentista A y
+> Dentista B son los dentistas; al número de Dentista A se le puso uno falso
+> durante las pruebas y se devolvió). Limpieza hecha (saldos, movimientos,
+> número). **Sigue (Opus, conversación nueva):** (1) decidir si "barbijos
+> media caja" (250 → 25) debe pedir confirmación, hoy no la pide; (2) etapas
+> 5-7 del ciclo y marcar `[x] 4 Probar`; (3) pasar la "Lista para el paso 46"
+> a `control-de-stock.md`; (4) opcional: verificar que C2 no llama a Stock.
+> Plan `today's plan/tanda-4-crons-stock.md`, `## Parte 2`: `### Resultado de
+> las pruebas con crédito (03/11, 22:05-22:35 UTC, Sonnet)`, `### Lista para
+> el paso 46` y `### Próximos pasos de la Parte 2`. Los 6 crons siguen en
+> borrador y apagados.
 >
 > **🟢 (31/10-01/11, Opus) Tanda 1 del triage (turnos) PUBLICADA.** 🟡 18,
 > 19, 12, 13 y 🟠 5 (texto vacío) arreglados en `Cancelar turno`,
