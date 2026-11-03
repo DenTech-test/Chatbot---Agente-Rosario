@@ -50,22 +50,23 @@
 > llegaron por `SendMessage`; falta que Dueño confirme que las dos sesiones
 > los resumieron y esperaron el OK (`plan-mods.md`, Mod 11).
 >
-> **🟠 (01/11, opus1) Obra social + asignar dentista: Ronda 1 construida,
-> validada y probada sin OpenAI; falta el OK para publicar.** El filtro "quién
-> toma la obra social" ya está en el borrador de `Consultar disponibilidad` y
-> `Agendar turno`, y el prompt v44 en el repo. F1-F14 ✅. Lo que falta probar
-> con el bot va a la parte B. Nada publicado; la limpieza está hecha. Dueño
-> todavía no decidió si publicar ahora; la recomendación es esperar la clave
-> de OpenAI (hace falta para la pasada por la bandeja antes del Cerebro). Plan
-> `today's plan/obra-social.md`: `#### Resultado de la ronda 1` y
-> `## Próximos pasos` paso 4. Además, reconfirmar la obra
-> social pasa a cada 180 días por defecto (tabla de la reunión, O6, y
-> "Valores por defecto sugeridos").
+> **🟢 (03/11, sonnet1) Obra social, Ronda 1: PUBLICADA.** El filtro "quién
+> toma la obra social" quedó activo en `Consultar disponibilidad`
+> (`fcabb10f`) y `Agendar turno` (`1a17130e`), con OK de Dueño y sin esperar
+> la clave de OpenAI. Sin ejecuciones en error después de publicar. Cerebro
+> sin tocar (prompt v44 sin cargar); `mismo_dentista` y `pide` siguen
+> apagados, así que el bot se comporta igual. Para volver atrás: versiones
+> `c4c5bba8` y `88cfcdce`. **Sigue:** parte B con OpenAI (que el Cerebro
+> pase `cliente_id` y `como_particular`, y el prompt v44 con `pide`), con la
+> clave nueva. Plan `today's plan/obra-social.md`: `#### Resultado de la
+> ronda 1` y `## Próximos pasos` paso 4. Además, reconfirmar la obra social
+> pasa a cada 180 días por defecto (tabla de la reunión, O6, y "Valores por
+> defecto sugeridos").
 >
 > **🟠 (31/10, opus3) Reagendar con otro dentista: plan listo, falta OK al
-> encargo.** Revisado por Codex (14 puntos incorporados). Se construye
-> cuando estén publicados el 🟠 4 y la tanda de obra social con su Ronda 1
-> (la tanda 1 de turnos ya se publicó). Plan
+> encargo.** Revisado por Codex (14 puntos incorporados). Ya se publicó la
+> Ronda 1 de obra social (03/11) y la tanda 1 de turnos; falta que estén
+> publicados el 🟠 4 y el resto de la tanda de obra social. Plan
 > `today's plan/reagendar-con-otro-dentista.md`: encabezado, `## Secuencia`
 > y `## Próximos pasos`.
 >

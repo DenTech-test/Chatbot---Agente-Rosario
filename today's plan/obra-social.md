@@ -1256,9 +1256,14 @@ en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
    ✅ (29/10) Parte A de `## Verificación`. **(31/10) Ronda 1** (filtro de
    obra social al código, `## Ronda 1`): encargo revisado por Codex.
    ✅ (01/11) Construida, validada y probada sin OpenAI (`#### Resultado de
-   la ronda 1`). **Sigue:** OK de Dueño para publicar (recomendación: esperar
-   la clave de OpenAI, porque antes del Cerebro va una pasada por la bandeja;
-   mientras tanto `reagendar-con-otro-dentista.md` sigue trabado). Antes de prender `mismo_dentista` en una
+   la ronda 1`). ✅ (03/11, Claude, con OK de Dueño) **Publicada**:
+   `Consultar disponibilidad` (versión `fcabb10f`) y `Agendar turno`
+   (`1a17130e`); respaldos del 01/11 (`respaldos-n8n/`, mismo `updatedAt`);
+   sin ejecuciones en error después de publicar. El Cerebro no se tocó
+   (v44 sin cargar); `mismo_dentista` y `pide` siguen apagados. Versiones
+   anteriores para volver atrás: `c4c5bba8` y `88cfcdce`.
+   `reagendar-con-otro-dentista.md` queda destrabado. **Sigue:** parte B con
+   OpenAI. Antes de prender `mismo_dentista` en una
    clínica: S aparte para pasar `Buscar dentistas a avisar` a la misma
    regla de "dentista de siempre" (nota del paso 4). Antes de prender
    `pide`: `tratamientos.pide_obra_social` y el número guardado al contexto
