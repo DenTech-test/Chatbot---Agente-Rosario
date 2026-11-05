@@ -1,4 +1,4 @@
-# Nodo 09: Respuesta no encontrado
+# Nodo 08: Respuesta no encontrado
 
 - **ID en n8n**: `0e8a11a2-b20b-452b-b133-800763077551`
 - **Workflow / archivo**: "Ajustar stock" (`EDgQdsBlFBtw5kWW`).

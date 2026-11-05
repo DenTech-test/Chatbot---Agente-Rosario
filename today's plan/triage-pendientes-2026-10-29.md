@@ -59,8 +59,8 @@ es trabajo del Plan Omega, Fase 0.
 | 🟡 12 | Cancelar (paciente) deja cancelar un turno que ya pasó | Antes de la salida (copiar `es_futuro` de Reagendar) |
 | 🟡 13 | Detectar turnos afectados no excluye turnos con renegociación pendiente | Antes de la salida (aviso doble al paciente) |
 | 🟡 9 | Un audio que falla queda sin respuesta, con el buffer ya borrado | Antes de la salida, en la misma tanda que fotos (mismo workflow, `Recepción anterior`) |
-| 🟡 11, 14, 17, 20, 21 | Crons del dentista a las 20:00 duplicados; el barrido traga errores; días que dura distinto en el bot y la planilla; Registrar recuento ignora valores que no entiende; Enviar recuento: el Telegram de falla no vuelve al loop | **Con el paso 46** |
-| 🟢 26, 27 | Agregar insumo sincroniza aunque no agregó nada; Registrar recuento con un insumo repetido | Con el paso 46 |
+| 🟡 11, 14, 17, 20, 21 | Crons del dentista a las 20:00 duplicados; el barrido traga errores; días que dura distinto en el bot y la planilla; Registrar recuento ignora valores que no entiende; Enviar recuento: el Telegram de falla no vuelve al loop | ✅ (03/11) `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`. 17 y 20 publicados; 11, 14 y 21 en el borrador de los crons, salen en el paso 46 |
+| 🟢 26, 27 | Agregar insumo sincroniza aunque no agregó nada; Registrar recuento con un insumo repetido | ✅ (03/11, publicados) mismo plan archivado |
 | 🟡 10, 15 y 🟢 22 al 25 | Carrera del buffer, Bloquear con rango vacío, tipos estrictos, "Preguntar por turno terminado" a las 21:45, reintento de Reagendar, aviso si falla Calendar en Reagendar | Después, como tanda de limpieza |
 
 ### Sospechas
@@ -104,7 +104,7 @@ Los temas 9 al 13 están en `hallazgos-auditoria-final.md`, que no se leyó.
 
 1. **Turnos, antes de la salida** (M): 🟡 18+19, 12, 13, 🟠 5 (texto vacío) y verificar los recordatorios de Reagendar. Toca `Cancelar turno (renegociación)`, `Cancelar turno`, `Detectar turnos afectados` y `Buscar paciente por nombre`.
 2. **Con fotos en recepción**: 🟡 9 (audio que falla), en `Recepción anterior`. Se planifica dentro de `fotos-en-recepcion.md` o aparte, pero en la misma tanda de n8n.
-3. **Con el paso 46** (prender crons de stock): 🟡 11, 14, 17, 20, 21, 🟢 26, 27, el tema 14, y publicar los sub-workflows de stock cuyo arreglo está en borrador (temas 16 al 19 y 21).
+3. ✅ (03/11) **Paso 46 de stock, arreglos previos:** 🟡 11, 14, 17, 20, 21, 🟢 26, 27, el tema 14 y los subs de los temas 16 al 18, publicados; lo que está en los crons sale al prenderlos (`today's plan/control-de-stock.md`, paso 46). Plan: `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`.
 4. **Con la 2ª clínica**: 🟠 8, 🟠 5 (filtro por consultorio), temas 15 y 51.
 5. **Antes de la salida, aparte**: `google-oauth-produccion`.
 

@@ -1,40 +1,33 @@
 # Nodo 05: Armar mensaje de lista
 
 - **ID en n8n**: `ca627f4f-ce84-4170-9f4e-83b5f6dd69a9`
-- **Workflow / archivo**: Generar lista de compra (`Ih33GYNAknuIGfEu`).
+- **Workflow / archivo**: "Generar lista de compra" (`Ih33GYNAknuIGfEu`).
 - **Tipo**: `n8n-nodes-base.code` (v2).
 - **Nombre visible**: Armar mensaje de lista
-- **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
-- **Estado**: **Borrador sin publicar** (`active: false`, `activeVersionId: null`), versión `6fe9413b-d386-4b04-9c49-f9c7b011b4ab`. No se publica porque publicarlo prende el cron; la activación corresponde al paso 46 de `today's plan/control-de-stock.md`.
+- **Grupo funcional**: Generar lista de compra, grupo `7-Stock`.
+- **Estado**: En pruebas: BORRADOR SIN PUBLICAR y APAGADO hasta el paso 46 de `today's plan/control-de-stock.md` (`active: false`, `activeVersionId: null`).
+- **`updatedAt` documentado**: `2026-10-28T16:32:54.652Z`.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T22:10:59.865Z`. **Borrador sin publicar** (`active: false`, `activeVersionId: null`), versión `6fe9413b-d386-4b04-9c49-f9c7b011b4ab`. No se publica porque publicarlo prende el cron; la activación corresponde al paso 46 de `today's plan/control-de-stock.md`.
-
-- **Descripción**: Arma lista por proveedor con cantidades en unidad de compra y cómo confirmar con excepciones. Si hay consultorio y cero listas dice que mañana no hace falta comprar; sin resultado o consultorio descarta el ítem y no envía.
-- **Rol en el sistema**: Arma lista por proveedor con cantidades en unidad de compra y cómo confirmar con excepciones. Si hay consultorio y cero listas dice que mañana no hace falta comprar; sin resultado o consultorio descarta el ítem y no envía.
+- **Descripción**: Recupera el consultorio con itemMatching(i), arma la lista por proveedor y descarta resultados vacíos. Si no encuentra el consultorio, lanza un error en vez de asociarlo a otro ítem.
+- **Rol en el sistema**: Es el texto que ve el dentista: lista por proveedor, en unidad de compra, y cómo confirmar con excepciones.
 - **Credenciales**: N/A.
-- **Entradas**: `Call 'Generar lista de compras'` (main, output 0 → entrada 0)
+- **Entradas**: `Call 'Generar lista de compras'` (main, salida 0 → entrada 0)
 
 ## Parámetros técnicos
 
+`jsCode` literal:
 
-```json
-{
-  "mode": "runOnceForAllItems"
-}
-```
-
-**`jsCode` literal:**
-
-```javascript
+```js
 const plural = (n, u) => {
   if (n === 1 || !u) return u;
   if (/[aeiou]$/i.test(u)) return u + 's';
   if (/[dlnr]$/i.test(u)) return u + 'es';
   return u;
 };
-const cons = $('Consultorios que compran mañana').all();
 return $input.all().map((it, i) => {
-  const consultorio_id = cons[i] ? cons[i].json.consultorio_id : 0;
+  const origen = $('Consultorios que compran mañana').itemMatching(i);
+  const consultorio_id = origen && origen.json.consultorio_id;
+  if (!consultorio_id) throw new Error(`Armar mensaje de lista: no encontré el consultorio del resultado ${i}`);
   const r = it.json.resultado;
   if (!r || !consultorio_id) return null;
   const listas = r.listas || [];
@@ -52,39 +45,27 @@ return $input.all().map((it, i) => {
 }).filter(Boolean);
 ```
 
-## Expresiones clave
+Resto de parámetros configurados (expresiones literales incluidas):
 
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
+```json
+{
+  "mode": "runOnceForAllItems"
+}
+```
 
-## Comportamiento
+- **Expresiones clave**: incluidas completas en los parámetros anteriores; N/A si no hay valores `={…}`.
+- **Comportamiento**: Recupera el consultorio con itemMatching(i), arma la lista por proveedor y descarta resultados vacíos. Si no encuentra el consultorio, lanza un error en vez de asociarlo a otro ítem.
+- **Salidas**: `{consultorio_id: number, texto: string}` por consultorio con resultado; sin resultado no emite ítem.
 
-Arma lista por proveedor con cantidades en unidad de compra y cómo confirmar con excepciones. Si hay consultorio y cero listas dice que mañana no hace falta comprar; sin resultado o consultorio descarta el ítem y no envía.
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Call 'Generar lista de compras'` (main, salida 0 → entrada 0)
+  - Nodo(s) siguiente(s):
+  - `Call 'Avisar a dentistas del consultorio'` (main, salida 0 → entrada 0).
 
-## Salidas
-
-Por consultorio válido `{consultorio_id, texto}`; si no hay resultado o consultorio, `[]`. Sin compras necesarias pero con consultorio válido, texto que lo informa.
-
-`Call 'Avisar a dentistas del consultorio'` (main, output 0 → entrada 0)
-
-N/A; ver código/condiciones y destino de cada salida.
-
-## Conexiones
-
-- **Nodo(s) anterior(es)**: `Call 'Generar lista de compras'` (main, output 0 → entrada 0)
-- **Nodo(s) siguiente(s)**: `Call 'Avisar a dentistas del consultorio'` (main, output 0 → entrada 0)
-
-## Manejo de errores (configuración)
-
-N/A (falla y detiene el workflow con el comportamiento por defecto; sin reintentos explícitos).
-
-- **Error del workflow**: Sin `settings.errorWorkflow`.
-
-## Notas / gotchas
-
-N/A; ver código/condiciones y destino de cada salida.
-
-El cambio está **en borrador sin publicar**. No confundir estado de documentación completo con cron activado. Falta configurar `errorWorkflow` antes del paso 46. `lista_enviada_para` y `recordada_at` se marcan antes del envío: un fallo de envío no libera esas reservas automáticamente.
+- **Manejo de errores (configuración)**: N/A: comportamiento por defecto; un error detiene el workflow.
+- **Notas / gotchas**: N/A.
 
 ## Historial de cambios
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T22:10:59.865Z`.
+- 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

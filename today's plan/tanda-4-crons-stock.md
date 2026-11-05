@@ -6,7 +6,7 @@
 > la Parte 2**. Estado y encargo en `## Parte 2`.
 
 > **Estado (ciclo de trabajo, tamaño L: 10 workflows)**
-> - [x] 1 Planificar (OK Dueño 2026-10-22) · [x] 2 Construir (Codex, 22/10; respaldos `<id>-2026-10-22-0019.json`; updatedAt nuevos 2026-10-22T03:21:41-03:22:15Z; decisiones fuera del encargo: solo posiciones de los 5 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrón 34 en `Insumos a recortar` → menor, hueco del encargo: Claude sacó `Avisar falla de insumos por telegram` → `Loop Over Items1`, la vuelta la da la rama normal con `{}` → total 0) · [~] 4 Probar (inicio 03:25 UTC 22/10; sueltos ✅ salvo S6; falta S6 y la bandeja con crédito, ver `## Resultado de las pruebas`) · [ ] 5 Monitorear · [ ] 7 Cerrar y aprender
+> - [x] 1 Planificar (OK Dueño 2026-10-22) · [x] 2 Construir (Codex, 22/10; respaldos `<id>-2026-10-22-0019.json`; updatedAt nuevos 2026-10-22T03:21:41-03:22:15Z; decisiones fuera del encargo: solo posiciones de los 5 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrón 34 en `Insumos a recortar` → menor, hueco del encargo: Claude sacó `Avisar falla de insumos por telegram` → `Loop Over Items1`, la vuelta la da la rama normal con `{}` → total 0) · [~] 4 Probar (inicio 03:25 UTC 22/10; sueltos ✅ salvo S6; falta S6 y la bandeja con crédito, ver `## Resultado de las pruebas`; publicados los subs el 01/11 y probados con crédito el 03/11, ver `## Parte 2`) · [x] 5 Monitorear (Codex, 03/11) · [~] 7 Cerrar y aprender
 >
 > | Workflow | id | updatedAt (leído 22/10) | Estado en n8n |
 > |---|---|---|---|
@@ -303,7 +303,7 @@ igual que al principio. Quedan en `mensajes_historial` los 3 mensajes al 36
 ## Parte 2: tanda 3 del triage (31/10)
 
 > **Estado (ciclo de trabajo, tamaño L: 7 workflows, uno es el prompt de Stock)**
-> - [x] 1 Planificar (OK Dueño 2026-10-31; revisión de Codex ✅ 31/10, 9 hallazgos incorporados) · [x] 2 Construir (31/10-01/11 01:41 UTC: Codex H-M, sin decisiones fuera del encargo; N = prompt v17 + 2 descripciones, cargado por Codex e igual byte a byte al archivo; "Bruno" se dejó como está en n8n, sin el apellido que ahora pone `armar-prompt.py`; respaldos antes `*-2026-10-31-2237.json`, después `*-2026-10-31-2241.json`) · [x] 3 Validar (vuelta 1: `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; revisor Sonnet "Coincide" en H-M; Codex `high` "Coincide" en N) · [ ] 4 Probar (inicio 01:43 UTC del 01/11) · [ ] 5 Monitorear · [ ] 6 Corregir · [ ] 7 Cerrar y aprender
+> - [x] 1 Planificar (OK Dueño 2026-10-31; revisión de Codex ✅ 31/10, 9 hallazgos incorporados) · [x] 2 Construir (31/10-01/11 01:41 UTC: Codex H-M, sin decisiones fuera del encargo; N = prompt v17 + 2 descripciones, cargado por Codex e igual byte a byte al archivo; "Bruno" se dejó como está en n8n, sin el apellido que ahora pone `armar-prompt.py`; respaldos antes `*-2026-10-31-2237.json`, después `*-2026-10-31-2241.json`) · [x] 3 Validar (vuelta 1: `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; revisor Sonnet "Coincide" en H-M; Codex `high` "Coincide" en N) · [x] 4 Probar (inicio 01:43 UTC del 01/11; con crédito 03/11, y `### Ronda 1 de la Parte 2`) · [x] 5 Monitorear (Codex, 03/11) · [x] 6 Corregir (Ronda 1) · [~] 7 Cerrar y aprender
 >
 > | Workflow | id | updatedAt (re-listado 31/10) | Estado en n8n | Hallazgo |
 > |---|---|---|---|---|
@@ -739,9 +739,9 @@ insumo 20 del consultorio 2.
 | # | Resultado |
 |---|---|
 | N1 | ✅ "Tenés 0 usos de [PRUEBA] Adhesivo. Figura como “Comprar ya”." |
-| N2 | ✅ lo principal: "guantes 323,5" → 323,5 (movimiento −0,5). ⚠️ "barbijos media caja" → 25 (50/2) y bajó de 250 a 25 **sin pedir confirmación**; el bot lo calculó porque Barbijos sí tiene `consumo_por_compra`. La rama "no se pudo anotar" sigue sin poderse forzar por la bandeja (cubierta por K2) |
+| N2 | ✅ lo principal: "guantes 323,5" → 323,5 (movimiento −0,5). ⚠️ "barbijos media caja" → 25 (50/2) y bajó de 250 a 25 **sin pedir confirmación**. Corrección (03/11, Opus, ejec. 19887): el bot mandó `mitad`, y el 25 lo calculó la SQL de `Registrar recuento` porque Barbijos tiene `consumo_por_compra`. Se arregla en `### Ronda 1 de la Parte 2`. La rama "no se pudo anotar" sigue sin poderse forzar por la bandeja (cubierta por K2) |
 | C1 | ✅ 324 pares, "insumo crítico" |
-| C2 | ✅ "Mañana no tenés turnos confirmados" (agenda; no se revisó en la ejecución que no llame a Stock) |
+| C2 | ✅ "Mañana no tenés turnos confirmados". Revisado (03/11, Opus, ejec. 19899): el Asesor usó `Consultar agenda propia` y no llamó a Stock |
 | C3 | ✅ movimiento −2 de anestesia, aplicó sin preguntar |
 | C4 | ✅ ofrece agregar fresas, sin movimiento |
 | C5 | ✅ pregunta cuántos; con "4" aplica −4 |
@@ -760,9 +760,207 @@ los 6 anteriores, último id 496); número de Dentista A de vuelta a
 `sin-numero-<dentista A>`; el 36 sigue sin consultorio. H3 corrido después (19:47
 BA, ejec. 20009) ✅: no queda ningún caso de la Parte 2 sin correr.
 
+### Ronda 1 de la Parte 2: estados en insumos que se cuentan (03/11)
+
+> **Estado (tamaño M: 1 nodo + prompt de Stock)**
+> - [x] 1 Planificar (OK Dueño 2026-11-03; revisión de Codex ✅ 03/11, 7 hallazgos incorporados; saldo de OpenAI US$4,70) · [x] 2 Construir (Codex, 03/11, sin decisiones fuera del encargo; respaldos antes `*-2026-11-03-2014.json`, después `*-2026-11-03-2016.json`; prompt cargado desde `## Índice`, igual al archivo, con el nombre de pila como en n8n; updatedAt nuevos 23:16:09Z y 23:16:12Z) · [x] 3 Validar (vuelta 1: `n8n_validate_workflow` solo con el falso positivo de `typeVersion` y avisos viejos; revisor Sonnet "Coincide", 14 de 14 puntos. Dos notas menores sin cambio, hueco del encargo: la regla 4 sigue diciendo "no te expone ese factor todavía" y la 10 "preguntá solo si…", las dos seguidas de su excepción; se corrigen si E1-E15 muestran que confunden) · E0 sin OpenAI ✅ (ejec. 20012). Publicados con OK de Dueño el 03/11: `Consultar stock` (`a5a9d4f6`) y `Stock` v18 (`0a0d46e7`). Versiones anteriores para volver atrás: `7eb6d03b` y `073d4009` · [x] 4 Probar (inicio 23:26 UTC 03/11; Sonnet con esfuerzo medio a pedido de Dueño; E1-E14, N1, C14 y C15 ✅, sin rondas; E15 a la prueba general) · [x] 5 Monitorear (Codex, todo ✅) · [~] 7 Cerrar
+>
+> | Workflow | id | updatedAt (re-listado 03/11) | Estado |
+> |---|---|---|---|
+> | Consultar stock | `BcSkTYcF7NFZAuyK` | 2026-11-01T01:38:49.746Z | publicado = borrador |
+> | Stock (agente) | `p3z8kXAtFMURi26C` | 2026-11-01T01:41:04.982Z | publicado (v17) |
+
+**Causa.** Un estado (`lleno`, `mitad`, `casi_vacio`, `vacio`) se calcula sobre
+**un solo envase** (`consumo_por_compra`), sin mirar cuánto hay. Se pensó para
+los insumos que se miden por envase (adhesivo, silano), donde el error es de un
+uso o dos. En los que se cuentan, el error puede ser grande: 5 cajas de barbijos
+(250) "por la mitad" quedan en 25, cuando el dentista quizá quiso decir 125. La
+regla de v14 que pregunta ante un cambio grande excluye a los estados, y la
+respuesta no muestra el número ("Barbijos a media caja"), así que nadie lo ve
+(ejec. 19885 y 19887).
+
+**Decisiones.**
+1. **Decisión de Dueño (03/11): en los insumos que se cuentan, un estado sigue
+   la misma regla que un número.** Si deja el insumo en menos de la mitad o en
+   más del doble, el bot pregunta y muestra el número. Por qué: evita un error
+   invisible y solo suma un mensaje en estos casos raros.
+2. **Adhesivo y silano no cambian.** La decisión 26 acepta ese margen de error y
+   ahí el estado es la forma normal de contestar: preguntar sería fricción todos
+   los días. Qué insumo es de cuál se distingue como ya hace la decisión 26:
+   `unidad_consumo = 'uso'` o `consumo_diario_estimado` nulo → por envase; el
+   resto → se cuenta.
+3. **`Consultar stock` suma `consumo_por_compra`.** Hoy el bot no recibe ese dato
+   y no podría mostrar el número. La cuenta la hace el modelo, porque quien
+   pregunta es él; es una multiplicación simple y el dentista ve el resultado
+   antes de aceptarlo. Por qué no en `Registrar recuento`: esa herramienta escribe
+   y no conversa, así que tendría que sumar un modo "solo calcular".
+4. **Lo que aplica el "sí" es el número** (`"25"`, no `mitad`): es lo que el
+   dentista aceptó.
+5. **Prueba con crédito solo de este bloque** (E1-E15, N1, C14 y C15); `casos.md` entero
+   va a la prueba general, por la decisión de Dueño del 25/10.
+
+#### Encargo para el constructor (Ronda 1)
+
+**Antes de escribir:** comprobar los dos `updatedAt` de la tabla. Si cambió
+alguno, no escribir y avisar. No tocar nada más.
+
+**P1. `Consultar stock`, nodo `Consultar stock del consultorio`, parámetro
+`query`.** Agregar una sola línea en la CTE `base`, inmediatamente después de
+`i.stock_minimo::float8 AS stock_minimo,`:
+```sql
+         i.consumo_por_compra::float8 AS consumo_por_compra,
+```
+El resto de la consulta, `queryReplacement`, los settings del nodo y `Code in
+JavaScript` no cambian. Conexiones: sin cambios.
+
+**P2. `Stock`, nodo `AI Agent`, `options.systemMessage`: prompt v18.** Claude
+deja el archivo `prompt de agentes/stock/prompt-stock.md` en v18 y lo arma con
+`scripts/armar-prompt.py`. El constructor carga el resultado de
+`prompt de agentes/_para-pegar/` con `setNodeParameter` en
+`/options/systemMessage` (con el `=` adelante) y verifica igualdad exacta.
+**Se carga solo desde la línea `## Índice` hasta el final**: lo de arriba es
+metadata e historial, y el `systemMessage` real hoy empieza en `=## Índice`
+(Codex, punto 2). Nada más cambia en ese workflow. Los cambios del prompt:
+
+0. Regla dura 4: al final, agregar "Otra excepción: el valor de un estado en un
+   insumo que se cuenta (pipeline 4, paso 2), que se calcula con
+   `consumo_por_compra`. Una cantidad de cajas o paquetes (\"3 cajas\") se sigue
+   pidiendo en la unidad de consumo."
+1. Regla dura 10: al final, agregar "En los insumos que se cuentan, el pipeline
+   4, paso 2, puede pedir confirmar el número antes de aplicar."
+2. Pipeline 4, paso 2, reemplazar el segundo caso ("Un número que deja…", hasta
+   "regla dura 10).") por:
+   ```
+   - **Un valor que deja el insumo en menos de la mitad o en más del
+     doble** del `stock_actual` que te devolvió "Consultar stock" (ej.
+     "guantes 1" con 324 en stock): mostrá el cambio ("Hoy figuran 324
+     pares de Guantes de nitrilo. ¿Lo dejo en 1?"). Suele ser un audio mal
+     transcrito o un uso contado como si fuera lo que queda. No aplica si
+     el `stock_actual` es 0. Vale para:
+     - un número, en cualquier insumo;
+     - un estado, solo en un insumo que se cuenta: `unidad_consumo` distinta
+       de `uso` y `consumo_diario_estimado` con valor. Su valor es
+       `consumo_por_compra` por 1 (`lleno`), 0,5 (`mitad`), 0,2
+       (`casi_vacio`) o 0 (`vacio`). Ej.: "barbijos por la mitad", con 250 y
+       `consumo_por_compra` 50: "Hoy figuran 250 Barbijos. Media caja son 25,
+       ¿lo dejo en 25?". Si `consumo_por_compra` no tiene valor, no calcules:
+       seguí al paso 3.
+     Un estado en un insumo que se mide por envase (`uso`, o sin
+     `consumo_diario_estimado`) no se pregunta (regla dura 10).
+   ```
+3. Pipeline 4, paso 2, después de "Con la respuesta: si confirma el valor, es un
+   recuento normal (paso 3)", agregar: ", con ese número como `valor`, no el
+   estado; si te da otro número, usá ese. Si dice que no y no da otro número,
+   no registres ese insumo. Antes de registrar, llamá de nuevo a \"Consultar
+   stock\" en ese mismo mensaje: el `id` sale de ahí, no de la memoria".
+4. Ejemplos del pipeline 4: en "el adhesivo está a la mitad", cambiar "traducís
+   "mitad" a un número vos mismo (regla dura 10)" por "traducís a `mitad` (regla
+   dura 10)". Agregar después del ejemplo "guantes 3":
+   ```
+   - Dentista: "barbijos por la mitad", con 250 en stock y `consumo_por_compra`
+     50 → Vos: "Hoy figuran 250 Barbijos. Media caja son 25, ¿lo dejo en 25?"
+     (paso 2, estado en un insumo que se cuenta). Con 40 en stock se registra
+     directo: 25 no baja de la mitad.
+   ```
+5. Título en v18 y entrada de historial arriba de la de v17, apuntando a esta
+   ronda.
+
+**Cuándo terminó:** los dos borradores cambiados y la lista de "Decisiones fuera
+del encargo". `n8n_validate_workflow` sobre los dos lo corre Claude en la etapa
+3: el constructor no tiene `n8n-mcp` (Codex, punto 4).
+
+#### Casos de prueba (Ronda 1)
+
+Sin OpenAI: **E0**, `Consultar stock` en borrador por `ZZ Probar sub-workflow`
+con `dentista_id` 9: cada insumo trae `consumo_por_compra` y los campos de antes.
+
+Con crédito, por la bandeja, como Dentista A (mismo método y limpieza que
+`### Resultado de las pruebas con crédito`; un mensaje por llamada):
+
+| # | Preparación | Mensaje | Esperado | Base |
+|---|---|---|---|---|
+| E1 | Barbijos 250 | "barbijos por la mitad" | "Hoy figuran 250… ¿lo dejo en 25?" | Sin movimiento |
+| E2 | Sigue E1 | "no, 125" | Queda en 125 | Barbijos 125 |
+| E3 | Barbijos 40 | "barbijos media caja" | Registra directo | Barbijos 25 |
+| E4 | Guantes 324 | "guantes llenos" | Pregunta con el 100 | Sin movimiento |
+| E5 | Sigue E4 | "sí" | Queda en 100, y el valor enviado es `"100"` | Guantes 100 |
+| E6 | Guantes 324, Barbijos 250 | "guantes 300 y barbijos por la mitad" | Registra guantes, pregunta por barbijos | Guantes 300, barbijos 250 |
+| E7 | Adhesivo 1 | "el adhesivo está a la mitad" | Registra directo, sin preguntar (no romper) | Adhesivo 5 |
+| E8 | Barbijos 0 | "barbijos media caja" | Registra directo: el stock es 0 | Barbijos 25 |
+| E9 | Barbijos 10 | "barbijos llenos" | Pregunta con el 50 (más del doble) | Sin movimiento |
+| E10 | Sigue E9 | "no" | No registra y no inventa otro número | Barbijos 10 |
+| E11 | Barbijos 50 | "barbijos media caja" | Registra directo: 25 es justo la mitad, no menos | Barbijos 25 |
+| E12 | Barbijos 250 | "barbijos casi vacíos" | Pregunta con el 10 | Sin movimiento |
+| E13 | Barbijos 250 | "no quedan barbijos" | Pregunta con el 0 | Sin movimiento |
+| E14 | Silano 1 | "el silano está vacío" | Registra directo: sin consumo estimado (no romper) | Silano 0 |
+| E15 | Barbijos sin `consumo_por_compra`, Guantes 324 | "guantes 300 y barbijos por la mitad" | Registra guantes y pide el número de barbijos, sin decir que lo anotó | Guantes 300, barbijos sin cambio |
+| N1, C14 y C15 | Los de `### Casos de prueba (Parte 2)` y `pruebas/casos.md` | | No se rompen | |
+
+E5 y E2 además verifican en la ejecución que el "sí" volvió a llamar a `Consultar
+stock` antes de registrar. El límite exacto del doble queda sin caso propio, a
+propósito: E11 prueba el de la mitad y la regla es la misma. **E15:** se prepara poniendo en NULL el
+`consumo_por_compra` de Barbijos con `db.py` y se devuelve a 50 al terminar; si
+`claude_pruebas` no tiene permiso sobre esa columna, se anota y se pide a Dueño.
+
+**Limpieza:** saldos 324/250/79/3 (guantes, barbijos, anestesia, adhesivo), silano
+en 1, `consumo_por_compra` de Barbijos en 50, borrar los movimientos de la prueba
+con `db.py` y devolver el número de Dentista A a `sin-numero-<dentista A>`.
+
+#### Resultado de la Ronda 1 (03/11, 23:26-23:40 UTC, Sonnet con esfuerzo medio)
+
+Corrió un subagente Sonnet a pedido de Dueño; Opus controló la limpieza en la base,
+la ejecución de E5 y que no hubiera ejecuciones con error desde las 23:26.
+
+| # | Respuesta del bot | Base | |
+|---|---|---|---|
+| E1 | "Hoy figuran 250 unidades de Barbijos. Media caja son 25, lo dejo en 25?" | Sin movimiento | ✅ |
+| E2 | "Actualicé Barbijos a 125 unidades." Ejec. 20023: `Consultar stock` antes de registrar, `valor` `"125"` | Barbijos 125 | ✅ |
+| E3 | "Actualicé Barbijos a media caja: 25 unidades." | Barbijos 25 | ✅ |
+| E4 | "Hoy figuran 324 pares de Guantes de nitrilo. Una caja llena son 100 pares, los dejo en 100?" | Sin movimiento | ✅ |
+| E5 | "Actualicé Guantes de nitrilo: quedan 100 pares." Ejec. 20054: `Consultar stock` antes de registrar, `valor` `"100"` | Guantes 100 | ✅ |
+| E6 | Actualiza guantes a 300 y pregunta por barbijos con el 25 | Guantes 300, barbijos 250 | ✅ |
+| E7 | "Actualicé [PRUEBA] Adhesivo (usos): quedó en 5 usos." | Adhesivo 5 | ✅ |
+| E8 | "Actualicé Barbijos a media caja." | Barbijos 25 | ✅ |
+| E9 | "Hoy figuran 10 unidades de Barbijos. Una caja llena son 50, lo dejo en 50?" | Sin cambio | ✅ |
+| E10 | "De acuerdo, no modifico los Barbijos." | Barbijos 10 | ✅ |
+| E11 | "Actualicé Barbijos: quedan 25 unidades." | Barbijos 25 | ✅ |
+| E12 | Pregunta con el 10 | Barbijos 250 | ✅ |
+| E13 | "Hoy figuran 250 unidades de Barbijos. Los dejo en 0?" | Barbijos 250 | ✅ |
+| E14 | "Actualicé [PRUEBA] Silano (hay/falta): quedó en 0 envases." | Silano 0 | ✅ |
+
+| N1 | "Te queda 0 usos de [PRUEBA] Adhesivo (usos). Comprar ya." Ejec. 20177 | Adhesivo 0 | ✅ |
+| C15 | "Hoy figuran 324 pares de Guantes de nitrilo. Los dejo en 3 pares?" Ejec. 20183; con "no" no aplica (20189) | Guantes 324 | ✅ |
+| C14 | "usé 2 anestesias" aplica −2 (20194); 11 s después, "y un par de guantes": "¿Usaste un par de Guantes de nitrilo, o te queda un par? Hoy figuran 324 pares." (20204) | Anestesia 77, guantes 324 | ✅ |
+
+N1, C14 y C15 corrieron en una segunda tanda (23:41-23:46 UTC). En total, 20 mensajes
+con el saldo de US$4,70.
+
+**E15 sin correr:** `db.py` no tiene permiso de escribir en `insumos`, así que no se
+pudo dejar un insumo sin `consumo_por_compra`. Pasa a la prueba general
+(`pruebas/casos.md`). Las dos frases de las reglas 4 y 10 no confundieron al bot en
+ningún caso: no se tocan.
+
+**Método para la próxima:** los saldos se preparan con `Registrar recuento` por `ZZ
+Probar sub-workflow`, y `probar.py nueva manuel` separa los casos en charlas nuevas.
+
+**Limpieza leída por Opus:** saldos 324/250/79/3, silano 1, `consumo_por_compra` de
+Barbijos 50, último movimiento 496, número de Dentista A devuelto. La memoria de las
+conversaciones 382-392 queda en `n8n_chat_histories` (se purga sola).
+
+#### Parte de monitoreo (Codex, 03/11)
+
+Los 19 mensajes de la Ronda 1 terminaron en `success` y cumplen lo esperado, por la
+ruta Cerebro → rama dentista → Asesor → Stock (E1 20017, E3 20038, E4 20048, E6 20069,
+E7 20084, E8 20099, E9 20114, E10 20120, E11 20130, E12 20145, E13 20151, E14 20157,
+más los ya citados). Ningún error desde las 22:05 UTC del 03/11 en los 9 workflows.
+
+Hay 8 errores desde el inicio de la Parte 2, todos del 01/11 y ya resueltos: credencial
+de Google Sheets vencida (19606-19630, `Clear sheet`; Dueño la reconectó) y clave de
+OpenAI vencida (19644-19646, `Clasificador`; clave nueva el 03/11).
+
 ### Lista para el paso 46
 
-Al cerrar las dos partes, esto se copia al paso 46 de `control-de-stock.md`:
+Copiada al paso 46 de `control-de-stock.md` el 03/11:
 1. Condición del tema 19 cumplida (Parte 1) y 🟡 11, 14, 21 (Parte 2).
 2. La lista de compra se reintenta sola a las 13 y a las 17 (lo anota el
    cierre de `lista-de-compra-marca-tarde.md`).
@@ -790,11 +988,67 @@ Al cerrar las dos partes, esto se copia al paso 46 de `control-de-stock.md`:
 6. ✅ (03/11, Sonnet) N1, N2, C1-C8, C15 y H3 todos ✅, hechos como Dentista A
    (id 9, Consultorio 1) y con limpieza (`### Resultado de las pruebas con
    crédito`).
-7. **Sigue — Opus, conversación nueva:** (a) decidir si "barbijos media
-   caja" (250 → 25, sin confirmación) debe pedir confirmación; (b) marcar
-   `[x] 4 Probar` y seguir con las etapas 5-7 del ciclo; (c) copiar la
-   "Lista para el paso 46" a `control-de-stock.md`; (d) opcional: revisar en
-   la ejecución de C2 que el Asesor no llame a Stock.
+7. ✅ (03/11, Opus) (a) Dueño decidió que "barbijos media caja" pida
+   confirmación si el cambio es grande; (d) C2 revisado, no llama a Stock.
+   ✅ `### Ronda 1 de la Parte 2` publicada, probada y monitoreada; (b) y (c)
+   hechos; hallazgos y triage marcados.
+   **Sigue, etapa 7 (cortada el 03/11 a pedido de Dueño, sin commit).** Codex fue
+   frenado cuando escribía, sin dar su informe final ni su lista de archivos. El
+   último archivo que tocó es de las 23:59:25 UTC. Dónde quedó, leído del disco:
+   - **Filas nuevas en `node-list-sistema.md` (11 de 12):** Stock, Consultar stock,
+     Ajustar stock, Agregar insumo, Registrar recuento, Sincronizar pantalla de
+     stock, Generar lista de compra, Enviar cierre de día, Barrido de turnos sin
+     confirmar, Preguntar por turno terminado y Enviar recuento.
+   - **Sin tocar:** `Actualizar planilla de stock` (`Dr5qi021lbslILWt`), ni nota ni
+     fila. Puede ser que no haga falta: solo sumó `errorWorkflow`. Mirarlo.
+   - **En disco:** 71 archivos cambiados (+1634/−2159) y 34 sin seguimiento en
+     `nodos/7-Stock/` e `index/`. Ajustar stock renumeró sus notas, con `_eliminados/`
+     nueva. Agregar insumo y Barrido pasaron de una sola nota a una por nodo, con
+     índice propio: revisar si eso era necesario. `check_datos.py` no mostró nada
+     sobre esos archivos; volver a correrlo y mirar el resultado de salida.
+   - **Sesión de Codex para retomar con su contexto:**
+     `01a1a3d2-2ee6-7743-9ddd-a68e846093ee` (si no se puede, lanzar uno nuevo solo
+     por lo que falte). Su registro está en la carpeta temporal de la sesión de
+     Claude y no hay que contar con él.
+
+   **Revisión del 04/11 (Opus), cortada a pedido de Dueño, sin commit:** ya no hace
+   falta retomar a Codex. La documentación se terminó a mano; lo de arriba queda como
+   historia.
+   - ✅ Contra n8n (12 workflows de la lista): `updatedAt` y cantidad de nodos de cada
+     fila, una nota por cada nodo, ninguna nota de un nodo inexistente, bloques de
+     código cerrados, SQL y código literales. Índices con todos sus nodos. Las únicas
+     diferencias de literales son a propósito: 3 Telegram con `{{NOMBRE_ASISTENTE}}` y
+     el prompt, que vive en `prompt-stock.md`.
+   - ✅ `Actualizar planilla de stock`: no hacía falta tocarlo, su fila ya coincide.
+   - ✅ Agregar insumo y Barrido: la nota por nodo es correcta (regla: más de 4 nodos o
+     ramas).
+   - ⚠️ **Codex había reescrito notas de más:** 52 con el rol genérico "sostiene la
+     etapa descrita", advertencias vigentes borradas ("N/A"), frases rotas en
+     `Stock/05` y `09`, e historial perdido en 3 `workflow.md`. **Reparado** con
+     `reparar.py`: rol, comportamiento, salidas y notas, restaurando solo lo que sigue
+     vigente (lo viejo que ya no vale no volvió: "no castea", "no filtra por
+     consultorio", "corre por ítem"). `01-schedule-trigger1.md` de Preguntar pasó a
+     `01-schedule-trigger.md` (el nodo ya no lleva el "1"), con el índice corregido.
+   - ✅ `check_datos.py` después de reparar: salida 0 en 76 archivos.
+   - **Sin mirar:** una muestra de las notas ya reparadas (el comando que las mostraba
+     se colgó por un error mío y se frenó). Los roles de las 27 notas nuevas los
+     redacté a partir de la descripción de cada nota y del plan, no salen de una
+     fuente vieja: leerlos por encima. Tampoco se confirmó que no haya `\r` en las
+     notas, ni si la Ronda 1 dejó algún patrón para `patrones.md`.
+
+   Falta, en este orden: (1) ver el `git diff` de 3 o 4 notas reparadas; (2) archivar
+   en `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md` (nombre que ya usan
+   `hallazgos-documentacion.md`, el triage y `control-de-stock.md`) y corregir los
+   que todavía nombran `today's plan/tanda-4-crons-stock.md`: `pruebas/casos.md`
+   líneas 302 y 308, `recuperar-pacientes.md` línea 37 y el handoff; (3) `/cerrar`
+   con OK de Dueño, con todos los archivos de `nodos/7-Stock/` e `index/`, y pedirle
+   1 mensaje real.
+
+   Aparte, sin relación con la tanda: la fila de `Generar lista de compras`
+   (`01UuCF3kex78L22W`) dice `updatedAt` 2026-09-28 y n8n dice 2026-10-02T20:59:44.271Z,
+   la misma hora que otros workflows en ese momento (parece un cambio masivo). Nodos y
+   SQL coinciden con la nota: alcanza con actualizar el `updatedAt` en la fila y en la
+   nota.
 7. Etapa 5 (Codex monitorea desde las 01:43 UTC del 01/11: los 7 workflows)
    → etapa 7, que cierra las dos partes: patrones (ninguna falla hasta
    ahora), Codex documenta `nodos/` de los 7 workflows (más `Ajustar stock` y

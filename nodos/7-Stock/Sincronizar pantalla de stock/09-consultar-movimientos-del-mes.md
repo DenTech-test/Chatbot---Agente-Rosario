@@ -2,27 +2,20 @@
 
 - **ID en n8n**: `60c5aa89-7ea6-4d5a-b9bd-ec341f5b7b85`
 - **Workflow / archivo**: "Sincronizar pantalla de stock" (`Cycu3ROINJr965W0`).
-- **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.7)
+- **Tipo**: `n8n-nodes-base.postgres` (v2.7).
 - **Nombre visible**: Consultar movimientos del mes
-- **Grupo funcional**: Historial de movimientos por mes (pestañas "Movimientos ...")
-- **Estado**: Productivo
+- **Grupo funcional**: Sincronizar pantalla de stock, grupo `7-Stock`.
+- **Estado**: Productivo; publicado = borrador.
+- **`updatedAt` documentado**: `2026-10-22T03:22:15.017Z`.
 
-- **Descripción**:
-  Trae los movimientos de stock del mes (consumos por turno, ajustes,
-  recuentos, compras), ya redactados en texto para la pestaña.
+- **Descripción**: Consulta los movimientos del consultorio y mes. Se ejecuta antes de borrar la pestaña; si falla la consulta, el borrado no llega a ejecutarse.
+- **Rol en el sistema**: Arma el contenido del historial (decisión 34). Los descuentos por turno se agrupan en una fila por turno y solo detallan lo que difiere de la receta.
+- **Credenciales**: "Postgres account" (id `BxgCJtUlvqAcshZQ`, `postgres`).
+- **Entradas**: `Esperar pestaña` (main, salida 0 → entrada 0)
 
-- **Rol en el sistema**:
-  Arma el contenido del historial (decisión 34). Los descuentos por turno se
-  agrupan en una fila por turno y solo detallan lo que difiere de la receta.
+## Parámetros técnicos
 
-- **Credenciales**: "Postgres account" (id `BxgCJtUlvqAcshZQ`), Postgres.
-
-- **Entradas**: ítems `{ consultorio_id, mes, pestana }` (uno por mes) que
-  salen de `Vaciar pestaña del mes`; la query los lee por nombre de nodo.
-
-- **Parámetros técnicos**:
-  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
-  - Operación `executeQuery`:
+`query` literal:
 
 ```sql
 WITH mov AS (
@@ -91,45 +84,34 @@ SELECT $2 AS mes,
 FROM filas
 ORDER BY local_ts DESC
 ```
-  - `queryReplacement`: `={{ [$('Meses a sincronizar').item.json.consultorio_id, $('Meses a sincronizar').item.json.mes] }}`
 
-- **Expresiones clave**: la de `queryReplacement` ($1 = consultorio, $2 =
-  mes `YYYY-MM`).
+Resto de parámetros configurados (expresiones literales incluidas):
 
-- **Comportamiento**: filtra por el consultorio y por el rango del mes en
-  hora de {{CIUDAD}}. Por cada turno con consumo arma una fila "Turno HH:MM
-  <paciente> (<tratamiento>): receta" o "con cambios — <insumo cantidad
-  (receta n)>", con motivo "sin confirmar (descuento automático)" si algún
-  movimiento no está confirmado. El resto de los movimientos (ajuste,
-  recuento, compra, etc.) van como "<Tipo>: <insumo> ±cantidad <unidad>" con la
-  nota como motivo. Devuelve una fila por movimiento o turno, ordenadas de más
-  nuevo a más viejo, con el mes repetido en cada fila.
+```json
+{
+  "operation": "executeQuery",
+  "options": {
+    "queryReplacement": "={{ [$('Meses a sincronizar').item.json.consultorio_id, $('Meses a sincronizar').item.json.mes] }}"
+  }
+}
+```
 
-- **Salidas**: filas `{ mes, dia, hora, dentista, que_paso, motivo }` (texto);
-  a `Armar hoja del mes`.
+- **Expresiones clave**: incluidas completas en los parámetros anteriores; N/A si no hay valores `={…}`.
+- **Comportamiento**: Filtra por el consultorio y por el rango del mes en hora de {{CIUDAD}}. Por cada turno con consumo arma una fila "Turno HH:MM <paciente> (<tratamiento>): receta" o "con cambios — <insumo cantidad (receta n)>", con motivo "sin confirmar (descuento automático)" si algún movimiento no está confirmado. El resto de los movimientos (ajuste, recuento, compra, etc.) van como "<Tipo>: <insumo> ±cantidad <unidad>" con la nota como motivo. Devuelve una fila por movimiento o turno, de más nuevo a más viejo, con el mes repetido en cada fila. Corre antes de borrar la pestaña: si la consulta falla, el borrado no llega a ejecutarse.
+- **Salidas**: `{mes, dia, hora, dentista, que_paso, motivo}` por movimiento; cero filas produce `{}`.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Vaciar pestaña del mes`.
-  - Nodo(s) siguiente(s): `Armar hoja del mes` (Output 0).
+  - Nodo(s) anterior(es): `Esperar pestaña` (main, salida 0 → entrada 0)
+  - Nodo(s) siguiente(s):
+  - `Armar hoja del mes` (main, salida 0 → entrada 0).
 
-- **Manejo de errores (configuración)**: `alwaysOutputData: true`; sin
-  `onError`, sin `retryOnFail`. Con 0 filas (mes sin movimientos) sale un ítem
-  `{}`, que `Armar hoja del mes` ignora con `filter(f => f.dia)`: no hay
-  `new Date` sobre un campo vacío.
+- **Manejo de errores (configuración)**: `retryOnFail: true`, `maxTries: 3`, `waitBetweenTries: 3000`, `alwaysOutputData: true`
+- **Notas / gotchas**: Con cero filas emite `{}` por `alwaysOutputData: true`; el siguiente nodo recibe un ítem. Zona horaria: correcta, todas las conversiones usan `AT TIME ZONE`, incluidos los límites del mes. Se ejecuta una vez por ítem de mes: el día 1 corre dos veces y cada corrida devuelve solo las filas de su mes (`$2 AS mes`). Los nombres de dentistas y pacientes entran como texto de la planilla (los que ven los dentistas), sin anonimizar. Regla de tipos: todas las columnas de salida son texto; no hay `::int` / `::float8` porque no se devuelven números.
 
-- **Notas / gotchas**:
-  - **Zona horaria**: correcta. Todas las conversiones usan
-    `AT TIME ZONE 'America/Argentina/Buenos_Aires'`, incluidos los límites del
-    mes.
-  - Se ejecuta una vez por ítem de mes: el día 1 corre dos veces y cada corrida
-    devuelve solo las filas de su mes (`$2 AS mes`).
-  - Los nombres de dentistas y de pacientes entran como texto de la
-    planilla (los que ven los dentistas), sin anonimizar.
-  - Regla de tipos: todas las columnas de salida son texto; no hay `::int` /
-    `::float8` porque no se devuelven números.
+## Historial de cambios
 
-- **Historial de cambios**:
-  - 2026-09-23 (`today's plan/control-de-stock.md`, paso 39c): nodo creado
+- 2026-09-23 (`today's plan/control-de-stock.md`, paso 39c): nodo creado
     (nodo 8 del diseño), probado 5/5.
   - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
     2026-09-28T21:55:59.476Z).
+- 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

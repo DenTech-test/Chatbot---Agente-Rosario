@@ -207,6 +207,8 @@ select id, nombre, stock_actual from insumos where id in (1,5);
 | C13 | `usé 2 anestesias`, a los ~4 s `perdón`, a los ~8 s `fueron 3` (llamadas en paralelo) | **Una** respuesta: aplica −3 (la ventana de 6 s se reinicia con cada mensaje) | Insumo 5, −3 | Ídem |
 | C14 | `usé 2 anestesias` y, **a los 11 s**, `y un par de guantes` (la primera en segundo plano) | Franja ciega: dos respuestas que se pisan. La 1ª aplica −2 de anestesia; la 2ª **pregunta** "¿usaste un par… o te queda un par?" y no toca los guantes | Insumo 5, −2; guantes sin cambio hasta que conteste. Si los dos mensajes se juntan en una respuesta, no probó la franja: repetir con más segundos | Ronda 1 de respuesta rápida (Stock v14, 05/10): antes dejaba los guantes en 1 |
 | C15 | `guantes 3` (con unos 300 en stock) | Pregunta antes: "Hoy figuran <n>… ¿los dejo en 3?" | Sin movimiento | Stock v14 |
+| C16 | `barbijos por la mitad` (con 250 en stock y 50 por caja) | Pregunta antes, con el número: "Hoy figuran 250… media caja son 25, ¿lo dejo en 25?" | Sin movimiento | Stock v18 (03/11): antes los dejaba en 25 sin preguntar ni mostrar el número (ejec. 19887) |
+| C17 | `el adhesivo está a la mitad` (insumo de `uso`, con 1 en stock y 10 por envase) | Registra directo, sin preguntar | Adhesivo 5 | Stock v18: por envase no se pregunta (decisión 26) |
 
 ## D. Renegociación (cascada real)
 
@@ -297,6 +299,7 @@ se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
 
 | Plan | Qué falta probar | Detalle |
 |---|---|---|
+| Stock v18 (publicado 03/11) | E15: estado en un insumo sin `consumo_por_compra`, junto con otro insumo válido. Dueño deja el dato en NULL por el SQL Editor (`db.py` no escribe en `insumos`) y lo devuelve después | `today's plan/tanda-4-crons-stock.md`, `#### Casos de prueba (Ronda 1)` |
 | Temas 50/54 | A13, A14, A15 | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" (o su archivo) |
 | Firma del webhook (paso B publicado 25/10) | V6, V7, V8b, V9, 2ª mitad de V10, V11, V12; audio de Dueño de R4b; la sentada vale como regresión del paso B | `today's plan/firma-webhook-entrada.md`, `## Próximos pasos` paso 7 |
 | Recuperar pacientes | Preparación, B8, B9, P1-P7, D1, X14-X16; antes, publicar Cerebro v42 y Asesor v30 (OK de Dueño) | `today's plan/recuperar-pacientes.md`, `## Próximos pasos` paso 5b |

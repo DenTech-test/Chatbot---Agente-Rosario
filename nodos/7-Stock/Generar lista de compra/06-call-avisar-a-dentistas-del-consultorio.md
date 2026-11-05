@@ -1,21 +1,21 @@
 # Nodo 06: Call 'Avisar a dentistas del consultorio'
 
 - **ID en n8n**: `c5b146c2-c416-4f08-874c-be19cdb90ab5`
-- **Workflow / archivo**: Generar lista de compra (`Ih33GYNAknuIGfEu`).
+- **Workflow / archivo**: "Generar lista de compra" (`Ih33GYNAknuIGfEu`).
 - **Tipo**: `n8n-nodes-base.executeWorkflow` (v1.3).
 - **Nombre visible**: Call 'Avisar a dentistas del consultorio'
-- **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
-- **Estado**: **Borrador sin publicar** (`active: false`, `activeVersionId: null`), versión `6fe9413b-d386-4b04-9c49-f9c7b011b4ab`. No se publica porque publicarlo prende el cron; la activación corresponde al paso 46 de `today's plan/control-de-stock.md`.
+- **Grupo funcional**: Generar lista de compra, grupo `7-Stock`.
+- **Estado**: En pruebas: BORRADOR SIN PUBLICAR y APAGADO hasta el paso 46 de `today's plan/control-de-stock.md` (`active: false`, `activeVersionId: null`).
+- **`updatedAt` documentado**: `2026-10-28T16:32:54.652Z`.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T22:10:59.865Z`. **Borrador sin publicar** (`active: false`, `activeVersionId: null`), versión `6fe9413b-d386-4b04-9c49-f9c7b011b4ab`. No se publica porque publicarlo prende el cron; la activación corresponde al paso 46 de `today's plan/control-de-stock.md`.
-
-- **Descripción**: Envía la lista de mañana a todos los dentistas del consultorio; mode each, espera el resultado.
-- **Rol en el sistema**: Envía la lista de mañana a todos los dentistas del consultorio; mode each, espera el resultado.
+- **Descripción**: Envía la lista y espera el resultado. La cantidad enviados se evalúa antes de marcar la lista como entregada.
+- **Rol en el sistema**: Reparte la lista entre todos los dentistas del consultorio y devuelve cuántos la recibieron, que es lo que decide si se marca como enviada.
 - **Credenciales**: N/A.
-- **Entradas**: `Armar mensaje de lista` (main, output 0 → entrada 0)
+- **Entradas**: `Armar mensaje de lista` (main, salida 0 → entrada 0)
 
 ## Parámetros técnicos
 
+Resto de parámetros configurados (expresiones literales incluidas):
 
 ```json
 {
@@ -75,64 +75,26 @@
 }
 ```
 
-## Expresiones clave
+- **Expresiones clave**: incluidas completas en los parámetros anteriores; N/A si no hay valores `={…}`.
+- **Comportamiento**: Envía la lista y espera el resultado. La cantidad enviados se evalúa antes de marcar la lista como entregada.
+- **Salidas**: Resultado del sub-workflow; los inputs literales y el comportamiento con cero ítems se documentan en Sub-workflow invocado y Notas / gotchas.
 
-**`workflowInputs.value.consultorio_id`**:
+- **Conexiones**:
+  - Nodo(s) anterior(es): `Armar mensaje de lista` (main, salida 0 → entrada 0)
+  - Nodo(s) siguiente(s):
+  - `¿Le llegó la lista a alguien?` (main, salida 0 → entrada 0).
 
-```text
-={{ $json.consultorio_id }}
-```
-
-**`workflowInputs.value.texto`**:
-
-```text
-={{ $json.texto }}
-```
-
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
-
-## Comportamiento
-
-Envía la lista de mañana a todos los dentistas del consultorio; mode each, espera el resultado.
-
-## Salidas
-
-`{ok: true, dentistas, enviados}`; enviados suma todos los envíos exitosos, no solo la última vuelta del loop.
-
-None (devuelve el resultado al llamador o termina esta rama).
-
-Si el sub-workflow devuelve 0 ítems, esta rama no alimenta al siguiente nodo; no hay `alwaysOutputData` que fabrique una respuesta.
-
-## Conexiones
-
-- **Nodo(s) anterior(es)**: `Armar mensaje de lista` (main, output 0 → entrada 0)
-- **Nodo(s) siguiente(s)**: None (devuelve el resultado al llamador o termina esta rama).
-
-## Manejo de errores (configuración)
-
-
-```json
-{
-  "onError": "continueRegularOutput"
-}
-```
-
-
-- **Error del workflow**: Sin `settings.errorWorkflow`.
-
-## Notas / gotchas
-
-Si el sub-workflow devuelve 0 ítems, esta rama no alimenta al siguiente nodo; no hay `alwaysOutputData` que fabrique una respuesta.
-
-El cambio está **en borrador sin publicar**. No confundir estado de documentación completo con cron activado. Falta configurar `errorWorkflow` antes del paso 46. `lista_enviada_para` y `recordada_at` se marcan antes del envío: un fallo de envío no libera esas reservas automáticamente.
+- **Manejo de errores (configuración)**: `onError: "continueRegularOutput"`
+- **Notas / gotchas**: Sin `alwaysOutputData`: si el sub-workflow devuelve cero ítems, no corre el siguiente nodo (incluido cualquier If); si esta rama debe responder al llamador, queda sin respuesta. `onError` cubre errores, no una salida vacía.
 
 ## Sub-workflow invocado
 
-- **Workflow invocado**: Avisar a dentistas del consultorio (`otYrSWpO3WHdnBSQ`).
-- **Tools que expone**: N/A; invoca la operación del workflow indicado.
-- **Input que espera**: `workflowInputs.value` y `schema`, copiados completos arriba; N/A si no se envían campos.
-- **Output que devuelve**: `{ok: true, dentistas, enviados}`.
+- **Workflow invocado**: Call 'Avisar a dentistas del consultorio' (`otYrSWpO3WHdnBSQ`).
+- **Tools que expone**: N/A.
+- **Input que espera**: el mapeo `workflowInputs.value` literal de arriba.
+- **Output que devuelve**: el resultado del workflow invocado; la salida regular y la rama de error se detallan en Conexiones.
 
 ## Historial de cambios
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T22:10:59.865Z`.
+- 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

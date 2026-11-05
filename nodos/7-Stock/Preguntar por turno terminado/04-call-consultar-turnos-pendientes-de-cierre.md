@@ -2,42 +2,90 @@
 
 - **ID en n8n**: `f060efc9-b4e9-4131-9232-aa3fa6c1c3a7`
 - **Workflow / archivo**: "Preguntar por turno terminado" (`anwvewnEPNwMX41E`).
-- **Tipo**: Execute Workflow (`n8n-nodes-base.executeWorkflow`, v1.3) — ejecución directa, no una tool de un AI Agent
+- **Tipo**: `n8n-nodes-base.executeWorkflow` (v1.3).
 - **Nombre visible**: Call 'Consultar turnos pendientes de cierre'
-- **Grupo funcional**: Cron de la pregunta por turno terminado (cada 15 min): pregunta al dentista 15 minutos después de que termina un turno
-- **Estado**: Productivo (workflow apagado a propósito hasta el paso 46 de `today's plan/control-de-stock.md`)
+- **Grupo funcional**: Preguntar por turno terminado, grupo `7-Stock`.
+- **Estado**: En pruebas: BORRADOR SIN PUBLICAR y APAGADO hasta el paso 46 de `today's plan/control-de-stock.md` (`active: false`, `activeVersionId: null`).
+- **`updatedAt` documentado**: `2026-11-01T01:38:32.255Z`.
 
-- **Descripción**:
-  Le pide a "Consultar turnos pendientes de cierre" la lista de turnos terminados y sin marcar del dentista.
+- **Descripción**: Consulta los pendientes del dentista. La salida regular evalúa pendientes; la salida 1 de error avisa por Telegram y vuelve al loop.
+- **Rol en el sistema**: Trae todos los pendientes (no solo el que terminó ahora) y marca cuáles ya se preguntaron; así la pregunta lista los turnos acumulados y el agente Stock sabe cuáles cerrar cuando el dentista contesta.
+- **Credenciales**: N/A.
+- **Entradas**: `Loop Over Items` (main, salida 1 → entrada 0)
 
-- **Rol en el sistema**:
-  Trae todos los pendientes (no solo el que terminó ahora) y marca cuáles ya se preguntaron; así la pregunta lista los turnos acumulados y el agente Stock sabe cuáles cerrar cuando el dentista contesta.
+## Parámetros técnicos
 
-- **Credenciales**: N/A (las tiene el sub-workflow).
+Resto de parámetros configurados (expresiones literales incluidas):
 
-- **Entradas**: El dentista actual de `Loop Over Items` (Output 1).
+```json
+{
+  "workflowId": {
+    "__rl": true,
+    "value": "JJPA73cGR1wTesUs",
+    "mode": "list",
+    "cachedResultUrl": "/workflow/JJPA73cGR1wTesUs",
+    "cachedResultName": "Consultar turnos pendientes de cierre"
+  },
+  "workflowInputs": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "dentista_id": "={{Number($json.dentista_id) }}",
+      "conversationId": "={{ $json.conversation_id }}"
+    },
+    "matchingColumns": [
+      "dentista_id"
+    ],
+    "schema": [
+      {
+        "id": "dentista_id",
+        "displayName": "dentista_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number",
+        "removed": false
+      },
+      {
+        "id": "conversationId",
+        "displayName": "conversationId",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
+      }
+    ],
+    "attemptToConvertTypes": false,
+    "convertFieldsToString": true
+  },
+  "options": {}
+}
+```
 
-- **Parámetros técnicos**:
-  - `workflowId`: `JJPA73cGR1wTesUs` (`mode: list`, "Consultar turnos pendientes de cierre").
-  - `workflowInputs`: `mappingMode: defineBelow`, `matchingColumns: ["dentista_id"]`, `attemptToConvertTypes: false`, `convertFieldsToString: true`; un campo, `dentista_id` (number): `={{Number($json.dentista_id) }}`.
-  - `options`: `{}`.
-
-- **Expresiones clave**: `={{Number($json.dentista_id) }}` → convierte el id a número.
-
-- **Comportamiento**: Ejecuta el sub-workflow y espera su respuesta. No manda `conversationId`.
-
-- **Salidas**: `{ cantidad, esperando_cierre, turnos_preguntados, pendientes: [...] }`; con 0 turnos, `{ cantidad: 0, ... }` (ítem explícito) a `¿Tiene pendientes?`.
+- **Expresiones clave**: incluidas completas en los parámetros anteriores; N/A si no hay valores `={…}`.
+- **Comportamiento**: Consulta los pendientes del dentista. La salida regular evalúa pendientes; la salida 1 de error avisa por Telegram y vuelve al loop.
+- **Salidas**: Resultado del sub-workflow; los inputs literales y el comportamiento con cero ítems se documentan en Sub-workflow invocado y Notas / gotchas.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Loop Over Items` (Output 1).
-  - Nodo(s) siguiente(s): `¿Tiene pendientes?` (Output 0).
+  - Nodo(s) anterior(es): `Loop Over Items` (main, salida 1 → entrada 0)
+  - Nodo(s) siguiente(s):
+  - `¿Tiene pendientes?` (main, salida 0 → entrada 0).
+  - `Avisar falla de consulta por telegram` (main, salida 1 → entrada 0).
 
-- **Manejo de errores (configuración)**: Sin `onError`, sin `retryOnFail`, sin `alwaysOutputData`. Si el sub-workflow falla, la corrida se corta.
+- **Manejo de errores (configuración)**: `onError: "continueErrorOutput"`
+- **Notas / gotchas**: Manda `dentista_id` y `conversationId`. El sub-workflow devuelve siempre un ítem, también con 0 filas: acá no hay riesgo de "sub-workflow sin respuesta". Sub-workflow: "Consultar turnos pendientes de cierre" (`JJPA73cGR1wTesUs`), ver `nodos/7-Stock/Consultar turnos pendientes de cierre/workflow.md`. La columna `preguntado` la agregó el paso 34c para este cron. Un error sí sale por la salida 1.
 
-- **Notas / gotchas**:
-  - El sub-workflow devuelve siempre un ítem, también con 0 filas.
-  - **Sub-workflow invocado**: "Consultar turnos pendientes de cierre" (`JJPA73cGR1wTesUs`); ver `nodos/7-Stock/Consultar turnos pendientes de cierre/workflow.md`. La columna `preguntado` que ese sub-workflow devuelve la agregó el paso 34c justamente para este cron.
+## Sub-workflow invocado
 
-- **Historial de cambios**:
-  - 2026-09-23 (`today's plan/control-de-stock.md`, paso 34c, decisión 32): workflow creado como duplicado de `Enviar cierre de día`.
+- **Workflow invocado**: Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`).
+- **Tools que expone**: N/A.
+- **Input que espera**: el mapeo `workflowInputs.value` literal de arriba.
+- **Output que devuelve**: el resultado del workflow invocado; la salida regular y la rama de error se detallan en Conexiones.
+
+## Historial de cambios
+
+- 2026-09-23 (`today's plan/control-de-stock.md`, paso 34c, decisión 32): workflow creado como duplicado de `Enviar cierre de día`.
   - 2026-09-28 (L10c): nota nueva, escrita contra n8n (updatedAt 2026-09-23T15:12:59.142Z).
+- 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

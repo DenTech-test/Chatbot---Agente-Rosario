@@ -5,7 +5,7 @@
 - **Tipo**: Postgres (`n8n-nodes-base.postgres`, v2.7)
 - **Nombre visible**: Insertar movimiento de ajuste
 - **Grupo funcional**: Aplicación del ajuste (rama true)
-- **Estado**: Productivo
+- **Estado**: Deprecado; nodo eliminado en la Parte 1 de tanda 4. Movimiento integrado en Actualizar stock_actual.
 
 - **Descripción**:
   Inserta en `movimientos_stock` un movimiento de tipo `ajuste` con el

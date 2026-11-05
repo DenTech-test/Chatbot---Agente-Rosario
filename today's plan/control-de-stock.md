@@ -3424,6 +3424,17 @@ de arriba.
 46. **Con el corte hecho**: cargar `hora_cierre_dia` real y prender los
     crons. Recién ahí empieza la pausa de uso real del paso 37, que sigue
     siendo la única pausa de la cascada.
+    Lista al 03/11 (plan `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`):
+    1. Condición del tema 19 cumplida, y 🟡 11, 14 y 21 de la auditoría del
+       26/10 arreglados: están en el borrador de los crons.
+    2. La lista de compra se reintenta sola a las 13 y a las 17 (lo anota el
+       cierre de `lista-de-compra-marca-tarde.md`).
+    3. En el corte: cargar `hora_cierre_dia` y `frecuencia_recuento` reales. Es
+       el interruptor de los 4 crons del dentista.
+    4. Publicar los 6 crons en la misma sentada, y vigilar la primera noche
+       (20:00 cierre, 06:00 barrido, 07:00 recuento, 09:00 lista).
+    5. Los dentistas 9 y 10 siguen con números falsos hasta que se carguen los
+       reales en el corte.
 
 ## Lista real de los dentistas — paso 28 (recibida 2026-09-20)
 

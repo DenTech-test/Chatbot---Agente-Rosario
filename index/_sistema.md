@@ -116,6 +116,12 @@ Al resolver una charla, Chatwoot dispara `Devolver charla al bot` (`bT36b1QCEpSZ
 | Enviar recordatorios de turnos (borrador sin publicar, apagado hasta la salida) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow — `waitForSubWorkflow: true` |
 | Avisar al paciente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Enviar recordatorios de turnos (borrador; `settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Enviar recuento (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Enviar cierre de día (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Preguntar por turno terminado (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Barrido de turnos sin confirmar (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Actualizar planilla de stock (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
+| Generar lista de compra (borrador apagado, paso 46) → `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 
 **Nota sobre `errorWorkflow`**: el 2026-10-08 se confirmó en n8n-nativo la nueva relación `Vencer renegociaciones → Notificación de error` (`settings.errorWorkflow = GauPCQRT2vpzfG9C`, tanda 2). La revisión inicial solo confirmó `settings.errorWorkflow` en 3
 workflows (antes de sumar el aviso asíncrono de esta tanda) de los ~25 ya documentados (Recepción anterior y Cerebro del agente
@@ -123,7 +129,7 @@ sí lo tienen seteado; Agendar turno confirmó que no). El resto no se releyó
 solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 (fila del 2026-09-25, `Notificación de error / Error Trigger`). Avisar derivación a dentista sumó la cuarta relación confirmada. En esta documentación se confirmaron otras tres: Avisar a dentistas del consultorio, Registrar compra y Avisar críticos. Avisar al paciente y Enviar recordatorios de turnos también lo tienen configurado; el segundo solo en borrador. Las demás no se releyeron.
 
-**Conteo**: 63 llamadas por nodo (35 Execute Workflow + 28 toolWorkflow) + 9 relaciones errorWorkflow = 72 filas (18/10: +1, `Call 'Consultar precios'`). Las llamadas de Generar lista de compra y Enviar recordatorios de turnos describen sus borradores sin publicar. Las filas anteriores fuera del alcance conservan su última verificación; los crons mantienen sus condiciones de salida.
+**Conteo**: 32 Execute Workflow + 28 toolWorkflow + 16 relaciones errorWorkflow. Las filas de los seis crons de Stock describen borradores apagados hasta el paso 46; las relaciones fuera del alcance mantienen su última verificación.
 
 ## Historial de cambios
 - 2026-10-18: nueva llamada del Cerebro a Consultar precios, contrastada con n8n-nativo publicado; consulta de lectura sin llamadas a otros workflows.
@@ -148,3 +154,5 @@ solo para chequear este campo — ver "A confirmar con Dueño" del node-list
 - 2026-10-20: entrada externa Chatwoot → Devolver charla al bot, y su errorWorkflow, confirmados en el publicado; no agrega Execute Workflow ni toolWorkflow.
 
 - 2026-10-26: llamadas al aviso compartido verificadas con n8n-nativo; se distingue lo publicado de los borradores apagados.
+
+- 2026-11-03: tanda 4; los seis crons en borrador apagado tienen `settings.errorWorkflow = GauPCQRT2vpzfG9C`, verificado en n8n-nativo. Hasta el paso 46 no se publican ni ejecutan automáticamente.

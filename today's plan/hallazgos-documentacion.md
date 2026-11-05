@@ -183,7 +183,7 @@ del node-list. Los números siguen después de los temas 9 a 13 de
 `hallazgos-auditoria-final.md`. Los lotes L10c y L11 suman acá lo que
 encuentren.
 
-### 14. 🟠 `Registrar recuento` no filtra por consultorio
+### 14. ✅ (03/11, publicado 01/11) `Registrar recuento` no filtra por consultorio — `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`
 
 - La query actualiza el `insumo_id` que le llega sin mirar si es del
   consultorio del dentista. `Ajustar stock` y `Registrar cierre de día` sí
@@ -207,7 +207,7 @@ encuentren.
 - **Se aplica en** el trabajo de multi-clínica (pase a producción del ~15/10):
   conviene revisarlo junto con el resto de los IDs "únicos" del sistema.
 
-### 16. 🟡 `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta — pestaña Stock ✅ (06/10), pestañas mensuales pendientes
+### 16. ✅ (03/11, publicado 01/11) `Sincronizar pantalla de stock` puede dejar la planilla vacía o sin respuesta — `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`
 
 > **06/10 (tanda 1):** consulta antes de borrar (`Clear sheet` con `executeOnce`) y `Recuperar filas de stock` (con 0 insumos escribe "Sin insumos activos"). Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. Queda la otra mitad para la tanda 4 (ver abajo).
 >
@@ -226,7 +226,7 @@ encuentren.
   pestañas mensuales tienen el mismo orden (`Vaciar pestaña del mes` antes de
   `Consultar movimientos del mes`).
 
-### 17. 🟡 `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos — rama ✅ (06/10), escritura en dos pasos pendiente
+### 17. ✅ (03/11, publicado 01/11) `Ajustar stock`: rama "no encontrado" sin nodo y escritura en dos pasos — `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`
 
 > **06/10 (tanda 1):** `Respuesta no encontrado` en la salida false de `If: ¿insumo resuelto?`. Plan: `Archivo/Agendar turno/planes/2026-10-06-tanda-1-sin-respuesta.md`. La escritura en dos pasos (sin transacción) y `confirmado` van con la tanda 4.
 >
@@ -242,7 +242,7 @@ encuentren.
 
 ### 18. 🟢 Detalles menores
 
-> **29/10 (verificado en n8n):** los casts `::int` / `::float8` de `Consultar stock` y de `Buscar insumo` están **solo en el borrador** (22/10); el publicado no los tiene. Los 6 crons ya tienen `errorWorkflow` en el borrador (ninguno está publicado). Siguen sin verificar: la tabla de `Postgres Chat Memory` del agente Stock y el filtro de `NO_RESPONDER`.
+> **03/11:** los casts `::int` / `::float8` de `Consultar stock` y de `Buscar insumo` ya están publicados (01/11). Los dos "confirmar" los confirmó Codex el 22/10, sin cambios: Stock usa `n8n_chat_histories`, y `Filtrar cierre1` del Cerebro ataja el `NO_RESPONDER`. Los 6 crons tienen `errorWorkflow` en el borrador, que sale al publicarlos en el paso 46.
 
 - ✅ (08/10, tanda 2) ~~`Registrar cierre de día`: el `UPDATE turnos` no completa `modificado_por`
   (mismo tema 5; sumarlo en `historial-de-turnos.md`).~~ Ahora `dentista` si
@@ -264,6 +264,8 @@ encuentren.
 
 ### 19. 🟡 Crons de Stock: blindarlos antes de activarlos (lote L10c)
 
+> **03/11:** condición cumplida y probada: los arreglos, y los 🟡 11, 14 y 21 de la auditoría, están en el borrador de los crons y salen al publicarlos en el paso 46 (`today's plan/control-de-stock.md`, paso 46). Sigue abierta la hora fija 20:00 (tema 15).
+>
 > **29/10 (verificado en n8n, todo en el borrador; ninguno de los 6 crons está publicado):** los 6 tienen `errorWorkflow`; en `Enviar cierre de día` y `Preguntar por turno terminado` el `Call` tiene `onError: continueErrorOutput` y los 3 Telegram `continueRegularOutput`; `Enviar recuento` tiene el If `¿Hay insumos?` y manda **un** Telegram por dentista sin conversación. Siguen abiertos: la hora fija 20:00 (tema 15) y los menores solo de las notas. Falta además lo que anotó la auditoría del 26/10 (🟡 11, 14, 17, 20, 21), que va al paso 46.
 
 Los 4 crons (`Enviar cierre de día`, `Preguntar por turno terminado`, `Enviar
@@ -340,7 +342,7 @@ el paso 46 de stock. Antes de prenderlos:
 
 ## Agregado 2026-09-28: auditoría de Opus de L10-L11
 
-### 21. 🔴 (cuando se prenda el cron) `Enviar recuento` falla siempre: nombre de nodo equivocado
+### 21. ✅ (03/11, en el borrador; sale en el paso 46) `Enviar recuento` falla siempre: nombre de nodo equivocado
 
 > **29/10 (verificado en n8n):** corregido **en el borrador** (`Armar mensaje de recuento` usa `$('Loop Over Items1').first()`). `Enviar recuento` no tiene versión publicada, así que no hay nada vivo que corregir; queda cerrado al probarlo con una corrida manual antes de prender el cron (paso 46).
 

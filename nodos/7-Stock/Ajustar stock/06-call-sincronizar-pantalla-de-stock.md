@@ -1,4 +1,4 @@
-# Nodo 07: Call 'Sincronizar pantalla de stock'
+# Nodo 06: Call 'Sincronizar pantalla de stock'
 
 - **ID en n8n**: `35477448-b72b-4d26-bcb7-f81dee5ab34c`
 - **Workflow / archivo**: "Ajustar stock" (`EDgQdsBlFBtw5kWW`).

@@ -13,18 +13,19 @@
 > **🟢 (03/11, sonnet2) Clave de OpenAI nueva cargada (service account): el
 > bot vuelve a contestar** (Clasificador sin 401, ejec. 19860-19864).
 >
-> **🟢 (03/11, sonnet2) Tanda 3 del triage (paso 46 de stock): TODAS las
-> pruebas ✅.** N1, N2, C1-C8, C15 y H3 (ejec. 20009), hechas como **Dentista A
-> (id 9, Consultorio 1)** porque por ahora hay un solo consultorio (Dentista A y
-> Dentista B son los dentistas; al número de Dentista A se le puso uno falso
-> durante las pruebas y se devolvió). Limpieza hecha (saldos, movimientos,
-> número). **Sigue (Opus, conversación nueva):** (1) decidir si "barbijos
-> media caja" (250 → 25) debe pedir confirmación, hoy no la pide; (2) etapas
-> 5-7 del ciclo y marcar `[x] 4 Probar`; (3) pasar la "Lista para el paso 46"
-> a `control-de-stock.md`; (4) opcional: verificar que C2 no llama a Stock.
-> Plan `today's plan/tanda-4-crons-stock.md`, `## Parte 2`: `### Resultado de
-> las pruebas con crédito (03/11, 22:05-22:35 UTC, Sonnet)`, `### Lista para
-> el paso 46` y `### Próximos pasos de la Parte 2`. Los 6 crons siguen en
+> **🟡 (04/11, Opus) Tanda 4 de stock: documentación revisada y reparada; falta
+> mirar una muestra, archivar y `/cerrar`. SIN COMMIT: todo sigue sin commitear
+> (cortado a pedido de Dueño).**
+> Hecho: Dueño decidió que "barbijos media caja" pregunte si el cambio es grande;
+> `Consultar stock` y `Stock` v18 publicados (versiones anteriores `7eb6d03b` y
+> `073d4009`); E1-E14, N1, C14 y C15 ✅ y base limpia; monitoreo ✅; hallazgos,
+> triage, casos y paso 46 marcados. E15 pasó a la prueba general. Saldo de OpenAI
+> antes de las pruebas: US$4,70, y se mandaron 20 mensajes. **04/11:** las notas y
+> filas coinciden con n8n; Codex había borrado roles y advertencias en 52 notas, ya
+> reparadas (no hace falta retomar a Codex). **Sigue:** mirar el diff de 3 o 4 notas
+> reparadas, archivar y `/cerrar` con OK de Dueño. Dónde quedó exactamente y qué falta
+> corregir al archivar: plan `today's plan/tanda-4-crons-stock.md`, `### Próximos
+> pasos de la Parte 2`, paso 7, bloque `**Revisión del 04/11`. Los 6 crons siguen en
 > borrador y apagados.
 >
 > **🟢 (31/10-01/11, Opus) Tanda 1 del triage (turnos) PUBLICADA.** 🟡 18,

@@ -2,76 +2,62 @@
 
 ## Visión global
 
-Aplica un ajuste manual (con signo) al stock de un insumo del consultorio del
-dentista: valida que el insumo sea del consultorio, inserta un movimiento de
-tipo `ajuste`, actualiza `stock_actual`, refresca la planilla y devuelve un
-mensaje ya redactado. Lo llama la tool `Call 'Ajustar stock'` del agente
-"Stock" (pipeline 2). Termina en `Respuesta ok` o `Respuesta no encontrado`.
+Valida el insumo y registra movimiento y saldo en una sentencia atómica; después sincroniza y responde.
+
+**Fuente**: `n8n-nativo.get_workflow_details`; `updatedAt: 2026-10-22T03:22:13.327Z`. Productivo; publicado = borrador.
 
 ## Nodos principales
 
-- `01-when-executed-by-another-workflow.md` → recibe `dentista_id`,
-  `insumo_id`, `delta`, `nota`.
-- `02-buscar-insumo.md` → busca el insumo por id, del consultorio y activo.
-- `03-evaluar-coincidencias.md` → arma `ok` o `no_encontrado`.
-- `04-if-insumo-resuelto.md` → deja pasar solo `ok`.
-- `05-insertar-movimiento-de-ajuste.md` → registra el movimiento.
-- `06-actualizar-stock-actual.md` → suma el delta al saldo.
-- `07-call-sincronizar-pantalla-de-stock.md` → refresca la planilla.
-- `08-respuesta-ok.md` → arma la respuesta.
-
-- `09-respuesta-no-encontrado.md` → Devuelve el mensaje preparado por `Evaluar coincidencias` cuando el insumo no quedó resuelto.
+- [01-when-executed-by-another-workflow.md](<../../nodos/7-Stock/Ajustar stock/01-when-executed-by-another-workflow.md>) → `When Executed by Another Workflow`.
+- [02-buscar-insumo.md](<../../nodos/7-Stock/Ajustar stock/02-buscar-insumo.md>) → `Buscar insumo`.
+- [03-evaluar-coincidencias.md](<../../nodos/7-Stock/Ajustar stock/03-evaluar-coincidencias.md>) → `Evaluar coincidencias`.
+- [04-if-insumo-resuelto.md](<../../nodos/7-Stock/Ajustar stock/04-if-insumo-resuelto.md>) → `If: ¿insumo resuelto?`.
+- [05-actualizar-stock-actual.md](<../../nodos/7-Stock/Ajustar stock/05-actualizar-stock-actual.md>) → `Actualizar stock_actual`.
+- [06-call-sincronizar-pantalla-de-stock.md](<../../nodos/7-Stock/Ajustar stock/06-call-sincronizar-pantalla-de-stock.md>) → `Call 'Sincronizar pantalla de stock'`.
+- [07-respuesta-ok.md](<../../nodos/7-Stock/Ajustar stock/07-respuesta-ok.md>) → `Respuesta ok`.
+- [08-respuesta-no-encontrado.md](<../../nodos/7-Stock/Ajustar stock/08-respuesta-no-encontrado.md>) → `Respuesta no encontrado`.
 
 ## Conexiones y lógica
 
-### Validación del insumo y respuesta sin coincidencia
+- **`When Executed by Another Workflow` → `Buscar insumo`** (main, salida 0, entrada 0).
+  - **Razón**: Busca el insumo activo del consultorio del dentista por ID; devuelve id como int y stock_actual como float8. Sin coincidencias entrega un ítem vacío por alwaysOutputData.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`When Executed by Another Workflow` → `Buscar insumo`** (Output 0, entrada 0)
-  - **Razón**: Busca el insumo activo del consultorio del dentista; `alwaysOutputData` entrega `{}` sin match.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Buscar insumo` → `Evaluar coincidencias`** (main, salida 0, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Buscar insumo` → `Evaluar coincidencias`** (Output 0, entrada 0)
-  - **Razón**: Arma `resultado: ok` o `no_encontrado` con mensaje.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`Evaluar coincidencias` → `If: ¿insumo resuelto?`** (main, salida 0, entrada 0).
+  - **Razón**: Si resultado es ok, pasa directamente a Actualizar stock_actual. En false devuelve Respuesta no encontrado sin escribir.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Evaluar coincidencias` → `If: ¿insumo resuelto?`** (Output 0, entrada 0)
-  - **Razón**: Evalúa `resultado == 'ok'`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
+- **`If: ¿insumo resuelto?` → `Actualizar stock_actual`** (main, salida 0, entrada 0).
+  - **Razón**: Inserta el movimiento de ajuste confirmado y actualiza el saldo en una única sentencia con CTE mov. Devuelve stock_actual como float8; si la sentencia falla, no queda un movimiento aislado.
+  - **Lógica**: True; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`If: ¿insumo resuelto?` → `Insertar movimiento de ajuste`** (Output 0, entrada 0)
-  - **Razón**: True: inserta un movimiento tipo `ajuste`.
-  - **Lógica**: rama true; pasa el ítem al destino indicado.
+- **`Actualizar stock_actual` → `Call 'Sincronizar pantalla de stock'`** (main, salida 0, entrada 0).
+  - **Razón**: Refresca la planilla del consultorio configurado. En Agregar insumo toma resultado.consultorio_id sin fallback a 1 y se ejecuta solo después de un alta ok.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`If: ¿insumo resuelto?` → `Respuesta no encontrado`** (Output 1, entrada 0)
-  - **Razón**: False: devuelve `{ resultado: "no_encontrado", mensaje }`, copiando `$json.mensaje`; no escribe nada.
-  - **Lógica**: rama false; pasa el ítem al destino indicado.
+- **`Call 'Sincronizar pantalla de stock'` → `Respuesta ok`** (main, salida 0, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-### Aplicación del ajuste y respuesta
-
-- **`Insertar movimiento de ajuste` → `Actualizar stock_actual`** (Output 0, entrada 0)
-  - **Razón**: Suma el delta al saldo; INSERT y UPDATE siguen siendo operaciones separadas.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
-
-- **`Actualizar stock_actual` → `Call 'Sincronizar pantalla de stock'`** (Output 0, entrada 0)
-  - **Razón**: Refresca Sheets con `consultorio_id: 1`; `onError: continueRegularOutput`.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
-
-- **`Call 'Sincronizar pantalla de stock'` → `Respuesta ok`** (Output 0, entrada 0)
-  - **Razón**: Confirma el ajuste leyendo los nodos de la base, sin depender del contenido de Sheets.
-  - **Lógica**: salida regular; pasa el ítem al destino indicado.
-
-## Estado actual del flujo
-
-- **Implementados**: los 9 nodos, activo (id `EDgQdsBlFBtw5kWW`).
-- **En desarrollo**: ninguno.
-- **Pendientes**: pinData del trigger
-  desactualizado (ver notas 01 y 04).
+- **`If: ¿insumo resuelto?` → `Respuesta no encontrado`** (main, salida 1, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: False; los parámetros y condiciones literales están en la nota del nodo.
 
 ## Llamadas a otros workflows
 
-| Nodo | Workflow llamado (ID) | Para qué |
+| Nodo | Workflow (ID) | Configuración |
 |---|---|---|
-| `Call 'Sincronizar pantalla de stock'` | Sincronizar pantalla de stock (`Cycu3ROINJr965W0`) | Refrescar la planilla de Google Sheets |
+| `Call 'Sincronizar pantalla de stock'` | `Cycu3ROINJr965W0` | options: `{}`; onError: `continueRegularOutput` |
+
+## Estado actual del flujo
+
+- **Implementados**: 8 nodos y 7 conexiones enumeradas individualmente.
+- **En desarrollo**: N/A.
+- **Pendientes**: N/A en el alcance documental de esta tanda.
 
 ## Historial de cambios
 
@@ -82,3 +68,4 @@ mensaje ya redactado. Lo llama la tool `Call 'Ajustar stock'` del agente
 - 2026-10-06 (tanda 1): conexiones contrastadas una por una contra la versión
   publicada `e05f410f-417f-40e6-8f8c-a6811badf131` (updatedAt 2026-10-06T22:18:24.161Z);
   nodos nuevos y respuestas para resultados vacíos documentados.
+- 2026-11-03: nodos y conexiones cotejados uno por uno con n8n-nativo; mantenimiento de tanda 4.

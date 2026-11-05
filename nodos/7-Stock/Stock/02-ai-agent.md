@@ -44,7 +44,7 @@
     `={{ $json.dentista_id }}` (ver notas 05-12).
 
 - **Comportamiento**:
-  Sin lógica condicional en n8n: toda la lógica vive en el prompt (9
+  Sin lógica condicional en n8n: toda la lógica vive en el prompt (10
   pipelines: 1 Consultar stock, 2 Ajustar stock, 3 Cierre de día, 4
   Recuento periódico, 5 Pedido no cubierto, 6 Mensaje no entendido, 7
   Cierre de conversación, 8 Agregar insumo, 9 Mensaje que no es de stock, 10 Confirmar compra) y
@@ -166,7 +166,7 @@ Consulta listas pendientes antes de escribir. Sin pendientes y con compra concre
   y `options.promptCacheKey: "stock"` (en el `OpenAI Chat Model`); sin
   temperature.
 - **System prompt**: puntero a `prompt de agentes/stock/prompt-stock.md`
-  (no se copia acá por su extensión). Versión publicada actual: **v16**.
+  (no se copia acá por su extensión). Versión publicada actual: **v18**.
   - **Cambio v14 (2026-10-05, respuesta-rapida-dentista, Ronda 1)**: el pipeline 4 pregunta antes de registrar continuaciones de otro mensaje o cantidades menores que la mitad/mayores que el doble del stock actual (exceptúa stock 0 y estados); los demás insumos se registran normalmente. Verificado con `get_workflow_details` de `n8n-nativo`, publicado igual al borrador (`54156a99-8729-42d4-a8fa-773d2553dad6`); `updatedAt` de `n8n_list_workflows`: `2026-10-05T05:18:52.823Z`.
   - **Verificación v13 contra n8n (2026-10-03, Ronda 1)**: leído el
     `systemMessage` publicado con `get_workflow_details` de `n8n-nativo`.
@@ -257,3 +257,14 @@ Consulta listas pendientes antes de escribir. Sin pendientes y con compra concre
   - 2026-10-01: revisada contra n8n (updatedAt 2026-09-29T19:58:01.276Z);
     `systemMessage` en v11, comparado línea por línea (ver "Configuración de
     IA").
+
+## Tanda 4: Partes 2 y Ronda 1 (publicado)
+
+- **Fuente**: `n8n-nativo.get_workflow_details`; `updatedAt: 2026-11-03T23:16:12.001Z`; publicado = borrador. Solo mantenimiento del AI Agent y las dos descripciones de tools afectadas; no es una auditoría del modelo o memoria.
+- **System prompt**: `prompt de agentes/stock/prompt-stock.md`, v18; en n8n se carga desde `=## Índice`, sin la metadata del archivo.
+- **Consulta (v17)**: informa `estado: "Comprar ya"` con esas palabras, además de los criterios existentes.
+- **Recuento (v17)**: informa qué insumos no pudo registrar cuando `insumos_valor_invalido` no está vacío y pide el número; no confirma esos insumos como anotados.
+- **Confirmación de estados (v18)**: para insumos que se cuentan (`unidad_consumo != 'uso'` y `consumo_diario_estimado` con valor), calcula el estado con `consumo_por_compra` × 1 / 0,5 / 0,2 / 0. Si deja menos de la mitad o más del doble del stock actual, muestra el número y pide confirmación. No aplica con stock actual 0. Los insumos por envase (`uso` o consumo diario nulo) mantienen el recuento por estado sin esa pregunta.
+- Si no hay `consumo_por_compra`, no calcula y sigue al registro para que la herramienta informe el inválido. Una cantidad de cajas/paquetes sigue pidiéndose en unidad de consumo.
+- Con confirmación registra el número aceptado como `valor`, no el estado. Si el dentista rechaza sin dar otro número, no registra ese insumo. Antes de registrar vuelve a consultar stock en ese mismo mensaje para recuperar los IDs actuales.
+- **Historial**: 2026-11-03, documentados prompt v18 y descripciones de Consultar stock / Registrar recuento contra lo publicado; sin cambios de conexiones.

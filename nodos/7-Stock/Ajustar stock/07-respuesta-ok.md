@@ -1,4 +1,4 @@
-# Nodo 08: Respuesta ok
+# Nodo 07: Respuesta ok
 
 - **ID en n8n**: `813669e8-7e43-4068-8380-d2012c0f5941`
 - **Workflow / archivo**: "Ajustar stock" (`EDgQdsBlFBtw5kWW`).

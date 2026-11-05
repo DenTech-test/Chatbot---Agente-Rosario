@@ -2,114 +2,106 @@
 
 ## Visión global
 
-Cron que corre cada 15 minutos entre las 8 y las 21 horas (hora de {{CIUDAD}})
-y le pregunta al dentista por WhatsApp, 15 minutos después de que termina un
-turno, si estuvo todo en orden (decisión 32, paso 34c de
-`today's plan/control-de-stock.md`). Si el dentista contesta, el agente Stock
-cierra los turnos preguntados. Es un duplicado de `Enviar cierre de día` con
-otro disparador y otra consulta de dentistas. Apagado a propósito hasta el
-paso 46; sin `errorWorkflow`.
+Pregunta por turnos terminados sin disparar a las 20:00; desde esa hora respeta el cierre pendiente de la conversación.
+
+**Fuente**: `n8n-nativo.get_workflow_details`; `updatedAt: 2026-11-01T01:38:32.255Z`. En pruebas: BORRADOR SIN PUBLICAR y APAGADO hasta el paso 46 de `today's plan/control-de-stock.md` (`active: false`, `activeVersionId: null`).
 
 ## Nodos principales
 
-**Selección de dentistas**
-- `01-schedule-trigger1.md` → cron `*/15 8-21 * * *`.
-- `02-dentistas-a-revisar.md` → dentistas con un turno que terminó hace entre 0 y 15 minutos (más los 15 de espera).
-- `03-loop-over-items.md` → los recorre de a uno.
-
-**Pendientes**
-- `04-call-consultar-turnos-pendientes-de-cierre.md` → trae todos los turnos sin marcar.
-- `05-tiene-pendientes.md` → si no hay, pasa al siguiente.
-- `06-tiene-conversacion.md` → si no tiene conversación, avisa por Telegram.
-
-**Mensaje**
-- `07-armar-pregunta.md` → texto para un turno o para varios.
-- `08-enviar-pregunta-al-dentista.md` → lo manda por Chatwoot.
-- `09-guardar-pregunta-en-el-historial.md` → lo guarda en `mensajes_historial`.
-
-**Avisos por Telegram**
-- `10-avisar-gap-por-telegram.md` → dentista sin conversación.
-- `11-avisar-falla-de-envio-por-telegram.md` → falló el envío por Chatwoot.
+- [01-schedule-trigger.md](<../../nodos/7-Stock/Preguntar por turno terminado/01-schedule-trigger.md>) → `Schedule Trigger`.
+- [02-dentistas-a-revisar.md](<../../nodos/7-Stock/Preguntar por turno terminado/02-dentistas-a-revisar.md>) → `Dentistas a revisar`.
+- [03-loop-over-items.md](<../../nodos/7-Stock/Preguntar por turno terminado/03-loop-over-items.md>) → `Loop Over Items`.
+- [04-call-consultar-turnos-pendientes-de-cierre.md](<../../nodos/7-Stock/Preguntar por turno terminado/04-call-consultar-turnos-pendientes-de-cierre.md>) → `Call 'Consultar turnos pendientes de cierre'`.
+- [05-tiene-pendientes.md](<../../nodos/7-Stock/Preguntar por turno terminado/05-tiene-pendientes.md>) → `¿Tiene pendientes?`.
+- [06-tiene-conversacion.md](<../../nodos/7-Stock/Preguntar por turno terminado/06-tiene-conversacion.md>) → `¿Tiene conversación?`.
+- [07-armar-pregunta.md](<../../nodos/7-Stock/Preguntar por turno terminado/07-armar-pregunta.md>) → `Armar pregunta`.
+- [08-enviar-pregunta-al-dentista.md](<../../nodos/7-Stock/Preguntar por turno terminado/08-enviar-pregunta-al-dentista.md>) → `Enviar pregunta al dentista`.
+- [09-guardar-pregunta-en-el-historial.md](<../../nodos/7-Stock/Preguntar por turno terminado/09-guardar-pregunta-en-el-historial.md>) → `Guardar pregunta en el historial`.
+- [10-avisar-gap-por-telegram.md](<../../nodos/7-Stock/Preguntar por turno terminado/10-avisar-gap-por-telegram.md>) → `Avisar gap por telegram`.
+- [11-avisar-falla-de-envio-por-telegram.md](<../../nodos/7-Stock/Preguntar por turno terminado/11-avisar-falla-de-envio-por-telegram.md>) → `Avisar falla de envío por telegram`.
+- [12-avisar-falla-de-consulta-por-telegram.md](<../../nodos/7-Stock/Preguntar por turno terminado/12-avisar-falla-de-consulta-por-telegram.md>) → `Avisar falla de consulta por telegram`.
 
 ## Conexiones y lógica
 
-### Selección de dentistas
+- **`Schedule Trigger` → `Dentistas a revisar`** (main, salida 0, entrada 0).
+  - **Razón**: Consulta los dentistas habilitados para el proceso. Sin filas, no tiene alwaysOutputData y el flujo se corta antes del loop.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Schedule Trigger1` → `Dentistas a revisar`** (Output 0)
-  - **Razón**: arrancar la corrida cada 15 minutos.
-  - **Lógica**: el ítem vacío no se usa.
+- **`Dentistas a revisar` → `Loop Over Items`** (main, salida 0, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Dentistas a revisar` → `Loop Over Items`** (Output 0)
-  - **Razón**: procesar un dentista por vez.
-  - **Lógica**: un ítem por dentista con un turno recién terminado. La mayoría de las corridas devuelve 0 filas y el flujo termina acá (sin `alwaysOutputData`).
+- **`Loop Over Items` → `Call 'Consultar turnos pendientes de cierre'`** (main, salida 1, entrada 0).
+  - **Razón**: Consulta los pendientes del dentista. La salida regular evalúa pendientes; la salida 1 de error avisa por Telegram y vuelve al loop.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| `Loop Over Items` Output 0 (`done`) | ya no quedan dentistas | ninguno (fin) |
-| `Loop Over Items` Output 1 (`loop`) | hay un dentista | `Call 'Consultar turnos pendientes de cierre'` |
+- **`Call 'Consultar turnos pendientes de cierre'` → `¿Tiene pendientes?`** (main, salida 0, entrada 0).
+  - **Razón**: Requiere cantidad mayor que 0. En Preguntar por turno terminado también rechaza esperando_cierre true desde las 20:00; antes de esa hora no bloquea por el cierre de anoche.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-### Pendientes
+- **`¿Tiene pendientes?` → `¿Tiene conversación?`** (main, salida 0, entrada 0).
+  - **Razón**: Verifica que conversation_id del dentista actual no esté vacío; true arma el mensaje y false avisa por Telegram. En el recuento recibe un solo ítem agrupado por dentista.
+  - **Lógica**: True; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Loop Over Items` → `Call 'Consultar turnos pendientes de cierre'`** (Output 1)
-  - **Razón**: traer la lista completa de pendientes, no solo el turno que acaba de terminar.
-  - **Lógica**: `dentista_id` como número; siempre devuelve un ítem.
+- **`¿Tiene conversación?` → `Armar pregunta`** (main, salida 0, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: True; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Call 'Consultar turnos pendientes de cierre'` → `¿Tiene pendientes?`** (Output 0)
-  - **Razón**: no preguntar si ya se marcó todo.
-  - **Lógica**: `$json.cantidad > 0`.
+- **`Armar pregunta` → `Enviar pregunta al dentista`** (main, salida 0, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| `¿Tiene pendientes?` Output 0 (true) | `cantidad > 0` | `¿Tiene conversación?` |
-| `¿Tiene pendientes?` Output 1 (false) | sin pendientes | `Loop Over Items` |
+- **`Enviar pregunta al dentista` → `Guardar pregunta en el historial`** (main, salida 0, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| `¿Tiene conversación?` Output 0 (true) | `conversation_id` no vacío | `Armar pregunta` |
-| `¿Tiene conversación?` Output 1 (false) | sin conversación registrada | `Avisar gap por telegram` |
+- **`Guardar pregunta en el historial` → `Loop Over Items`** (main, salida 0, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-### Mensaje
+- **`Enviar pregunta al dentista` → `Avisar falla de envío por telegram`** (main, salida 1, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: salida de error; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Armar pregunta` → `Enviar pregunta al dentista`** (Output 0)
-  - **Razón**: mandar el texto.
-  - **Lógica**: `mensajePregunta` va como `content` del POST a Chatwoot.
+- **`Avisar falla de envío por telegram` → `Loop Over Items`** (main, salida 0, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-| Rama / output | Condición | Nodo destino |
-|---|---|---|
-| `Enviar pregunta al dentista` Output 0 | envío correcto | `Guardar pregunta en el historial` |
-| `Enviar pregunta al dentista` Output 1 (error, `continueErrorOutput`) | falló el POST | `Avisar falla de envío por telegram` |
+- **`¿Tiene conversación?` → `Avisar gap por telegram`** (main, salida 1, entrada 0).
+  - **Razón**: Ejecuta los parámetros literales y entrega su resultado a los destinos enumerados.
+  - **Lógica**: False; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Guardar pregunta en el historial` → `Loop Over Items`** (Output 0)
-  - **Razón**: que el agente Stock vea la pregunta cuando el dentista conteste.
-  - **Lógica**: `INSERT` en `mensajes_historial` (`rol = 'assistant'`), `onError: continueRegularOutput`. Vuelve al loop.
+- **`Avisar gap por telegram` → `Loop Over Items`** (main, salida 0, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
-### Avisos por Telegram
+- **`¿Tiene pendientes?` → `Loop Over Items`** (main, salida 1, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: False; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Avisar gap por telegram` → `Loop Over Items`** (Output 0)
-  - **Razón**: avisar a Dueño y seguir.
-  - **Lógica**: "no pude mandar la pregunta del turno terminado… no tiene una conversación registrada".
+- **`Call 'Consultar turnos pendientes de cierre'` → `Avisar falla de consulta por telegram`** (main, salida 1, entrada 0).
+  - **Razón**: Informa la falla de la consulta de pendientes del dentista y vuelve al loop. continueRegularOutput evita cortar el lote si falla Telegram.
+  - **Lógica**: salida de error; los parámetros y condiciones literales están en la nota del nodo.
 
-- **`Avisar falla de envío por telegram` → `Loop Over Items`** (Output 0)
-  - **Razón**: igual, para la falla de Chatwoot.
-  - **Lógica**: "… falló el envío por Chatwoot".
-
-## Notas del canvas
-
-Sin sticky notes.
-
-## Estado actual del flujo
-
-- **Implementados**: los 11 nodos; probado 5/5 por WhatsApp el 2026-09-23 (paso 34c).
-- **En desarrollo**: ninguno.
-- **Pendientes**: activarlo en el paso 46; `errorWorkflow` al activarlo; el nodo del trigger se llama `Schedule Trigger1` por venir de un duplicado.
+- **`Avisar falla de consulta por telegram` → `Loop Over Items`** (main, salida 0, entrada 0).
+  - **Razón**: Procesa un dentista por vuelta por la salida 1. En Barrido, done (salida 0) entrega los resultados a Resumir barrido.
+  - **Lógica**: salida regular / loop según configuración; los parámetros y condiciones literales están en la nota del nodo.
 
 ## Llamadas a otros workflows
 
-| Nodo | Workflow llamado (ID) | Para qué |
+| Nodo | Workflow (ID) | Configuración |
 |---|---|---|
-| `Call 'Consultar turnos pendientes de cierre'` | Consultar turnos pendientes de cierre (`JJPA73cGR1wTesUs`) | Traer los turnos terminados y sin marcar (con la marca de cuáles ya se preguntaron) |
+| `Call 'Consultar turnos pendientes de cierre'` | `JJPA73cGR1wTesUs` | options: `{}`; onError: `continueErrorOutput` |
+| `settings.errorWorkflow` | Notificación de error (`GauPCQRT2vpzfG9C`) | Errores de producción; no se dispara en pruebas manuales. |
+
+## Estado actual del flujo
+
+- **Implementados**: 12 nodos y 16 conexiones enumeradas individualmente.
+- **En desarrollo**: Borrador apagado hasta el paso 46; no hay ejecución automática.
+- **Pendientes**: Publicación y activación en el paso 46 con autorización de Dueño.
 
 ## Historial de cambios
 
 - 2026-09-23 (paso 34c): workflow creado como duplicado de `Enviar cierre de día`; se corrigió a mano `settings.timezone`.
 - 2026-09-28 (L10c): índice nuevo, escrito contra n8n (updatedAt 2026-09-23T15:12:59.142Z).
+- 2026-11-03: nodos y conexiones cotejados uno por uno con n8n-nativo; mantenimiento de tanda 4.
