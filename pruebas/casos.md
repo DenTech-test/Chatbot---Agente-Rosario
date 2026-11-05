@@ -18,7 +18,21 @@ casos de `today's plan/pruebas-restantes.md`, de
   revisar. Detalle en `today's plan/pruebas-automaticas.md`.
 - **Contactos:** `paciente` = cliente 35 (Juan, "Juan Prueba Pérez",
   teléfono falso en `config/pruebas.local.json`). `dentista` = cliente 36 ("Dentista Prueba",
-  teléfono falso), con su propio calendario de pruebas.
+  teléfono falso), con su propio calendario de pruebas. El 36 **no tiene
+  consultorio** (stock devuelve 0 insumos): para leer stock usar el 9; para
+  escribir, preguntarle a Dueño. `ritmo_tratamientos` tiene una semilla de prueba y
+  `proxima_compra` está en NULL. `chatwoot_agent_id`: solo el 36.
+- **Número de Dueño:** desde el 18/10 está en la **ficha 13 (paciente)**; antes de
+  una prueba con su número, preguntarle en qué ficha está. La 9 (Dentista A) y la 10
+  (Dentista B) tienen números falsos (`sin-numero-…`), así los avisos de stock no
+  les llegan a los dentistas reales. Para volver atrás:
+  `config/revertir-numeros-dentistas.local.md`. El turno 114 (cliente 7) es de
+  antes: no tocarlo. El último turno de la ficha 13 es con el 9: para probar una
+  derivación real con asignación, cargarle al 9 `chatwoot_agent_id = 1` con `db.py`
+  y deshacerlo al final.
+- **Saldo de OpenAI:** antes de cada sentada con el bot, preguntarle a Dueño el saldo
+  (platform.openai.com → Usage); con menos de US$1,5, no arrancar un bloque nuevo.
+  Una sola sentada por tanda, porque el caché dura 30 min.
 - **Fechas:** los casos usan días relativos. `<M>` es un **martes, miércoles o
   jueves** que esté al menos 3 días adelante: son los días en que atienden los
   4 dentistas reales en `horarios_atencion` (el 36 atiende de lunes a

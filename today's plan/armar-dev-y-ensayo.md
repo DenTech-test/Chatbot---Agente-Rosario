@@ -502,6 +502,9 @@ escrito para que no se olvide:
 Toda la `## Verificación` en ✅ y el bloque 4 hecho.
 
 ## Próximos pasos
+0. **Duda del 05/11 (número de migración):** este plan esperaba que la de recuperar
+   pacientes saliera como `0002`, pero ese número lo tomó obra social el 29/10.
+   Resolverlo antes de V6.
 1. ✅ (25/10) Revisión del plan por Codex: 17 hallazgos, incorporados
    (`armar-dev-y-ensayo-proceso.md`, `## Revisión de Codex`).
 2. ✅ (25/10) OK de Dueño.

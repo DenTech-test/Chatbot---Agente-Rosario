@@ -189,6 +189,11 @@ del Cerebro ni del Asesor en borrador.
 
 ## Próximos pasos
 
+0. **Primero (duda del 05/11): ver si el 🟠 4 ya salió sin probar.** Su cambio quedó
+   en el borrador de `Agendar turno` el 28/10 y ese workflow se publicó el 03/11 con
+   la ronda 1 de obra social (versión `1a17130e`; anterior `88cfcdce`). Es una
+   deducción de los planes: comparar las dos versiones en n8n. Si salió, los casos
+   de abajo se corren enseguida y hay que corregir el encabezado.
 1. **Etapa 4 (Claude):** anotar la hora UTC de inicio, correr los casos 1-10
    de `## Verificación` por `ZZ Probar sub-workflow` con la "Preparación", y
    la limpieza siempre.

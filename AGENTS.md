@@ -370,8 +370,8 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
 | `guías de escritura/4. archivo/archivar-un-flujo.md` | Procedimiento para archivar un flujo terminado y plantilla de `Archivo/<flujo>/` | Solo cuando Dueño pide archivar un flujo |
 | `guías de escritura/3. plans/` | Plantilla de `today's plan/latest.md` y `latest-proceso.md`: formato general de cualquier plan del proyecto (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación) | Al escribir/actualizar un plan (etapa 1 del "Ciclo de trabajo") |
 | `resultados esperados/` | Capturas de conversación ejemplo, reglas de conversación, síntesis — transversal a todo el bot, no por flujo | Validar cómo debería responder el bot, sin importar qué flujo esté involucrado |
-| `pickup/handoff/latest.md` | Bitácora de continuidad entre sesiones (Dueño + cualquier agente): qué está hecho, qué falta y por dónde seguir. **No contiene planes**: cada pendiente apunta al archivo y la sección del plan donde está el detalle (ver "Pickup/Handoff" abajo). Arranca con un bloque "RETOMAR AQUÍ"; debajo, las entradas de las últimas sesiones | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (escribir) sesión |
-| `pickup/handoff/archivo/` | Entradas viejas de `latest.md`, ya cerradas (hoy: `handoff-hasta-2026-09-19.md`, del 2026-07-26 al 2026-09-16, ~3800 líneas). Lo que valía de cada una ya vive en planes, notas de nodo, prompts y memoria | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Lo superado de `latest.md` se mueve acá el mismo día (archivo con la fecha de corte; el último es `handoff-hasta-2026-10-08.md`). Tope de `latest.md`: ~150 líneas |
+| `pickup/handoff/latest.md` | Lista de lo que falta, para cualquier agente: "Sigue" y los pendientes en una o dos líneas, cada uno con el archivo y la sección del detalle. **No contiene planes ni historia** (ver "Pickup/Handoff" abajo). Tope: 150 líneas | Al empezar (leer, y desde ahí abrir el plan que indica) y terminar (actualizar) sesión |
+| `pickup/handoff/archivo/` | Historia: `AAAA-MM-DD.md`, lo hecho cada día (desde el 2026-11-05). Antes de eso, `handoff-hasta-*.md`; el último, `handoff-hasta-2026-11-05.md`, es el `latest.md` entero antes del cambio | **No se lee por defecto.** Solo si Dueño pide el detalle de una sesión vieja. Se escribe al cerrar cada sesión |
 | `today's plan/latest.md` | Plan de la tarea activa, siguiendo la plantilla de `guías de escritura/3. plans/readme-plans.md` (Contexto, Alcance condicional, Decisiones con el porqué, Nodos/parámetros condicional, Próximos pasos, Verificación). La sección "Decisiones" solo tiene decisión + por qué, en formato guía — el detalle de investigación vive en su archivo hermano `latest-proceso.md`. Ver "Ciclo de trabajo" arriba. También sirve como documento de **handoff a otros agentes** (ej. Codex) cuando toca implementar: la sección de nodos/parámetros/credenciales/servicios (cuando aplica) es justo lo que otro agente necesita para ejecutar sin tener que releer el flujo n8n completo | Al empezar sesión, para saber en qué se estaba trabajando. También al pasarle la tarea a otro agente para que implemente. Solo se vacía cuando la documentación del cierre (etapa 7) está 100% completa, y antes de vaciarse se archiva una copia con fecha en `Archivo/<flujo>/planes/` |
 | `today's plan/<nombre>-proceso.md` | Archivo hermano del plan (mismo nombre base + sufijo `-proceso`, ej. `latest-proceso.md`). Bitácora de investigación: qué skill/herramienta MCP/archivo del proyecto se consultó para cada decisión de la sección "Decisiones" del plan principal | **No se lee por defecto.** Solo cuando Dueño pregunta explícitamente el porqué de una decisión ("¿por qué esto y no esto otro?"). Se archiva junto con su plan (etapa 7 del "Ciclo de trabajo") |
 | `today's plan/plan maestro de mejora/` | Los 4 documentos del "plan maestro de mejora" del bot. Los 3 primeros nacieron de cruzar `resultados esperados/Comportamiento esperado del bot.md` contra los 3 prompts: (1) `1-fixes-de-prompt.md` — fixes aplicables sin tocar n8n; (2) `2-revision-de-sistema.md` — índice de lo que necesita n8n, un plan separado por item; (3) `3-info-necesaria-del-dueno.md` — datos/definiciones que Claude necesita de Dueño o de los dentistas (incluye la lista de FAQ). (4) `4-cancelar-desde-renegociacion.md` — bug del 2026-09-08: el agente de Renegociación afirmaba cancelaciones que no ejecutaba; herramienta real de cancelación + wrapper + estado `cancelada` + guardrail de prompt. Desde el 2026-09-09 la carpeta también contiene `4-cancelar-desde-renegociacion-pruebas.md` (retest del doc 4, sacado aparte) y, co-ubicados ahí aunque se trabajan por separado, los planes `renegociacion-vencida.md` (item K del doc 2) y `ruteo-renegociacion-multiturno.md` (Opción B: el agente de Renegociación maneja la conversación completa, no solo el primer mensaje), cada uno con su `-proceso.md`. Ver `_LEEME.md` de la carpeta. **Casi toda la carpeta está superada** (estado al 29/10 en `today's plan/triage-pendientes-2026-10-29.md`) | Solo para consultar el historial de un item o retomar el retest de renegociación; lo pendiente real está en el triage |
@@ -480,39 +480,37 @@ activo" — no reintentar en loop ni bloquear el resto de la tarea por eso.
 
 ## Pickup/Handoff
 
-**Qué es el handoff**: una bitácora, no un plan. Dice qué está hecho, qué
-falta y por dónde seguir, como una lista de tareas que alguien le pasa a otro
-("esto ya está, esto falta, seguí por acá"). **Los planes viven en los
-planes** (`today's plan/`): el diseño, la SQL, los nodos, el código y las
-pruebas nunca se copian al handoff. Así cualquier agente (Claude, Codex u
-otro) llega al plan correcto con una sola instrucción de Dueño: *"leé el
-handoff y sigamos"*. Dueño no va a nombrar el plan.
+**Qué es el handoff**: la lista de lo que falta, no un plan ni una historia.
+**Los planes viven en los planes** (`today's plan/`): el diseño, la SQL, los
+nodos, el código y las pruebas nunca se copian al handoff. Así cualquier agente
+(Claude, Codex u otro) llega al plan correcto con una sola instrucción de Dueño:
+*"leé el handoff y sigamos"*. Dueño no va a nombrar el plan.
 
-- Al empezar sesión: leer `pickup/handoff/latest.md` si existe, e informar
-  brevemente el estado antes de actuar. **Para cada pendiente, abrir el
-  archivo y la sección que indica el handoff y trabajar desde ahí**, no desde
-  el resumen del handoff. Del handoff, leer el bloque "RETOMAR AQUÍ"; de cada
-  plan, solo la sección indicada (ver "Ahorro de contexto").
-- Al terminar sesión (si Dueño lo pide o la sesión cierra un tramo de
-  trabajo): actualizar el bloque "RETOMAR AQUÍ" de `pickup/handoff/latest.md`
-  con:
-  - **Hecho**: qué se cerró, en una o dos líneas por ítem, con el paso del
-    plan al que corresponde.
-  - **Falta**: una tabla "qué falta → dónde leerlo" con el archivo, el
-    encabezado de la sección tal como está en el plan (verificado con una
-    búsqueda, para que se encuentre copiándolo). Sin números de línea: el
-    plan crece y quedan desactualizados enseguida; el encabezado se encuentra
-    siempre buscándolo.
-  - **Por dónde seguir**: el próximo paso concreto, o qué preguntarle a Dueño
-    si hay más de un camino.
-  - **Decisiones abiertas**, si las hay, también con su puntero al plan.
-- El bloque "SEGUIR POR ACÁ" se **reescribe**, no se apila: lo que quedó
-  superado se mueve a `pickup/handoff/archivo/` en la misma sesión, nunca se
-  deja marcado como "(Anterior)". Tope de `latest.md`: ~150 líneas. Por qué:
-  al 08/10 había llegado a 1.542 líneas (~30 mil tokens leídos al abrir cada
-  sesión) apilando bloques viejos; el recorte del 09/10 lo bajó a ~170.
-- Nunca escribir en el handoff "no hace falta leer nada más allá de este
-  bloque": el handoff es el índice, el detalle está en el plan.
+- **Al empezar sesión:** leer `pickup/handoff/latest.md` e informar brevemente el
+  estado antes de actuar. Para cada pendiente, abrir el archivo y la sección que
+  indica y trabajar desde ahí; de cada plan, solo esa sección (ver "Ahorro de
+  contexto").
+- **Al terminar sesión** (si Dueño lo pide o se cierra un tramo de trabajo):
+  - **En `latest.md`:** actualizar "Sigue" con el próximo paso concreto; sacar lo
+    terminado y sumar lo nuevo, en una o dos líneas: qué falta → archivo y encabezado
+    tal como está en el plan (verificado con una búsqueda; sin números de línea,
+    porque quedan viejos).
+  - **En `pickup/handoff/archivo/AAAA-MM-DD.md`:** agregar lo hecho, una o dos líneas
+    por tema, con su plan. La historia no va en `latest.md`.
+  - **Detalle:** si un pendiente no entra en dos líneas, el detalle va primero a su
+    plan. Lo que sí entra, sin plan propio (ej. "borrar tal workflow"), queda como
+    línea suelta.
+- **Tope de `latest.md`: 150 líneas, controlado.** `/cerrar` muestra el conteo y el
+  pre-commit (`scripts/hooks/pre-commit`) rechaza un commit que lo pase. Si no entra,
+  se resume o se pasa a un plan; no se saltea el control. Por qué: como regla escrita
+  falló dos veces (1.542 líneas el 08/10 y 551 el 05/11), y todo el archivo se relee al
+  abrir cada sesión.
+- **Conversaciones en paralelo:** cada una vuelve a leer el archivo justo antes de
+  editarlo, cambia solo sus líneas con `Edit` y nunca reescribe el archivo entero. La
+  historia va al archivo del día, agregando abajo.
+- Nunca escribir en el handoff "no hace falta leer nada más allá de este bloque": el
+  handoff es el índice, el detalle está en el plan.
+- Plan y porqué del cambio: `today's plan/cambio-handoff.md`.
 
 ## Plan del día
 
@@ -524,6 +522,7 @@ Volver a `AI Folder System/ROUTER.md` (en `1- Projects/AI Folder System/`)
 para ver el mapa completo de proyectos conectados.
 
 ## Historial de cambios
+- 2026-11-05: handoff nuevo: `latest.md` solo con pendientes, historia por día en `pickup/handoff/archivo/`, tope de 150 líneas controlado por `/cerrar` y el pre-commit. Plan: `today's plan/cambio-handoff.md`.
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
 - 2026-09-28: `skills.md` (catálogo de skills) en la raíz; el catálogo de n8n-skills salió de `REFERENCES.md`. El paso 3 del flujo de feature nueva nombra el consejo (`council`).
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.

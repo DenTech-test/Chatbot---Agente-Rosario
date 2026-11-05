@@ -178,6 +178,8 @@ de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
 
 ## Próximos pasos
 
+0. **Duda del 05/11:** el encabezado dice sin construir y `obra-social.md` lleva el
+   estado de la tanda. Confirmar qué parte quedó hecha antes de retomar.
 1. ✅ Reunión 28/10: sin respuestas para M1-M3 (decisión 7).
 2. Cargar los valores en este plan **cuando la clínica conteste** (no traba
    la construcción).

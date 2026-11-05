@@ -125,6 +125,10 @@ solo que sin ese nivel de precisión.
 
 ## Pendiente de diseñar (2026-10-28): avisar al sillón del dentista, no solo a él
 
+Aclaración para el cuestionario, si Dueño quiere precisar el texto de la sección D
+("Cómo funciona…"): el aviso de derivación lo manda el bot desde la línea de la
+clínica, y el paciente nunca ve el número del dentista.
+
 Surgió al revisar el texto de D en `today's plan/cuestionario-clinica.md`.
 Hoy `Buscar dentistas a avisar` (flujo `Avisar derivación a dentista`) elige
 así: el dentista del próximo turno confirmado del paciente; si no hay, el del

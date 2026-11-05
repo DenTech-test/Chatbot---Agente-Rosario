@@ -1,4 +1,15 @@
 #!/bin/sh
-# Frena commits con datos reales de la clínica. Activar una vez por clon con:
+# Frena commits con datos reales de la clínica y con el handoff por encima del tope.
+# Activar una vez por clon con:
 #   git config core.hooksPath scripts/hooks
+
+# Tope de pickup/handoff/latest.md (AGENTS.md, "Pickup/Handoff"). Mira lo que va al commit.
+tope=150
+lineas=$(git show :pickup/handoff/latest.md 2>/dev/null | wc -l)
+if [ "${lineas:-0}" -gt "$tope" ]; then
+  echo "pickup/handoff/latest.md tiene $lineas lineas y el tope es $tope." >&2
+  echo "Resumir o pasar el detalle a su plan; la historia va a pickup/handoff/archivo/." >&2
+  exit 1
+fi
+
 exec python "$(git rev-parse --show-toplevel)/scripts/hooks/check_datos.py"
