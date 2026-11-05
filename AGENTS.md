@@ -510,7 +510,7 @@ nodos, el código y las pruebas nunca se copian al handoff. Así cualquier agent
   historia va al archivo del día, agregando abajo.
 - Nunca escribir en el handoff "no hace falta leer nada más allá de este bloque": el
   handoff es el índice, el detalle está en el plan.
-- Plan y porqué del cambio: `today's plan/cambio-handoff.md`.
+- Plan y porqué del cambio: `Archivo/forma de trabajo/planes/2026-11-05-cambio-handoff.md`.
 
 ## Plan del día
 
@@ -522,7 +522,7 @@ Volver a `AI Folder System/ROUTER.md` (en `1- Projects/AI Folder System/`)
 para ver el mapa completo de proyectos conectados.
 
 ## Historial de cambios
-- 2026-11-05: handoff nuevo: `latest.md` solo con pendientes, historia por día en `pickup/handoff/archivo/`, tope de 150 líneas controlado por `/cerrar` y el pre-commit. Plan: `today's plan/cambio-handoff.md`.
+- 2026-11-05: handoff nuevo: `latest.md` solo con pendientes, historia por día en `pickup/handoff/archivo/`, tope de 150 líneas controlado por `/cerrar` y el pre-commit. Plan: `Archivo/forma de trabajo/planes/2026-11-05-cambio-handoff.md`.
 - 2026-09-25: estructura de documentación por grupos (nodos/<grupo>/<workflow>/, index/_sistema.md, node-list-sistema.md). Operación en today's plan/documentacion-flujos.md.
 - 2026-09-28: `skills.md` (catálogo de skills) en la raíz; el catálogo de n8n-skills salió de `REFERENCES.md`. El paso 3 del flujo de feature nueva nombra el consejo (`council`).
 - 2026-09-25: "Cómo documentar bien un workflow" (lecciones de las auditorías) en "Documentación de workflows"; la fila de `flows/` apunta a esa sección en vez de a "Flujos activos en paralelo", que ya no existe.

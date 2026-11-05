@@ -6,11 +6,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Cerrar el cambio del handoff:** probar `/cerrar` y `/seguir` en uso real y
-   archivar el plan → `today's plan/cambio-handoff.md`, `## Próximos pasos`.
-2. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
+1. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, paso 0.
-3. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
+2. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
    (`cuántos guantes hay?`); se revisa con `/revisa` →
    `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
    `### Próximos pasos de la Parte 2`, paso 7.

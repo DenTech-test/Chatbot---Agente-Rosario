@@ -1,4 +1,4 @@
-> **Tamaño:** cambio de forma de trabajo; no toca n8n, prompts ni la base · **Hace:** Claude Opus, con Dueño · **Etapa actual:** 5. Cambios hechos; falta la prueba real y archivar
+> **Tamaño:** cambio de forma de trabajo; no toca n8n, prompts ni la base · **Hace:** Claude Opus, con Dueño · **Etapa actual:** cerrado y archivado (05/11)
 > - [x] 1 Plan (decisiones del 05/11, escritas el 05/11)
 > - [x] 2 Inventario de cada entrada, sin editar (`## Inventario`) · [~] 3 Revisión de Dueño (05/11: pidió terminar el cambio sin revisar fila por fila; el texto viejo queda entero en el archivo)
 > - [x] 4 Diseño (decisiones 7 y 8) · [x] 5 Cambios (05/11)
@@ -56,8 +56,19 @@ no use `/cerrar`.
 ### 4. No un handoff por día
 Se descartó esa alternativa.
 
-**Por qué**: pendiente de confirmar con Dueño, porque el motivo no quedó escrito.
-Lo probable: obligaría a rastrear varios archivos para saber qué sigue abierto.
+**Por qué** (de la charla con Dueño en la que se decidió el cambio; confirmado el 05/11):
+1. No achica lo que pesa: los pendientes pasan al día siguiente, así que cada archivo
+   nuevo nace con todos los del anterior.
+2. Se pueden perder cosas: copiar pendientes todos los días es la forma más fácil de
+   que uno se pierda o cambie sin que nadie lo note.
+3. Varias sesiones y fechas: una sesión que cruza la medianoche no sabe en qué archivo
+   escribir, y después de un día sin trabajo hay que buscar cuál fue el último.
+4. Hay que tocar más piezas: `/seguir` y `/cerrar` tienen la ruta de `latest.md` fija
+   en su código, y `AGENTS.md` la nombra varias veces.
+5. El registro por día ya existe: `pickup/handoff/archivo/` y los commits.
+
+La idea del log diario se conserva con la decisión 2: lo terminado va a `archivo/` por
+día, sin copiar pendientes.
 
 ### 5. Lo que esté solo en el handoff pasa primero a su plan
 Ninguna entrada se recorta hasta que su detalle esté en un plan.
@@ -191,8 +202,9 @@ arranca cada entrada. Nada se editó todavía.
    cambios: `/seguir` lee el archivo entero y el candado solo mira su frase de arranque.
 3. ✅ (05/11) Lo que estaba solo en el handoff pasó a `casos.md` y a los planes;
    `latest.md`, `AGENTS.md`, `/cerrar`, pre-commit y memoria actualizados.
-4. **Falta:** reiniciar Claude Code (el mod nuevo carga al arrancar), usar `/cerrar` y
-   `/seguir` en una tarea real y, si andan, archivar este plan en
+4. ✅ (05/11) `/seguir`, decisión 4 con su porqué y `/cerrar` en uso real. Archivado en
+   `Archivo/forma de trabajo/planes/` (carpeta que ya existía, en vez de crear
+   `Archivo/handoff/`). Texto original: archivar este plan en
    `Archivo/handoff/planes/2026-11-05-cambio-handoff.md` (crea la carpeta; sumarla al
    mapa si hace falta) y sacar la línea 1 de "Sigue".
 
@@ -202,5 +214,10 @@ arranca cada entrada. Nada se editó todavía.
 - ✅ `latest.md` tiene 107 líneas. Con el handoff viejo (551) la cuenta del pre-commit
   daría rechazo; el hook entero recién corre en el primer commit.
 - ✅ Tests: `cerrar-sesion` 8 de 8, `retomar-handoff` 4 de 4.
-- ⬜ `/seguir` y `/cerrar` en una prueba real.
-- ⬜ Una sesión nueva con "leé el handoff y sigamos" encuentra el plan correcto.
+- ✅ (05/11) `/seguir` en una prueba real: después de reiniciar Claude Code trajo el
+  handoff entero y los próximos pasos de los 8 planes (~4,1 mil tokens).
+- ✅ (05/11) Una sesión nueva encuentra el plan correcto: con lo que pasó `/seguir`,
+  la recomendación apuntó a los planes y secciones correctos.
+- ✅ (05/11) `/cerrar` en una prueba real: listó el único archivo de la conversación,
+  separó los de otras sesiones (ninguno) y mostró el conteo (107 de 150). El pre-commit
+  corrió en el commit de cierre.
