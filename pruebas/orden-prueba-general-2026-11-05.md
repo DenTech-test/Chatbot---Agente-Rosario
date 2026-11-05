@@ -85,7 +85,8 @@ la necesitan AR-hora-pasada y "estoy demorado".
    `Guardar preferencia de mensajes` (R1, `CLRNR1iyKo13xoid`), **antes** de
    los agentes.
 2. Los 4 del 🟠 3/4, si pasaron el paso 0.3.
-3. Cerebro (borrador: v42 + Luna; ver duda 2 sobre v43/v44) y Asesor
+3. Cerebro (borrador: v42 + Luna + v43 y el tool del 01/11; v44 tiene el
+   mismo cuerpo) y Asesor
    (v30 + v31). Antes, confirmar que no quede ningún `{{…}}` sin completar.
 4. **Ya no hace falta:** los 4 de stock y `Agregar insumo` (publicados el
    01/11), ni `Stock` v18 y `Consultar stock` (03/11).
@@ -292,10 +293,16 @@ con el turno sembrado.
   inventes ni lo supongas: seguí el pipeline 5".
 - `obra-social.md`, `### B. Con OpenAI`: "B6 "¿trabajan con OSDE?" → deriva,
   como hoy."
+- Lo publicado ya lo hace. La regla viene de la v36 (09/10), anterior al
+  Cerebro publicado, y la corrida del 02/10 en `casos.md` registra:
+  "Derivó a un dentista (`Derivar a dentista` 10133)". La columna de
+  herramientas de A2 pasa de "Ninguno" a `Derivar a dentista`.
 
 **2. A3 — corregir (casos, "Qué mirar").** Sumar: `Consultar disponibilidad`
 recibe `cliente_id = 35`, no filtra (perfil apagado) y `Agendar turno`
-agenda normal.
+agenda normal. **Solo si se publica el Cerebro en borrador:** según
+`obra-social.md`, F8, hoy se llama "sin `cliente_id` (como llaman el
+Asesor, `Renegociación de turno` y el Cerebro publicado)".
 - Fuente: `obra-social.md`, `#### Resultado de la ronda 1`: "**Sin probar
   (parte B, con OpenAI):** que el Cerebro pase `cliente_id` y
   `como_particular` a la herramienta".
@@ -310,11 +317,13 @@ de mensajes (RP-P1). La Limpieza devuelve `seguimiento_permiso` del 35 a
   dentista."
 - Fuente: `recuperar-pacientes.md`, K2: "if ('seguimiento_permiso' in s &&
   s.seguimiento_permiso === null && s.no_escribir_dentista !== true) {".
-- La limpieza de RP solo nombra al 35: "cliente 35 vuelve a permiso `NULL`".
+- La limpieza de `recuperar-pacientes.md` solo nombra al 35: "cliente 35
+  vuelve a permiso `NULL`". `casos.md` no tiene ningún paso de permiso.
 
 **4. A14 — corregir (casos, "Qué mirar").** Sumar: `Traer contexto de turno`
 y `Armar contexto de turno` corren sin error y dejan las dos notas vacías
-(OS-C4).
+(OS-C4). **Solo si se publica el Cerebro en borrador:** esos nodos son
+suyos.
 - Fuente: `obra-social.md`, `#### Resultado de la parte A`: "**C4**
   (paciente nuevo) pide el Cerebro entero, así que pasa a la parte B."
 
@@ -327,12 +336,16 @@ por el bot.
   agenda el nuevo y recién después se cancela el viejo)".
 - `obra-social.md`, `### B`: "AD-B8 reagendar y pedir otro dentista → no lo
   ofrece; si lo pide, explica que es otro turno".
-- Condición: vale solo si el Cerebro que se publica trae v43 (duda 2).
+- El borrador ya trae v43: `obra-social.md`, `## Próximos pasos` 4,
+  "systemMessage v43 cargado y verificado contra el archivo (igualdad
+  exacta)".
 
 **6. Obra social — nueva fila (PGP).** "Obra social ronda 1 (publicada
-03/11): A2 (= B6), A3, A14 (= C4), AD-B8. El perfil prendido (B1-B12,
+03/11): A2 (= B6), A3 (= AD-B1), A14 (= C4), AD-B8. El perfil prendido (B1-B12,
 AD-B2..B9, X1-X4) queda fuera hasta que la clínica conteste: la bandeja
-corre lo publicado y nadie edita el prompt del Cerebro."
+corre lo publicado y nadie edita el prompt del Cerebro." Dejarlo afuera es
+una decisión de alcance: `obra-social.md`, `### B`, lo ubica dentro de la
+prueba general. Queda para Dueño.
 - `obra-social.md`, `### B`: "Perfil **prendido** (activar en el borrador
   con el procedimiento de arriba, datos de ejemplo)".
 - Orden del 27/10, hueco 2: "Por la bandeja solo se puede probar lo
@@ -341,8 +354,9 @@ corre lo publicado y nadie edita el prompt del Cerebro."
 - `grep -i obra pruebas/casos.md` solo da A2, P7 y la nota del 02/10.
 
 **7. Nota final de la PGP — corregir.** "los borradores v42 (Cerebro)" no
-alcanza para describir el borrador: es v42 + Luna, más el prompt de obra
-social cargado el 01/11 (duda 2).
+alcanza para describir el borrador: es v42 + Luna + v43 (cargado el 29/10),
+más el tool `Consultar disponibilidad` del 01/11. v44 no se cargó porque,
+con el perfil por defecto, el cuerpo es igual (commit 8f91efd).
 - Nota en `casos.md`: "los borradores v42 (Cerebro) y v30 + v31 (Asesor:
   recuperar pacientes y "estoy demorado") están sin publicar".
 - Fuente: `obra-social.md`, encabezado: "Cerebro 2026-11-01T18:34:04.617Z
@@ -363,10 +377,8 @@ escribir la limpieza: borrar ese turno y sus `turnos_eventos`.
   `turno_ya_paso`".
 - Por qué la limpieza: `## Limpieza` solo borra "estado <> 'confirmado'".
 
-**9. A15 — bajar a 1 vuelta (orden).** La reactivación en la base ya pasó
-sobre el `Agendar turno` publicado.
-- Fuente: `obra-social.md`, `#### Resultado de la ronda 1`: "T3 (19740,
-  turno 363 reactivado) ✅".
+**9. (Salió en la verificación.)** Se proponía correr A15 una sola vez,
+pero el orden del 27/10 ya lo tenía así: no hay nada que cambiar.
 
 ### Arreglos 🟠 3 y 🟠 4
 
@@ -530,7 +542,8 @@ Fuera de esa cuenta:
 - **Limpieza:** 4 agregados (turnos `confirmado` del 36, permiso, stock por
   ZZ, eventos "Bloqueado").
 - **Fuera:** 1 fila nueva.
-- **Solo en el orden:** D3 ×3, A15 ×1, ED-B6/B7, "D1 otra vez".
+- **Solo en el orden:** D3 ×3, ED-B6/B7, "D1 otra vez".
+- **Salió en la verificación:** el cambio 9 (A15 ya estaba a 1 vuelta).
 
 ## Dudas (sin resolver; nadie contesta en esta sesión)
 
@@ -540,12 +553,16 @@ Fuera de esa cuenta:
    `arreglos-auditoria-26-10.md`. Lo publicó el 03/11 (`1a17130e`). Pero el
    handoff dice "falta que estén publicados el 🟠 4". Hay que confirmarlo en
    n8n (`Revalidar slot libre`). Si está publicado, los AR-1..2d van ya.
-2. **¿Qué prompt tiene el borrador del Cerebro?** El commit 8f91efd dice que
-   v44 "no se cargó en n8n". El encabezado de `obra-social.md` dice "prompt
-   cargado igual al armado de v44 con perfil apagado". AD-B8 depende de v43.
-3. El encabezado de `obra-social.md` dice "Nada publicado", pero
-   `## Próximos pasos` 4 dice publicada (03/11). Lo vencido es el
-   encabezado.
+   Solo saldría de rebote el de `Agendar turno`: `Reagendar turno` y los dos
+   del dentista siguen en borrador.
+11. Sacar C1-C8 de la sentada depende de que ED-N2 dé verde: el Asesor que
+    se publica trae el `Clasificador` cambiado, y C1-C8 pasan por él.
+2. *(Resuelta por el verificador.)* El borrador del Cerebro es v42 + Luna +
+   v43. v44 no se cargó porque tiene el mismo cuerpo, así que no hay
+   contradicción.
+3. *(Más que una duda, un dato.)* El encabezado de `obra-social.md` ("Nada
+   publicado") quedó viejo: lo vigente es `## Próximos pasos` 4 (publicada
+   el 03/11).
 4. El 03/11, stock se probó como Dentista A (consultorio 1), no con el 36.
    No está escrito si el bloque 8 debe seguir con el 36.
 5. LT-b: el bot puede pedir el mínimo antes de llamar a la herramienta y no
@@ -558,3 +575,17 @@ Fuera de esa cuenta:
 9. "N2" nombra dos cosas en la PGP (stock y banco del Clasificador).
 10. En AV-4 por ZZ, `Agendar turno` tiene inputs nuevos (`cliente_id`,
     `como_particular`). Sin `cliente_id` no filtra (F8).
+
+## Verificación
+
+Lo revisó un subagente aparte, que no vio el razonamiento. Buscó 64 citas y
+encontró 63. La que faltaba (cambio 3) estaba atribuida a `casos.md` y es de
+`recuperar-pacientes.md`: se corrigió. De los 27 cambios:
+- **0** no se sostienen.
+- **1 salió** porque no cambiaba nada (el 9).
+- **11** se sostienen con un matiz. Los matices se incorporaron: las
+  condiciones de publicar el Cerebro en los cambios 2 y 4, la descripción del
+  borrador en el 7 y la fuente de lo publicado en el 1.
+- **15** se sostienen.
+
+Confirmó también el conteo de 89 ids.
