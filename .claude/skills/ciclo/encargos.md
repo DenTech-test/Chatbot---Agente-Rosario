@@ -145,7 +145,10 @@ y al final "Errores sueltos:" con los que no son de ningún caso (o "ninguno").
 ## Documentar (Codex) — etapa 7
 
 Codex, `medium`, `workspace-write`. Claude revisa el diff (`git diff`) y corre
-`python scripts/hooks/check_datos.py <archivos>` antes de seguir.
+`python scripts/hooks/check_datos.py <archivos>` antes de seguir. En el diff
+busca también texto perdido (rol, notas, historial): comparar contra n8n no lo
+detecta, porque el porqué no está en n8n (03/11: 52 notas sin rol ni
+advertencias, con los datos técnicos correctos).
 
 ```
 Documentá los cambios de este trabajo según la regla "Documentación de
@@ -159,7 +162,9 @@ Trabajo: today's plan/<tema>.md (encargo y rondas). Workflows tocados:
    cambió un nodo o el prompt, leé solo ese nodo y el updatedAt (n8n-nativo,
    search_workflows).
 2. Notas de nodo en nodos/<grupo>/<workflow>/: las de los nodos cambiados o
-   nuevos. Los nodos borrados pasan a _eliminados/ con git mv.
+   nuevos. Los nodos borrados pasan a _eliminados/ con git mv. En una nota
+   que ya existe, cambiá solo lo que cambió: no la reescribas entera y
+   conservá el rol, las advertencias y el historial que sigan vigentes.
 3. index/ si cambiaron las conexiones o quién llama a quién.
 4. project status/node-list-sistema.md: la fila de cada workflow, con el
    updatedAt nuevo.

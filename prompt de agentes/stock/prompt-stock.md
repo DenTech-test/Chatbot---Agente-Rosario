@@ -6,7 +6,7 @@
 > `python scripts/armar-prompt.py "<este archivo>"` (queda en
 > `prompt de agentes/_para-pegar/`). Ver "Datos de la clínica" en AGENTS.md.
 
-**2026-11-03 — v18, estado en un insumo que se cuenta (`today's plan/tanda-4-crons-stock.md`, `### Ronda 1 de la Parte 2`; ejec. 19885 y 19887):**
+**2026-11-03 — v18, estado en un insumo que se cuenta (`Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`, `### Ronda 1 de la Parte 2`; ejec. 19885 y 19887):**
 "barbijos media caja", con 250 en stock, los dejó en 25 sin preguntar y sin
 mostrar el número. "Consultar stock" devuelve también `consumo_por_compra`.
 Pipeline 4, paso 2: un estado en un insumo que se cuenta sigue la misma regla que
@@ -14,7 +14,7 @@ un número (menos de la mitad o más del doble → pregunta con el número). Adh
 y silano no cambian. Reglas duras 4 y 10 con la excepción. El "sí" vuelve a
 llamar a "Consultar stock" para tomar el `id` (patrón 37).
 
-**2026-10-31 — v17, estado de compra y valores no anotados (`today's plan/tanda-4-crons-stock.md`, `## Parte 2`, encargo N; 🟡 17 y 20 de la auditoría del 26/10):**
+**2026-10-31 — v17, estado de compra y valores no anotados (`Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`, `## Parte 2`, encargo N; 🟡 17 y 20 de la auditoría del 26/10):**
 "Consultar stock" devuelve también `estado` (el de la planilla): pipeline 1,
 pasos 3 y 4, avisan "Comprar ya". "Registrar recuento" devuelve
 `insumos_valor_invalido`: pipeline 4, paso 4, pide el número de esos insumos.

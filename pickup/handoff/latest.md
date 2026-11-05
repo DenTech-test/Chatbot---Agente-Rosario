@@ -13,20 +13,29 @@
 > **🟢 (03/11, sonnet2) Clave de OpenAI nueva cargada (service account): el
 > bot vuelve a contestar** (Clasificador sin 401, ejec. 19860-19864).
 >
-> **🟡 (04/11, Opus) Tanda 4 de stock: documentación revisada y reparada; falta
-> mirar una muestra, archivar y `/cerrar`. SIN COMMIT: todo sigue sin commitear
-> (cortado a pedido de Dueño).**
+> **🟡 (05/11, Opus) Tanda 4 de stock: documentación revisada y plan archivado;
+> solo falta 1 mensaje real de Dueño por WhatsApp.** Todo commiteado.
 > Hecho: Dueño decidió que "barbijos media caja" pregunte si el cambio es grande;
 > `Consultar stock` y `Stock` v18 publicados (versiones anteriores `7eb6d03b` y
 > `073d4009`); E1-E14, N1, C14 y C15 ✅ y base limpia; monitoreo ✅; hallazgos,
 > triage, casos y paso 46 marcados. E15 pasó a la prueba general. Saldo de OpenAI
 > antes de las pruebas: US$4,70, y se mandaron 20 mensajes. **04/11:** las notas y
 > filas coinciden con n8n; Codex había borrado roles y advertencias en 52 notas, ya
-> reparadas (no hace falta retomar a Codex). **Sigue:** mirar el diff de 3 o 4 notas
-> reparadas, archivar y `/cerrar` con OK de Dueño. Dónde quedó exactamente y qué falta
-> corregir al archivar: plan `today's plan/tanda-4-crons-stock.md`, `### Próximos
-> pasos de la Parte 2`, paso 7, bloque `**Revisión del 04/11`. Los 6 crons siguen en
-> borrador y apagados.
+> reparadas (no hace falta retomar a Codex). **05/11:** muestra revisada sin
+> problemas y lección de Codex sumada a `encargos.md` y a la skill `ciclo`. **Sigue:**
+> Dueño manda un mensaje real (ej. `cuántos guantes hay?`) y lo reviso con `/revisa`.
+> Plan
+> `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`, `### Próximos pasos de
+> la Parte 2`, paso 7, bloque `**Cierre del 05/11`. Los 6 crons siguen en borrador y
+> apagados.
+>
+> **📋 (05/11, Opus) Cambio del handoff decidido con Dueño, sin empezar:** un solo
+> `latest.md` con pendientes en una o dos líneas, historia por día en
+> `pickup/handoff/archivo/` y tope real en `/cerrar`, en vez de un handoff por día.
+> Va en una conversación nueva, después de cerrar la tanda 4 y en este orden:
+> inventario de cada entrada sin editar, revisión de Dueño, diseño sin editar, cambios.
+> Regla: lo que esté escrito solo en el handoff pasa primero a su plan. El detalle
+> está en este bloque porque todavía no tiene plan: se escribe al arrancar.
 >
 > **🟢 (31/10-01/11, Opus) Tanda 1 del triage (turnos) PUBLICADA.** 🟡 18,
 > 19, 12, 13 y 🟠 5 (texto vacío) arreglados en `Cancelar turno`,

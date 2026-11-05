@@ -34,7 +34,7 @@ El bot les escribe para que vuelvan, con una oferta fija si la clínica quiere.
   del día (la función de stock que nombró Dueño: sirve tal cual).
   **Ojo:** si el dentista no contesta, el barrido de las 06:00 pasa todo a
   `atendido`; un ausente sin marcar se pierde. Y los crons del cierre siguen
-  en borrador hasta el paso 46 de stock (`tanda-4-crons-stock.md`): mientras
+  en borrador hasta el paso 46 de stock (`Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`): mientras
   no se prendan, nadie queda `ausente`.
 - La base ya tiene pacientes "reales" (gente de la clínica, todavía sin
   mensajes; memoria `project_turnos_son_de_prueba`).

@@ -6,7 +6,7 @@
 > la Parte 2**. Estado y encargo en `## Parte 2`.
 
 > **Estado (ciclo de trabajo, tamaño L: 10 workflows)**
-> - [x] 1 Planificar (OK Dueño 2026-10-22) · [x] 2 Construir (Codex, 22/10; respaldos `<id>-2026-10-22-0019.json`; updatedAt nuevos 2026-10-22T03:21:41-03:22:15Z; decisiones fuera del encargo: solo posiciones de los 5 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrón 34 en `Insumos a recortar` → menor, hueco del encargo: Claude sacó `Avisar falla de insumos por telegram` → `Loop Over Items1`, la vuelta la da la rama normal con `{}` → total 0) · [~] 4 Probar (inicio 03:25 UTC 22/10; sueltos ✅ salvo S6; falta S6 y la bandeja con crédito, ver `## Resultado de las pruebas`; publicados los subs el 01/11 y probados con crédito el 03/11, ver `## Parte 2`) · [x] 5 Monitorear (Codex, 03/11) · [~] 7 Cerrar y aprender
+> - [x] 1 Planificar (OK Dueño 2026-10-22) · [x] 2 Construir (Codex, 22/10; respaldos `<id>-2026-10-22-0019.json`; updatedAt nuevos 2026-10-22T03:21:41-03:22:15Z; decisiones fuera del encargo: solo posiciones de los 5 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrón 34 en `Insumos a recortar` → menor, hueco del encargo: Claude sacó `Avisar falla de insumos por telegram` → `Loop Over Items1`, la vuelta la da la rama normal con `{}` → total 0) · [x] 4 Probar (inicio 03:25 UTC 22/10; sueltos ✅, S6 ✅ el 22/10, ver `## Resultado de las pruebas`; publicados los subs el 01/11 y probados con crédito el 03/11, ver `## Parte 2`; lo que quedó sin correr está en `pruebas/casos.md`, `## Prueba general pendiente`) · [x] 5 Monitorear (Codex, 03/11) · [~] 7 Cerrar y aprender
 >
 > | Workflow | id | updatedAt (leído 22/10) | Estado en n8n |
 > |---|---|---|---|
@@ -1049,6 +1049,22 @@ Copiada al paso 46 de `control-de-stock.md` el 03/11:
    la misma hora que otros workflows en ese momento (parece un cambio masivo). Nodos y
    SQL coinciden con la nota: alcanza con actualizar el `updatedAt` en la fila y en la
    nota.
+
+   **Cierre del 05/11 (Opus), con OK de Dueño:** lo que faltaba de la revisión del
+   04/11 quedó así.
+   - ✅ Muestra: `Stock/05` y `09`, `Ajustar stock/05` y `Sincronizar/09` comparadas
+     con su versión anterior, y los roles de las 28 notas nuevas leídos por encima (no
+     se volvieron a comparar con n8n). Las 62 notas del commit `75b909d`: sin `\r` y
+     sin el rol genérico. El filtro `f.dia` salió de `Sincronizar/09` y sigue en la
+     nota 10. Quedan detalles de forma sin arreglar: sangrías del historial y la frase
+     de relleno en "Expresiones clave".
+   - ✅ Lecciones: "media caja" solo se ve ejecutando, así que es caso (C16), no patrón.
+     Que Codex borre contexto pasó a `encargos.md` y a la etapa 7 de la skill `ciclo`.
+   - ✅ Plan archivado y referencias corregidas (`casos.md`, `prompt-stock.md`,
+     `recuperar-pacientes.md`, handoff).
+   - ✅ `Generar lista de compras`: `updatedAt` actualizado en la fila y en la nota.
+   - **Falta, anotado en el handoff:** 1 mensaje real de Dueño por WhatsApp. Sesión
+     cerrada el 05/11 sin ese mensaje, porque Dueño sigue al día siguiente.
 7. Etapa 5 (Codex monitorea desde las 01:43 UTC del 01/11: los 7 workflows)
    → etapa 7, que cierra las dos partes: patrones (ninguna falla hasta
    ahora), Codex documenta `nodos/` de los 7 workflows (más `Ajustar stock` y

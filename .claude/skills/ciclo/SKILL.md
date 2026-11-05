@@ -168,8 +168,8 @@ Marcar `[x] 2 Construir`. **Nadie publica todavía.**
 2. **Documentar (Codex, `medium`, `workspace-write`):** con el texto de
    `encargos.md`, "Documentar": notas en `nodos/`, `index/` si cambian las
    conexiones, y la fila en `project status/node-list-sistema.md` con el
-   `updatedAt`. Claude revisa el `git diff` y corre `check_datos.py` antes de
-   seguir. Si Codex no está disponible: subagente `general-purpose` con
+   `updatedAt`. Claude revisa el `git diff`, también buscando texto perdido
+   (rol, notas, historial), y corre `check_datos.py` antes de seguir. Si Codex no está disponible: subagente `general-purpose` con
    `model: "sonnet"`.
 3. **Archivar el plan**, solo con el punto 2 completo: plan y `-proceso.md` a
    `Archivo/<flujo>/planes/<AAAA-MM-DD>[-N].md`. Recién ahí se sacan de

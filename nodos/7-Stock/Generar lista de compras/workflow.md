@@ -3,7 +3,7 @@
 - **ID del workflow**: `01UuCF3kex78L22W`
 - **Grupo**: `7-Stock`
 - **Estado**: Productivo (`active: true`, sub-workflow sin trigger propio)
-- **`updatedAt` documentado**: 2026-09-28T22:22:27.301Z
+- **`updatedAt` documentado**: 2026-10-02T20:59:44.271Z
 
 ## Propósito
 Calcula qué hay que comprar para un consultorio y deja las listas de compra
@@ -163,3 +163,6 @@ Siempre hay 1 ítem. Sin nada que comprar: `{ listas_vencidas: 0, listas: [] }`.
 - 2026-09-26 (paso 47): regla del stock mínimo con `+ 1`.
 - 2026-09-28 (L10b): nota nueva, escrita contra n8n (updatedAt
   2026-09-28T22:22:27.301Z).
+- 2026-11-05: solo se actualiza el `updatedAt` (2026-10-02, misma hora que otros
+  workflows: parece un cambio masivo). Nodos y SQL coincidían con esta nota
+  (revisado el 04/11, tanda 4 de stock).
