@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-05)
+# Handoff: qué falta (actualizado 2026-11-06)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -18,14 +18,16 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   `## Próximos pasos`, paso 3.
 - Triage: faltan las tandas 2, 4 y 5 → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
-- Obra social: falta la parte B → `today's plan/obra-social.md`, `## Próximos pasos`,
-  paso 4.
+- Obra social: los valores ya están (06/11); la parte B va en la prueba general, con
+  el SQL y el Cerebro v44 → `today's plan/obra-social.md`, `## Próximos pasos`, pasos
+  2 y 4.
 - Reagendar con otro dentista: falta el OK de Dueño al encargo; espera el 🟠 4 →
   `today's plan/reagendar-con-otro-dentista.md`, `## Próximos pasos`.
-- Con qué dentista se da el turno: confirmar qué quedó hecho →
-  `today's plan/asignar-dentista.md`, `## Próximos pasos`.
-- 🟠 2, fotos en recepción: falta el OK de Dueño → `today's plan/fotos-en-recepcion.md`,
+- Con qué dentista se da el turno: confirmar qué quedó hecho; la clínica todavía no
+  contestó la D14 del cuestionario (no traba) → `today's plan/asignar-dentista.md`,
   `## Próximos pasos`.
+- 🟠 2, fotos en recepción: falta el OK de Dueño; no entra en la versión de obra social
+  (Dueño, 06/11) → `today's plan/fotos-en-recepcion.md`, `## Próximos pasos`.
 - 🟠 6, lista de compra: faltan las etapas 5 y 7 →
   `today's plan/lista-de-compra-marca-tarde.md`, `## Próximos pasos`.
 - Paso 46 de stock: los 6 crons siguen en borrador y apagados →
@@ -47,7 +49,7 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 
 ## Prueba general, antes de la salida
 Junta todo lo que falta probar con crédito de OpenAI (recuperar pacientes, firma,
-avisos, "estoy demorado", Cerebro con Luna) → `pruebas/casos.md`,
+avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 `## Prueba general pendiente`; orden en `pruebas/orden-prueba-general.md`.
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 

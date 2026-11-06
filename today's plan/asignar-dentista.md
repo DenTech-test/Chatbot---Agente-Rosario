@@ -182,7 +182,8 @@ de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
    estado de la tanda. Confirmar qué parte quedó hecha antes de retomar.
 1. ✅ Reunión 28/10: sin respuestas para M1-M3 (decisión 7).
 2. Cargar los valores en este plan **cuando la clínica conteste** (no traba
-   la construcción).
+   la construcción). M1-M3 son la D14 de `cuestionario-clinica.md`; al 06/11
+   la clínica no la contestó todavía (A7-A8 de obra social, sí).
 3. ✅ Revisión de Codex (29/10), incorporada en `obra-social.md`.
 4. OK de Dueño.
 5. Etapa 2 en la **misma versión del Cerebro que `obra-social.md`**, encima de
