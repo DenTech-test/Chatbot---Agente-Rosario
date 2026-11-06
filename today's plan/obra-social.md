@@ -65,6 +65,47 @@ migración). Sobre el resto: es lo que menos traba al paciente; no
 bloquear el turno evita perder a alguien por no saber el nombre exacto de su
 obra social.
 
+### Respuestas de la clínica (A7-A8, confirmadas el 04/11)
+
+| # | Respuesta | Valor |
+|---|---|---|
+| O1 | Sí, la usan para facturación y autorización previa → **pedirla** | `modo = 'pide'` |
+| O2 | Swiss Medical, Federada Salud, Avalian, Alianza Médica, Jerárquicos Salud, Iapos ("etc.": se cargan estas 6 y se suman las que falten). No cambia según el dentista | 6 filas con `dentista_id` NULL |
+| O3 | Solo para algunos tratamientos: odontología general, arreglos, consultas, limpiezas, conductos y extracciones sencillas | `pide_obra_social = true` en 1 Limpiezas, 2 Restauraciones (arreglos), 4 Extracciones, 8 Conducto; `false` en 3, 5, 6, 7 y 9 |
+| O4 | El turno se da igual | `obligatoria = false` |
+| O5 | Número de afiliado: no | `pide_numero = false` |
+| O6 | Se confirma en cada turno (la clínica eligió esto en vez de los 180 días sugeridos) | `reconfirmar_dias = 0` |
+
+**Dudas para la próxima charla con la clínica (no traban nada):**
+"consultas" y "odontología general" no son tratamientos de la tabla. Hoy el
+bot agenda con alguno de los 9; si la clínica quiere un tratamiento
+"Consulta", se suma a `tratamientos` con `pide_obra_social = true`.
+"Extracciones muela de juicio" (5) queda en `false` porque no es una
+extracción sencilla. Hay que confirmarlo.
+
+**Cuándo se carga (Dueño, 05/11, opción b):** en la prueba general, junto con
+el Cerebro v44, no antes. Mientras la base esté en `sin_configurar`, el bot hace
+lo de siempre. Cargar las filas antes no cambia nada pero deja la base
+distinta de lo que se probó. En producción va en la semilla de la clínica
+(no existe todavía; se arma con el alta de `manual-instalacion.md`). Lo que
+hay que correr:
+
+```sql
+insert into public.obras_sociales (nombre, alias) values
+  ('Swiss Medical', '{swiss}'),
+  ('Federada Salud', '{federada}'),
+  ('Avalian', '{}'),
+  ('Alianza Médica', '{alianza}'),
+  ('Jerárquicos Salud', '{jerarquicos}'),
+  ('Iapos', '{}');
+update public.tratamientos set pide_obra_social = (id in (1, 2, 4, 8));
+update public.obra_social_ajustes
+   set modo = 'pide', obligatoria = false, pide_numero = false, reconfirmar_dias = 0;
+```
+
+Los ids de `tratamientos` son los de DEV y el ensayo. En otra base, hay que
+buscarlos por nombre.
+
 ## Alcance
 
 - Entra: migración (columnas en `clientes`, `tratamientos` y `turnos`; tablas
@@ -1244,9 +1285,12 @@ en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
 ## Próximos pasos
 
 1. ✅ Reunión 28/10: sin respuestas para A7-A8 (decisión 9).
-2. Cargar los valores en este plan (tabla de arriba) y la lista de obras
-   sociales en la semilla de la clínica **cuando la clínica conteste** (no
-   traba la construcción).
+2. ✅ (05/11) Valores en el plan: `### Respuestas de la clínica`, con el SQL
+   que hay que correr. Se cargan en la base en la prueba general (opción b
+   de Dueño). El número de afiliado ya no hace falta (O5 = no), así que
+   antes de prender `pide` solo queda `tratamientos.pide_obra_social`, que
+   ya está definido en ese SQL. Las fotos no entran en esta versión (Dueño,
+   05/11).
 3. ✅ Revisión del plan por Codex (29/10), incorporada; encargo conjunto
    escrito (29/10).
 4. ✅ OK de Dueño (29/10); migración 0002 y permisos de pruebas aplicados.
