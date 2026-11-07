@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-06)
+# Handoff: qué falta (actualizado 2026-11-07)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -6,9 +6,12 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
+1. **Portugués para el socio — PRUEBAS, importante pero no traba la salida:** escalón
+   2b (Codex relee los 4 agentes en solo lectura; Claude arma el encargo y revisa) →
+   `today's plan/idioma-portugues-switch.md`, `## Escalones`, escalón 2b.
+2. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, paso 0.
-2. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
+3. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
    (`cuántos guantes hay?`); se revisa con `/revisa` →
    `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
    `### Próximos pasos de la Parte 2`, paso 7.
@@ -54,6 +57,9 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 
 ## De Dueño
+- **Preguntarle al socio** (obra social ⚠️, você, frases reales, fechas, tratamientos,
+  insumos) y pegar las respuestas → `today's plan/idioma-portugues-switch.md`,
+  `## Preguntas para el socio`.
 - Mandar los textos a Twilio y 360dialog → `today's plan/integrador-whatsapp.md`,
   `## Mensajes para pedir las confirmaciones`.
 - Revisar el documento para los dentistas → `today's plan/reunion-y-salida.md`,
@@ -99,7 +105,6 @@ Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 - Banco de modelos, escalón 6 → `today's plan/reduccion-tokens-openai.md`, `#### Escalón 6`.
 - Skills, etapa B → `today's plan/skills-del-proyecto.md`,
   `### Hoja de ruta del resto del plan`.
-- Portugués, escalón 2b → `today's plan/idioma-portugues-switch.md`, `## Escalones`.
 - Costo por clínica → `today's plan/costo-por-clinica.md`, `## Próximos pasos`.
 - Plan Omega → `today's plan/plan-omega.md`, `## Fase 0`.
 - Dentistas por Telegram, sin decidir → `futuras mejoras/telegram-para-dentistas.md`.

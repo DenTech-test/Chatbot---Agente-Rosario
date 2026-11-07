@@ -151,3 +151,21 @@ Sesión de planificación, sin cambios en n8n ni en Supabase (solo lecturas).
   nombres literales.
 - **Aparte**: `list_tables` de Supabase avisó que `n8n_chat_histories` tiene
   RLS desactivado. Se le informó a Dueño y no se tocó.
+
+## 2026-11-07 — Replanteo: idioma por número (decisiones 11-13)
+
+- **Origen**: Dueño propuso, en vez del switch global, que solo el socio vaya
+  "por otro lado". Se evaluaron dos formas: (a) copias de los flujos en
+  portugués al lado de los originales, (b) mismo flujo con bloques por idioma
+  elegidos según el número. Se eligió (b) con OK de Dueño.
+- **Qué se leyó para decidir**: este plan, `AGENTS.md` (Ciclo de trabajo, Mapa,
+  Pickup/Handoff), `pickup/handoff/latest.md` (la regla de no editar los prompts
+  del Cerebro y del Asesor hasta la prueba general → decisión 13), el doc de
+  agosto (preguntas al socio, voseo → você) y el encabezado de
+  `prompt-renegociacion-turno.md` (ya tiene el cuerpo v13 → escalón 1 en los
+  hechos). No se abrió n8n ni Supabase: eso es el 2b.
+- **Por qué (b)**: el Cerebro (~600 líneas, dos nodos) se sigue cambiando; las
+  copias se desfasan. Los bloques pt-BR se reusan en la instalación de Brasil.
+- **Consecuencias**: salen las SQL de `tratamientos` e `insumos` (tablas
+  compartidas con la clínica argentina) y el procedimiento de ida y vuelta.
+  Whisper no se fija en `'pt'` para todos.
