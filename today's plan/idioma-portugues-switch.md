@@ -2,9 +2,12 @@
 
 > **Estado (2026-11-07):** replanteado con Dueño (decisión 11). El switch global
 > salió: el bot contesta en portugués solo a los números del socio y en español
-> a todos los demás, con el mismo flujo. **No hay nada construido.** Próximo
-> paso: escalón 2b ampliado (solo lectura). El nombre del archivo quedó de la
-> versión anterior para no romper referencias.
+> a todos los demás, con el mismo flujo. **No hay nada construido.** Escalón 2b
+> ✅ (07/11, Codex + revisión de Claude): resultado en `### Resultado del 2b`;
+> decisión 12 elegida (columna `clientes.idioma`) y decisión 16 de Dueño (los 8
+> avisos directos activos también en pt-BR). **Próximo paso:** escalón 3 (Codex
+> escribe los bloques; conviene tener antes las respuestas del socio).
+> El nombre del archivo quedó de la versión anterior para no romper referencias.
 >
 > **Prioridad (Dueño, 07/11): importante, pero son PRUEBAS.** No traba la salida
 > a producción ni va antes que ella. Se hace ahora para dejarlo probado y
@@ -59,12 +62,12 @@ Correcciones sobre ese doc y sobre la versión anterior de este plan:
 | 3 | 9 workflows | Hoy hay **~26 activos**, y desde septiembre se sumaron recordatorios, recuperar pacientes y avisos de cambios de turno |
 | 4 | Modelo `gpt-4.1-mini` / `gpt-5.6-terra` | Cerebro en prueba con **`gpt-6-luna`** desde el 27/10 (Terra de respaldo); Asesor y Stock en Terra |
 | 5 | `HORARIO_ATENCION` hardcodeado | Resuelto (18/10): sale de `horarios_atencion`, por dentista |
-| 6 | — | **El Cerebro tiene DOS nodos AI Agent** (`AI Agent` y `AI Agent(reintento)`) con el prompt duplicado. Confirmar en el 2b que sigue así |
-| 7 | — | **`Verificar grounding`** (Code, Cerebro) usa regex en español. Estaba desconectado; confirmar en el 2b |
+| 6 | — | **El Cerebro tiene DOS nodos AI Agent** (`AI Agent` y `AI Agent(reintento)`) con el prompt duplicado. **2b:** siguen los dos, pero el del reintento tiene un prompt **viejo** (horario fijo, sin pipelines 0, 9, 10 y 11) y **nunca corre** (ver fila 7) |
+| 7 | — | **`Verificar grounding`** (Code, Cerebro) usa regex en español. **2b:** `AI Agent` va directo a `Filtrar cierre`; el circuito grounding → reintento → fallback está conectado entre sí pero aislado: no se llega desde el agente principal. Queda fuera del portugués |
 | 8 | — | **`Armar mensaje de fallback`** (Code, Cerebro) tiene 3 mensajes fijos en español |
 | 9 | — | **El Asesor no calcula su `contextoTemporal`**: lo recibe del Cerebro. Cerebro y Renegociación lo calculan cada uno |
 | 10 | `prompt-renegociacion-turno.md` sin cuerpo | **Ya tiene el cuerpo** (v13, 18/10). Falta confirmar en el 2b que es igual a n8n |
-| 11 | — | **`Sanitizar formato`** (Cerebro y Renegociación) relaja tildes y borra `¿`/`¡`. En portugués **rompe** palabras (`quê`, `você`): hay que condicionarlo por idioma |
+| 11 | — | **`Sanitizar formato`** (Cerebro y Renegociación) relaja tildes y borra `¿`/`¡`. **2b:** el mapa es por palabra española (`qué → que`, `acá → aca`) y **no** toca `quê` ni `você`. Igual se condiciona por idioma, para no aplicar reglas del español a un texto en portugués |
 | 12 | — | `flows/` está vacía; varios workflows no tienen export. La lectura va contra n8n en vivo |
 | 13 | Cerebro "sin tocar desde el 10/09" | Cerebro en **v44** (06/11), con **obra social** (concepto argentino; en Brasil, *convênio*) |
 | 14 | "Claude no escribe en n8n" | Desde el 02/10 escribe por `n8n-nativo`, sobre el borrador, y publica con OK de Dueño. En Supabase, solo con `scripts/db.py` |
@@ -162,6 +165,22 @@ mensaje y no obligue a mantener la misma lista en dos lugares sin aviso. Si
 queda en dos lugares, cada uno lleva una Sticky Note que nombra al otro. En
 Renegociación, el idioma es **el del paciente que se renegocia** (su número),
 no el del dentista que bloqueó.
+**Elegida (Claude, 07/11, con los datos del 2b): una columna `clientes.idioma`**
+(texto, `'es-AR'` por defecto, `'pt-BR'` solo en las filas del socio).
+*Por qué*: el 2b encontró que el idioma no lo necesitan solo Cerebro y
+Renegociación: hay ~18 workflows que mandan mensajes directos sin pasar por un
+agente, y todos sacan el número del destinatario de `clientes`. Con la columna,
+cada uno suma `idioma` a una consulta que ya hace; con una lista de números
+habría que copiarla en cada uno. En el Cerebro se agrega a `Buscar cliente por
+telefono` (y al `RETURNING` de `Crear cliente nuevo`): ninguna consulta nueva.
+Renegociación la recibe como input desde sus dos llamadores (el Cerebro ya la
+tiene; `Detectar turnos afectados` ya hace `JOIN clientes`), así que tampoco
+suma una consulta. El prefijo `+55` se descartó: agarraría cualquier número de
+Brasil, no solo al socio. Sirve tal cual para Brasil (`DEFAULT 'pt-BR'` en esa
+instalación) y para varias clínicas.
+*Costo*: es un cambio en la base (migración aditiva, con OK de Dueño, en el
+escalón 4). Al prestarle al socio el puesto de Dentista A (decisión 10), la
+fila 9 también pasa a `'pt-BR'`, y se restaura junto con el número.
 
 **13. El portugués se carga en n8n recién después de la prueba general.** El
 handoff dice que hasta la prueba general nadie edita el prompt del Cerebro ni
@@ -180,6 +199,16 @@ Reparto:
 - **Codex**: el 2b (lee n8n por `n8n-nativo` y Supabase en solo lectura, y entrega la tabla), el escalón 3 (escribe los Code nodes con los bloques pt-BR), el 4 (carga en el borrador) y el 6 (documenta).
 - **Claude**: arma cada encargo (`encargos.md` de la skill `ciclo`), revisa lo que entrega Codex chequeando que cite datos reales de n8n, decide la regla de la decisión 12, prueba con `probar.py` y pide los OK a Dueño.
 - Codex sobre n8n, **de a uno** (dos a la vez dan error 429).
+
+**16. Los 8 avisos directos activos también van en pt-BR.** (Dueño, 07/11)
+El 2b encontró 8 workflows activos que mandan texto fijo en español sin pasar
+por un agente (tabla en `### Resultado del 2b`). Cada uno suma `idioma` a la
+consulta que ya hace a `clientes` (decisión 12) y arma el texto en los dos
+idiomas; con `es-AR`, el texto queda igual al de hoy (decisión 5). Los apagados
+quedan para la instalación de Brasil. *Por qué*: el socio no ve nada en español,
+y esos textos se reusan tal cual en Brasil. Se descartaron "ninguno" (queda feo
+para mostrar y en Brasil hay que hacerlos igual) y "solo los de la prueba".
+Entran en los escalones 3 (Codex escribe los textos) y 4 (se cargan).
 
 ## Diseño
 
@@ -215,23 +244,31 @@ dependen del idioma se reemplazan por la variable. El resto no se toca.
 
 ### Dónde va cada cosa
 
-A confirmar en el 2b (la tabla es del 23/09).
+Corregida en el 2b (07/11), con los nombres de nodo reales. La de los avisos
+directos depende de la decisión 16.
 
 | Workflow | ID | Nodo | Qué se hace |
 |---|---|---|---|
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `Preparar entrada` (Code) | Decide `idioma` por el número + bloques. Ya genera `contextoTemporal` con `'es-AR'` |
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `AI Agent` **y** `AI Agent(reintento)` | Variabilizar Tono, Ejemplos, Resolución de fechas, Tablas de referencia (y obra social → *convênio* en pt-BR). **Los dos nodos** |
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `Armar mensaje de fallback` (Code) | 3 mensajes fijos → por idioma |
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `Preparar reintento` (Code) | Etiquetas `Paciente:` / `Vos:` y la corrección interna |
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `Edit Fields` (Set) | Notas internas de renegociación que entran al prompt |
-| Cerebro del agente | `5ap95dap1xBGUVTw` | `Call 'Asesor dentista'` | Pasar `idioma` |
-| Renegociación de turno | `qaIjHARdOqVI2nIt` | `Contexto temporal` (Code) + `AI Agent` | Decide `idioma` por el número del paciente + bloques |
-| Asesor dentista | `ATCmt3cnHKezcwZw` | trigger + Code nuevo + `AI Agent` + `Call 'Stock'` | Input `idioma`; bloques propios (tono formal); pasar `idioma` a Stock |
-| Stock | `p3z8kXAtFMURi26C` | trigger + Code nuevo + `AI Agent` | Input `idioma`; bloques propios |
-| Cerebro **y** Renegociación | — | `Sanitizar formato` (Code) | Condicionar por idioma: en `pt-BR` no se aplica el mapa de tildes ni se borran signos |
-| Recepción anterior | `v0AU0ExcDt4flZK9` | nodo de transcripción | Whisper hoy autodetecta el idioma. **No** fijar `'pt'` para todos: si hace falta, solo para los números del socio. Probar primero sin tocar |
-| Detectar turnos afectados | `QQNHlE4sFH5Lt74l` | `Call 'Renegociación de turno'` | El `content` semilla `"[SISTEMA] Se bloqueó tu turno del…"`: ver si hace falta por idioma |
-| Agendar / Cancelar / Reagendar (+ dentista) | varios | `Set` de respuesta | **Solo si hace falta (decisión 9)** |
+| Base | — | `clientes` | Columna `idioma` (decisión 12), migración aditiva con OK de Dueño |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `Buscar cliente por telefono`, `Crear cliente nuevo` | Sumar `idioma` al `SELECT` y al `RETURNING` |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `Preparar entrada` | Tomar `idioma` del cliente; bloques y `contextoTemporal` con el locale del idioma (zona y ciudad iguales) |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `AI Agent` | Variabilizar `Identidad y rol`, `Datos de la clínica`, `Tablas de referencia`, fechas (resolución y verificación), `Tono`, `Ejemplos de estilo`, frases copiables de los pipelines (precios, cierre, 11) y obra social → *convênio* |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `AI Agent(reintento)`, `Verificar grounding`, `Preparar reintento`, `Armar mensaje de fallback` | **No se tocan**: el circuito no se alcanza desde `AI Agent` (filas 6 y 7 de la tabla de correcciones) |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `Edit Fields`, `Armar nota de seguimiento`, `Armar contexto de turno` | Notas internas: siguen en español (decisión 1); que el prompt pt-BR no las copie |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `Call 'Asesor dentista'`, `Call 'Renegociación de turno'` | Pasar `idioma` |
+| Cerebro del agente | `5ap95dap1xBGUVTw` | `Sanitizar formato` | Reglas del español solo con `es-AR`; las de Markdown, siempre |
+| Renegociación de turno | `qaIjHARdOqVI2nIt` | `When Executed by Another Workflow` | Input `idioma` (llega del llamador; sin consulta nueva) |
+| Renegociación de turno | `qaIjHARdOqVI2nIt` | `Contexto temporal`, `AI Agent` | Bloques y fecha por idioma; `Identidad y rol`, `Tono`, frases de `Reglas`, fechas, presentación del horario |
+| Renegociación de turno | `qaIjHARdOqVI2nIt` | `Sanitizar formato` | Igual que en el Cerebro |
+| Detectar turnos afectados | `QQNHlE4sFH5Lt74l` | `Turnos afectados`, `Call 'Renegociación de turno'` | Sumar `c.idioma` al `SELECT` y pasarlo. La semilla `[SISTEMA]` sigue en español (es interna), pero lleva la fecha con `'es-AR'`: el prompt pt-BR dice que la traduzca |
+| Asesor dentista | `ATCmt3cnHKezcwZw` | `When Executed by Another Workflow`, `Edit Fields`, `Preparar Asesor` | Input `idioma` y que siga hasta el agente (`Preparar Asesor` ya existe) |
+| Asesor dentista | `ATCmt3cnHKezcwZw` | `AI Agent` | `Identidad y rol`, `Tablas de referencia`, fechas, `Tono` (formal con "vos" → "você"), ejemplos de los pipelines |
+| Asesor dentista | `ATCmt3cnHKezcwZw` | `Mensaje fijo`, `Mensaje fijo1` | "No te entendí bien…" por idioma |
+| Asesor dentista | `ATCmt3cnHKezcwZw` | `Call 'Stock'`, `Call 'Stock'2` | Pasar `idioma` en **las dos** |
+| Asesor dentista | `ATCmt3cnHKezcwZw` | `Clasificador` | Sin cambios; probarlo con mensajes en portugués |
+| Stock | `p3z8kXAtFMURi26C` | `When Executed by Another Workflow` + Code nuevo + `AI Agent` | Input `idioma`; bloques propios: `Identidad y rol`, `Tono`, ejemplos de los pipelines, estados ("Comprar ya", "lleno"…). Conservar `DERIVAR_ASESOR` y `NO_RESPONDER` |
+| Recepción anterior | `v0AU0ExcDt4flZK9` | `OpenAI` (transcribe) | Hoy sin idioma fijo. Probar así; si falla, `options.language` = `pt` solo para el socio (sumar `idioma` a `Buscar rol`) |
+| Avisos directos (los 8 activos) | ver `### Resultado del 2b` | la consulta a `clientes` + el nodo "Armar…"/"Preparar mensaje…" | Sumar `idioma` a la consulta y el texto en los dos idiomas (decisión 16). Los nombres exactos de nodo están en el archivo de proceso |
 
 ### Nombres en portugués (para los bloques, no para la base)
 
@@ -239,11 +276,22 @@ Tratamientos: Limpezas · Restaurações · Clareamentos · Extrações · Extra
 siso · Coroas e incrustações · Próteses · Tratamentos de canal · Placas de
 bruxismo.
 
-Insumos (consultorio 1, al 23/09; releer en el 2b): Luvas de nitrilo · Máscaras ·
+Insumos (consultorio 1; releídos en el 2b, 07/11: los mismos 8, más dos de
+`[PRUEBA]` que no se traducen): Luvas de nitrilo · Máscaras ·
 Campos descartáveis · Sugadores · Anestesia (tubete) · Agulhas odontológicas ·
 Gel clareador · Hipoclorito de sódio.
 
 ## Escalones
+
+| # | Qué es | Estado |
+|---|---|---|
+| 1 | Recuperar el prompt de Renegociación | ✅ |
+| 2 | Auditoría de textos que quedan en español | ✅ (20/09) |
+| 2b | Releer todo lo que cambió desde septiembre | ✅ (07/11) |
+| 3 | Codex escribe los bloques pt-BR (4 agentes + 8 avisos directos). No toca n8n | ⬜ **sigue**; espera las respuestas del socio |
+| 4 | Cargar en n8n sin el número del socio (español igual) + columna `clientes.idioma` | ⬜ espera la prueba general |
+| 5 | Activar el número del socio y probar por WhatsApp (Dueño y el socio) | ⬜ |
+| 6 | Documentar | ⬜ |
 
 Se encadenan: cada uno deja el sistema en un estado probable y el siguiente
 depende del anterior. Tamaño **L** (4 agentes): sigue el ciclo de trabajo
@@ -269,7 +317,7 @@ MCP contra n8n en vivo**:
 **Sobre el `-03:00`**: no afecta esta prueba (la clínica sigue en {{CIUDAD}}).
 Es deuda para la instalación de Brasil si la clínica está fuera de UTC-3.
 
-**2b — Releer los 4 agentes. ⬜ ARRANCAR ACÁ (ampliado 2026-11-07).**
+**2b — Releer los 4 agentes. ✅ (07/11): resultado abajo, en `### Resultado del 2b`; la entrega completa de Codex está en `idioma-portugues-switch-proceso.md`, al final.**
 **Codex** (decisión 15), con `n8n-nativo` y Supabase **en solo lectura**; Claude
 arma el encargo y revisa la entrega. Todo cambió desde septiembre, así que se
 relee todo lo que el portugués toca:
@@ -280,6 +328,71 @@ relee todo lo que el portugués toca:
 - **Flujos nuevos que escriben solos** (recordatorios, recuperar pacientes, avisos de cambios de turno): qué texto en español mandan y si le llegarían al socio. Hoy están apagados.
 - **Base**: releer `tratamientos` e `insumos` (filas nuevas) y cómo quedó la obra social.
 - **Entregable**: tabla "qué cambió desde el 20/09 y qué implica para el portugués" en este plan, la regla elegida en la decisión 12 y la tabla "Dónde va cada cosa" corregida.
+
+### Resultado del 2b
+
+Leyó Codex (`n8n-nativo`, solo lectura). Claude confirmó por MCP las
+conexiones del Cerebro y la base. `updatedAt` leídos: Cerebro
+`2026-11-01T18:34:04.617Z`, Renegociación `2026-10-18T19:24:55.129Z`, Asesor
+`2026-10-27T00:00:21.354Z`, Stock `2026-11-03T23:16:12.001Z`, Recepción anterior
+`2026-10-25T22:55:51.680Z`, Detectar turnos afectados `2026-10-31T23:49:54.595Z`.
+
+**Prompts.** Los borradores de los 4 agentes coinciden con el repo (Cerebro v44,
+Asesor v31, Stock v18, Renegociación v13). Cerebro y Asesor **publicados** son
+los del 18/10: v44 y v31 esperan la prueba general (ya se sabía). El bloque pt-BR
+se escribe sobre los borradores. Secciones por idioma y líneas del repo, en el
+archivo de proceso, sección D.
+
+**Qué cambió desde el 20/09 y qué implica para el portugués:**
+
+| # | Qué | Dónde | Implica |
+|---|---|---|---|
+| 1 | El reintento tiene un prompt viejo y no se alcanza | Cerebro / `AI Agent(reintento)` y circuito de grounding | Fuera del portugués. Hallazgo aparte: código muerto con un prompt desfasado |
+| 2 | Nombre del asistente en los 4 | `Identidad y rol` | Conservar `{{NOMBRE_ASISTENTE}}` y adaptar la frase |
+| 3 | Horario por dentista desde la base | Cerebro, Asesor, Renegociación | Llega en español; la salida pt-BR lo traduce (decisión 9) |
+| 4 | Obra social, seguimiento y asignación por notas variables | Cerebro / `Edit Fields`, `Armar contexto de turno`, `Armar nota de seguimiento` | Notas internas en español; *convênio* en el bloque pt-BR |
+| 5 | Pipeline 11 (permiso y seguimiento) | Cerebro / prompt | Frases copiables a pasar a pt-BR |
+| 6 | Pipelines 11-12 del Asesor (no escribirle, demora) | Asesor / prompt (solo borrador) | Ejemplos a pasar a pt-BR |
+| 7 | Dos llamadas a Stock | Asesor / `Call 'Stock'`, `Call 'Stock'2` | `idioma` por las dos |
+| 8 | Respuestas fijas fuera del prompt | Asesor / `Mensaje fijo`, `Mensaje fijo1` | Por idioma |
+| 9 | Stock v18 (compra, recuento, estados) | Stock / prompt | Sin tabla de insumos ni de fechas: se traducen ejemplos y estados |
+| 10 | La semilla de Renegociación cambió | Detectar turnos afectados | Ya no dice "Se bloqueó tu turno…"; trae fecha con `'es-AR'` |
+| 11 | **~18 workflows mandan mensajes directos** sin pasar por un agente | ver abajo | La decisión 9 no los cubre: decisión 16 |
+| 12 | `Sanitizar formato` no rompe `quê`/`você` | Cerebro y Renegociación | Se corrigió la fila 11 de la tabla de correcciones |
+
+**Avisos directos que hoy están activos** (los apagados se ven en el archivo
+de proceso). Todos toman el número de `clientes`, así que le llegarían al socio
+si le toca:
+
+| Le llegaría como | Workflow | Ejemplo del texto |
+|---|---|---|
+| Paciente | `Agendar turno (dentista)`, `Cancelar turno (dentista)`, `Reagendar turno (dentista)` | "\<dentista> te agendó un turno para el…" |
+| Paciente | `Vencer renegociaciones` | "no llegamos a coordinar un nuevo horario…" |
+| Dentista | `Avisar cambio al dentista` | "\<paciente> sacó turno con vos…" |
+| Dentista | `Avisar derivación a dentista` | "Hola \<dentista>, \<paciente>… escribió al bot algo que tiene que ver un dentista…" |
+| Dentista | `Avisar críticos`, `Registrar compra` | "Te aviso que se está por terminar…" |
+
+Los apagados (recordatorios, recuperar pacientes, demora, cierre de día,
+recuento, lista de compra, pregunta por turno terminado) siguen apagados
+durante la prueba (decisión 6).
+
+**Base (Claude, 07/11):** los 9 tratamientos y los 8 insumos del consultorio 1
+son los mismos del 23/09. Obra social: `clientes.obra_social`,
+`obra_social_numero`, `obra_social_confirmada_at`, `turnos.obra_social`,
+`turnos.obra_social_numero` y `tratamientos.pide_obra_social`. Todavía no hay
+ninguna columna de idioma.
+
+**Transcripción:** el nodo `OpenAI` (audio, transcribe) no tiene idioma
+fijado. Acepta `options.language` como expresión, con el código `pt` y no
+`pt-BR`. No se probó en la instancia.
+
+**Para otros planes (no es del portugués):**
+- En el **borrador** del Cerebro, `Call 'Guardar obra social'` no está
+  conectado a ningún agente (Claude, 07/11, por la estructura). Puede ser a
+  propósito, porque `pide` está apagado. Confirmarlo en `obra-social.md` antes
+  de la prueba general.
+- El circuito de grounding con el reintento viejo es código que no corre:
+  anotarlo en `hallazgos-documentacion.md`.
 
 **3 — Escribir los bloques PT-BR.** Los escribe **Codex** (decisión 15); Claude
 revisa. Se puede arrancar sin las respuestas del socio y ajustar después, pero
@@ -352,9 +465,9 @@ como dentista. Claude revisa `n8n_executions` después de cada tanda. Además:
   existe y la decisión 5 no se negocia.
 - **Hasta la prueba general**, nadie edita el prompt del Cerebro ni el del Asesor
   (decisión 13).
-- Pendiente viejo: actualizar 2 notas de nodo de Renegociación
-  (`13-ai-agent-renegociacion.md`, `12-openai-chat-model-renegociacion.md`).
-  Ver en el 2b si siguen pendientes.
+- Notas de nodo de Renegociación (2b, 07/11): ahora son `05-ai-agent-renegociacion.md`
+  y `04-openai-chat-model-renegociacion.md`; la 04 está al día y la 05 solo
+  nombra "v12" en "Configuración de IA" (es v13). Se corrige en el escalón 6.
 
 ## Preguntas de Dueño (respondidas 2026-11-07)
 

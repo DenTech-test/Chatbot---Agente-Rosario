@@ -6,9 +6,10 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Portugués para el socio — PRUEBAS, importante pero no traba la salida:** escalón
-   2b (Codex relee los 4 agentes en solo lectura; Claude arma el encargo y revisa) →
-   `today's plan/idioma-portugues-switch.md`, `## Escalones`, escalón 2b.
+1. **Portugués para el socio — PRUEBAS, no traba la salida:** 2b ✅ (07/11). El
+   escalón 3 (Codex escribe los bloques pt-BR de los 4 agentes y los 8 avisos) espera
+   las respuestas del socio (ver "De Dueño") → `today's plan/idioma-portugues-switch.md`,
+   `## Escalones` (cuadro) y escalón 3. Hasta que estén, seguir con el 2.
 2. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, paso 0.
 3. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
@@ -17,6 +18,11 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    `### Próximos pasos de la Parte 2`, paso 7.
 
 ## Abierto, con plan
+- Del 2b del portugués, para otros planes: `Call 'Guardar obra social'` desconectado
+  en el borrador del Cerebro (confirmar en `obra-social.md` antes de la prueba
+  general) y el reintento del Cerebro, código que no corre (pasar a
+  `hallazgos-documentacion.md`) → `today's plan/idioma-portugues-switch.md`,
+  `### Resultado del 2b`, "Para otros planes".
 - Tanda 1 de turnos: falta la etapa 7 → `today's plan/turnos-antes-de-salida.md`,
   `## Próximos pasos`, paso 3.
 - Triage: faltan las tandas 2, 4 y 5 → `today's plan/triage-pendientes-2026-10-29.md`,
