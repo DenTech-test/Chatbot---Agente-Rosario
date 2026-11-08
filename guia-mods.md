@@ -20,7 +20,8 @@
 
 | Comando | Cuándo |
 |---|---|
-| `/seguir [tema]` | Después de cada `/clear` o al abrir una sesión nueva. Con tema si ya sabés qué querés ("con stock") |
+| `/estado` | Al abrir una sesión para ver el panorama sin escribir la pregunta: dónde estamos, qué traba, qué se puede delegar y qué necesita tu atención (agrupado). Solo informa y recomienda, no hace nada. Para leerlo, conviene una sesión barata (Sonnet) |
+| `/seguir [tema]` | Para ponerse a trabajar, después de cada `/clear` o en una sesión nueva. **Con tema** ("con stock", "🟠 4"): carga el contexto de esa tarea, avisa si otra sesión toca lo mismo, dice en una línea qué va a hacer y arranca. **Sin tema**: te sugiere las 3 cosas más importantes y lo delegable, y te pregunta con cuál seguir |
 | `/cerrar [nota]` | Al terminar una tarea, antes del `/clear`: actualizo el handoff y te pido el OK para commitear |
 | `/revisa [nota]` | Después de mandarle mensajes de prueba al bot: me pasa los ids de las ejecuciones nuevas y voy directo a esas |
 | `/ejecuciones` | Panel con las últimas ejecuciones de n8n (✅/❌). Abrilo mientras probás el bot |
@@ -34,7 +35,7 @@
 
 ## Un día normal
 
-1. Abrís Claude Code → `/seguir` (y `/rename` si vas a abrir otra sesión).
+1. Abrís Claude Code → `/estado` si querés el panorama, o `/seguir` (con tema si ya sabés) para trabajar (y `/rename` si vas a abrir otra sesión).
 2. Trabajamos. Si te vas mientras hago algo largo, te llega el aviso de Windows.
 3. Probás el bot → `/revisa`.
 4. Con varias sesiones: `/standup` y miramos `/equipo`.

@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-07)
+# Handoff: qué falta (actualizado 2026-11-08)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -10,8 +10,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    escalón 3 (Codex escribe los bloques pt-BR de los 4 agentes y los 8 avisos) espera
    las respuestas del socio (ver "De Dueño") → `today's plan/idioma-portugues-switch.md`,
    `## Escalones` (cuadro) y escalón 3. Hasta que estén, seguir con el 2.
-2. **Ver si el 🟠 4 se publicó sin probar** (solo lectura en n8n) →
-   `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, paso 0.
+2. **🟠 4: correr los casos 1-10 el próximo día hábil, entre las 10 y las 19.** Ya está
+   publicado sin probar en `Agendar turno` (07/11); los otros 4 workflows siguen en
+   borrador → `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 0 y 1.
 3. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
    (`cuántos guantes hay?`); se revisa con `/revisa` →
    `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
@@ -53,8 +54,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   22 → `today's plan/armar-dev-y-ensayo.md`, `## Próximos pasos`, paso 3.
 - Auditoría en la nube → `today's plan/auditoria-nocturna.md`, `## Etapa 2`, escalones 5
   y 6.
-- Mods: sale en el uso diario; falta la prueba real de `/pasar` → `plan-mods.md`,
-  `## Próximos pasos`, pasos 15 y 16.
+- Mods: sale en el uso diario; faltan la prueba real de `/pasar` y la de `/estado` +
+  `/seguir` nuevo (08/11, sesión nueva) → `plan-mods.md`, `## Próximos pasos`, pasos
+  16 y 17.
 
 ## Prueba general, antes de la salida
 Junta todo lo que falta probar con crédito de OpenAI (recuperar pacientes, firma,

@@ -26,7 +26,7 @@ responder "revisá las ejecuciones" hice ~900 llamadas a `n8n_executions` y
 
 | # | Mod | Qué resuelve | Estado |
 |---|---|---|---|
-| 1 | `retomar-handoff` (`/seguir`) | Retomar después de `/clear` con lo justo, sin intermediarios | ✅ prueba real OK (10/10) |
+| 1 | `retomar-handoff` (`/seguir`, `/estado`) | `/estado`: panorama del proyecto; `/seguir`: retomar y trabajar con lo justo, sin intermediarios | `/seguir` v1 ✅ (10/10); v0.3.0 con `/estado` 🟡 falta prueba real (08/11, paso 17) |
 | 2 | `ejecuciones-n8n` (panel + `/revisa`) | "Ya mandé, revisá las ejecuciones" con los ids exactos | ✅ prueba real OK (10/10) |
 | 4a | Reloj del caché de OpenAI | Saber si conviene probar ya o esperar (el caché dura 30 min) | ✅ prueba real OK (11/10) |
 | 4b | Medidor de gasto + modelo sugerido | Ver el costo de la sesión; menos `/model` a mano | 🟡 probado en pantalla (22/10); falta ver el aviso de caché por vencer |
@@ -659,3 +659,26 @@ Cómo quedó, con lo que se decidió construyendo:
     hace solo si `/pasar` anda y se usa seguido. Agente elegido para construir: Sonnet
     5.5, esfuerzo medio (alcanza porque el diseño estaba decidido y se copió el patrón
     de `/standup`); el uso 2 pediría esfuerzo alto por tocar dos mods que ya andan.
+17. 🟡 (08/11) Mod 1 rehecho (v0.3.0) y mod nuevo `/estado`, los dos en
+    `~/.claude/mods/retomar-handoff/`. Pedido de Dueño: el panorama completo y el
+    "ponerse a trabajar" estaban mezclados en `/seguir`; se separan. Validación y 9
+    tests ✅; **falta la prueba real** (abrir una sesión y correr los tres usos).
+    - `/estado`: solo lectura. Pasa el handoff entero y pide el resumen en 5 bloques
+      (dónde estamos, qué traba, qué se delega, qué necesita atención de Dueño agrupado
+      por Seguridad / Decisiones y OKs / Gestiones externas / Plata y servidor / lo
+      demás, y recomendación de por dónde arrancar). El mod cuenta los pendientes de
+      "De Dueño" y le pide a Claude cubrirlos todos (en el primer intento a mano
+      faltaron seguridad y plata y servidor). Pasa la fecha de hoy y el próximo día
+      hábil (lunes a viernes, no conoce feriados) para los pendientes con horario.
+    - `/seguir` sin tema: pasa el handoff y pide solo las 3 cosas más importantes que
+      Claude puede trabajar ya + lo delegable, y pregunta con cuál sigue. No repite
+      el panorama.
+    - `/seguir <tema>`: el mod busca el tema en los pendientes del handoff (frase
+      completa, número o palabra), pasa los "Próximos pasos" de los planes de esos
+      pendientes (tope 4; antes eran 8 planes siempre) y le pide a Claude abrir la
+      sección indicada, correr `git status --short` para ver si otra sesión toca lo
+      mismo, decir en una línea qué va a hacer y arrancar. Lo que necesita OK de
+      Dueño lo sigue pidiendo.
+    - Decisiones de Dueño (08/11): `/estado` y `/seguir` separados; arranque con una
+      línea (no confirma antes); aviso de sesión en paralelo; el chequeo de MCPs de
+      AGENTS.md queda aparte, no va en ninguno de los dos.
