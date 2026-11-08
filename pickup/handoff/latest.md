@@ -13,9 +13,11 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 2. **🟠 4: correr los casos 1-10 el próximo día hábil, entre las 10 y las 19.** Ya está
    publicado sin probar en `Agendar turno` (07/11); los otros 4 workflows siguen en
    borrador → `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 0 y 1.
-3. **Cerrar la tanda 4 de stock:** Dueño reconecta Evolution y manda un mensaje real
-   (`cuántos guantes hay?`); se revisa con `/revisa` →
-   `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
+3. **Reconectar Evolution (bloqueada por la passkey de WhatsApp, 08/11):** el plan
+   espera la revisión de Dueño con Opus y la búsqueda de alternativas; no se ejecutó
+   nada → `today's plan/reconexion-evolution-passkey.md`, `## Próximos pasos`, paso 1.
+   Después: cerrar la tanda 4 de stock con un mensaje real (`cuántos guantes hay?`, se
+   revisa con `/revisa`) → `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
    `### Próximos pasos de la Parte 2`, paso 7.
 
 ## Abierto, con plan
@@ -49,6 +51,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   `## Verificación`, fila 8.
 - Pase a producción y plan B si falla OpenAI → `today's plan/pase-a-produccion.md`,
   `## Próximos pasos` y decisión 8.
+- Integrador de WhatsApp: Dueño lo quiere **al final**, cuando todo esté probado en su
+  instancia de Evolution → `today's plan/integrador-whatsapp.md`; el bloqueo actual está
+  en `today's plan/reconexion-evolution-passkey.md`.
 - Piezas previas de la instalación → `today's plan/manual-instalacion.md`, `## Parte 0`.
 - DEV + ensayo, en pausa hasta 1-2 semanas antes de la salida; de ahí depende el tema
   22 → `today's plan/armar-dev-y-ensayo.md`, `## Próximos pasos`, paso 3.
