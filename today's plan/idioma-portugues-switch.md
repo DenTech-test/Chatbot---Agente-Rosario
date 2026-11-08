@@ -480,7 +480,8 @@ como dentista. Claude revisa `n8n_executions` después de cada tanda. Además:
 ## Preguntas para el socio
 
 Pendiente de Dueño: mandárselas al socio y pegar las respuestas acá abajo de
-cada una. Alimentan el escalón 3 (los bloques pt-BR). Ejemplos en portugués
+cada una. Estado 2026-11-08: mensaje de WhatsApp armado (sesión de hoy); lo manda
+Dueño. Sin respuestas todavía. Alimentan el escalón 3 (los bloques pt-BR). Ejemplos en portugués
 como punto de partida; que el socio corrija lo que no suene natural.
 
 1. ⚠️ **Obra social**: ¿en Brasil existe algo parecido a la obra social (que

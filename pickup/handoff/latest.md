@@ -70,8 +70,8 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 
 ## De Dueño
-- **Preguntarle al socio** (obra social ⚠️, você, frases reales, fechas, tratamientos,
-  insumos) y pegar las respuestas → `today's plan/idioma-portugues-switch.md`,
+- **Mandarle al socio las preguntas por WhatsApp** (mensaje armado 08/11, lo manda Dueño)
+  y pegar las respuestas → `today's plan/idioma-portugues-switch.md`,
   `## Preguntas para el socio`.
 - Mandar los textos a Twilio y 360dialog → `today's plan/integrador-whatsapp.md`,
   `## Mensajes para pedir las confirmaciones`.
