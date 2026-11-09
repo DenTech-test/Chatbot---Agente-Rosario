@@ -11,20 +11,22 @@
 - **Credenciales**: Postgres account (`BxgCJtUlvqAcshZQ`, postgres).
 - **Entradas**: `Nota privada en la conversación` (main, output 0 → input 0) Los campos leídos figuran completos en los parámetros.
 
-- **Parámetros técnicos** (publicado; solo datos de instalación sustituidos por marcadores):
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `5271e18d-28c0-44eb-8580-9eafa55d336a`; `updatedAt: 2026-11-09T17:35:43.630Z`; leído el 2026-11-09. Publicado = borrador.
+
+- **Parámetros técnicos**:
+
+- Reintento: 3 intentos, 3000 ms entre intentos.
 
 ```json
 {
   "operation": "executeQuery",
-  "query": "WITH proximo AS (\r\n  SELECT dentista_id FROM turnos\r\n  WHERE cliente_id = $1 AND estado = 'confirmado'\r\n    AND (fecha + hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')\r\n  ORDER BY fecha, hora_inicio\r\n  LIMIT 1\r\n), ultimo AS (\r\n  SELECT dentista_id FROM turnos\r\n  WHERE cliente_id = $1 AND estado <> 'error'\r\n  ORDER BY fecha DESC, hora_inicio DESC\r\n  LIMIT 1\r\n), elegido AS (\r\n  SELECT COALESCE((SELECT dentista_id FROM proximo),\r\n                  (SELECT dentista_id FROM ultimo)) AS dentista_id\r\n)\r\nSELECT d.id::int AS dentista_id,\r\n       d.nombre  AS dentista_nombre,\r\n       d.numero  AS telefono,\r\n       d.chatwoot_agent_id AS chatwoot_agent_id,\r\n       (SELECT h.conversation_id FROM mensajes_historial h\r\n         WHERE h.telefono = d.numero\r\n         ORDER BY h.created_at DESC LIMIT 1) AS conversation_id,\r\n       p.nombre          AS paciente_nombre,\r\n       p.nombre_completo AS paciente_nombre_completo,\r\n       p.numero          AS paciente_telefono,\r\n       (SELECT dentista_id FROM elegido) IS NOT NULL AS es_su_dentista\r\nFROM clientes d\r\nLEFT JOIN clientes p ON p.id = $1\r\nWHERE d.rol = 'dentista'\r\n  AND ((SELECT dentista_id FROM elegido) IS NULL\r\n       OR d.id = (SELECT dentista_id FROM elegido))\r\nORDER BY d.id",
   "options": {
     "queryReplacement": "={{ [ Number($('When Executed by Another Workflow').item.json.cliente_id) || 0 ] }}"
   }
 }
 ```
 
-
-Consulta SQL completa (`parameters.query`):
+**`query` literal:**
 
 ```sql
 WITH proximo AS (
@@ -45,6 +47,7 @@ WITH proximo AS (
 SELECT d.id::int AS dentista_id,
        d.nombre  AS dentista_nombre,
        d.numero  AS telefono,
+       d.idioma  AS idioma,
        d.chatwoot_agent_id AS chatwoot_agent_id,
        (SELECT h.conversation_id FROM mensajes_historial h
          WHERE h.telefono = d.numero
@@ -61,8 +64,17 @@ WHERE d.rol = 'dentista'
 ORDER BY d.id
 ```
 
-- **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
+- **Expresiones clave**:
+
+**`options.queryReplacement`**:
+
+```text
+={{ [ Number($('When Executed by Another Workflow').item.json.cliente_id) || 0 ] }}
+```
+
 - **Comportamiento**: Selecciona el dentista del próximo turno confirmado o del último turno no erróneo; si no hay vínculo, selecciona todos. Incluye chatwoot_agent_id.
+
+La consulta agrega el idioma del dentista y Armar avisos elige portugués solo con pt-BR. Conserva motivo y asignación de Chatwoot; traduce el motivo vacío a sem detalhes.
 - **Salidas**: Una fila por dentista, con conversación propia, datos del paciente y es_su_dentista. Con 0 filas, alwaysOutputData=true emite un ítem vacío.
 
 - **Conexiones** (una fila por conexión; incluye entradas y salidas):
@@ -74,9 +86,11 @@ ORDER BY d.id
 
 - **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=true`; `maxTries=3`; `waitBetweenTries=3000` ms; `alwaysOutputData=true`.
 - **Notas / gotchas**: Armar avisos filtra ítems sin dentista_id y produce sin_dentistas. Los IDs de usuario de Chatwoot se obtienen en ejecución, nunca se fijan en la documentación.
-- **Versión consultada**: `updatedAt=2026-10-19T15:54:12.670Z`; `activeVersionId=9f06d430-5814-4086-9b3b-e072c28d0e38`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
+- **Versión consultada**: publicado = borrador; `updatedAt=2026-11-09T17:35:43.630Z`; `activeVersionId=5271e18d-28c0-44eb-8580-9eafa55d336a`; leído con n8n-nativo el 2026-11-09.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
   - 2026-10-20: documentación del publicado de aviso y devolución por Chatwoot; Selecciona el dentista del próximo turno confirmado o del último turno no erróneo; si no hay vínculo, selecciona todos. Incluye chatwoot_agent_id.
 
 ### Historial anterior

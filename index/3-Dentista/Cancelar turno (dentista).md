@@ -5,7 +5,7 @@
 Busca el turno confirmado del dentista, lo cancela, cierra la renegociación pendiente y sincroniza Calendar. Con sync exitosa prepara el aviso al paciente; con fallo de Calendar intenta Telegram y luego prepara el mismo aviso. El Call compartido precede a la confirmación final; la respuesta no evalúa si el aviso fue entregado.
 
 - **ID**: `dOYqA4iAM1OVenKT`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`; versión `ab86923b-5bd1-4b0a-9a66-4923fd28dde6`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:34.722Z`; versión `ab86923b-5bd1-4b0a-9a66-4923fd28dde6`.
 
 ## Nodos principales
 
@@ -21,6 +21,8 @@ Busca el turno confirmado del dentista, lo cancela, cierra la renegociación pen
 - [10-preparar-mensaje-de-cancelacion.md](<../../nodos/3-Dentista/Cancelar turno (dentista)/10-preparar-mensaje-de-cancelacion.md>) — Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 - [11-call-avisar-al-paciente.md](<../../nodos/3-Dentista/Cancelar turno (dentista)/11-call-avisar-al-paciente.md>) — Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
 - [12-cerrar-renegociacion-cancelar-dentista.md](<../../nodos/3-Dentista/Cancelar turno (dentista)/12-cerrar-renegociacion-cancelar-dentista.md>) — Cierra como cancelada la renegociación pendiente antes de Calendar.
+
+- [13-mensaje-por-idioma.md](<../../nodos/3-Dentista/Cancelar turno (dentista)/13-mensaje-por-idioma.md>) → Mensaje por idioma: prepara el idioma sin perder los campos del pedido.
 
 ## Conexiones y lógica
 
@@ -66,11 +68,17 @@ Busca el turno confirmado del dentista, lo cancela, cierra la renegociación pen
   - **Razón**: Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
   - **Lógica**: Rama true; condición literal: `={{ $json.sync_exitosa }}` / `boolean.true`.
 
-### Preparar mensaje de cancelación → Call 'Avisar al paciente'
+### Preparar mensaje de cancelación → Mensaje por idioma
 
-- **`Preparar mensaje de cancelación` → `Call 'Avisar al paciente'`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
-  - **Lógica**: Salida regular; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+- **`Preparar mensaje de cancelación` → `Mensaje por idioma`** (`main`, output 0 → input 0).
+  - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
+  - **Lógica**: el nodo previo conserva su preparación en español; el siguiente selecciona portugués solo con `pt-BR`.
+
+### Mensaje por idioma
+
+- **`Mensaje por idioma` → `Call 'Avisar al paciente'`** (`main`, output 0 → input 0).
+  - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
+  - **Lógica**: conserva los demás campos; usa el mensaje español de entrada como respaldo.
 
 ### Call 'Avisar al paciente' → Responder cancelación confirmada
 
@@ -105,7 +113,7 @@ Busca el turno confirmado del dentista, lo cancela, cierra la renegociación pen
 
 ## Estado actual del flujo
 
-- **Implementados**: 12 nodos publicados y 12 conexiones contrastadas una por una.
+- **Implementados**: 13 nodos publicados; 13 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T19:32:34.722Z`.
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -131,3 +139,4 @@ Busca el turno confirmado del dentista, lo cancela, cierra la renegociación pen
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
 - 2026-10-25: W6 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 15/15 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
+- 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de cancelación` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Llamadas a otros workflows sin cambios.

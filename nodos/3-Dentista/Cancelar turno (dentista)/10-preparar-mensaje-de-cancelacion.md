@@ -5,7 +5,7 @@
 - **Tipo**: `n8n-nodes-base.set`, v3.5.
 - **Nombre visible**: Preparar mensaje de cancelación
 - **Grupo funcional**: 3-Dentista — Cancelar turno (dentista).
-- **Estado**: Productivo; versión publicada idéntica al borrador.
+- **Estado**: Productivo.
 
 - **Descripción**: Prepara `telefono`, `mensaje` y `origen` para el aviso compartido, con fecha en lenguaje natural y hora HH:MM.
 
@@ -13,7 +13,9 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `¿Sync exitosa?` (`main`, salida 0 → entrada 0), `Send a text message` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
+- **Entradas**: `¿Sync exitosa?` (main, output 0 → entrada 0); `Send a text message` (main, output 0 → entrada 0)
+
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `49f5a56f-5cfd-44e9-a1d4-30987974fa5f`; `updatedAt: 2026-11-09T19:32:34.722Z`; leído el 2026-11-09. Publicado = borrador.
 
 - **Parámetros técnicos**:
 
@@ -52,15 +54,14 @@
 
 - **Comportamiento**: Prepara `telefono`, `mensaje` y `origen` para el aviso compartido, con fecha en lenguaje natural y hora HH:MM.
 
+El texto español y sus campos no cambian. La salida 0 ahora va a Mensaje por idioma, que conserva telefono y origen.
+
 - **Salidas**: Un ítem con `telefono`, `mensaje`, `origen` para Call Avisar al paciente.
 
 - **Conexiones**:
 
-| Origen | Tipo / output | Destino / input |
-|---|---|---|
-| `¿Sync exitosa?` | `main` / 0 | `Preparar mensaje de cancelación` / 0 |
-| `Send a text message` | `main` / 0 | `Preparar mensaje de cancelación` / 0 |
-| `Preparar mensaje de cancelación` | `main` / 0 | `Call 'Avisar al paciente'` / 0 |
+- **Nodo(s) anterior(es)**: `¿Sync exitosa?` (main, output 0 → entrada 0); `Send a text message` (main, output 0 → entrada 0)
+- **Nodo(s) siguiente(s)**: `Mensaje por idioma` (main, output 0 → entrada 0)
 
 - **Manejo de errores (configuración)**:
 
@@ -74,6 +75,8 @@
 - **Notas / gotchas**: Lee el paciente/dentista por nombre del nodo de datos; ya no elige conversaciones ni guarda historial localmente.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-09-12/16 (aprox.): nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.

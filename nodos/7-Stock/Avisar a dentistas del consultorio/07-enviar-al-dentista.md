@@ -5,17 +5,17 @@
 - **Tipo**: `n8n-nodes-base.httpRequest` (v4.5).
 - **Nombre visible**: Enviar al dentista
 - **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
-- **Estado**: Productivo; versión publicada `578001ee-3de3-479c-882a-54e731159b87`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
+- **Estado**: Productivo.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T16:39:34.986Z`. Productivo; versión publicada `578001ee-3de3-479c-882a-54e731159b87`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
 
 - **Descripción**: Envía texto al hilo de Chatwoot. La salida 0 guarda historial; la salida 1 avisa la falla por Telegram.
 - **Rol en el sistema**: Envía texto al hilo de Chatwoot. La salida 0 guarda historial; la salida 1 avisa la falla por Telegram.
 - **Credenciales**: Header Auth - Agent Bot (Recepción Anterior) (id `FYcxpI51skYx27JV`, tipo `httpHeaderAuth`).
 - **Entradas**: `¿Tiene conversación?` (main, output 0 → entrada 0)
 
-## Parámetros técnicos
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `7fadd39a-5964-436d-b877-6da88847858b`; `updatedAt: 2026-11-09T17:34:36.592Z`; leído el 2026-11-09. Publicado = borrador.
 
+## Parámetros técnicos
 
 ```json
 {
@@ -37,7 +37,7 @@
     "parameters": [
       {
         "name": "content",
-        "value": "={{ $('When Executed by Another Workflow').first().json.texto }}"
+        "value": "={{ ($('Loop Over Items').item.json.idioma === 'pt-BR' && $('When Executed by Another Workflow').first().json.texto_pt) ? $('When Executed by Another Workflow').first().json.texto_pt : $('When Executed by Another Workflow').first().json.texto }}"
       }
     ]
   },
@@ -56,12 +56,12 @@
 **`bodyParameters.parameters[0].value`**:
 
 ```text
-={{ $('When Executed by Another Workflow').first().json.texto }}
+={{ ($('Loop Over Items').item.json.idioma === 'pt-BR' && $('When Executed by Another Workflow').first().json.texto_pt) ? $('When Executed by Another Workflow').first().json.texto_pt : $('When Executed by Another Workflow').first().json.texto }}
 ```
 
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
-
 ## Comportamiento
+
+Envía texto_pt solo si el dentista es pt-BR y ese texto no está vacío; en otro caso usa texto.
 
 Envía texto al hilo de Chatwoot. La salida 0 guarda historial; la salida 1 avisa la falla por Telegram.
 
@@ -95,5 +95,7 @@ N/A; ver código/condiciones y destino de cada salida.
 N/A; ver código/condiciones y destino de cada salida.
 
 ## Historial de cambios
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T16:39:34.986Z`.

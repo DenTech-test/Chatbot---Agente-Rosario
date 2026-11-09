@@ -5,7 +5,7 @@
 - **Tipo**: `n8n-nodes-base.set`, v3.5.
 - **Nombre visible**: Preparar mensaje de agendado
 - **Grupo funcional**: 3-Dentista — Agendar turno (dentista).
-- **Estado**: Productivo; versión publicada idéntica al borrador.
+- **Estado**: Productivo.
 
 - **Descripción**: Prepara `telefono`, `mensaje` y `origen` para el aviso compartido, con fecha en lenguaje natural y hora HH:MM.
 
@@ -13,7 +13,9 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `Traer datos de contacto` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
+- **Entradas**: `Traer datos de contacto` (main, output 0 → entrada 0)
+
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `1df35715-1a30-4dc1-86bf-2c4855506673`; `updatedAt: 2026-11-09T19:32:33.724Z`; leído el 2026-11-09. Publicado = borrador.
 
 - **Parámetros técnicos**:
 
@@ -52,14 +54,14 @@
 
 - **Comportamiento**: Prepara `telefono`, `mensaje` y `origen` para el aviso compartido, con fecha en lenguaje natural y hora HH:MM.
 
+El texto español y sus campos no cambian. La salida 0 ahora va a Mensaje por idioma, que conserva telefono y origen.
+
 - **Salidas**: Un ítem con `telefono`, `mensaje`, `origen` para Call Avisar al paciente.
 
 - **Conexiones**:
 
-| Origen | Tipo / output | Destino / input |
-|---|---|---|
-| `Traer datos de contacto` | `main` / 0 | `Preparar mensaje de agendado` / 0 |
-| `Preparar mensaje de agendado` | `main` / 0 | `Call 'Avisar al paciente'` / 0 |
+- **Nodo(s) anterior(es)**: `Traer datos de contacto` (main, output 0 → entrada 0)
+- **Nodo(s) siguiente(s)**: `Mensaje por idioma` (main, output 0 → entrada 0)
 
 - **Manejo de errores (configuración)**:
 
@@ -73,6 +75,8 @@
 - **Notas / gotchas**: Lee el paciente/dentista por nombre del nodo de datos; ya no elige conversaciones ni guarda historial localmente.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-09-12: nodo creado.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.

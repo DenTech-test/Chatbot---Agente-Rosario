@@ -5,7 +5,7 @@
 - **Tipo**: Execute Workflow Trigger (`n8n-nodes-base.executeWorkflowTrigger`, v1.2)
 - **Nombre visible**: When Executed by Another Workflow
 - **Grupo funcional**: Entrada del agente de Stock
-- **Estado**: Productivo
+- **Estado**: Productivo.
 
 - **Descripción**:
   Punto de entrada del workflow "Stock". Recibe 5 campos de "Asesor
@@ -20,7 +20,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**:
+- **Entradas**: None.
   - Los 5 inputs declarados (`workflowInputs`, orden real):
     - `dentista_id` — tipo `number`.
     - `nombre` — sin tipo declarado (texto).
@@ -31,22 +31,56 @@
     (`ATCmt3cnHKezcwZw`), notas 17 y 23 de esa carpeta. Ambos pasan
     `contextoTemporal` desde el trigger original del Asesor; no recibe `rol`.
 
-- **Parámetros técnicos**:
-  - `workflowInputs.values`: los 5 campos de arriba. No hay `inputSource`
-    explícito (modo por defecto: campos definidos).
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `f2089d8c-0d68-4761-af6f-91cb6595ad52`; `updatedAt: 2026-11-09T17:43:44.292Z`; leído el 2026-11-09. Publicado = borrador.
 
-- **Expresiones clave**: N/A.
+- **Parámetros técnicos**:
+
+```json
+{
+  "workflowInputs": {
+    "values": [
+      {
+        "name": "dentista_id",
+        "type": "number"
+      },
+      {
+        "name": "nombre"
+      },
+      {
+        "name": "chatInput"
+      },
+      {
+        "name": "conversationId"
+      },
+      {
+        "name": "contextoTemporal"
+      },
+      {
+        "name": "idioma",
+        "type": "string"
+      }
+    ]
+  }
+}
+```
+
+- **Expresiones clave**:
+
+N/A.
 
 - **Comportamiento**:
+
+El contrato agrega idioma (string) y entrega el pedido a Preparar idioma.
   Solo recibe y reenvía el ítem. No valida nada: si `dentista_id` llegara
   vacío, el `AI Agent` arrancaría igual y las tools fallarían más abajo.
 
 - **Salidas**:
-  - El ítem con los 5 campos, a `AI Agent` (main).
+  - El ítem con los 5 campos, a `Preparar idioma` (main).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `None` (trigger de sub-workflow).
-  - Nodo(s) siguiente(s): `AI Agent` (Output 0 → entrada 0).
+
+- **Nodo(s) anterior(es)**: None.
+- **Nodo(s) siguiente(s)**: `Preparar idioma` (main, output 0 → entrada 0)
 
 - **Manejo de errores (configuración)**: N/A.
 
@@ -56,6 +90,8 @@
     el día del uso y evitar asociarlo a pendientes de otra fecha.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
   - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): input nuevo
     `contextoTemporal`. Leído en la versión publicada
     `f6d90694-de7a-4860-8e5b-b02c04d9ea6b`, igual al borrador;

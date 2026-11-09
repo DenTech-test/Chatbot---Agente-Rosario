@@ -21,6 +21,8 @@ de `today's plan/control-de-stock.md`).
 - `01-when-executed-by-another-workflow.md` → recibe `dentista_id`, `nombre`,
   `chatInput`, `conversationId`, `contextoTemporal`.
 
+- [13-preparar-idioma.md](<../../nodos/7-Stock/Stock/13-preparar-idioma.md>) → Preparar idioma: prepara el idioma sin perder los campos del pedido.
+
 **Agente**
 - `02-ai-agent.md` → genera la respuesta con 10 pipelines (prompt v16).
 - `03-openai-chat-model.md` → modelo `gpt-5.6-terra`, `reasoningEffort: low`,
@@ -39,23 +41,20 @@ de `today's plan/control-de-stock.md`).
 - `11-call-consultar-listas-de-compra.md` → listas pendientes y compras recientes.
 - `12-call-registrar-compra.md` → confirma listas y excepciones sin duplicar stock.
 
+
 ## Conexiones y lógica
 
 ### Entrada
 
-- **`When Executed by Another Workflow` → `AI Agent`** (Output 0)
-  - **Razón**: pasa el mensaje y el contexto mínimo al agente.
-  - **Lógica**: sin transformación; el contrato de entrada es
-    `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string }`.
-    El trigger solo declara explícitamente el tipo de `dentista_id`.
-    Ambos Call Stock del Asesor leen los cinco campos del trigger original.
-    `contextoTemporal` entra al bloque final del prompt como
-    `Fecha y hora: {{ $json.contextoTemporal }}`. En v13, un uso general sin
-    pendientes del día mencionado (hoy si no nombra día) pasa a ajuste suelto
-    aunque haya pendientes de otras fechas; si nombra un turno, busca ese.
-    `dentista_id` queda en el ítem y cada
-    tool lo toma de ahí (`={{ $json.dentista_id }}`), por eso el modelo
-    nunca lo pide ni lo inventa.
+- **`When Executed by Another Workflow` → `Preparar idioma`** (`main`, output 0 → input 0).
+  - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
+  - **Lógica**: el trigger entrega también `idioma`; Preparar idioma normaliza a `pt-BR` o `es-AR` y agrega el diccionario `L`.
+
+### Preparar idioma
+
+- **`Preparar idioma` → `AI Agent`** (`main`, output 0 → input 0).
+  - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
+  - **Lógica**: conserva los demás campos; el agente interpola `L.identidad`, `L.tono` y `L.capa` en el prompt; memoria y tools conservan los mismos campos y conexiones.
 
 ### Recursos del agente
 
@@ -118,7 +117,7 @@ nodo siguiente. El prompt decide cuándo llamarlas.
 
 ## Estado actual del flujo
 
-- **Implementados**: 12 nodos, 11 conexiones (1 main + 10 IA), prompt v16 con pipeline 10 Confirmar compra. Versión publicada `53fcafbe-220f-4622-9b09-fe909219bebf`, igual al borrador; `updatedAt: 2026-10-16T20:23:46.156Z`.
+- **Implementados**: 13 nodos publicados; 12 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T17:43:44.292Z`.
 - **En desarrollo**: N/A; listas y críticos documentados en sus workflows.
 - **Pendientes**: los "A confirmar con Dueño" de "Stock" del node-list
   (`NO_RESPONDER` sin filtro, rama `no_encontrado` de "Ajustar stock",
@@ -158,3 +157,4 @@ nodo siguiente. El prompt decide cuándo llamarlas.
   verificados origen por origen; `updatedAt: 2026-10-03T21:16:53.065Z`.
 
 - 2026-10-15: mantenimiento de stock-lista-y-criticos: prompt v15, 2 tools nuevas y 2 conexiones ai_tool verificadas contra n8n-nativo.
+- 2026-11-09: idioma portugués (4a/4a-2): `When Executed by Another Workflow` salida 0 → `Preparar idioma` entrada 0; `Preparar idioma` salida 0 → `AI Agent` entrada 0. Llamadas a otros workflows sin cambios.

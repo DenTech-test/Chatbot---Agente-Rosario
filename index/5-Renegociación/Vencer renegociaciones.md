@@ -4,7 +4,7 @@
 
 Cada hora procesa renegociaciones pendientes de más de 72 horas o con turno pasado. Marca con guarda, cancela y comprueba el resultado antes de avisar; un error de cancelación intenta devolver pendiente. Todas las ramas de procesamiento vuelven al loop.
 
-ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publicada = borrador, verificado con n8n-nativo.
+ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-11-09T17:36:08.407Z` · versión publicada = borrador, verificado con n8n-nativo.
 
 ## Nodos principales
 
@@ -24,6 +24,8 @@ ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publ
 - [14-avisar-falla-de-cancelacion-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/14-avisar-falla-de-cancelacion-por-telegram.md>) → Avisar falla de cancelación por telegram.
 - [15-avisar-turno-no-vigente-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/15-avisar-turno-no-vigente-por-telegram.md>) → Avisar turno no vigente por telegram.
 - [16-avisar-falla-de-aviso-por-telegram.md](<../../nodos/5-Renegociación/Vencer renegociaciones/16-avisar-falla-de-aviso-por-telegram.md>) → Avisar falla de aviso por telegram.
+
+- [17-mensaje-por-idioma.md](<../../nodos/5-Renegociación/Vencer renegociaciones/17-mensaje-por-idioma.md>) → Mensaje por idioma: prepara el idioma sin perder los campos del pedido.
 
 ## Conexiones y lógica
 
@@ -89,9 +91,15 @@ ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publ
 
 ### Preparar mensaje de cierre
 
-- **`Preparar mensaje de cierre` → `Avisar al paciente`** (`main`, output 0 → input 0).
-  - **Razón**: Envía el cierre por Chatwoot. Si falla va a Telegram; solo el envío exitoso se registra en el historial.
-  - **Lógica**: Arma una sola vez el mensaje de cancelación, con día de semana, día y mes en es-AR y hora HH:MM.
+- **`Preparar mensaje de cierre` → `Mensaje por idioma`** (`main`, output 0 → input 0).
+  - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
+  - **Lógica**: el nodo previo conserva su preparación en español; el siguiente selecciona portugués solo con `pt-BR`.
+
+### Mensaje por idioma
+
+- **`Mensaje por idioma` → `Avisar al paciente`** (`main`, output 0 → input 0).
+  - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
+  - **Lógica**: conserva los demás campos; usa el mensaje español de entrada como respaldo.
 
 ### Avisar al paciente
 
@@ -140,7 +148,7 @@ ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publ
 
 ## Estado actual del flujo
 
-- **Implementados**: 16 nodos publicados.
+- **Implementados**: 17 nodos publicados; 22 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T17:36:08.407Z`.
 - **En desarrollo**: N/A para esta tanda.
 - **Pendientes / límites**: riesgo de carrera con un reagendo en curso aceptado en el plan; recuperación de una falla real dentro de Cancelar turno no reproducida en T5c. No se presenta esa rama como probada.
 - **Manejo de errores del workflow**: `settings.errorWorkflow = GauPCQRT2vpzfG9C` (`Notificación de error`).
@@ -166,3 +174,4 @@ ID `Lrwhqj6rgUkI7zDc` · `updatedAt` `2026-10-11T22:30:38.564Z` · versión publ
   rama de esa renegociación.
 - 2026-10-08: llamada a Cancelar turno con `origen = 'sistema'`; `errorWorkflow` configurado como Notificación de error. Conexiones sin cambios.
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40).
+- 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de cierre` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Avisar al paciente` entrada 0. Llamadas a otros workflows sin cambios.

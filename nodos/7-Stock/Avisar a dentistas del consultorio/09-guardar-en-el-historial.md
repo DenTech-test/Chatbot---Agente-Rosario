@@ -5,24 +5,25 @@
 - **Tipo**: `n8n-nodes-base.postgres` (v2.7).
 - **Nombre visible**: Guardar en el historial
 - **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
-- **Estado**: Productivo; versión publicada `578001ee-3de3-479c-882a-54e731159b87`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
+- **Estado**: Productivo.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T16:39:34.986Z`. Productivo; versión publicada `578001ee-3de3-479c-882a-54e731159b87`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
 
 - **Descripción**: Inserta el aviso como assistant en mensajes_historial con teléfono y conversación del destinatario; vuelve al loop aunque falle.
 - **Rol en el sistema**: Inserta el aviso como assistant en mensajes_historial con teléfono y conversación del destinatario; vuelve al loop aunque falle.
 - **Credenciales**: Postgres account (id `BxgCJtUlvqAcshZQ`, tipo `postgres`).
 - **Entradas**: `Enviar al dentista` (main, output 0 → entrada 0)
 
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `7fadd39a-5964-436d-b877-6da88847858b`; `updatedAt: 2026-11-09T17:34:36.592Z`; leído el 2026-11-09. Publicado = borrador.
+
 ## Parámetros técnicos
 
-- Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
+- Reintento: 3 intentos, 3000 ms entre intentos.
 
 ```json
 {
   "operation": "executeQuery",
   "options": {
-    "queryReplacement": "={{ [$('Loop Over Items').item.json.conversation_id, $('Loop Over Items').item.json.telefono, $('When Executed by Another Workflow').first().json.texto] }}"
+    "queryReplacement": "={{ [$('Loop Over Items').item.json.conversation_id, $('Loop Over Items').item.json.telefono, (($('Loop Over Items').item.json.idioma === 'pt-BR' && $('When Executed by Another Workflow').first().json.texto_pt) ? $('When Executed by Another Workflow').first().json.texto_pt : $('When Executed by Another Workflow').first().json.texto)] }}"
   }
 }
 ```
@@ -39,12 +40,12 @@ VALUES ($1, $2, 'assistant', $3)
 **`options.queryReplacement`**:
 
 ```text
-={{ [$('Loop Over Items').item.json.conversation_id, $('Loop Over Items').item.json.telefono, $('When Executed by Another Workflow').first().json.texto] }}
+={{ [$('Loop Over Items').item.json.conversation_id, $('Loop Over Items').item.json.telefono, (($('Loop Over Items').item.json.idioma === 'pt-BR' && $('When Executed by Another Workflow').first().json.texto_pt) ? $('When Executed by Another Workflow').first().json.texto_pt : $('When Executed by Another Workflow').first().json.texto)] }}
 ```
 
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
-
 ## Comportamiento
+
+Guarda exactamente la misma selección de texto_pt o texto que el envío.
 
 Inserta el aviso como assistant en mensajes_historial con teléfono y conversación del destinatario; vuelve al loop aunque falle.
 
@@ -78,5 +79,7 @@ Sin `alwaysOutputData`: si la operación devuelve 0 ítems, se corta esta rama y
 Sin `alwaysOutputData`: si la operación devuelve 0 ítems, se corta esta rama y no corre el siguiente nodo. Un UPDATE sin filas puede devolver `{success: true}` en Postgres; los Code posteriores filtran o conservan ese ítem según su código literal. No confundir 0 filas afectadas con 0 ítems de salida.
 
 ## Historial de cambios
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T16:39:34.986Z`.

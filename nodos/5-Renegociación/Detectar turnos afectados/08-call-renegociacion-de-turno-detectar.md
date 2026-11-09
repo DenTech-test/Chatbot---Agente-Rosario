@@ -16,7 +16,9 @@
 
 - **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
 
-- **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `984476e3-d2c7-45c9-9bcf-735cf8716f0d`; `updatedAt: 2026-11-09T17:36:20.415Z`; leído el 2026-11-09. Publicado = borrador.
+
+- **Parámetros técnicos**:
 
 ```json
 {
@@ -39,7 +41,8 @@
       "cliente_id": "={{ $('Turnos afectados').item.json.cliente_id.toNumber() }}",
       "turno_id": "={{ $('Turnos afectados').item.json.turno_id.toNumber() }}",
       "dentista_id": "={{ $('When Executed by Another Workflow').item.json.dentista_id }}",
-      "tratamiento_id": "={{ $('Turnos afectados').item.json.tratamiento_id.toNumber() }}"
+      "tratamiento_id": "={{ $('Turnos afectados').item.json.tratamiento_id.toNumber() }}",
+      "idioma": "={{ $('Turnos afectados').item.json.idioma }}"
     },
     "matchingColumns": [],
     "schema": [
@@ -142,6 +145,16 @@
         "canBeUsedToMatch": true,
         "type": "number",
         "removed": false
+      },
+      {
+        "id": "idioma",
+        "displayName": "idioma",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
       }
     ],
     "attemptToConvertTypes": false,
@@ -151,37 +164,72 @@
 }
 ```
 
-- **Expresiones clave** (literales; campos leídos según el nombre de cada expresión):
+- **Expresiones clave**:
+
+**`workflowInputs.value.content`**:
+
 ```text
 ={{ "[SISTEMA] Hay que reprogramar un turno de este paciente: su dentista bloqueó la agenda y no va a poder atenderlo. Turno: el " + (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', ''); })($('When Executed by Another Workflow').item.json.fecha) + " a las " + String($('Turnos afectados').item.json.hora_inicio).slice(0, 5) + ". Motivo que anotó el dentista (es para vos, no lo repitas tal cual): " + ($('When Executed by Another Workflow').item.json.motivo || "sin motivo") + ". Iniciá la conversación con el paciente ofreciendo buscarle un horario nuevo." }}
 ```
+
+**`workflowInputs.value.conversation_id`**:
+
 ```text
 ={{ $('Buscar conversación vigente').item.json.payload.sort((a,b) =>
 b.last_activity_at - a.last_activity_at)[0].id }}
 ```
+
+**`workflowInputs.value.account_id`**:
+
 ```text
 ={{ $('When Executed by Another Workflow').item.json.account_id }}
 ```
+
+**`workflowInputs.value.telefono`**:
+
 ```text
 ={{ $('Turnos afectados').item.json.telefono }}
 ```
+
+**`workflowInputs.value.nombre`**:
+
 ```text
 ={{ $('Turnos afectados').item.json.nombre_paciente }}
 ```
+
+**`workflowInputs.value.cliente_id`**:
+
 ```text
 ={{ $('Turnos afectados').item.json.cliente_id.toNumber() }}
 ```
+
+**`workflowInputs.value.turno_id`**:
+
 ```text
 ={{ $('Turnos afectados').item.json.turno_id.toNumber() }}
 ```
+
+**`workflowInputs.value.dentista_id`**:
+
 ```text
 ={{ $('When Executed by Another Workflow').item.json.dentista_id }}
 ```
+
+**`workflowInputs.value.tratamiento_id`**:
+
 ```text
 ={{ $('Turnos afectados').item.json.tratamiento_id.toNumber() }}
 ```
 
+**`workflowInputs.value.idioma`**:
+
+```text
+={{ $('Turnos afectados').item.json.idioma }}
+```
+
 - **Comportamiento**: Inicia la negociación del turno afectado con fecha legible, hora HH:MM y motivo interno del bloqueo.
+
+La consulta agrega el idioma del paciente y la llamada lo pasa desde Turnos afectados. La semilla [SISTEMA] sigue en español: Renegociación decide el idioma de respuesta.
 
 - **Salidas**: Resultado del sub-workflow invocado. Los destinos y sus índices figuran uno por uno abajo.
 
@@ -206,6 +254,8 @@ b.last_activity_at - a.last_activity_at)[0].id }}
   - N/A.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
   - 2026-08-11: nodo creado (paso 3 del plan).
   - 2026-08-11: agregados los inputs `dentista_id`/`tratamiento_id` (paso 7, fix del bug de arriba).
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); predecesor actualizado a `Guardar conversation_id en renegociación` (nodo nuevo del 2026-09-08, sin registrar antes en esta nota), referencias cruzadas renumeradas.

@@ -5,7 +5,7 @@
 Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actualiza el turno, sincroniza Calendar y revierte el horario si falla. Con sync exitosa cierra la renegociación pendiente, prepara el mensaje y espera a Avisar al paciente antes de responder; la confirmación no evalúa la entrega del aviso.
 
 - **ID**: `lY33QUWMDnhzyZMX`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`; versión `4c5578d9-bb04-4d0a-9b5c-4d7cafd353c0`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:34.996Z`; versión `4c5578d9-bb04-4d0a-9b5c-4d7cafd353c0`.
 
 ## Nodos principales
 
@@ -29,6 +29,8 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 - [18-preparar-mensaje-de-reagendado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/18-preparar-mensaje-de-reagendado.md>) — Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 - [19-call-avisar-al-paciente.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/19-call-avisar-al-paciente.md>) — Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
 - [20-cerrar-renegociacion-si-corresponde.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/20-cerrar-renegociacion-si-corresponde.md>) — Cierra como resuelta la renegociación antes de preparar el aviso.
+
+- [21-mensaje-por-idioma.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/21-mensaje-por-idioma.md>) → Mensaje por idioma: prepara el idioma sin perder los campos del pedido.
 
 ## Conexiones y lógica
 
@@ -110,11 +112,17 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
   - **Razón**: Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
   - **Lógica**: Salida regular; Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 
-### Preparar mensaje de reagendado → Call 'Avisar al paciente'
+### Preparar mensaje de reagendado → Mensaje por idioma
 
-- **`Preparar mensaje de reagendado` → `Call 'Avisar al paciente'`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
-  - **Lógica**: Salida regular; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+- **`Preparar mensaje de reagendado` → `Mensaje por idioma`** (`main`, output 0 → input 0).
+  - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
+  - **Lógica**: el nodo previo conserva su preparación en español; el siguiente selecciona portugués solo con `pt-BR`.
+
+### Mensaje por idioma
+
+- **`Mensaje por idioma` → `Call 'Avisar al paciente'`** (`main`, output 0 → input 0).
+  - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
+  - **Lógica**: conserva los demás campos; usa el mensaje español de entrada como respaldo.
 
 ### Call 'Avisar al paciente' → Responder éxito
 
@@ -155,7 +163,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 
 ## Estado actual del flujo
 
-- **Implementados**: 20 nodos publicados y 19 conexiones contrastadas una por una.
+- **Implementados**: 21 nodos publicados; 20 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T19:32:34.996Z`.
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -185,3 +193,4 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 - 2026-10-12: tanda-renegociacion; conexiones contrastadas una por una contra la versión publicada. Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
 - 2026-10-25: W4 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 22/22 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
+- 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de reagendado` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Llamadas a otros workflows sin cambios.

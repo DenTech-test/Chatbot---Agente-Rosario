@@ -25,25 +25,45 @@
   - `{ dentista_id, turno_id, nueva_fecha, nueva_hora_inicio }`.
   - Viene de: `Reagendar turno` (trigger).
 
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `593334e9-65c7-473a-abd6-5d3a9007091d`; `updatedAt: 2026-11-09T19:32:34.996Z`; leído el 2026-11-09. Publicado = borrador.
+
 - **Parámetros técnicos**:
-  - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
-  - Query:
-    ```sql
-    SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id, t.cliente_id, t.tratamiento_id,
-           t.google_event_id, c.google_calendar_id, c.nombre AS nombre_dentista,
-           cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,
-           (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires') AS es_futuro
-    FROM turnos t
-    JOIN clientes c ON c.id = t.dentista_id
-    JOIN clientes cli ON cli.id = t.cliente_id
-    WHERE t.id = $1 AND t.dentista_id = $2 AND t.estado = 'confirmado'
-    ```
-  - Query Replacement: `={{[ $json.turno_id, $json.dentista_id] }}`.
+
+- Reintento: 3 intentos, 3000 ms entre intentos.
+
+```json
+{
+  "operation": "executeQuery",
+  "options": {
+    "queryReplacement": "={{[ $json.turno_id, $json.dentista_id] }}"
+  }
+}
+```
+
+**`query` literal:**
+
+```sql
+SELECT t.id, t.fecha, t.hora_inicio, t.hora_fin, t.dentista_id, t.cliente_id, t.tratamiento_id,
+       t.google_event_id, c.google_calendar_id, c.nombre AS nombre_dentista,
+       cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente, cli.idioma AS idioma_paciente,
+       (t.fecha + t.hora_inicio) > (now() AT TIME ZONE 'America/Argentina/Buenos_Aires') AS es_futuro
+FROM turnos t
+JOIN clientes c ON c.id = t.dentista_id
+JOIN clientes cli ON cli.id = t.cliente_id
+WHERE t.id = $1 AND t.dentista_id = $2 AND t.estado = 'confirmado'
+```
 
 - **Expresiones clave**:
-  - `$json.turno_id`, `$json.dentista_id` → del trigger.
+
+**`options.queryReplacement`**:
+
+```text
+={{[ $json.turno_id, $json.dentista_id] }}
+```
 
 - **Comportamiento**: Si hay match, devuelve `id`, `fecha`, `hora_inicio`,
+
+La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
   `hora_fin`, `dentista_id`, `cliente_id`, `tratamiento_id`,
   `google_event_id`, `google_calendar_id`, `nombre_dentista`,
   `telefono_paciente`, `nombre_paciente`, `es_futuro`. Si no hay match, la
@@ -86,6 +106,8 @@
     necesita la cadena de aviso al paciente.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
   - 2026-08-09: nodo clonado del original con el cambio de columna de autorización.
   - 2026-09-12/16 (aprox.): query ampliada para traer los datos de contacto
     que necesita la cadena de aviso al paciente

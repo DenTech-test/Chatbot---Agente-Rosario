@@ -5,7 +5,7 @@
 - **Tipo**: `n8n-nodes-base.postgres`, v2.7.
 - **Nombre visible**: Traer datos de contacto
 - **Grupo funcional**: 3-Dentista — Agendar turno (dentista).
-- **Estado**: Productivo; versión publicada idéntica al borrador.
+- **Estado**: Productivo.
 
 - **Descripción**: Consulta teléfono y nombre del paciente y el nombre del dentista para preparar el aviso.
 
@@ -15,7 +15,11 @@
 
 - **Entradas**: `¿Sync exitosa?` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
 
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `1df35715-1a30-4dc1-86bf-2c4855506673`; `updatedAt: 2026-11-09T19:32:33.724Z`; leído el 2026-11-09. Publicado = borrador.
+
 - **Parámetros técnicos**:
+
+- Reintento: 3 intentos, 3000 ms entre intentos.
 
 ```json
 {
@@ -26,18 +30,26 @@
 }
 ```
 
-`query` completo:
+**`query` literal:**
 
 ```sql
-SELECT cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,
+SELECT cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente, cli.idioma AS idioma_paciente,
        den.nombre AS nombre_dentista
 FROM clientes cli, clientes den
 WHERE cli.id = $1 AND den.id = $2
 ```
 
-- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
+- **Expresiones clave**:
+
+**`options.queryReplacement`**:
+
+```text
+={{ [$('Agendar turno').item.json.cliente_id, $('Agendar turno').item.json.dentista_id] }}
+```
 
 - **Comportamiento**: Consulta teléfono y nombre del paciente y el nombre del dentista para preparar el aviso.
+
+La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
 
 - **Salidas**: `{ telefono_paciente, nombre_paciente, nombre_dentista }`; con 0 filas emite `{}` por alwaysOutputData.
 
@@ -60,6 +72,8 @@ WHERE cli.id = $1 AND den.id = $2
 - **Notas / gotchas**: Si la consulta falla o devuelve vacío, la cadena continúa y puede preparar texto sin nombres/teléfono. Riesgo existente; no se modifica n8n.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-09-12: nodo creado (`today's plan/notificacion-acciones-dentista.md`, Función 1).
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.

@@ -5,17 +5,17 @@
 - **Tipo**: `n8n-nodes-base.executeWorkflow` (v1.3).
 - **Nombre visible**: Call 'Avisar a dentistas del consultorio'
 - **Grupo funcional**: Stock, listas de compra y avisos por consultorio.
-- **Estado**: Productivo; versión publicada `8cbeed6c-642a-4018-a567-a2a0dd98c969`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
+- **Estado**: Productivo.
 
-**Fuente**: `n8n-nativo.get_workflow_details`, leído el 2026-10-15; `updatedAt: 2026-10-13T15:56:28.451Z`. Productivo; versión publicada `8cbeed6c-642a-4018-a567-a2a0dd98c969`, idéntica al borrador (`activeVersion.sameAsDraft: true`).
 
 - **Descripción**: Inicia el aviso al resto sin esperar (waitForSubWorkflow false). El error posterior del enviador se notifica por su errorWorkflow; la respuesta de compra no depende de su envío.
 - **Rol en el sistema**: Inicia el aviso al resto sin esperar (waitForSubWorkflow false). El error posterior del enviador se notifica por su errorWorkflow; la respuesta de compra no depende de su envío.
 - **Credenciales**: N/A.
 - **Entradas**: `¿Avisar al resto?` (main, output 0 → entrada 0)
 
-## Parámetros técnicos
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `e1503157-0eba-4d81-b911-81b7736be7d2`; `updatedAt: 2026-11-09T17:35:17.174Z`; leído el 2026-11-09. Publicado = borrador.
 
+## Parámetros técnicos
 
 ```json
 {
@@ -34,7 +34,8 @@
     "value": {
       "consultorio_id": "={{ $json.consultorio_id }}",
       "texto": "={{ $json.texto }}",
-      "excepto_dentista_id": "={{ $json.excepto_dentista_id }}"
+      "excepto_dentista_id": "={{ $json.excepto_dentista_id }}",
+      "texto_pt": "={{ $json.texto_pt }}"
     },
     "matchingColumns": [],
     "schema": [
@@ -67,6 +68,16 @@
         "canBeUsedToMatch": true,
         "type": "number",
         "removed": false
+      },
+      {
+        "id": "texto_pt",
+        "displayName": "texto_pt",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string",
+        "removed": false
       }
     ],
     "attemptToConvertTypes": false,
@@ -95,9 +106,15 @@
 ={{ $json.excepto_dentista_id }}
 ```
 
-Las expresiones se copian completas en los parámetros anteriores (incluidos `queryReplacement`, mappings y `$fromAI` cuando aplican); se evalúan sobre el ítem o sobre el nodo nombrado. Si no hay expresiones: N/A.
+**`workflowInputs.value.texto_pt`**:
+
+```text
+={{ $json.texto_pt }}
+```
 
 ## Comportamiento
+
+Genera y pasa texto_pt además de texto. Conserva la exclusión del dentista que registró la compra y el camino sin compras nuevas.
 
 Inicia el aviso al resto sin esperar (waitForSubWorkflow false). El error posterior del enviador se notifica por su errorWorkflow; la respuesta de compra no depende de su envío.
 
@@ -140,5 +157,7 @@ La sincronización está fijada en consultorio 1; revisar antes de incorporar ot
 - **Output que devuelve**: `{ok: true, dentistas, enviados}`.
 
 ## Historial de cambios
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T15:56:28.451Z`.

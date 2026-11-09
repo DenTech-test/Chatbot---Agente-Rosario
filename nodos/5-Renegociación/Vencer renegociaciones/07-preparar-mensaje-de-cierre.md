@@ -14,7 +14,9 @@
 - **Credenciales**:
   - N/A.
 
-- **Entradas**: ítems desde los orígenes listados en Conexiones. Los nombres, tipos y expresiones del contrato están completos en Parámetros técnicos; las expresiones con `$('…')` leen el nodo indicado y no el resultado del anterior.
+- **Entradas**: `¿Tiene conversación?` (main, output 0 → entrada 0)
+
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `3b76ac1f-7786-4d0b-b957-fcf8577ad75c`; `updatedAt: 2026-11-09T17:36:08.407Z`; leído el 2026-11-09. Publicado = borrador.
 
 - **Parámetros técnicos** (versión publicada; datos de clínica sustituidos por marcadores):
 
@@ -45,17 +47,9 @@
 - **Salidas**: Ítems según los parámetros técnicos. Los destinos y sus índices figuran uno por uno abajo.
 
 - **Conexiones**:
-  - Nodo(s) anterior(es):
 
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `¿Tiene conversación?` | `main` / 0 | `Preparar mensaje de cierre` / 0 |
-
-  - Nodo(s) siguiente(s):
-
-  | Origen | Tipo / output | Destino / input |
-  |---|---|---|
-  | `Preparar mensaje de cierre` | `main` / 0 | `Avisar al paciente` / 0 |
+- **Nodo(s) anterior(es)**: `¿Tiene conversación?` (main, output 0 → entrada 0)
+- **Nodo(s) siguiente(s)**: `Mensaje por idioma` (main, output 0 → entrada 0)
 
 - **Manejo de errores (configuración)**:
   - N/A: comportamiento por defecto; un error detiene la ejecución.
@@ -65,6 +59,8 @@
   - La guarda no elimina la carrera con un reagendo ya en curso; el plan acepta ese riesgo (un candado en la base queda fuera de alcance).
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
   - 2026-09-08 (Dueño, modo profesor): nodo creado, resuelto contra la spec original de `renegociacion-vencida.md`.
   - 2026-09-24: primera documentación (L7).
   - 2026-10-12: tanda-renegociacion; Arma una sola vez el mensaje de cancelación, con día de semana, día y mes en es-AR y hora HH:MM. Decisión 2: marcar primero conserva la guarda contra una renegociación ya resuelta. Si falla la cancelación, volver a pendiente permite reintentar en la próxima corrida; cada rama vuelve al loop para no abandonar los ítems siguientes. La fecha del aviso se forma antes del envío (tema 40). Contraste con n8n-nativo: publicado = borrador, `updatedAt` `2026-10-11T22:30:38.564Z`.

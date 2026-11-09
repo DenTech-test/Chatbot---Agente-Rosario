@@ -5,7 +5,7 @@
 Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniza Calendar. Después consulta los datos de contacto, prepara el mensaje y espera a `Avisar al paciente`. La respuesta conserva el éxito del turno y advierte si el envío al paciente falló; `ok_sin_memoria` conserva el éxito normal.
 
 - **ID**: `2LPXRyLlHfLdU4lH`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-26T23:27:52.226Z`; versión `1b52287d-a467-49d1-8644-b254119d8864`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:33.724Z`; versión `1b52287d-a467-49d1-8644-b254119d8864`.
 
 ## Nodos principales
 
@@ -31,6 +31,8 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
 - [20-call-avisar-al-paciente.md](<../../nodos/3-Dentista/Agendar turno (dentista)/20-call-avisar-al-paciente.md>) — Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
 - [21-tratamiento-existe-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/21-tratamiento-existe-if.md>) — Con duración presente calcula el fin; sin duración devuelve tratamiento_no_encontrado.
 - [22-responder-tratamiento-no-encontrado.md](<../../nodos/3-Dentista/Agendar turno (dentista)/22-responder-tratamiento-no-encontrado.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+
+- [23-mensaje-por-idioma.md](<../../nodos/3-Dentista/Agendar turno (dentista)/23-mensaje-por-idioma.md>) → Mensaje por idioma: prepara el idioma sin perder los campos del pedido.
 
 ## Conexiones y lógica
 
@@ -100,11 +102,17 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
   - **Razón**: Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
   - **Lógica**: Salida regular; Arma telefono, mensaje con fecha legible y origen para el aviso compartido.
 
-### Preparar mensaje de agendado → Call 'Avisar al paciente'
+### Preparar mensaje de agendado → Mensaje por idioma
 
-- **`Preparar mensaje de agendado` → `Call 'Avisar al paciente'`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
-  - **Lógica**: Salida regular; Espera al envío compartido y su resultado; continúa al Responder final aunque el Call falle.
+- **`Preparar mensaje de agendado` → `Mensaje por idioma`** (`main`, output 0 → input 0).
+  - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
+  - **Lógica**: el nodo previo conserva su preparación en español; el siguiente selecciona portugués solo con `pt-BR`.
+
+### Mensaje por idioma
+
+- **`Mensaje por idioma` → `Call 'Avisar al paciente'`** (`main`, output 0 → input 0).
+  - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
+  - **Lógica**: conserva los demás campos; usa el mensaje español de entrada como respaldo.
 
 ### Call 'Avisar al paciente' → Responder éxito
 
@@ -175,7 +183,7 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
 
 ## Estado actual del flujo
 
-- **Implementados**: 22 nodos publicados y 22 conexiones contrastadas una por una.
+- **Implementados**: 23 nodos publicados; 23 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T19:32:33.724Z`.
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -192,3 +200,4 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
   nodos nuevos y respuestas para resultados vacíos documentados.
 - 2026-10-25: W2 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 25/25 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
+- 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de agendado` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Llamadas a otros workflows sin cambios.

@@ -6,12 +6,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalón 3 ✅ (09/11). 4a
-   (columna + 9 workflows, sin Cerebro ni Asesor): probado, publicado y monitoreado. 4a-2
-   (3 flujos de dentista): probado en borrador; falta el OK para publicar, monitorear y
-   documentar los dos juntos → `today's plan/idioma-portugues-switch.md`,
-   `### Resultado de la prueba del 4a-2`. Tanda abierta: no editar esos 3 en n8n.
-   Después: 4b tras la prueba general (decisión 20).
+1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalones 3, 4a y 4a-2
+   ✅ (09/11, publicados y documentados). Sigue el 4b (Cerebro y Asesor), después de la
+   prueba general (decisión 20) → `today's plan/idioma-portugues-switch.md`, `## Escalones`.
 2. **🟠 4: casos 1-10 ✅ y publicado (09/11);** faltan etapas 5 y 7 →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 3 y 4.
 3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11:** casos 1-6 ✅; si no

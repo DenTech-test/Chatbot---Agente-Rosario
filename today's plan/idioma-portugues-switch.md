@@ -1,7 +1,7 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (escalón 4a). 6 avisos publicados el 09/11 con OK de Dueño. Prueba con OpenAI y caso 8 ✅ 09/11; los 9 workflows del 4a publicados. Monitoreo ✅ (Codex). **Falta:** etapa 7, junto con el 4a-2
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** escalones 4a y 4a-2 cerrados el 09/11 (publicados, monitoreados y documentados). **Falta:** escalón 4b (Cerebro y Asesor), después de la prueba general (decisión 20); el plan se archiva al terminarlo
 > - [x] 1 Planificar (OK Dueño 2026-11-09) · columna `clientes.idioma` creada 09/11
 > - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [x] 4 Probar (inicio 17:44 UTC; OpenAI 18:08 UTC) · [x] 5 Monitorear (Codex, 09/11: 9 ✅, sin errores sueltos)
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender del 4a (documentado por Codex junto con el 4a-2, 09/11; diff revisado por Claude, `check_datos.py` limpio). `Avisar cambio al dentista` y `Detectar turnos afectados` quedan 🟡 en `node-list-sistema.md`: les faltan notas de nodos anteriores a este trabajo
 > **Workflows del encargo 4a** (updatedAt al planificar, 09/11): `Avisar a dentistas del consultorio` (`otYrSWpO3WHdnBSQ`, 2026-10-16T20:54:53.841Z) · `Avisar críticos` (`GQnLCLDo45VTzuBd`, 2026-10-13T15:56:53.889Z) · `Registrar compra` (`nYSR0XPXOvnZEz0b`, 2026-10-13T15:56:28.451Z) · `Avisar cambio al dentista` (`30sSU3xC2lEeiRWb`, 2026-10-21T23:50:43.610Z) · `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`, 2026-10-19T15:54:12.670Z) · `Vencer renegociaciones` (`Lrwhqj6rgUkI7zDc`, 2026-10-16T20:55:07.627Z) · `Detectar turnos afectados` (`QQNHlE4sFH5Lt74l`, 2026-10-31T23:49:54.595Z) · `Renegociación de turno` (`qaIjHARdOqVI2nIt`, 2026-10-18T19:24:55.129Z) · `Stock` (`p3z8kXAtFMURi26C`, 2026-11-03T23:16:12.001Z)
 
 # Portugués para el socio: el idioma lo decide quién escribe (antes: switch ES ⇄ PT-BR)
@@ -782,7 +782,7 @@ En la base: stock 324 y 79 sin cambios, sin movimientos ni turnos nuevos, 0 rene
 ## Encargo para el constructor — escalón 4a-2
 
 > **Estado:** tamaño L (3 workflows) · construye Codex · 🟠 4 publicado 09/11 (`updatedAt` y respaldos `*-2026-11-09-1626.json`). OK de Dueño 09/11 para seguir. Tanda abierta: no editar estos 3 en n8n hasta publicarlos.
-> - [x] 1 Revisión del plan (Codex, 6 hallazgos, ver abajo) · [x] 2 Construir (Codex, 09/11 19:32 UTC; respaldos `*-2026-11-09-1633.json` después de construir; decisiones fuera del encargo: validó por SDK, porque `validate_workflow` de n8n-nativo no acepta ids) · [x] 3 Validar (revisor Sonnet: "Coincide"; `n8n_validate_workflow`: solo el falso positivo de `typeVersion`) · [x] 4 Probar (inicio 19:34 UTC) · [ ] Publicar (OK de Dueño) · [ ] 5 Monitorear · [ ] 7 Cerrar (junto con el 4a)
+> - [x] 1 Revisión del plan (Codex, 6 hallazgos, ver abajo) · [x] 2 Construir (Codex, 09/11 19:32 UTC; respaldos `*-2026-11-09-1633.json` después de construir; decisiones fuera del encargo: validó por SDK, porque `validate_workflow` de n8n-nativo no acepta ids) · [x] 3 Validar (revisor Sonnet: "Coincide"; `n8n_validate_workflow`: solo el falso positivo de `typeVersion`) · [x] 4 Probar (inicio 19:34 UTC) · [x] Publicar (OK de Dueño, 09/11 21:48 UTC; versiones activas `1df35715-1a30-4dc1-86bf-2c4855506673`, `49f5a56f-5cfd-44e9-a1d4-30987974fa5f`, `593334e9-65c7-473a-abd6-5d3a9007091d`) · [x] 5 Monitorear (Codex, 09/11: 9 ✅, sin errores sueltos) · [x] 7 Cerrar (documentado junto con el 4a, 09/11; sin fallas que convertir en patrón o caso)
 
 **No tocar:** el texto en español de ningún nodo, `Avisar al paciente`, credenciales, `flows/*.json`, ni ningún otro workflow. Nunca publicar.
 **Regla de todo el encargo:** con `idioma_paciente` distinto de `pt-BR` (o vacío), el aviso sale idéntico al de hoy. El idioma es el del **paciente**, no el del dentista.
@@ -844,7 +844,9 @@ Limpieza: cliente 35 en `es-AR`; turnos, `turnos_eventos` y avisos de la prueba 
 
 Limpieza hecha: cliente 35 en `es-AR`; turnos 373-375, sus 9 eventos y 6 avisos borrados.
 
-**Sigue:** OK de Dueño para publicar los 3; monitoreo; y documentar el 4a y el 4a-2 en una sola pasada.
+**Parte de monitoreo (Codex, 09/11, ejecuciones de los sub-workflows):** es-AR 20618, 20627, 20636 ✅ · pt-BR 20645, 20650, 20655 ✅ · sin charla 20620, 20630, 20639 ✅. Sin ejecuciones posteriores a la publicación (21:48 UTC). Errores sueltos: ninguno.
+
+**Sigue:** 4a y 4a-2 documentados el 09/11. Lo próximo es el 4b, después de la prueba general (decisión 20).
 
 ## Cómo se ve cuando está terminado
 

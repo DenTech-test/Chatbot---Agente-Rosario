@@ -5,7 +5,7 @@
 - **Tipo**: `n8n-nodes-base.executeWorkflow`, v1.3.
 - **Nombre visible**: Call 'Avisar al paciente'
 - **Grupo funcional**: 3-Dentista — Cancelar turno (dentista).
-- **Estado**: Productivo; versión publicada idéntica al borrador.
+- **Estado**: Productivo.
 
 - **Descripción**: Espera al sub-workflow compartido que busca la conversación, envía por Chatwoot y guarda el aviso enviado en historial y memoria.
 
@@ -13,7 +13,9 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `Preparar mensaje de cancelación` (`main`, salida 0 → entrada 0). Los campos usados se detallan en los parámetros literales.
+- **Entradas**: `Mensaje por idioma` (main, output 0 → entrada 0)
+
+**Fuente**: `n8n-nativo.get_workflow_details`, versión publicada `49f5a56f-5cfd-44e9-a1d4-30987974fa5f`; `updatedAt: 2026-11-09T19:32:34.722Z`; leído el 2026-11-09. Publicado = borrador.
 
 - **Parámetros técnicos**:
 
@@ -81,14 +83,14 @@
 
 - **Comportamiento**: Espera al sub-workflow compartido que busca la conversación, envía por Chatwoot y guarda el aviso enviado en historial y memoria.
 
+La entrada main ahora viene de Mensaje por idioma. El mapeo de telefono, mensaje y origen, la espera y la continuación al Responder final se conservan.
+
 - **Salidas**: `{ enviado, motivo }` con `conversation_id` cuando corresponde, o ítem con `error` si falla el Call; continúa al Responder final.
 
 - **Conexiones**:
 
-| Origen | Tipo / output | Destino / input |
-|---|---|---|
-| `Preparar mensaje de cancelación` | `main` / 0 | `Call 'Avisar al paciente'` / 0 |
-| `Call 'Avisar al paciente'` | `main` / 0 | `Responder cancelación confirmada` / 0 |
+- **Nodo(s) anterior(es)**: `Mensaje por idioma` (main, output 0 → entrada 0)
+- **Nodo(s) siguiente(s)**: `Responder cancelación confirmada` (main, output 0 → entrada 0)
 
 - **Manejo de errores (configuración)**:
 
@@ -102,6 +104,8 @@
 - **Notas / gotchas**: Motivos del sub-workflow: `ok`, `sin_conversacion`, `fallo_envio`, `ok_sin_memoria`. Sin `alwaysOutputData`: si el sub-workflow devolviera 0 ítems, la cadena se corta y no responde. El sub-workflow publicado tiene respuestas explícitas para sus ramas.
 
 - **Historial de cambios**:
+
+- 2026-11-09: Soporte de idioma pt-BR con respaldo en español; parámetros contrastados con la versión publicada.
 
 
   - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.
