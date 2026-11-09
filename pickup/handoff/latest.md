@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-08)
+# Handoff: qué falta (actualizado 2026-11-09)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -13,11 +13,11 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 2. **🟠 4: correr los casos 1-10 el próximo día hábil, entre las 10 y las 19.** Ya está
    publicado sin probar en `Agendar turno` (07/11); los otros 4 workflows siguen en
    borrador → `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 0 y 1.
-3. **Reconectar Evolution (bloqueada por la passkey de WhatsApp, 08/11):** el plan
-   espera la revisión de Dueño con Opus y la búsqueda de alternativas; no se ejecutó
-   nada → `today's plan/reconexion-evolution-passkey.md`, `## Próximos pasos`, paso 1.
-   Después: cerrar la tanda 4 de stock con un mensaje real (`cuántos guantes hay?`, se
-   revisa con `/revisa`) → `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
+3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11:** casos 1-6 ✅; si no
+   hubo avisos de WhatsApp en 48 h, etapa 7 (documentar `Switch1` y cerrar el plan) →
+   `today's plan/reconexion-evolution-passkey.md`, `## Cierre (etapa 7)`. Junto con eso,
+   marcar hecho el mensaje real de stock (ejecuciones 20503-20507) →
+   `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
    `### Próximos pasos de la Parte 2`, paso 7.
 
 ## Abierto, con plan
@@ -52,8 +52,8 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 - Pase a producción y plan B si falla OpenAI → `today's plan/pase-a-produccion.md`,
   `## Próximos pasos` y decisión 8.
 - Integrador de WhatsApp: Dueño lo quiere **al final**, cuando todo esté probado en su
-  instancia de Evolution → `today's plan/integrador-whatsapp.md`; el bloqueo actual está
-  en `today's plan/reconexion-evolution-passkey.md`.
+  instancia de Evolution → `today's plan/integrador-whatsapp.md`; Evolution se sostiene
+  con una sesión importada → `today's plan/reconexion-evolution-passkey.md`.
 - Piezas previas de la instalación → `today's plan/manual-instalacion.md`, `## Parte 0`.
 - DEV + ensayo, en pausa hasta 1-2 semanas antes de la salida; de ahí depende el tema
   22 → `today's plan/armar-dev-y-ensayo.md`, `## Próximos pasos`, paso 3.
@@ -70,6 +70,10 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 
 ## De Dueño
+- Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
+  token de `PruebasDenTech` en Bitwarden, correr `ssh-add -D` y avisar si WhatsApp
+  restringe la cuenta hasta el 11/11. **Nunca "Cerrar sesión" en ese dispositivo** →
+  `today's plan/reconexion-evolution-passkey.md`, decisión 7.
 - **Mandarle al socio las preguntas por WhatsApp** (mensaje armado 08/11, lo manda Dueño)
   y pegar las respuestas → `today's plan/idioma-portugues-switch.md`,
   `## Preguntas para el socio`.

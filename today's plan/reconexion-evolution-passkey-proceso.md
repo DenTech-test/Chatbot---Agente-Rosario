@@ -1,3 +1,20 @@
+# Revisión con Opus — 09/11/2026
+
+### Dos bloqueos encimados
+Fuente: Baileys #2737 (`companion_reg_refresh` desde 28/07, reproducido en whatsmeow; cerrado por inactividad el 04/11, no arreglado) y PR #2765 (abierto al 03/11); Evolution PR #2727 y #2759 (abiertos). Baileys #2886 (06/11): la llave se sigue pidiendo, así que los reportes de agosto de "dejó de pedirse" no alcanzan. `package.json` de Evolution en la etiqueta 2.3.7: `baileys 7.0.0-rc.9`.
+
+### Reportes de éxito de la importación
+Comentarios del issue #2618 de Evolution, leído entero por `gh`: diegofelipeee (v2.3.7, Postgres y MySQL, cuenta normal y Business), ArturGPJ, lusqua, dmscorp, HouseOfSharks, samucashow15. La plantilla del procedimiento es de kennedysmartins. samucashow15 también reporta que después de importar deja de funcionar la sesión del navegador.
+
+### Código de Evolution que define el orden
+Etiqueta 2.3.7: `instance.controller.ts:322` (en `connecting`, `connect` devuelve el QR y no relee), `whatsapp.baileys.service.ts:556` (Redis con `SAVE_INSTANCES` tiene prioridad sobre Prisma), `use-multi-file-auth-state-prisma.ts` (doble stringify de `creds`; las demás claves van a Redis o archivo), `monitor.service.ts:296` (al arrancar conecta solo `open` o `connecting`).
+
+### Script y extensión
+`import_evolution_session.js` en el commit fijado, releído completo: coincide con la descripción del 08/11. Pide `@whiskeysockets/baileys` sin versión, por eso se adapta a `baileys` de la imagen. `pg` está en las dependencias de Evolution; `tweetnacl` no figura directo: la verificación X25519 se resuelve con lo que haya en la imagen o con `node:crypto`. `popup.js` de la extensión: formatos `baileys` y `ticketz`; el script espera `noiseCandidates`, que es el crudo del formato `baileys`.
+
+### Alternativas
+Baileys PR #2689 cerrado sin merge (20/08); webschnecke en Baileys #2672 (06/11) usa código propio. whatsmeow PR #1186, soporte de passkey (mergeado 01/07); `evolution-go` v0.7.2 (03/07) trae `passkey-helper` y `pkg/passkey`, sin archivos ni mención de Chatwoot en el árbol y README de `main`; issues abiertos #107, #148, #173. `gowaplatform/whatskey` empaqueta `import_evolution_session.js` en un `server.js`, 1 estrella. La inferencia sobre las claves descartables del primer mensaje es mía, a confirmar en la prueba.
+
 # Proceso de investigación — 08/11/2026
 
 ### El bloqueo es de WhatsApp, no de Evolution ni de la instalación
