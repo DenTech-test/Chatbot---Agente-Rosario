@@ -1,6 +1,6 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (escalón 4a). 6 avisos publicados el 09/11 con OK de Dueño. **Falta:** probar con OpenAI y publicar `Stock`, `Renegociación de turno` y `Detectar turnos afectados`; recién después etapas 5 y 7. Tanda abierta: no editar esos 3 en n8n hasta publicarlos
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (escalón 4a). 6 avisos publicados el 09/11 con OK de Dueño. Prueba con OpenAI y caso 8 ✅ 09/11; los 9 workflows del 4a publicados. Monitoreo ✅ (Codex). **Falta:** etapa 7, junto con el 4a-2
 > - [x] 1 Planificar (OK Dueño 2026-11-09) · columna `clientes.idioma` creada 09/11
-> - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [ ] 4 Probar (inicio 17:44 UTC) · [ ] 5 Monitorear
+> - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [x] 4 Probar (inicio 17:44 UTC; OpenAI 18:08 UTC) · [x] 5 Monitorear (Codex, 09/11: 9 ✅, sin errores sueltos)
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo 4a** (updatedAt al planificar, 09/11): `Avisar a dentistas del consultorio` (`otYrSWpO3WHdnBSQ`, 2026-10-16T20:54:53.841Z) · `Avisar críticos` (`GQnLCLDo45VTzuBd`, 2026-10-13T15:56:53.889Z) · `Registrar compra` (`nYSR0XPXOvnZEz0b`, 2026-10-13T15:56:28.451Z) · `Avisar cambio al dentista` (`30sSU3xC2lEeiRWb`, 2026-10-21T23:50:43.610Z) · `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`, 2026-10-19T15:54:12.670Z) · `Vencer renegociaciones` (`Lrwhqj6rgUkI7zDc`, 2026-10-16T20:55:07.627Z) · `Detectar turnos afectados` (`QQNHlE4sFH5Lt74l`, 2026-10-31T23:49:54.595Z) · `Renegociación de turno` (`qaIjHARdOqVI2nIt`, 2026-10-18T19:24:55.129Z) · `Stock` (`p3z8kXAtFMURi26C`, 2026-11-03T23:16:12.001Z)
 
@@ -754,7 +754,97 @@ Sin crédito de OpenAI (avisos, con `n8n_test_workflow`/`ZZ Probar sub-workflow`
 
 **Publicados (09/11, OK de Dueño):** `Avisar a dentistas del consultorio` (`7fadd39a`), `Avisar críticos` (`b17ca4fb`), `Registrar compra` (`e1503157`), `Avisar cambio al dentista` (`ec6d67dd`), `Avisar derivación a dentista` (`5271e18d`) y `Vencer renegociaciones` (`3b76ac1f`). Respaldos anteriores en `respaldos-n8n/`. Con todos en `es-AR`, nadie recibe portugués todavía.
 
-**Sigue:** unos 4 mensajes con OpenAI por `ZZ Probar sub-workflow` a `Stock` y `Renegociación de turno`, en español y en `pt-BR`, y publicar esos 2 y `Detectar turnos afectados` con OK de Dueño. Después 4a-2 (decisión 22) y 4b (decisión 20).
+### Resultado de la prueba con OpenAI
+
+09/11, 18:08-18:09 UTC, por `ZZ Probar sub-workflow` sobre los borradores. Conversaciones nuevas de la bandeja de pruebas (396 en español, 397 en portugués). 6 mensajes, 0 ejecuciones en error.
+
+| Caso | Entrada | Ejecución | Resultado |
+|---|---|---|---|
+| Stock `es-AR`, consultar | `¿cuántos guantes quedan?` | 20530 | ✅ "Te quedan 324 pares de Guantes de nitrilo…" |
+| Stock `pt-BR`, consultar | `Quantas luvas restam?` | 20532 | ✅ "Restam 324 pares de Luvas de nitrilo. É um material crítico." |
+| Stock `pt-BR`, otro tema | `Quais consultas tenho amanhã?` | 20542 | ✅ `DERIVAR_ASESOR` sin traducir |
+| Renegociación `es-AR`, apertura | Semilla `[SISTEMA]` | 20536 | ✅ Apertura en español |
+| Renegociación `pt-BR`, apertura | Semilla `[SISTEMA]` | 20538 | ✅ Apertura en portugués, con "quinta-feira, dia 12 de novembro, às 11:00" |
+| Renegociación, respuesta del paciente, en los 2 idiomas | "el viernes a la mañana" | 20546 / 20544 | ✅ Mismos horarios en los dos (8:30, 10:00, 11:30), cada uno en su idioma |
+
+En la base: stock 324 y 79 sin cambios, sin movimientos ni turnos nuevos, 0 renegociaciones `pendiente`; el dentista 36 volvió a quedar sin consultorio. Corrección a la prueba sin crédito: los contactos 35 y 36 sí tienen teléfono falso (`+5490…`).
+
+**Publicados (09/11, OK de Dueño):** `Renegociación de turno` (`0195bc19`) y `Stock` (`f2089d8c`), y después del caso 8, `Detectar turnos afectados` (`984476e3`).
+
+**Caso 8 ✅ (19:06 UTC, ejec. 20555 y 20559).** Con datos reales de prueba y no fijados, porque con el `Call` fijado n8n no evalúa sus parámetros y un nodo fijado devuelve lo mismo en cada vuelta. Un turno sembrado del paciente de prueba y dos corridas de `Detectar` por `ZZ Probar sub-workflow`: con `clientes.idioma` en `es-AR`, apertura en español (conv. 398); en `pt-BR`, en portugués (conv. 399). No quedó probado un mismo bloqueo con un paciente en cada idioma: hay un solo paciente con teléfono falso. Limpieza hecha: paciente en `es-AR`, turno 369, su historial y las renegociaciones 82-83 borrados.
+
+**Monitoreo (Codex, 09/11):** ✅ S1-S3, R1-R4, D1-D2 (ejec. 20531-20560). Errores sueltos: ninguno.
+
+**Sigue:** documentar el 4a junto con el 4a-2, para hacer una sola pasada. La regresión entera queda en la prueba general.
+
+**Sin las respuestas del socio se puede construir todo:** las preguntas 1, 7, 8 y 9 solo cambian textos de `idioma-portugues-bloques.md`. El 4a-2 espera publicar el 🟠 4. El 4b espera la prueba general (decisiones 13 y 20), no al socio. Después de la 4b, el escalón 5 se puede correr con los términos provisionales.
+
+## Encargo para el constructor — escalón 4a-2
+
+> **Estado:** tamaño L (3 workflows) · construye Codex · 🟠 4 publicado 09/11 (`updatedAt` y respaldos `*-2026-11-09-1626.json`). OK de Dueño 09/11 para seguir. Tanda abierta: no editar estos 3 en n8n hasta publicarlos.
+> - [x] 1 Revisión del plan (Codex, 6 hallazgos, ver abajo) · [x] 2 Construir (Codex, 09/11 19:32 UTC; respaldos `*-2026-11-09-1633.json` después de construir; decisiones fuera del encargo: validó por SDK, porque `validate_workflow` de n8n-nativo no acepta ids) · [x] 3 Validar (revisor Sonnet: "Coincide"; `n8n_validate_workflow`: solo el falso positivo de `typeVersion`) · [x] 4 Probar (inicio 19:34 UTC) · [ ] Publicar (OK de Dueño) · [ ] 5 Monitorear · [ ] 7 Cerrar (junto con el 4a)
+
+**No tocar:** el texto en español de ningún nodo, `Avisar al paciente`, credenciales, `flows/*.json`, ni ningún otro workflow. Nunca publicar.
+**Regla de todo el encargo:** con `idioma_paciente` distinto de `pt-BR` (o vacío), el aviso sale idéntico al de hoy. El idioma es el del **paciente**, no el del dentista.
+**Terminó cuando:** los 3 workflows validan sin errores nuevos y cada conexión quedó como dice abajo.
+
+Patrón: el mismo de `Vencer renegociaciones` (decisión 22). El nodo `Preparar mensaje de …` no se toca; un nodo nuevo `Mensaje por idioma` lo sigue y reemplaza `mensaje` solo en `pt-BR`. Los textos salen de `idioma-portugues-bloques.md`, sección F. La fecha va como "20 de novembro (sexta-feira)", porque "no dia sexta-feira" suena mal.
+
+**Nodo nuevo en los 3 workflows:** `Mensaje por idioma` (`n8n-nodes-base.set`, `typeVersion` 3.5), `includeOtherFields: true`, `onError: continueRegularOutput` (igual que el `Preparar mensaje`: si falla, no se manda el aviso y el flujo sigue como hoy cuando falla ese nodo), una asignación string `mensaje` con la expresión de cada cambio. Posición: la del `Preparar mensaje` + 112 en x.
+
+### Cambio A — `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`)
+- `Traer datos de contacto` / `query`: después de `cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,` sumar `cli.idioma AS idioma_paciente,`.
+- Conexiones: **sacar** `Preparar mensaje de agendado` salida 0 → `Call 'Avisar al paciente'`; sumar `Preparar mensaje de agendado` salida 0 → `Mensaje por idioma` entrada 0; sumar `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0.
+
+```
+={{ $('Traer datos de contacto').item.json.idioma_paciente === 'pt-BR' ? 'Oi, ' + $('Traer datos de contacto').item.json.nombre_paciente + ', tudo certo? ' + $('Traer datos de contacto').item.json.nombre_dentista + ' marcou uma consulta para você no dia ' + (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' (' + d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }) + ')'; })($('Agendar turno').item.json.fecha) + ' às ' + String($('Agendar turno').item.json.hora_inicio).slice(0, 5) + '. Qualquer coisa, é só chamar por aqui.' : $json.mensaje }}
+```
+
+### Cambio B — `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`)
+- `Traer turno` / `query`: después de `cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente` sumar `, cli.idioma AS idioma_paciente`.
+- Conexiones: **sacar** `Preparar mensaje de cancelación` salida 0 → `Call 'Avisar al paciente'`; sumar `Preparar mensaje de cancelación` salida 0 → `Mensaje por idioma` entrada 0; sumar `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Las dos entradas de `Preparar mensaje de cancelación` no cambian.
+
+```
+={{ $('Traer turno').item.json.idioma_paciente === 'pt-BR' ? 'Oi, ' + $('Traer turno').item.json.nombre_paciente + ', tudo certo? ' + $('Traer turno').item.json.nombre_dentista + ' precisou desmarcar sua consulta do dia ' + (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' (' + d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }) + ')'; })($('Traer turno').item.json.fecha) + ' às ' + String($('Traer turno').item.json.hora_inicio).slice(0, 5) + '. Me conta quando fica bom para você marcar de novo, e vemos os horários disponíveis.' : $json.mensaje }}
+```
+
+### Cambio C — `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`)
+- `Traer turno` / `query`: después de `cli.numero AS telefono_paciente, cli.nombre AS nombre_paciente,` sumar `cli.idioma AS idioma_paciente,`.
+- Conexiones: **sacar** `Preparar mensaje de reagendado` salida 0 → `Call 'Avisar al paciente'`; sumar `Preparar mensaje de reagendado` salida 0 → `Mensaje por idioma` entrada 0; sumar `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0.
+
+```
+={{ $('Traer turno').item.json.idioma_paciente === 'pt-BR' ? 'Oi, ' + $('Traer turno').item.json.nombre_paciente + ', tudo certo? ' + $('Traer turno').item.json.nombre_dentista + ' trocou sua consulta para o dia ' + (f => { const d = new Date(typeof f === 'string' ? f.slice(0, 10) : f); return isNaN(d) ? f : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' (' + d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }) + ')'; })($('Reagendar turno').item.json.nueva_fecha) + ' às ' + String($('Reagendar turno').item.json.nueva_hora_inicio).slice(0, 5) + '. Se esse horário não ficar bom para você, é só chamar e vemos outra opção.' : $json.mensaje }}
+```
+
+### Casos de prueba del 4a-2
+
+Sin OpenAI, por `ZZ Probar sub-workflow` sobre los borradores, con el cliente 35 (teléfono falso) y el dentista 36. Mensajes solo a la bandeja de pruebas.
+
+| # | Secuencia | Esperado | En la base |
+|---|---|---|---|
+| 1 | 35 en `es-AR`, dentista 36 en `es-AR`: agendar → reagendar → cancelar | Los 3 avisos, idénticos a los de hoy, y la respuesta de cada flujo igual | Turno + evento, movido, cancelado; 3 avisos en `mensajes_historial` |
+| 2 | 35 en `pt-BR`, dentista 36 en `es-AR`: agendar → reagendar → cancelar | Los 3 avisos en portugués, con "20 de novembro (sexta-feira)" y "23 de novembro (segunda-feira)"; sin español. La respuesta al dentista no cambia | Igual que 1 |
+| 3 | Paciente sin charla (33): agendar → reagendar → cancelar | "…pero no se pudo avisar al paciente…", como hoy | Sin filas nuevas en `mensajes_historial` |
+
+Entradas de los 3 casos: `tratamiento_id` 3, dentista 36. Agendar el 2026-11-20 a las 10:00 (caso 3: 14:00), reagendar ese `turno_id` al 2026-11-23 a la misma hora y cancelarlo. El caso 2 repite horario después de cancelar el caso 1.
+
+Limpieza: cliente 35 en `es-AR`; turnos, `turnos_eventos` y avisos de la prueba borrados.
+
+**Revisión del plan (Codex, 09/11), 6 hallazgos.** Incorporados: 1 (el texto decía que si falla el nodo sale el español, y no es así), 3 en parte (dentista en `es-AR` en el caso 2; `clientes.idioma` no admite vacío ni otro valor, por la restricción de la columna), 4 en parte (reagendar en el caso sin charla) y 5 (entradas fijas). No incorporados: 2 (la regresión con OpenAI va a la prueba general, decisión de Dueño) y 6 y el resto del 4 (Calendar, renegociación y caminos de falla están antes del nodo nuevo, no cambian y se probaron hoy en el 🟠 4).
+
+### Resultado de la prueba del 4a-2
+
+09/11, 19:34-19:36 UTC, por `ZZ Probar sub-workflow`, sin OpenAI. 0 ejecuciones en error.
+
+| # | Resultado | Ejecuciones de ZZ |
+|---|---|---|
+| 1 `es-AR` | ✅ Los 3 avisos en español con el texto de hoy; respuestas al dentista iguales | 20617, 20626, 20635 |
+| 2 `pt-BR` (dentista en `es-AR`) | ✅ "marcou uma consulta para você no dia 20 de novembro (sexta-feira) às 10:00", "trocou sua consulta para o dia 23 de novembro (segunda-feira) às 10:00" y "precisou desmarcar sua consulta do dia 23 de novembro (segunda-feira) às 10:00"; respuestas al dentista iguales | 20644, 20649, 20654 |
+| 3 Sin charla | ✅ "…pero no se pudo avisar al paciente…" en los 3 pasos; sin filas nuevas en `mensajes_historial` | 20619, 20629, 20638 |
+
+Limpieza hecha: cliente 35 en `es-AR`; turnos 373-375, sus 9 eventos y 6 avisos borrados.
+
+**Sigue:** OK de Dueño para publicar los 3; monitoreo; y documentar el 4a y el 4a-2 en una sola pasada.
 
 ## Cómo se ve cuando está terminado
 

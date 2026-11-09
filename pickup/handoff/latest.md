@@ -7,14 +7,13 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 
 ## Sigue
 1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalón 3 ✅ (09/11). 4a
-   (columna + 9 workflows, sin Cerebro ni Asesor): 6 avisos publicados; `Stock`,
-   `Renegociación de turno` y `Detectar turnos afectados` en borrador, falta probarlos con
-   OpenAI y publicarlos → `today's plan/idioma-portugues-switch.md`,
-   `### Resultado de la prueba sin crédito`. Tanda abierta: no editar esos 3 en n8n.
-   Después: 4a-2 cuando se publique el 🟠 4 y 4b tras la prueba general (decisiones 20 y 22).
-2. **🟠 4: correr los casos 1-10 el próximo día hábil, entre las 10 y las 19.** Ya está
-   publicado sin probar en `Agendar turno` (07/11); los otros 4 workflows siguen en
-   borrador → `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 0 y 1.
+   (columna + 9 workflows, sin Cerebro ni Asesor): probado, publicado y monitoreado. 4a-2
+   (3 flujos de dentista): probado en borrador; falta el OK para publicar, monitorear y
+   documentar los dos juntos → `today's plan/idioma-portugues-switch.md`,
+   `### Resultado de la prueba del 4a-2`. Tanda abierta: no editar esos 3 en n8n.
+   Después: 4b tras la prueba general (decisión 20).
+2. **🟠 4: casos 1-10 ✅ y publicado (09/11);** faltan etapas 5 y 7 →
+   `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 3 y 4.
 3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11:** casos 1-6 ✅; si no
    hubo avisos de WhatsApp en 48 h, etapa 7 (documentar `Switch1` y cerrar el plan) →
    `today's plan/reconexion-evolution-passkey.md`, `## Cierre (etapa 7)`. Junto con eso,
@@ -35,7 +34,7 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 - Obra social: los valores ya están (06/11); la parte B va en la prueba general, con
   el SQL y el Cerebro v44 → `today's plan/obra-social.md`, `## Próximos pasos`, pasos
   2 y 4.
-- Reagendar con otro dentista: falta el OK de Dueño al encargo; espera el 🟠 4 →
+- Reagendar con otro dentista: falta el OK de Dueño al encargo; espera cerrar el 🟠 4 →
   `today's plan/reagendar-con-otro-dentista.md`, `## Próximos pasos`.
 - Con qué dentista se da el turno: confirmar qué quedó hecho; la clínica todavía no
   contestó la D14 del cuestionario (no traba) → `today's plan/asignar-dentista.md`,
@@ -72,9 +71,6 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 
 ## De Dueño
-- **🔴 Reconectar en n8n la credencial `Google Calendar account - Agente Rosario`** (09/11):
-  venció y ningún flujo puede crear eventos. Traba los casos del 🟠 4 →
-  `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, corrida parcial del 09/11.
 - Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
   token de `PruebasDenTech` en Bitwarden, correr `ssh-add -D` y avisar si WhatsApp
   restringe la cuenta hasta el 11/11. **Nunca "Cerrar sesión" en ese dispositivo** →

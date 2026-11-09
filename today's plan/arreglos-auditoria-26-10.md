@@ -1,6 +1,6 @@
-> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 4 Probar, pendiente: un día hábil entre las 10 y las 19 de Argentina (ver "Preparación"). Tanda abierta: no editar los 5 workflows en n8n hasta publicar. **(07/11) El cambio C (🟠 4 en `Agendar turno`) ya está publicado sin probar** (salió con la ronda 1 de obra social, versión `1a17130e`); los otros 4 workflows siguen en borrador (ver `## Próximos pasos`, paso 0)
+> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 5 Monitorear. Casos 1-10 ✅ y los 5 workflows publicados el 09/11. **(07/11) El cambio C (🟠 4 en `Agendar turno`) ya está publicado sin probar** (salió con la ronda 1 de obra social, versión `1a17130e`); los otros 4 workflows siguen en borrador (ver `## Próximos pasos`, paso 0)
 > - [x] 1 Planificar (OK Dueño 2026-10-27; Codex revisó el plan: 7 huecos, ver "Revisión del plan")
-> - [x] 2 Construir (Codex, 28/10 02:48 UTC; respaldos `*-2026-10-27-2347.json`; decisiones fuera del encargo: ninguna. updatedAt nuevos: lY33 02:48:37.109Z · dOYq 02:48:23.079Z · mzjO 02:48:34.437Z · ffX2 02:48:35.015Z · 2LPX 02:48:36.278Z) · [x] 3 Validar (vuelta 1: "Coincide", revisor Sonnet, 0 diferencias; también revisó los patrones 15, 28, 39 y 5. `n8n_validate_workflow`: sin errores en los nodos tocados, solo el falso positivo de `typeVersion` en nodos sin cambios; diff contra los respaldos: exactamente los 6 cambios, conexiones/settings/versión publicada iguales) · [ ] 4 Probar · [ ] 5 Monitorear
+> - [x] 2 Construir (Codex, 28/10 02:48 UTC; respaldos `*-2026-10-27-2347.json`; decisiones fuera del encargo: ninguna. updatedAt nuevos: lY33 02:48:37.109Z · dOYq 02:48:23.079Z · mzjO 02:48:34.437Z · ffX2 02:48:35.015Z · 2LPX 02:48:36.278Z) · [x] 3 Validar (vuelta 1: "Coincide", revisor Sonnet, 0 diferencias; también revisó los patrones 15, 28, 39 y 5. `n8n_validate_workflow`: sin errores en los nodos tocados, solo el falso positivo de `typeVersion` en nodos sin cambios; diff contra los respaldos: exactamente los 6 cambios, conexiones/settings/versión publicada iguales) · [x] 4 Probar (inicio 19:22 UTC, 09/11; corrida parcial 17:39 UTC) · [ ] 5 Monitorear
 > - [ ] 6 Corregir · [ ] 7 Cerrar y aprender
 > **Workflows del encargo (updatedAt al planificar, 27/10):**
 > `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`, 2026-10-25T22:53:39.593Z) ·
@@ -209,8 +209,11 @@ del Cerebro ni del Asesor en borrador.
    5b no se pudieron evaluar: `Crear turno en Google Calendar1` falló con "The credential
    Google Calendar account - Agente Rosario needs to be reconnected" (ejec. 20517). Falta
    que Dueño reconecte la credencial y correr 2 en adelante. Los 3 turnos en `error` que
-   dejó la corrida ya se borraron. Antes de los casos 7 y 9, confirmar que el cliente 35
-   sea de prueba: su número no tiene el prefijo falso.
+   dejó la corrida ya se borraron.
+   **09/11, 19:22-19:24 UTC (credencial reconectada):** ✅ 2, 2b, 2c, 2d, 3, 3b, 4, 5b, 6,
+   7, 8, 9 y 10, con turno + evento donde corresponde y 0 ejecuciones en error (20562-20607).
+   El cliente 35 es de prueba (`+5490…`). Limpieza hecha: turnos 370-372, sus 9 eventos, 6
+   avisos y la renegociación 84. **Publicados (09/11, OK de Dueño):** `Reagendar turno` (`5efcb4f5`), `Agendar turno (dentista)` (`c1539a57`), `Reagendar turno (dentista)` (`d2041147`) y `Cancelar turno (dentista)` (`686e7ccf`). Siguen las etapas 5 y 7.
 1. **Etapa 4 (Claude):** anotar la hora UTC de inicio, correr los casos 1-10
    de `## Verificación` por `ZZ Probar sub-workflow` con la "Preparación", y
    la limpieza siempre.
