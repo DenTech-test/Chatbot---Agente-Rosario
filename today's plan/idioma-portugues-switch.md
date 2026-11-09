@@ -1,3 +1,9 @@
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (escalón 4a). 6 avisos publicados el 09/11 con OK de Dueño. **Falta:** probar con OpenAI y publicar `Stock`, `Renegociación de turno` y `Detectar turnos afectados`; recién después etapas 5 y 7. Tanda abierta: no editar esos 3 en n8n hasta publicarlos
+> - [x] 1 Planificar (OK Dueño 2026-11-09) · columna `clientes.idioma` creada 09/11
+> - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [ ] 4 Probar (inicio 17:44 UTC) · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **Workflows del encargo 4a** (updatedAt al planificar, 09/11): `Avisar a dentistas del consultorio` (`otYrSWpO3WHdnBSQ`, 2026-10-16T20:54:53.841Z) · `Avisar críticos` (`GQnLCLDo45VTzuBd`, 2026-10-13T15:56:53.889Z) · `Registrar compra` (`nYSR0XPXOvnZEz0b`, 2026-10-13T15:56:28.451Z) · `Avisar cambio al dentista` (`30sSU3xC2lEeiRWb`, 2026-10-21T23:50:43.610Z) · `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`, 2026-10-19T15:54:12.670Z) · `Vencer renegociaciones` (`Lrwhqj6rgUkI7zDc`, 2026-10-16T20:55:07.627Z) · `Detectar turnos afectados` (`QQNHlE4sFH5Lt74l`, 2026-10-31T23:49:54.595Z) · `Renegociación de turno` (`qaIjHARdOqVI2nIt`, 2026-10-18T19:24:55.129Z) · `Stock` (`p3z8kXAtFMURi26C`, 2026-11-03T23:16:12.001Z)
+
 # Portugués para el socio: el idioma lo decide quién escribe (antes: switch ES ⇄ PT-BR)
 
 > **Estado (2026-11-07):** replanteado con Dueño (decisión 11). El switch global
@@ -5,8 +11,11 @@
 > a todos los demás, con el mismo flujo. **No hay nada construido.** Escalón 2b
 > ✅ (07/11, Codex + revisión de Claude): resultado en `### Resultado del 2b`;
 > decisión 12 elegida (columna `clientes.idioma`) y decisión 16 de Dueño (los 8
-> avisos directos activos también en pt-BR). **Próximo paso:** escalón 3 (Codex
-> escribe los bloques; conviene tener antes las respuestas del socio).
+> avisos directos activos también en pt-BR). **09/11:** llegaron las respuestas
+> del socio (la 1, la 7, casi toda la 8 y la 9 siguen abiertas) y el escalón 3
+> quedó ✅: textos en `idioma-portugues-bloques.md`, resultado en
+> `### Resultado del escalón 3`. **Próximo paso:** escalón 4, que espera la
+> prueba general (decisión 13).
 > El nombre del archivo quedó de la versión anterior para no romper referencias.
 >
 > **Prioridad (Dueño, 07/11): importante, pero son PRUEBAS.** No traba la salida
@@ -210,6 +219,64 @@ y esos textos se reusan tal cual en Brasil. Se descartaron "ninguno" (queda feo
 para mostrar y en Brasil hay que hacerlos igual) y "solo los de la prueba".
 Entran en los escalones 3 (Codex escribe los textos) y 4 (se cargan).
 
+**17. En el escalón 3 se escribe solo el portugués.** (Claude, 09/11) El texto
+en español de cada Code node se saca del prompt vivo recién en el escalón 4, con
+un script, no a mano. *Por qué*: los prompts del Cerebro y del Asesor pueden
+cambiar en la prueba general, así que una copia del español hecha hoy quedaría
+vieja; y copiarlo a mano arriesga cambiar un carácter (decisión 5). Reemplaza lo
+que decía el escalón 3 de entregar los Code nodes completos.
+
+**18. La prueba va entera en portugués.** (Dueño, 09/11) Todo lo que hoy le puede
+llegar al socio sale en portugués: los 4 agentes y los 8 avisos activos, con
+fechas, tratamientos, insumos y unidades (`### Resultado del escalón 3`, "Para
+resolver en el escalón 4"). Lo apagado y la planilla de stock quedan como están
+(decisión 6). *Por qué*: esos avisos ya se abren en el escalón 4, así que suma poco;
+una fecha en español parecería un error y ensuciaría la prueba; y en Brasil hay que
+hacerlo igual. Con `es-AR` el texto no cambia (decisión 5).
+*Salió bien si*: el socio agenda, cancela y cambia consultas como paciente y como
+dentista sin una palabra en español, y un contacto argentino sigue recibiendo todo
+igual.
+
+**19. Si la prueba sale bien, se abre el plan de Brasil, sin frenar a Argentina.**
+(Dueño, 09/11) Primero sale Argentina; Brasil avanza en paralelo, en otra
+instalación con los mismos flujos y el idioma como dato (decisión 11), para no
+hacer cada arreglo dos veces. *Por qué no alcanza con esta prueba*: solo demuestra
+que el bot funciona en portugués. Para vender allá falta, como mínimo: entender la
+cobertura con un dentista de Brasil, número de WhatsApp e integrador, sacar el
+`-03:00` fijo si la clínica está en otro huso, y revisar la LGPD (ley de datos
+personales de Brasil; el bot maneja datos de salud).
+
+**20. El escalón 4 va en dos tandas.** (Dueño, 09/11; ajusta la decisión 13) **4a,
+ahora:** columna `clientes.idioma`, los 8 avisos, Stock y Renegociación, con todos
+los números en `es-AR`. **4b, apenas termine la prueba general:** Cerebro y Asesor.
+*Por qué*: Cerebro v44 y Asesor v31 esperan esa prueba; sumarles el portugués antes
+impediría saber qué rompió algo si falla. El resto no tiene ese problema. *Contra*:
+el socio recién puede probar después de la 4b, porque el idioma se decide en el
+Cerebro.
+
+**21. Los avisos de stock eligen idioma por destinatario, en el envío.** (Claude,
+09/11) `Avisar críticos` y `Registrar compra` arman un solo texto y
+`Avisar a dentistas del consultorio` lo manda a todos. Con el socio en el puesto de
+Dentista A, los demás dentistas son argentinos. Por eso viaja `texto` + `texto_pt`
+y el envío elige con el `idioma` de cada dentista. Un llamador que no mande
+`texto_pt` sigue igual. Suma un workflow a los 8 avisos.
+
+**22. `Agendar`, `Cancelar` y `Reagendar turno (dentista)` van en una tanda 4a-2.**
+(Claude, 09/11) Sus borradores tienen cambios del 🟠 4 sin probar y
+`arreglos-auditoria-26-10.md` pide no editarlos hasta publicarlos. Hay un solo
+borrador por workflow: publicar el portugués sacaría también esos cambios. Su encargo
+se escribe cuando el 🟠 4 esté publicado, con el mismo nodo `Mensaje por idioma` de
+`Vencer renegociaciones`.
+
+**23. En los prompts de Stock y Renegociación se cambian secciones enteras y el resto
+va por glosario.** (Claude, 09/11) Secciones enteras por variable: `Identidad y rol`
+y `Tono` en los dos, más `Resolución de fechas ambiguas` en Renegociación. Las frases
+sueltas de los pipelines (más de 100 en Stock) van en un bloque único antes de
+`## Contexto de esta conversación`, que en `es-AR` queda vacío. *Por qué*: una variable
+por frase sería reescribir 40 mil caracteres de un prompt que anda; así, el español no
+cambia y el script lo comprueba. *Riesgo*: que el modelo imite un ejemplo en español;
+la prueba mira justo eso (`## Verificación`), y si pasa se sube esa frase a variable.
+
 ## Diseño
 
 Cada agente tiene un Code node con los bloques de texto de los dos idiomas. Solo
@@ -288,8 +355,8 @@ Gel clareador · Hipoclorito de sódio.
 | 1 | Recuperar el prompt de Renegociación | ✅ |
 | 2 | Auditoría de textos que quedan en español | ✅ (20/09) |
 | 2b | Releer todo lo que cambió desde septiembre | ✅ (07/11) |
-| 3 | Codex escribe los bloques pt-BR (4 agentes + 8 avisos directos). No toca n8n | ⬜ **sigue**; espera las respuestas del socio |
-| 4 | Cargar en n8n sin el número del socio (español igual) + columna `clientes.idioma` | ⬜ espera la prueba general |
+| 3 | Codex escribe los bloques pt-BR (4 agentes + 8 avisos directos). No toca n8n | ✅ (09/11); falta que un dentista de Brasil confirme términos |
+| 4 | Cargar en n8n sin el número del socio (español igual) + columna `clientes.idioma` | ⬜ **sigue**; espera la prueba general |
 | 5 | Activar el número del socio y probar por WhatsApp (Dueño y el socio) | ⬜ |
 | 6 | Documentar | ⬜ |
 
@@ -397,13 +464,115 @@ fijado. Acepta `options.language` como expresión, con el código `pt` y no
 **3 — Escribir los bloques PT-BR.** Los escribe **Codex** (decisión 15); Claude
 revisa. Se puede arrancar sin las respuestas del socio y ajustar después, pero
 conviene tenerlas antes (sobre todo las preguntas 2 a 6). Tono, ejemplos, tabla de fechas, nombres de
-tratamientos e insumos, mensajes de fallback, para los 4 agentes. El `salida`
+tratamientos e insumos, para los 4 agentes. El `salida`
 lleva la instrucción de la decisión 9. La tabla de fechas **no se traduce
 palabra por palabra**: "el jueves que viene", "este finde", "pasado mañana" se
 rehacen con modismos brasileños ("quinta que vem", "fim de semana", "depois de
-amanhã"). Asesor y Stock formales, Cerebro informal. Se entregan dentro del Code
-node completo de cada agente. No toca n8n. Opcional: pasarle los textos al
-socio antes del escalón 5.
+amanhã"). Asesor y Stock formales, Cerebro informal. Se entrega solo el portugués
+(decisión 17). No toca n8n. Opcional: pasarle los textos al socio antes del
+escalón 5.
+
+### Encargo del escalón 3
+
+Se lanza con la línea de `encargos.md` de la skill `ciclo`: esfuerzo `high`,
+sandbox `workspace-write`, salida `codex-escalon3.md`. Claude revisa la entrega
+(que cite datos reales, `check_datos.py`) antes de darla por buena.
+
+```
+Sos el redactor del escalón 3 del plan today's plan/idioma-portugues-switch.md.
+Escribís los textos en portugués de Brasil que el bot va a usar con el socio.
+Leé de ese plan: decisiones 1, 5, 7, 9, 14, 16 y 17; "### Nombres en portugués";
+"### Resultado del 2b"; escalón 3; y "## Preguntas para el socio" con sus
+respuestas. Del archivo idioma-portugues-switch-proceso.md leé la sección "D" y
+"### Flujos que escriben sin que un agente traduzca la salida".
+
+ÚNICO archivo que podés crear o cambiar: today's plan/idioma-portugues-bloques.md.
+No edites nada más, no hagas commit. En n8n solo leés, por n8n-nativo: prohibido
+update_workflow, create_workflow_from_code, publish_workflow y execute_workflow.
+
+Fuentes:
+- Prompts: las copias del repo en prompt de agentes/ (Cerebro v44, Asesor v31,
+  Stock v18, Renegociación v13). Si el encabezado dice otra versión, frená y avisá.
+- Avisos y mensajes fijos: leé el nodo real por n8n-nativo (borrador).
+
+Qué escribir:
+A. Cerebro (informal): Identidad y rol; Datos de la clínica (solo lo visible);
+   Tablas de referencia; Resolución de fechas ambiguas; Verificación de fechas
+   contra contextoTemporal; Tono; Ejemplos de estilo; frases copiables de los
+   pipelines (precios, cierre, pipeline 11); obra social → convênio en los
+   módulos de los pipelines 2, 6 y 10, sin alterar la lógica.
+B. Asesor (formal de trabajo): Identidad y rol; Tablas de referencia; Resolución
+   de fechas ambiguas; Tono; ejemplos de los pipelines; y los nodos Mensaje fijo
+   y Mensaje fijo1 (workflow ATCmt3cnHKezcwZw).
+C. Stock (formal de trabajo): Identidad y rol; Tono; ejemplos y frases de Regla
+   dura, Consultar stock, Ajustar stock, Cierre de día, Recuento periódico,
+   Agregar insumo y Confirmar compra; estados (Comprar ya, lleno, a la mitad,
+   casi vacío, vacío).
+D. Renegociación (informal, le habla al paciente): Identidad y rol; Tono; frases
+   de Reglas; Resolución de fechas ambiguas.
+E. Bloque salida de cada agente: "Responda SEMPRE em português do Brasil." más la
+   instrucción de la decisión 9, literal.
+F. Los 8 avisos directos activos, nodo por nodo, misma información y mismas
+   variables que el original: Agendar turno (dentista) / Preparar mensaje de
+   agendado; Cancelar turno (dentista) / Preparar mensaje de cancelación;
+   Reagendar turno (dentista) / Preparar mensaje de reagendado; Vencer
+   renegociaciones / Preparar mensaje de cierre; Avisar cambio al dentista /
+   Armar aviso; Avisar derivación a dentista / Armar avisos; Avisar críticos /
+   Armar aviso de críticos; Registrar compra / Preparar aviso al resto.
+
+No se escribe: AI Agent(reintento), Verificar grounding, Preparar reintento,
+Armar mensaje de fallback, notas internas, semilla [SISTEMA], reglas lógicas.
+
+Estilo:
+- Con pacientes: você, cercano, informal. Saludo "Oi, <nombre>, tudo certo?";
+  despedidas "Até amanhã", "Até", "Qualquer coisa, é só chamar".
+- Con dentistas: por su nombre + você, formal de trabajo, sin Dr./Dra. ni "o senhor".
+- "turno" se dice "consulta"; marcar, desmarcar, trocar. Horas: às 10:00. Sin emojis.
+- Fechas con modismos, no palabra por palabra: na próxima quinta-feira, depois
+  de amanhã, neste fim de semana, de manhã, à tarde.
+- Portugués con ortografía correcta. Las reglas de tildes relajadas y sin ¿/¡
+  son del español: no las traslades.
+- Conservá exactos: DERIVAR_ASESOR, NO_RESPONDER, nombres de herramientas,
+  expresiones {{ ... }}, variables, ids y marcadores como {{NOMBRE_ASISTENTE}}.
+  Nada de datos reales: usá los marcadores de AGENTS.md.
+
+Formato del archivo: una sección por letra (A-F). Secciones enteras: nombre exacto
+de la sección de origen y el texto pt-BR completo. Frases sueltas y avisos: tabla
+| origen (texto español literal) | dónde está (pipeline o nodo) | pt-BR |.
+Al final, "## A confirmar con un dentista de Brasil": cada uso de convênio y cada
+nombre de tratamiento e insumo salvo luvas; y "## Frases inventadas": los ejemplos
+que escribiste sin frase real del socio (la pregunta 9 no tuvo respuesta).
+
+Terminaste cuando están todas las secciones de A a F y ninguna quedó resumida.
+Tu respuesta final lista lo escrito por letra y termina con "## Decisiones fuera
+del encargo" (o "Ninguna"). Si te falta algo, elegí lo más conservador y anotalo ahí.
+Antes de empezar cada paso, escribí un mensaje corto que empiece con PROGRESO k/N
+(k el paso que arrancás, N el total que estimaste).
+```
+
+### Resultado del escalón 3
+
+Codex (09/11) escribió `today's plan/idioma-portugues-bloques.md`: secciones A-F
+completas. Revisión de Claude: leídas las 859 líneas; 419 filas comparadas por
+script, con las mismas variables y expresiones que el original (3 avisos del
+script, todos filas de documentación, no traducciones); tablas de tratamientos
+iguales a Cerebro y Asesor; `check_datos.py` limpio. Una corrección: se sacó una
+nota de Codex que había quedado dentro del `Tono` del Cerebro.
+
+**Lo que falta confirmar** está al final de ese archivo: términos para un dentista
+de Brasil y frases sin validar (preguntas 1, 7, 8 y 9). Solo cambian textos.
+
+**Para resolver en el escalón 4** (los avisos directos no pasan por un agente, así
+que la decisión 9 no los cubre):
+- Fechas de los 4 avisos Set (`Agendar`, `Cancelar`, `Reagendar`, `Vencer`): llevan
+  `'es-AR'` fijo; usar `'pt-BR'` con el socio. De paso, revisar la frase: "no dia
+  terça-feira 13 de outubro" suena forzado.
+- Fechas de `Avisar cambio al dentista`: mismo cambio de locale; en pt-BR el
+  prefijo `el ` queda vacío.
+- Datos que salen de la base en español: `${t.tratamiento}` en `Avisar cambio al
+  dentista`; `${x.insumo}`, `x.unidad` y `plural()` en `Avisar críticos`. Hace falta
+  una tabla chica de nombres en esos Code nodes, con los de los bloques.
+- Sacar el español del prompt vivo con un script (decisión 17).
 
 **4 — Cargar en n8n sin números del socio.** Con la lista o la regla vacía, el
 bot no debe cambiar en nada para nadie: valida el cableado sin arriesgar el
@@ -420,9 +589,176 @@ y el socio.
 activar o sacar un número y cómo se reusan los bloques en la instalación de
 Brasil.
 
+## Encargo para el constructor — escalón 4a
+
+**No tocar:** Cerebro, Asesor, `Agendar/Cancelar/Reagendar turno (dentista)`,
+`Avisar al paciente`, el texto en español de ningún nodo, credenciales, `flows/*.json`.
+**Regla de todo el encargo:** con `idioma` distinto de `pt-BR` (o vacío), la salida es
+idéntica a la de hoy. Nunca publicar.
+**Terminó cuando:** los 9 workflows validan sin errores nuevos y la prueba del
+Cambio 8 (español idéntico) da igualdad exacta.
+
+**Antes (Claude, no Codex):** correr la migración con OK de Dueño y volver a correr
+`python scripts/armar-bloques-idioma.py` después de respaldar, para regenerar los
+archivos de `prompt de agentes/_para-pegar/` de los Cambios 8 y 9. El script frena si
+el `systemMessage` resuelto en `es-AR` no da igual al del respaldo. Corrida del 09/11:
+da igual en los dos; `Contexto temporal` y `Sanitizar formato` dieron igual en español
+con entradas de prueba, sin n8n, y `horario_atencion` se conserva.
+
+```sql
+ALTER TABLE public.clientes
+  ADD COLUMN idioma text NOT NULL DEFAULT 'es-AR'
+  CONSTRAINT clientes_idioma_check CHECK (idioma IN ('es-AR','pt-BR'));
+```
+
+### Cambio 1 — `Avisar a dentistas del consultorio`
+- `When Executed by Another Workflow`: sumar input `texto_pt` (string).
+- `Dentistas del consultorio` / `query`: después de `d.numero  AS telefono,` sumar la línea `d.idioma  AS idioma,`.
+- `Enviar al dentista` / `bodyParameters` `content`: `={{ ($('Loop Over Items').item.json.idioma === 'pt-BR' && $('When Executed by Another Workflow').first().json.texto_pt) ? $('When Executed by Another Workflow').first().json.texto_pt : $('When Executed by Another Workflow').first().json.texto }}`
+- `Guardar en el historial` / `options.queryReplacement`: el tercer valor pasa a ser esa misma condición.
+
+### Cambio 2 — `Avisar críticos`
+`Armar aviso de críticos` / `jsCode`: al principio, después de `plural`, sumar el bloque de abajo. En el `return` del `map`, junto a `texto`, sumar `texto_pt`. No tocar `lineas` ni `texto`.
+`Call 'Avisar a dentistas del consultorio'`: sumar `texto_pt` = `={{ $json.texto_pt }}` en `workflowInputs.value` y en `schema` (mismo formato que `texto`).
+
+```js
+const INSUMOS_PT = {'Guantes de nitrilo':'Luvas de nitrilo','Barbijos':'Máscaras','Campos descartables':'Campos descartáveis','Eyectores':'Sugadores','Anestesia (carpule)':'Anestesia (tubete)','Agujas dentales':'Agulhas odontológicas','Gel de blanqueamiento':'Gel clareador','Hipoclorito de sodio':'Hipoclorito de sódio'};
+const UNIDADES_PT = {unidad:['unidade','unidades'],par:['par','pares'],ml:['ml','ml'],uso:['uso','usos'],envase:['embalagem','embalagens']};
+const unidadPt = (n, u) => { const p = UNIDADES_PT[u]; return p ? p[n === 1 ? 0 : 1] : u; };
+const lineaPt = (x) => {
+  const nombre = INSUMOS_PT[x.insumo] || x.insumo;
+  if (x.stock <= 0) return `- ${nombre}: acabou`;
+  const dura = x.dias === null || x.dias === undefined ? ''
+    : x.dias <= 1 ? ' (dá até hoje ou amanhã)' : ` (dá para cerca de ${x.dias} dias)`;
+  return `- ${nombre}: restam ${x.stock} ${unidadPt(x.stock, x.unidad)}${dura}`;
+};
+// en el return, junto a texto:
+// texto_pt: 'Aviso que está acabando algo de que você precisa para atender:\n\n' + a.json.insumos.map(lineaPt).join('\n') + '\n\nÉ recomendável comprar antes do dia de compras. Se você já comprou, me informe a quantidade e eu acrescento ao estoque.'
+```
+
+### Cambio 3 — `Registrar compra`
+`Preparar aviso al resto` / `jsCode`: en el `return` final, junto a `texto`, sumar lo de abajo. `Call 'Avisar a dentistas del consultorio'`: `texto_pt` como en el Cambio 2.
+
+```js
+texto_pt: `${r.dentista_nombre} já registrou a compra de ${(() => { const l = reg.map(x => x.proveedor === 'Sin proveedor' ? 'os itens sem fornecedor' : x.proveedor); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; })()}. Você não precisa confirmar essa compra para mim.`
+```
+
+### Cambio 4 — `Avisar cambio al dentista`
+- `Decidir aviso` / `query`: en el CTE `t`, después de `d.numero AS telefono_dentista,` sumar `d.idioma AS idioma_dentista,`.
+- `Armar aviso` / `jsCode`: insertar esto justo antes de `let mensaje;`, sin cambiar nada más.
+
+```js
+if (t.idioma_dentista === 'pt-BR') {
+  const TRAT = {'Limpiezas':'Limpezas','Restauraciones (arreglos)':'Restaurações','Blanqueamientos':'Clareamentos','Extracciones':'Extrações','Extracciones muela de juicio':'Extrações de siso','Coronas e incrustaciones':'Coroas e incrustações','Prótesis':'Próteses','Tratamientos de conducto':'Tratamentos de canal','Placas bruxismo':'Placas de bruxismo'};
+  const diaPt = (f) => {
+    if (f === $now.setZone(zona).toISODate()) return 'hoje';
+    if (f === $now.setZone(zona).plus({ days: 1 }).toISODate()) return 'amanhã';
+    return new Date(f + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  };
+  const p = t.paciente ? t.paciente : 'Um paciente';
+  const novo = `${diaPt(t.fecha)} às ${t.hora}`;
+  const antigo = e.fecha_anterior ? `${diaPt(e.fecha_anterior)} às ${hora(e.hora_anterior)}` : '';
+  const tratPt = t.tratamiento ? ` (${TRAT[t.tratamiento] || t.tratamiento})` : '';
+  let msg;
+  if (e.accion === 'agendo') msg = `${p} marcou uma consulta com você para ${novo}${tratPt}.`;
+  else if (e.accion === 'movio') msg = reneg ? `Por causa do horário que você bloqueou: ${p} trocou a consulta para ${novo}.` : `${p} trocou o horário da consulta: era ${antigo}, agora é ${novo}.`;
+  else if (e.origen === 'sistema') msg = `${p} não respondeu sobre o horário que você bloqueou, e a consulta de ${novo} foi desmarcada.`;
+  else msg = reneg ? `Por causa do horário que você bloqueou: ${p} preferiu desmarcar a consulta de ${novo}.` : `${p} desmarcou a consulta de ${novo}${tratPt}.`;
+  return { json: { telefono: t.telefono_dentista, mensaje: msg, origen: 'aviso_dentista_' + e.accion } };
+}
+```
+
+### Cambio 5 — `Avisar derivación a dentista`
+- `Buscar dentistas a avisar` / `query`: después de `d.numero  AS telefono,` sumar `d.idioma  AS idioma,`.
+- `Armar avisos` / `jsCode`: insertar lo de abajo justo antes de `return {` del `map`, y cambiar sólo la propiedad a `mensaje: mensajeFinal,`, moviendo su plantilla actual, sin tocarla, a `mensajeEs`.
+
+```js
+const mensajeEs = `Hola ${f.dentista_nombre}, ${quien} escribió al bot algo que tiene que ver un dentista: "${motivo}". ${cierre}`;
+const pPt = f.paciente_nombre_completo || f.paciente_nombre || 'Um paciente';
+const quemPt = f.es_su_dentista ? `${pPt}, seu paciente,` : `${pPt}, que ainda não tem dentista definido,`;
+const fimPt = f.es_su_dentista ? 'Responda pelo aplicativo do Chatwoot, na conversa com esse paciente.' : 'Todos os dentistas receberam este mesmo aviso. Quem assumir o atendimento deve responder pelo aplicativo do Chatwoot, na conversa com esse paciente.';
+const mensajeFinal = f.idioma === 'pt-BR' ? `Olá, ${f.dentista_nombre}. ${quemPt} enviou ao bot uma mensagem sobre algo que precisa ser avaliado por um dentista: "${motivo === 'sin detalle' ? 'sem detalhes' : motivo}". ${fimPt}` : mensajeEs;
+```
+
+### Cambio 6 — `Vencer renegociaciones`
+- `Renegociaciones a vencer` / `query`: después de `cli.numero       AS paciente_telefono,` sumar `cli.idioma       AS paciente_idioma,`.
+- **Nodo nuevo** `Mensaje por idioma` (`n8n-nodes-base.set`, misma `typeVersion` que `Preparar mensaje de cierre`), `includeOtherFields: true`, una asignación string `mensajeCierre` con el valor de abajo.
+- `Avisar al paciente` / `content`: `={{ $('Mensaje por idioma').item.json.mensajeCierre }}`.
+- `Guardar aviso en el historial`: en `queryReplacement`, cambiar `$('Preparar mensaje de cierre')` por `$('Mensaje por idioma')`.
+- Conexiones: **sacar** `Preparar mensaje de cierre` salida 0 → `Avisar al paciente`; sumar `Preparar mensaje de cierre` salida 0 → `Mensaje por idioma` entrada 0; sumar `Mensaje por idioma` salida 0 → `Avisar al paciente` entrada 0.
+
+```
+={{ $('Renegociaciones a vencer').item.json.paciente_idioma === 'pt-BR' ? 'Oi, ' + $('Renegociaciones a vencer').item.json.paciente_nombre + ', tudo certo? Não conseguimos combinar um novo horário para sua consulta de ' + new Date($('Renegociaciones a vencer').item.json.turno_fecha + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' às ' + String($('Renegociaciones a vencer').item.json.turno_hora).slice(0, 5) + '. Como ' + $('Renegociaciones a vencer').item.json.dentista_nombre + ' não vai atender nesse dia, essa consulta foi desmarcada. Quando quiser marcar uma nova, é só chamar por aqui.' : $json.mensajeCierre }}
+```
+
+### Cambio 7 — `Detectar turnos afectados`
+- `Turnos afectados` / `query`: después de `c.numero AS telefono, c.nombre AS nombre_paciente,` sumar `c.idioma AS idioma,`.
+- `Call 'Renegociación de turno'`: sumar `idioma` = `={{ $('Turnos afectados').item.json.idioma }}` en `workflowInputs.value` y en `schema` (type string). La semilla `[SISTEMA]` no cambia.
+
+### Cambio 8 — `Renegociación de turno`
+- `When Executed by Another Workflow`: sumar input `idioma` (string, sin tipo como `content`).
+- `Contexto temporal` / `jsCode`: reemplazar por `contexto-temporal.js` de `_para-pegar`. `idioma = trigger.idioma === 'pt-BR' ? 'pt-BR' : 'es-AR'`; agrega `idioma` y `L` al `json`; en `es-AR`, `contextoTemporal` es el texto de hoy; en `pt-BR`, `Hoje é <fecha pt-BR>, são <hora> (horário de {{CIUDAD}}, Argentina).`
+- `AI Agent` / `/options/systemMessage`: reemplazar por `renegociacion-system.txt` de `_para-pegar` (arranca con `=`). Las secciones `Identidad y rol`, `Tono` y `Resolución de fechas ambiguas` pasan a `{{ $json.L.<clave> }}`, y `{{ $json.L.capa }}` va pegado antes de `## Contexto de esta conversación`.
+- `Sanitizar formato` / `jsCode`: reemplazar por `sanitizar-formato.js` de `_para-pegar`.
+
+**Prueba de igualdad (Claude, sin ejecutar):** con el `L.es-AR` generado, el `systemMessage` nuevo reemplazado da carácter por carácter el `systemMessage` del respaldo. Lo mismo en el Cambio 9.
+
+### Cambio 9 — `Stock`
+- `When Executed by Another Workflow`: sumar input `idioma` (string).
+- **Nodo nuevo** `Preparar idioma` (`n8n-nodes-base.code`, v2, `runOnceForAllItems`), código `stock-preparar-idioma.js` de `_para-pegar`. Devuelve `[{ json: { ...$input.first().json, idioma, L } }]`, así `$json.dentista_id`, `$json.conversationId` y los demás siguen disponibles para memoria y herramientas.
+- `AI Agent` / `/options/systemMessage`: reemplazar por `stock-system.txt` de `_para-pegar`. `Identidad y rol` y `Tono` por variable y `{{ $json.L.capa }}` antes de `## Contexto`.
+- Conexiones: **sacar** `When Executed by Another Workflow` salida 0 → `AI Agent`; sumar `When Executed by Another Workflow` salida 0 → `Preparar idioma` entrada 0; sumar `Preparar idioma` salida 0 → `AI Agent` entrada 0.
+
+### Casos de prueba del 4a
+
+Sin crédito de OpenAI (avisos, con `n8n_test_workflow`/`ZZ Probar sub-workflow` y pinData, sin mensajes reales): cada caso se corre con `idioma` `es-AR` y `pt-BR`.
+
+| # | Workflow | Entrada | Esperado | Tipo |
+|---|---|---|---|---|
+| 1 | Envío compartido | 2 dentistas, uno `pt-BR`, con `texto` y `texto_pt` | Cada uno recibe el suyo; el historial guarda ese mismo texto | nuevo |
+| 2 | Envío compartido | Sin `texto_pt` | Los dos reciben `texto` | no romper |
+| 3 | `Avisar críticos` | `Guantes de nitrilo`, 1 y 300 pares, y stock 0 | `es-AR` igual al de hoy; `pt-BR` con `Luvas de nitrilo`, `par`/`pares`, `acabou` | nuevo |
+| 4 | `Registrar compra` | 1 proveedor, 2, y `Sin proveedor` | Texto en cada idioma; excluye al que cargó | nuevo |
+| 5 | `Avisar cambio` | Las 6 ramas, con hoy, mañana y fecha lejana | `es-AR` igual; `pt-BR` con fecha `pt-BR` y tratamiento traducido | nuevo |
+| 6 | `Avisar derivación` | Con y sin dentista asignado, motivo vacío | `es-AR` igual; `pt-BR` correcto; asignación igual | nuevo |
+| 7 | `Vencer renegociaciones` | Una vencida en cada idioma; otra sin conversación | Mensaje e historial iguales entre sí; turno cancelado igual que hoy; sin conversación, igual que hoy | no romper |
+| 8 | `Detectar turnos afectados` | Un bloqueo con un paciente `es-AR` y otro `pt-BR` | Cada vuelta manda el `idioma` de su paciente y conserva conversación, turno y tratamiento (pinData en `Call 'Renegociación de turno'`, sin correrla) | nuevo |
+| 9 | `Avisar críticos`, `Registrar compra`, `Avisar cambio` | Sin insumos nuevos y cuando nadie recibe; compra repetida o sin listas; `avisar = false` | Mismo resultado que hoy: sin aviso, con reintento y sin sumar stock | no romper |
+| 10 | Llamadores sin `idioma` | `Detectar`, Cerebro y Asesor sin mandarlo; `Generar lista de compra` sin `texto_pt` | Todo en español, sin error | no romper |
+
+**Cómo se corren:** Claude con `n8n_test_workflow` y datos fijados en los nodos de consulta y de envío, para que no salgan mensajes reales. `Vencer renegociaciones` arranca por cron: fijar `Renegociaciones a vencer` y los envíos. Si se corre sin fijar, primero su consulta por `db.py` tiene que devolver solo renegociaciones sembradas (`pruebas/casos.md`, "Barrido"). Si hace falta un dentista o paciente en `pt-BR`, usar un contacto de prueba y volverlo a `es-AR` en la limpieza, siempre.
+
+**Con crédito de OpenAI** (van a `pruebas/casos.md`, `## Prueba general pendiente`): la regresión entera que pide el ciclo en L (`casos.md` completo y los críticos 2-3 veces, con su limpieza), incluidos C10-C11, C16-C17 y D3/D5/D6; Stock y Renegociación con `idioma: 'pt-BR'` por `ZZ Probar sub-workflow`, sin español, conservando `NO_RESPONDER` y `DERIVAR_ASESOR`; y una respuesta posterior del paciente en una renegociación.
+
+**Publicación, con OK de Dueño, después de los casos 1-10 y de la igualdad del español:** primero `Avisar a dentistas del consultorio` y `Renegociación de turno`, después sus llamadores y `Stock`. Así la prueba general corre sobre lo publicado; si algo falla, se vuelve con los respaldos.
+
+### Resultado de la prueba sin crédito
+
+09/11, 17:44-17:46 UTC, sin OpenAI y sin mandar mensajes. Se usaron datos fijados: los contactos 35 y 36 no tienen el prefijo de teléfono falso, así que no se probó ningún envío real.
+
+| # | Cómo se comprobó | Resultado |
+|---|---|---|
+| 1, 2 | Expresión real de `Enviar al dentista`, evaluada fuera de n8n | ✅ cada idioma recibe el suyo; sin `texto_pt`, `texto` |
+| 3 | Código viejo contra nuevo y `test_workflow` (ejec. 20527) | ✅ español igual; pt-BR con nombres y plurales |
+| 4 | Código viejo contra nuevo | ✅ |
+| 5 | Código viejo contra nuevo, todas las ramas, y `test_workflow` (ejec. 20526) | ✅ |
+| 6 | Código viejo contra nuevo | ✅ |
+| 7 | Solo la expresión de `Mensaje por idioma` | ✅ en la expresión; el cron completo no se corrió |
+| 8 | Consulta con `EXPLAIN` y revisión del `Call` | ⚠️ falta ejecutarlo: llama a Renegociación, que usa OpenAI |
+| 9 | Caminos vacíos de `Armar aviso de críticos`, `Preparar aviso al resto` y `Armar avisos` | ✅ esos; `avisar = false` y compra repetida no cambian de código, no se corrieron |
+| 10 | `Preparar idioma`, `Contexto temporal` y el envío, sin `idioma` ni `texto_pt` | ✅ fuera de n8n |
+
+120 comparaciones del español, viejo contra nuevo: todas iguales. Las 5 consultas modificadas pasan `EXPLAIN` en la base. Detalle menor del texto: "restam 1 par" (en español pasa lo mismo: "quedan 1 par").
+
+**Sin probar todavía:** Stock y Renegociación ejecutándose de verdad con `{{ $json.L.* }}`: necesitan OpenAI.
+
+**Publicados (09/11, OK de Dueño):** `Avisar a dentistas del consultorio` (`7fadd39a`), `Avisar críticos` (`b17ca4fb`), `Registrar compra` (`e1503157`), `Avisar cambio al dentista` (`ec6d67dd`), `Avisar derivación a dentista` (`5271e18d`) y `Vencer renegociaciones` (`3b76ac1f`). Respaldos anteriores en `respaldos-n8n/`. Con todos en `es-AR`, nadie recibe portugués todavía.
+
+**Sigue:** unos 4 mensajes con OpenAI por `ZZ Probar sub-workflow` a `Stock` y `Renegociación de turno`, en español y en `pt-BR`, y publicar esos 2 y `Detectar turnos afectados` con OK de Dueño. Después 4a-2 (decisión 22) y 4b (decisión 20).
+
 ## Cómo se ve cuando está terminado
 
-- El socio escribe en portugués y el bot le contesta en portugués brasileño, como Consultórios Odontológicos {{NOMBRE_CLINICA}} ({{CIUDAD}}). Agenda, cancela y reagenda igual que hoy, con fechas como "quinta-feira, 26 de setembro às 10h" y tratamientos como "Limpeza".
+- El socio escribe en portugués y el bot le contesta en portugués brasileño, como Consultórios Odontológicos {{NOMBRE_CLINICA}} ({{CIUDAD}}). Agenda, cancela y reagenda igual que hoy, con fechas como "quinta-feira, 26 de setembro às 10:00" y tratamientos como "Limpeza".
 - Al mismo tiempo, cualquier otro número recibe exactamente las mismas respuestas en español que hoy.
 - Como dentista, el socio maneja su agenda (Asesor) y su stock (Stock) en portugués, con insumos como "Luvas de nitrilo".
 - Un audio del socio en portugués se transcribe bien.
@@ -479,38 +815,48 @@ como dentista. Claude revisa `n8n_executions` después de cada tanda. Además:
 
 ## Preguntas para el socio
 
-Pendiente de Dueño: mandárselas al socio y pegar las respuestas acá abajo de
-cada una. Estado 2026-11-08: mensaje de WhatsApp armado (sesión de hoy); lo manda
-Dueño. Sin respuestas todavía. Alimentan el escalón 3 (los bloques pt-BR). Ejemplos en portugués
-como punto de partida; que el socio corrija lo que no suene natural.
+Estado 2026-11-09: el socio contestó (Dueño las pasó; respuestas abajo de cada
+pregunta). Quedan **sin responder** la 1, la 7 y la 8 (salvo *luvas*), que el
+socio quiere consultar con un dentista de Brasil, y la 9. Alimentan el escalón 3
+(los bloques pt-BR). "Para los textos" es la escritura corregida por Claude, sin
+confirmar por el socio: lo escrito llegó mezclado con español.
 
 1. ⚠️ **Obra social**: ¿en Brasil existe algo parecido a la obra social (que
    cubre parte del tratamiento)? ¿Cómo lo dice un paciente: *convênio*, *plano
    odontológico*, *plano de saúde*? ¿Los consultorios piden el número de la
    *carteirinha*? ¿Es común atender *particular* (sin cobertura)?
+   - **Respuesta (sin resolver):** hay que averiguarlo con un dentista de Brasil. Muchos trabajos incluyen cobertura odontológica; falta entender cómo se gestiona, qué número se pide y cómo entra la odontología pública. Nombró la "matrícula profesional", que no es lo preguntado (el número de la *carteirinha* del paciente): repreguntar. Mientras tanto sigue *convênio* (decisión 14).
 2. **"Você" o "tu"**: con un paciente, por WhatsApp, ¿un consultorio usa
    *você*? ¿Cambia según la región? ¿Qué suena cercano pero no confianzudo?
+   - **Respuesta:** *você* está bien.
 3. **Con el dentista** (el bot le habla formal): ¿*o senhor / a senhora*,
    *Dr. / Dra.* o *você*?
+   - **Respuesta:** por el nombre del dentista. **Para los textos:** su nombre + *você*, sin *Dr./Dra.* ni *o senhor* (lectura de Claude).
 4. **Pedir, cancelar y cambiar un turno**: ¿cómo lo escribe un paciente real?
    Por ejemplo *quero marcar uma consulta*, *agendar um horário*, *desmarcar*,
    *remarcar*. ¿Se dice "turno" o *consulta / horário*?
+   - **Respuesta:** "Eu quer marcar, desmarcar, trocar (cambiar)". Se dice "agendamento de consulta odontologica". **Para los textos:** *quero marcar*, *desmarcar*, *trocar*; "turno" → *consulta*.
 5. **Fechas**: ¿cómo se dice "el jueves que viene", "pasado mañana", "este
    finde", "a la mañana / a la tarde"? (Ej.: *quinta que vem*, *depois de
    amanhã*, *fim de semana*, *de manhã / à tarde*.) ¿La hora se escribe *10h*
    o *10:00*?
+   - **Respuesta:** "Na próxima quinta feria, depois da manha, neste fin de semana, Da manhana o de tarde. As 10:00". **Para los textos:** *na próxima quinta-feira*, *depois de amanhã*, *neste fim de semana*, *de manhã / à tarde*, *às 10:00*.
 6. **Saludo y despedida**: ¿cómo arranca y cierra un consultorio una charla por
    WhatsApp? (Ej.: *Oi, tudo bem?*, *Olá*, *Até logo*, *Qualquer coisa, é só
    chamar*.) ¿Se usan emojis?
+   - **Respuesta:** "Oi \<nombre> tudo certo", "Ate a manha o solamente Ate", "Qualquer coisa e so chamar" está bien. Le parece que no convendría usar emojis, pero podría preguntar. **Para los textos:** *Oi, \<nombre>, tudo certo?*, *Até amanhã* o *Até*, *Qualquer coisa, é só chamar*; sin emojis.
 7. **Tratamientos**: ¿cómo los nombra un paciente? Limpieza (*limpeza /
    profilaxia*), arreglo (*restauração / obturação*), blanqueamiento
    (*clareamento*), extracción (*extração*), muela de juicio (*siso*),
    conducto (*canal*), corona, prótesis, placa de bruxismo.
+   - **Respuesta (sin resolver):** hay que preguntarle a un dentista. Mientras tanto, los nombres de `### Nombres en portugués`.
 8. **Insumos** (para el dentista): ¿cómo los nombra un dentista? Guantes
    (*luvas*), barbijos (*máscaras*), eyectores (*sugadores*), anestesia en
    carpule (*tubete*), agujas (*agulhas*), gel de blanqueamiento (*gel
    clareador*).
+   - **Respuesta (casi sin resolver):** *luvas* confirmado; el resto hay que preguntarle a un dentista. Mientras tanto, los nombres de `### Nombres en portugués`.
 9. **Frases típicas**: 3 o 4 mensajes como los que mandaría un paciente real a
    un consultorio (tal cual, con abreviaturas: *vc*, *blz*, *td bem*), y 2 como
    los que mandaría un dentista para ver su agenda o avisar que no atiende un
    día.
+   - **Sin respuesta (09/11).**

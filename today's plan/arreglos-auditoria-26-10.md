@@ -1,4 +1,4 @@
-> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 4 Probar, pendiente: un día hábil entre las 10 y las 19 de Argentina (ver "Preparación"). Tanda abierta: no editar los 5 workflows en n8n hasta publicar
+> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 4 Probar, pendiente: un día hábil entre las 10 y las 19 de Argentina (ver "Preparación"). Tanda abierta: no editar los 5 workflows en n8n hasta publicar. **(07/11) El cambio C (🟠 4 en `Agendar turno`) ya está publicado sin probar** (salió con la ronda 1 de obra social, versión `1a17130e`); los otros 4 workflows siguen en borrador (ver `## Próximos pasos`, paso 0)
 > - [x] 1 Planificar (OK Dueño 2026-10-27; Codex revisó el plan: 7 huecos, ver "Revisión del plan")
 > - [x] 2 Construir (Codex, 28/10 02:48 UTC; respaldos `*-2026-10-27-2347.json`; decisiones fuera del encargo: ninguna. updatedAt nuevos: lY33 02:48:37.109Z · dOYq 02:48:23.079Z · mzjO 02:48:34.437Z · ffX2 02:48:35.015Z · 2LPX 02:48:36.278Z) · [x] 3 Validar (vuelta 1: "Coincide", revisor Sonnet, 0 diferencias; también revisó los patrones 15, 28, 39 y 5. `n8n_validate_workflow`: sin errores en los nodos tocados, solo el falso positivo de `typeVersion` en nodos sin cambios; diff contra los respaldos: exactamente los 6 cambios, conexiones/settings/versión publicada iguales) · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir · [ ] 7 Cerrar y aprender
@@ -189,11 +189,28 @@ del Cerebro ni del Asesor en borrador.
 
 ## Próximos pasos
 
-0. **Primero (duda del 05/11): ver si el 🟠 4 ya salió sin probar.** Su cambio quedó
+0. ✅ **(07/11, Claude, solo lectura) Sí salió, pero solo en `Agendar turno`.**
+   `activeVersionId` = `1a17130e`, y su `Revalidar slot libre` termina en
+   `OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado`.
+   Los otros 4 siguen con la versión publicada de antes y el cambio en borrador:
+   `Reagendar turno` (publicada `02ebaa87`, borrador `5efcb4f5`), `Agendar turno
+   (dentista)` (`1b52287d` / `c1539a57`), `Reagendar turno (dentista)`
+   (`4c5578d9` / `d2041147`) y `Cancelar turno (dentista)` (`ab86923b` /
+   `686e7ccf`). `Agendar turno` no tiene ejecuciones desde el 03/11: nadie usó
+   el cambio todavía. Los casos 1, 1b, 2, 2b, 2c y 2d corren contra la versión
+   publicada; el resto, contra los borradores, como estaba previsto. Siguen
+   necesitando un día hábil entre las 10 y las 19 (el 07/11 es sábado).
+   Texto original: **Primero (duda del 05/11): ver si el 🟠 4 ya salió sin probar.** Su cambio quedó
    en el borrador de `Agendar turno` el 28/10 y ese workflow se publicó el 03/11 con
    la ronda 1 de obra social (versión `1a17130e`; anterior `88cfcdce`). Es una
    deducción de los planes: comparar las dos versiones en n8n. Si salió, los casos
    de abajo se corren enseguida y hay que corregir el encabezado.
+   **09/11, 17:39 UTC (corrida parcial):** ✅ 1, 1b y 5 (rechazan hora pasada). 2, 2b y
+   5b no se pudieron evaluar: `Crear turno en Google Calendar1` falló con "The credential
+   Google Calendar account - Agente Rosario needs to be reconnected" (ejec. 20517). Falta
+   que Dueño reconecte la credencial y correr 2 en adelante. Los 3 turnos en `error` que
+   dejó la corrida ya se borraron. Antes de los casos 7 y 9, confirmar que el cliente 35
+   sea de prueba: su número no tiene el prefijo falso.
 1. **Etapa 4 (Claude):** anotar la hora UTC de inicio, correr los casos 1-10
    de `## Verificación` por `ZZ Probar sub-workflow` con la "Preparación", y
    la limpieza siempre.

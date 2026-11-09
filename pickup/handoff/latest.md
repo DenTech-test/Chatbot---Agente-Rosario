@@ -6,10 +6,12 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Portugués para el socio — PRUEBAS, no traba la salida:** 2b ✅ (07/11). El
-   escalón 3 (Codex escribe los bloques pt-BR de los 4 agentes y los 8 avisos) espera
-   las respuestas del socio (ver "De Dueño") → `today's plan/idioma-portugues-switch.md`,
-   `## Escalones` (cuadro) y escalón 3. Hasta que estén, seguir con el 2.
+1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalón 3 ✅ (09/11). 4a
+   (columna + 9 workflows, sin Cerebro ni Asesor): 6 avisos publicados; `Stock`,
+   `Renegociación de turno` y `Detectar turnos afectados` en borrador, falta probarlos con
+   OpenAI y publicarlos → `today's plan/idioma-portugues-switch.md`,
+   `### Resultado de la prueba sin crédito`. Tanda abierta: no editar esos 3 en n8n.
+   Después: 4a-2 cuando se publique el 🟠 4 y 4b tras la prueba general (decisiones 20 y 22).
 2. **🟠 4: correr los casos 1-10 el próximo día hábil, entre las 10 y las 19.** Ya está
    publicado sin probar en `Agendar turno` (07/11); los otros 4 workflows siguen en
    borrador → `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 0 y 1.
@@ -70,13 +72,16 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
 Hasta entonces, nadie edita el prompt del Cerebro ni el del Asesor.
 
 ## De Dueño
+- **🔴 Reconectar en n8n la credencial `Google Calendar account - Agente Rosario`** (09/11):
+  venció y ningún flujo puede crear eventos. Traba los casos del 🟠 4 →
+  `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, corrida parcial del 09/11.
 - Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
   token de `PruebasDenTech` en Bitwarden, correr `ssh-add -D` y avisar si WhatsApp
   restringe la cuenta hasta el 11/11. **Nunca "Cerrar sesión" en ese dispositivo** →
   `today's plan/reconexion-evolution-passkey.md`, decisión 7.
-- **Mandarle al socio las preguntas por WhatsApp** (mensaje armado 08/11, lo manda Dueño)
-  y pegar las respuestas → `today's plan/idioma-portugues-switch.md`,
-  `## Preguntas para el socio`.
+- Portugués: que el socio consulte con un dentista de Brasil las preguntas 1, 7 y 8 y
+  conteste la 9 → `today's plan/idioma-portugues-switch.md`, `## Preguntas para el socio`;
+  lista de términos en `today's plan/idioma-portugues-bloques.md`, `## A confirmar con un dentista de Brasil`.
 - Mandar los textos a Twilio y 360dialog → `today's plan/integrador-whatsapp.md`,
   `## Mensajes para pedir las confirmaciones`.
 - Revisar el documento para los dentistas → `today's plan/reunion-y-salida.md`,
