@@ -10,8 +10,8 @@
 - **Descripción**:
   Convierte el markdown que devuelve el LLM a un formato legible en
   WhatsApp: negrita `**texto**` → `*texto*`, viñetas `- ` → `• `, y saca
-  los signos de apertura `¿`/`¡` (informal para WhatsApp). También relaja
-  algunas tildes seguras.
+  los signos de apertura `¿`/`¡` solo en español (informal para WhatsApp). También relaja
+  algunas tildes seguras solo en español; en portugués conserva signos y tildes.
 
 - **Rol en el sistema**:
   Sin esta conversión, el paciente vería literalmente `**palabra**` en vez
@@ -44,21 +44,22 @@
     });
   }
 
-  const sanitizado = relajarTildesSeguras(
-    texto
-      .replace(/\*\*(.+?)\*\*/g, '*$1*')   // **negrita** -> *negrita*
-      .replace(/^- /gm, '• ')              // "- " al inicio de línea -> "• "
-      .replace(/[¿¡]/g, '')                // saca ¿/¡ de apertura (informal WhatsApp)
-  );
+  const idioma = $('Preparar entrada').first().json.idioma;
+  const base = texto
+    .replace(/\*\*(.+?)\*\*/g, '*$1*')   // **negrita** -> *negrita*
+    .replace(/^- /gm, '• ');              // "- " al inicio de línea -> "• "
+  // Las reglas de tildes y de ¿/¡ son del español: en portugués no se aplican.
+  const sanitizado = idioma === 'pt-BR'
+    ? base
+    : relajarTildesSeguras(base.replace(/[¿¡]/g, ''));
 
   return [{ json: { output: sanitizado } }];
   ```
 
 - **Expresiones clave**: N/A (Code node).
 
-- **Comportamiento**: Aplica 3 reemplazos regex en cadena (negrita,
-  viñetas, apertura ¿/¡) y después relaja 3 tildes específicas
-  (`qué`→`que`, `cómo`→`como`, `acá`→`aca`), preservando mayúsculas.
+- **Comportamiento**: Lee `idioma` de `$('Preparar entrada').first().json.idioma`. Ambos idiomas convierten negrita y viñetas. Solo si no es `pt-BR` quita `¿`/`¡` y aplica `relajarTildesSeguras`, conservando el español previo. También formatea las respuestas del Asesor con el idioma del dentista.
+  ⚠️ `relajarTildesSeguras` usa `\b`, que en JavaScript no toma "é"/"á" como letra: en la práctica solo relaja "cómo"; "qué" y "acá" quedan con tilde (`today's plan/hallazgos-documentacion.md`, tema 56).
 
 - **Salidas**: `{ output: string }` (sanitizado). Va a: `Dividir
   respuestas`.
@@ -78,5 +79,6 @@
     SQL query` (nodo 33) — ver gotcha de esa nota.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Lee `idioma`; portugués aplica solo negrita y viñetas, sin quitar tildes ni signos. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

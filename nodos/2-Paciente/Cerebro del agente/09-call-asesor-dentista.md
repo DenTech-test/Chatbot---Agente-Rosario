@@ -31,6 +31,7 @@
     - `chatInput`: `={{ $('Preparar entrada').item.json.chatInput }}`
     - `conversationId`: `={{ $('Preparar entrada').item.json.conversationId.toString() }}`
     - `contextoTemporal`: `={{ $('Preparar entrada').item.json.contextoTemporal }}`
+    - `idioma`: `={{ $('Preparar entrada').item.json.idioma }}` (schema string, `required: false`).
     - `rol`: `={{ $('Preparar entrada').item.json.rol }}` — sin uso todavía
       en Fase 1 (el `systemMessage` del `AI Agent` de "Asesor dentista" no
       lo lee), se pasa para que la Fase 2 (rol admin) no necesite tocar el
@@ -45,7 +46,7 @@
     `sessionKey` de `Postgres Chat Memory` de "Asesor dentista", que espera
     string.
 
-- **Comportamiento**: Ejecuta "Asesor dentista" con los 6 inputs mapeados y
+- **Comportamiento**: Ejecuta "Asesor dentista" con los 7 inputs mapeados y
   espera su respuesta `{ output: <texto> }`.
 
 - **Salidas**:
@@ -79,6 +80,7 @@
     misma lógica pero instanciado aparte para la rama dentista.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Suma input `idioma` y su schema string sin cambiar el destino ni el resto del mapeo. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-10T02:21:58.090Z);
     corregida la conexión de salida (pasa por `Filtrar cierre1`, nodo nuevo
     no documentado antes) y renumerada de 37 a 09 según el orden real del

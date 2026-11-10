@@ -6,10 +6,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 "Pickup/Handoff".
 
 ## Sigue
-1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalones 3, 4a y 4a-2
-   ✅ (09/11). 4b ✅ probado y publicado (10/11: Cerebro, Asesor y Renegociación; regresión
-   en español ✅). Faltan las etapas 5 (Monitorear) y 7 (documentar y cerrar) →
-   `today's plan/idioma-portugues-switch.md`, `### Resultado de la prueba del 4b`, "Sigue".
+1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalón 4 entero ✅ (4b
+   publicado, probado y documentado el 10/11). Sigue el escalón 5: Dueño y el socio por
+   WhatsApp, con los audios → `today's plan/idioma-portugues-switch.md`, `## Verificación`.
 2. **🟠 4: casos 1-10 ✅ y publicado (09/11);** faltan etapas 5 y 7 →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 3 y 4.
 3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11:** casos 1-6 ✅; si no

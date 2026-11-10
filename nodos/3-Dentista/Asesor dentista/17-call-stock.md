@@ -37,16 +37,17 @@
     - `chatInput`: `={{ $('When Executed by Another Workflow').item.json.chatInput }}`
     - `conversationId`: `={{ $('When Executed by Another Workflow').item.json.conversationId }}`
     - `contextoTemporal`: `={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}`
+    - `idioma`: `={{ $('When Executed by Another Workflow').item.json.idioma }}` (schema string, `required: false`).
   - `matchingColumns: []`; `attemptToConvertTypes: false`.
   - Schema: `dentista_id: number`; `nombre`, `chatInput`,
-    `conversationId` y `contextoTemporal: string`. Los cinco tienen
+    `conversationId` `contextoTemporal` e `idioma: string`. Los seis tienen
     `required: false`, `defaultMatch: false`, `display: true`,
     `canBeUsedToMatch: true` y `removed: false`.
   - `convertFieldsToString: true`.
   - `options: {}`.
 
 - **Expresiones clave**:
-  Los cinco inputs se leen del trigger original, no del ítem actual:
+  Los seis inputs se leen del trigger original, no del ítem actual:
 
 ```json
 {
@@ -54,14 +55,15 @@
   "nombre": "={{ $('When Executed by Another Workflow').item.json.nombre }}",
   "chatInput": "={{ $('When Executed by Another Workflow').item.json.chatInput }}",
   "conversationId": "={{ $('When Executed by Another Workflow').item.json.conversationId }}",
-  "contextoTemporal": "={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}"
+  "contextoTemporal": "={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}",
+  "idioma": "={{ $('When Executed by Another Workflow').item.json.idioma }}"
 }
 ```
 
   `chatInput` es el mensaje original del dentista. `contextoTemporal`
   conserva la fecha y hora recibida por el Asesor: no la calcula este nodo.
 
-- **Comportamiento**: Ejecuta "Stock" con los 5 inputs mapeados, esperando su
+- **Comportamiento**: `idioma` sale del trigger original, sin default en esta llamada; Stock usa `es-AR` si no recibe valor.  Ejecuta "Stock" con los 6 inputs mapeados, esperando su
   respuesta (no es fire-and-forget: el resultado se usa como respuesta
   final).
 
@@ -93,6 +95,7 @@
     la base directamente, solo reenvía el mensaje.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Suma input `idioma` y su schema string sin cambiar el destino ni el resto del mapeo. Publicado `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86` = borrador; `updatedAt: 2026-11-10T11:24:11.450Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): pasa
     `contextoTemporal` desde el trigger del Asesor al input nuevo de Stock.
     Leído en la versión publicada `0adcbe59-e4bf-477f-a27d-13dad190e40e`,
@@ -117,5 +120,5 @@
   `reasoningEffort: low`, mismo patrón que "Asesor dentista"); sus tools están
   en `nodos/7-Stock/Stock/05-call-consultar-stock.md` a
   `10-call-agregar-insumo.md`.
-- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string }` — incluye la fecha y hora, sin `rol`.
+- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string, idioma: string }` — incluye la fecha y hora, sin `rol`.
 - **Output que devuelve**: `{ output: string }`.

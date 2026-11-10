@@ -31,16 +31,17 @@
     - `chatInput`: `={{ $('When Executed by Another Workflow').item.json.chatInput }}`
     - `conversationId`: `={{ $('When Executed by Another Workflow').item.json.conversationId }}`
     - `contextoTemporal`: `={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}`
+    - `idioma`: `={{ $('When Executed by Another Workflow').item.json.idioma }}` (schema string, `required: false`).
   - `matchingColumns: []`; `attemptToConvertTypes: false`.
   - Schema: `dentista_id: number`; `nombre`, `chatInput`,
-    `conversationId` y `contextoTemporal: string`. Los cinco tienen
+    `conversationId` `contextoTemporal` e `idioma: string`. Los seis tienen
     `required: false`, `defaultMatch: false`, `display: true`,
     `canBeUsedToMatch: true` y `removed: false`.
   - `convertFieldsToString: true`.
   - `options`: `{}`.
 
 - **Expresiones clave**:
-  Los cinco inputs se leen del trigger original, no del ítem actual:
+  Los seis inputs se leen del trigger original, no del ítem actual:
 
 ```json
 {
@@ -48,14 +49,15 @@
   "nombre": "={{ $('When Executed by Another Workflow').item.json.nombre }}",
   "chatInput": "={{ $('When Executed by Another Workflow').item.json.chatInput }}",
   "conversationId": "={{ $('When Executed by Another Workflow').item.json.conversationId }}",
-  "contextoTemporal": "={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}"
+  "contextoTemporal": "={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}",
+  "idioma": "={{ $('When Executed by Another Workflow').item.json.idioma }}"
 }
 ```
 
   `chatInput` es el mensaje original del dentista. `contextoTemporal`
   conserva la fecha y hora recibida por el Asesor: no la calcula este nodo.
 
-- **Comportamiento**: ejecuta "Stock" y espera su respuesta.
+- **Comportamiento**: `idioma` sale del trigger original, sin default en esta llamada; Stock usa `es-AR` si no recibe valor.  ejecuta "Stock" y espera su respuesta.
 
 - **Salidas**:
   - `{ output: <texto de Stock> }`, que puede ser una respuesta normal,
@@ -75,6 +77,7 @@
   - El sufijo `2` lo puso n8n al copiar el nodo; no hay un `Call 'Stock'1`.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Suma input `idioma` y su schema string sin cambiar el destino ni el resto del mapeo. Publicado `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86` = borrador; `updatedAt: 2026-11-10T11:24:11.450Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-10-03 (Ronda 1 de `Archivo/Stock/planes/2026-10-03-stock-uso-suelto.md`): pasa
     `contextoTemporal` desde el trigger del Asesor al input nuevo de Stock.
     Leído en la versión publicada `0adcbe59-e4bf-477f-a27d-13dad190e40e`,
@@ -90,5 +93,5 @@
   `nodos/7-Stock/Stock/` e `index/7-Stock/Stock.md`.
 - **Tools que expone**: N/A: ejecuta el agente Stock; sus seis tools están
   documentadas en `index/7-Stock/Stock.md`.
-- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string }`.
+- **Input que espera**: `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string, idioma: string }`.
 - **Output que devuelve**: `{ output: string }`.

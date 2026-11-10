@@ -28,7 +28,7 @@
     ítem, aunque la query no devuelva filas.
   - Query:
     ```sql
-    SELECT id, nombre, nombre_completo, rol FROM clientes WHERE numero = $1
+    SELECT id, nombre, nombre_completo, rol, idioma FROM clientes WHERE numero = $1
     ```
   - Query Replacement: `={{ $json.telefono }}`
 
@@ -38,7 +38,7 @@
 - **Comportamiento**: Devuelve 0 o 1 fila. Si el teléfono no está
   registrado, devuelve `{}` (por `alwaysOutputData`).
 
-- **Salidas**: `{ id, nombre, nombre_completo, rol }` si existe, o `{}` si
+- **Salidas**: `{ id, nombre, nombre_completo, rol, idioma }` si existe, o `{}` si
   no. Va a: `Cliente existe`.
 
 - **Conexiones**:
@@ -54,5 +54,6 @@
     siguiente es un `If` que sí contempla el caso vacío).
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): La consulta devuelve también `clientes.idioma`. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

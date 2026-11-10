@@ -136,7 +136,7 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error`
 - **`Call 'Asesor dentista'` → `Filtrar cierre1`**
   - **Razón**: la respuesta del sub-agente dentista también puede cortarse
     en un cierre de cortesía, con su propio filtro duplicado.
-  - **Lógica**: ejecuta el sub-workflow "Asesor dentista" con 6 inputs mapeados.
+  - **Lógica**: ejecuta el sub-workflow "Asesor dentista" con 7 inputs mapeados; suma `idioma: string` desde `Preparar entrada` (escalón 4b, 2026-11-10), sin cambios de conexión.
 
 - **`Filtrar cierre1` → `Execute a SQL query`, `Sanitizar formato`** (fan-out)
   - **Razón**: converge al mismo destino que la rama paciente, para no

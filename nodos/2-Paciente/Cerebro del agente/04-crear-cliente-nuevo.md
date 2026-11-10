@@ -28,7 +28,7 @@
     ```sql
     INSERT INTO clientes (numero, nombre, rol)
     VALUES ($1, $2, 'cliente')
-    RETURNING id, nombre, nombre_completo, rol
+    RETURNING id, nombre, nombre_completo, rol, idioma
     ```
   - Query Replacement: `={{ [ $('Llamada de recepción').item.json.telefono, $('Llamada de recepción').item.json.nombre ]}}`
 
@@ -39,9 +39,9 @@
 
 - **Comportamiento**: Inserta el cliente nuevo con `rol = 'cliente'` fijo
   (nunca `dentista` — los dentistas se dan de alta manualmente) y devuelve
-  la fila creada.
+  la fila creada con `idioma` de la base (el INSERT no lo fija). En la prueba del 4b el cliente nuevo devolvió `es-AR`.
 
-- **Salidas**: `{ id, nombre, nombre_completo: null, rol: 'cliente' }`. Va
+- **Salidas**: `{ id, nombre, nombre_completo: null, rol: 'cliente', idioma }`. Va
   a: `Traer historial de conversacion`.
 
 - **Conexiones**:
@@ -58,5 +58,6 @@
     — ver ese nodo.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): RETURNING suma `idioma`; el alta conserva el default de la base. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-09-24 (L2, operación `documentacion-flujos.md`): nota creada.
     Verificado contra n8n (updatedAt 2026-09-10T02:21:58.090Z).

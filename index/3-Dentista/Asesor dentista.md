@@ -19,7 +19,7 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 ## Nodos principales
 
 **Preparación del contexto**
-- `01-trigger-asesor-dentista.md` → punto de entrada, recibe 6 campos de
+- `01-trigger-asesor-dentista.md` → punto de entrada, recibe 7 campos (incluido `idioma`) de
   "Cerebro del agente".
 - `02-traer-agenda-del-dentista.md` → trae días/horario de atención y si
   tiene turnos pendientes de cierre y lista de compra pendiente (con avisos activos).
@@ -83,7 +83,7 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 
 - **`Traer agenda del dentista` → `Edit Fields`**
   - **Razón**: el nodo Postgres reemplaza el ítem por el resultado de su
-    query — hay que recomponer los 6 campos originales del trigger.
+    query — hay que recomponer los 7 campos originales del trigger.
   - **Lógica**: 11 assignments, 6 leídos por nombre de nodo del trigger + 5
     de la query.
 
@@ -114,9 +114,9 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
 - **`If: ¿Es stock?` → `Call 'Stock'2`** (rama true)
   - **Razón**: el mensaje es de stock; Stock lo contesta sin pasar por el
     Asesor.
-  - **Lógica**: mismos cinco inputs que `Call 'Stock'`, leídos del trigger
+  - **Lógica**: mismos seis inputs que `Call 'Stock'`, leídos del trigger
     original: `dentista_id: number`, `nombre: string`, `chatInput: string`,
-    `conversationId: string` y `contextoTemporal: string`. La fecha y hora
+    `conversationId: string`, `contextoTemporal: string` e `idioma: string`. La fecha y hora
     permite a Stock v16 distinguir el uso del día de pendientes de otros días.
 
 - **`Call 'Stock'2` → `If: ¿Stock lo devuelve?`**
@@ -166,8 +166,9 @@ agentes pueden devolverse el mensaje una sola vez (`DERIVAR_ASESOR` /
     stock explícito (ej. un mensaje mixto con una rotura).
   - **Lógica**: reenvía el `chatInput` **original** (no `DERIVAR_STOCK`) al
     sub-workflow "Stock", leído por nombre de nodo del trigger. Envía el mismo
-    contrato de cinco inputs que `Call 'Stock'2`, incluido `contextoTemporal`:
+    contrato de seis inputs que `Call 'Stock'2`, incluido `contextoTemporal`:
     `={{ $('When Executed by Another Workflow').item.json.contextoTemporal }}`.
+    `idioma` en ambas llamadas: `={{ $('When Executed by Another Workflow').item.json.idioma }}` (string; escalón 4b, 2026-11-10). Conexiones sin cambios.
 
 - **`Call 'Stock'` → `If: ¿Stock lo devuelve?1`**
   - **Razón**: el Asesor ya habló; si Stock tampoco lo toma, sale el

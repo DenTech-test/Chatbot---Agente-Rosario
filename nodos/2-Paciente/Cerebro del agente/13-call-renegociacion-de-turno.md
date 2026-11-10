@@ -30,6 +30,7 @@
     - `turno_id`: `={{ $('Buscar renegociación activa').item.json.turno_id.toNumber() }}`
     - `dentista_id`: `={{ $('Buscar renegociación activa').item.json.dentista_id.toNumber() }}`
     - `tratamiento_id`: `={{ $('Buscar renegociación activa').item.json.tratamiento_id.toNumber() }}`
+    - `idioma`: `={{ $('Preparar entrada').item.json.idioma }}` (schema string, `required: false`).
 
 - **Expresiones clave**:
   - `.toNumber()` en los campos numéricos → mismo patrón de casteo estricto que exige `executeWorkflow` (ver nodo 09, `09-call-asesor-dentista.md`).
@@ -50,6 +51,7 @@
   - **Bug cosmético en el mapeo de `nombre`**: el valor está puesto como `=={{ $('Preparar entrada').item.json.nombre }}` (doble `=`), así que el sub-workflow recibe `nombre` con un `=` pegado adelante (ej. `=<nombre del paciente>`). Observado en el retest del 2026-09-10 (ejec. 7791/7824 de `qaIjHARdOqVI2nIt`). No rompe nada — el agente igual saluda bien porque el modelo ignora el `=` — pero conviene sacarle un `=` cuando se toque el nodo. Debería ser `={{ $('Preparar entrada').item.json.nombre }}`. Confirmado que sigue así en n8n al 2026-09-24 (sin cambios desde el retest).
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Suma input `idioma` y su schema string sin cambiar el destino ni el resto del mapeo. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-08-11: nodo creado (paso 5 del plan), `n8n_validate_workflow`: 0 errores.
   - 2026-09-08 (`fix-enrutamiento-renegociacion.md`): quedó aguas abajo de `Marcar renegociación como notificada` (nodo 27), no directo del `If`.
   - 2026-09-10 (`ruteo-renegociacion-multiturno.md`): volvió a colgar **directo** de la rama `true` del `If` al borrarse `Marcar renegociación como notificada`. Re-probado end-to-end: los mensajes 2, 3, 4… del paciente durante una renegociación `pendiente` ahora sí entran por acá (antes caían en el `AI Agent` normal).

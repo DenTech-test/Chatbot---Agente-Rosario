@@ -70,6 +70,12 @@
         "name": "lista_pendiente",
         "type": "boolean",
         "value": "={{ $json.lista_pendiente }}"
+      },
+      {
+        "id": "idioma",
+        "name": "idioma",
+        "type": "string",
+        "value": "={{ $('When Executed by Another Workflow').item.json.idioma || 'es-AR' }}"
       }
     ]
   },
@@ -78,8 +84,8 @@
 ```
 
 - **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
-- **Comportamiento**: Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.
-- **Salidas**: Nueve campos: dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente.
+- **Comportamiento**: Asigna `idioma` como string desde el trigger con `|| 'es-AR'`;  Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.
+- **Salidas**: Diez campos: dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente, idioma.
 
 - **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
@@ -93,4 +99,5 @@
 - **Versión consultada**: `updatedAt=2026-10-18T19:24:54.858Z`; `activeVersionId=f8bc3048-f8b3-49fa-b744-ff5517e31a3b`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Asigna `idioma` con default `es-AR`; conserva los nueve campos anteriores. Publicado `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86` = borrador; `updatedAt: 2026-11-10T11:24:11.450Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-10-20: documentación del publicado de horario por dentista; Rearma el contexto del dentista y agrega horario_atencion en lugar de dias_atencion y hora_atencion_inicio/fin.

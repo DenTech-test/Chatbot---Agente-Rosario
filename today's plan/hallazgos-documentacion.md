@@ -1141,6 +1141,51 @@ Salieron de las pruebas de los dos planes, archivados en
   nodo y el dentista no recibió respuesta. Activar `retryOnFail` (2-3
   intentos) en el `Clasificador` y en su `OpenAI Chat Model1`. Tamaño S.
 
+## Agregado 2026-11-10: escalón 4b del portugués
+
+Salieron de la revisión y las pruebas del 4b (`today's plan/idioma-portugues-switch.md`,
+`### Resultado de la prueba del 4b`). Ninguno lo trajo el portugués: en español
+pasa igual, y ninguno rompió una prueba.
+
+### 56. 🟢 `relajarTildesSeguras` solo le saca la tilde a "cómo"
+- **Qué pasa:** en `Sanitizar formato` (Cerebro y Renegociación), la regla usa
+  `\b` de JavaScript, que no toma la "é"/"á" como letra. Por eso "qué" y "acá"
+  nunca pierden la tilde; solo funciona con "cómo".
+- **En la práctica:** el bot escribe "qué" con tilde. Es cosmético: las tildes
+  relajadas son a propósito (bot lo más humano posible), pero la regla no hace
+  lo que dice.
+- **Arreglo sugerido:** cambiar `\b` por límites con clases Unicode
+  (`(?<![\p{L}])…(?![\p{L}])` con la bandera `u`). Tamaño S, en los dos workflows.
+
+### 57. 🟢 `Call 'Renegociación de turno'` del Cerebro pasa el nombre con un `=` adelante
+- **Qué pasa:** el parámetro `nombre` está como `=={{ … }}` (doble `=`), así que
+  a Renegociación le llega "=Juan". Lo vio el revisor del 4b; es de antes.
+- **Arreglo sugerido:** dejar un solo `=`. Tamaño S (un parámetro), junto con el
+  próximo cambio del Cerebro.
+
+### 58. 🟡 La apertura de Renegociación repite el motivo del dentista
+- **Qué pasa:** la consigna dice "Motivo que anotó el dentista (es para vos, no
+  lo repitas tal cual)", y el agente igual lo dice: "va a estar en un congreso" /
+  "estará em um congresso" (ejec. 21182 del 10/11; en español, igual en la tanda
+  del 09/11).
+- **En la práctica:** si el dentista anota algo personal ("cirugía", "viaje"),
+  el paciente lo lee.
+- **Arreglo sugerido:** decidir con Dueño si el motivo se puede decir de forma
+  genérica ("un compromiso") o no se dice nunca, y reforzarlo en el prompt de
+  Renegociación con un ejemplo. Tamaño S (prompt).
+
+### 59. 🟢 El agente a veces manda un `id` de más o en lugar del parámetro
+- **Qué pasa:** en las llamadas a herramientas aparece un `id` que nadie pidió
+  (`id: call_…` en `Cancelar turno`, `Consultar precios`, `Consultar mis turnos`).
+  Una vez lo mandó **en lugar** de `turno_id`: `Call 'Reagendar turno'` dio
+  "Required → at turno_id" (ejec. 21259, 10/11, en español) y el agente reintentó
+  solo con `turno_id`.
+- **En la práctica:** hasta ahora siempre se recupera en el mismo mensaje; cuesta
+  una vuelta más de OpenAI.
+- **Arreglo sugerido:** mirar si vuelve a pasar en la prueba general. Si pasa
+  seguido, en la descripción de las herramientas de turnos decir "el parámetro se
+  llama `turno_id`, no `id`". Tamaño S (descripciones).
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.

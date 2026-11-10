@@ -22,21 +22,21 @@
 - **Credenciales**: N/A.
 
 - **Entradas**:
-  - `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string, rol: string }`.
+  - `{ dentista_id: number, nombre: string, chatInput: string, conversationId: string, contextoTemporal: string, rol: string, idioma: string }`.
   - Viene de: `Call 'Asesor dentista'` (nodo `n8n-nodes-base.executeWorkflow`) dentro de "Cerebro del agente".
 
 - **Parámetros técnicos**:
-  - Workflow Inputs → Values, 6 campos: `dentista_id` (Number), `nombre`
+  - Workflow Inputs → Values, 7 campos: `dentista_id` (Number), `nombre`
     (String), `chatInput` (String), `conversationId` (String),
-    `contextoTemporal` (String), `rol` (String).
+    `contextoTemporal` (String), `rol` (String), `idioma` (sin `type` explícito, String por defecto).
 
 - **Expresiones clave**: N/A (nodo de entrada, no evalúa expresiones).
 
-- **Comportamiento**: Pasa los 6 campos recibidos tal cual al siguiente nodo,
+- **Comportamiento**: Pasa los 7 campos recibidos tal cual al siguiente nodo,
   sin transformarlos.
 
 - **Salidas**:
-  - Mismo objeto de 6 campos que recibió.
+  - Mismo objeto de 7 campos que recibió.
   - Va a: `Traer agenda del dentista`.
 
 - **Conexiones**:
@@ -55,6 +55,7 @@
     ningún nodo de este workflow lo lee todavía.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): Declara el séptimo input `idioma`, sin tipo explícito como `nombre`. Publicado `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86` = borrador; `updatedAt: 2026-11-10T11:24:11.450Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-08-10: nodo creado como parte del workflow nuevo "Asesor dentista".
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-23T15:05:14.818Z);
     conexión de salida corregida — ya no va directo a `AI Agent`, sino a

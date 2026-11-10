@@ -7,7 +7,7 @@
 - **Grupo funcional**: 2-Paciente — Cerebro del agente.
 - **Estado**: Productivo.
 
-- **Descripción**: Genera la respuesta del paciente. Prompt publicado actual: **v41**. Incluye el pipeline 10 «Consultar precios» y su herramienta; informa precios solo cuando el paciente los pide. Conserva las reglas de reagendar y derivar de v39. Las reglas incorporadas por la tanda 3 y la Ronda 1 figuran en el historial.
+- **Descripción**: Genera la respuesta del paciente. Prompt con escalón 4b publicado: secciones por idioma desde `Preparar entrada.L`. Incluye el pipeline 10 «Consultar precios» y su herramienta; informa precios solo cuando el paciente los pide. Conserva las reglas de reagendar y derivar de v39. Las reglas incorporadas por la tanda 3 y la Ronda 1 figuran en el historial.
 
 - **Rol en el sistema**: Decisión 3: pasar cliente_id permite elegir al dentista del paciente. El motivo debe resumir su pedido sin diagnosticar; la respuesta no promete resolución ni plazo porque el aviso se ejecuta aparte.
 
@@ -23,7 +23,7 @@
   "promptType": "define",
   "text": "={{ $('Preparar entrada').item.json.chatInput }}",
   "options": {
-    "systemMessage": "Referencia: prompt de agentes/cerebro/prompt-cerebro.md (v41)"
+    "systemMessage": "Referencia del cuerpo: prompt de agentes/cerebro/prompt-cerebro.md; secciones variables: Preparar entrada.L (escalón 4b)"
   }
 }
 ```
@@ -33,7 +33,24 @@
 ={{ $('Preparar entrada').item.json.chatInput }}
 ```
 
-- **Comportamiento**: Genera la respuesta del paciente con el prompt v41. Conserva la consulta del nombre solo cuando falta y la confirmación conjunta del reagendo, incorporadas por la tanda 3. Pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
+
+**Interpolaciones publicadas del escalón 4b:**
+
+```text
+{{ $('Preparar entrada').item.json.L.identidad }}
+{{ $('Preparar entrada').item.json.L.datos }}
+{{ $('Preparar entrada').item.json.L.tablas }}
+{{ $('Preparar entrada').item.json.L.fechas }}
+{{ $('Preparar entrada').item.json.L.tono }}
+{{ $('Preparar entrada').item.json.L.ejemplos }}
+{{ $('Preparar entrada').item.json.L.capa }}
+```
+
+`L.capa` se inserta inmediatamente antes de `## Contexto de esta conversación`. Solo `pt-BR` activa la capa portuguesa: traduce resultados y ejemplos sin alterar nombres de herramientas ni sentinels; `es-AR` conserva el texto español y su capa vacía. El parámetro `text` no cambia. Los bloques completos viven en `06-preparar-entrada.md`.
+
+Las seis secciones variables son identidad, datos de la clínica, tablas, fechas, tono y ejemplos. No se modificó `AI Agent(reintento)`.
+
+- **Comportamiento**: Genera la respuesta del paciente con las secciones por idioma del escalón 4b. Conserva la consulta del nombre solo cuando falta y la confirmación conjunta del reagendo, incorporadas por la tanda 3. Pipeline 5: deriva con un motivo breve en palabras del paciente sin diagnosticar; dice que pasó la consulta a un dentista, sin prometer resolución ni plazo. En el pipeline 4, paso 4, consulta disponibilidad con `dentista_id`, `tratamiento_id` y `excluir_turno_id = id` del turno devuelto por "Consultar mis turnos" en este mismo mensaje (paso 1), aunque lo haya sacado otra persona o en otra conversación; nunca los toma de la memoria del chat.
 
 - **Salidas**: `{ output: string }`, que puede contener `NO_RESPONDER`. Los destinos y sus índices figuran uno por uno abajo.
 
@@ -71,6 +88,7 @@
   - N/A.
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): SystemMessage interpola secciones `L` y `L.capa`; herramientas, conexiones y entrada de texto sin cambios. Publicado `5bedaa38-8674-45d1-9bf5-7c258da01516` = borrador; `updatedAt: 2026-11-10T11:24:34.753Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-10-20: Horarios por dentista desde horarios_atencion, mediante la vista horarios_atencion_texto y Traer horarios de atención. Solo mostrar_a_pacientes; si no atiende el día, lo distingue de agenda sin lugar. Sin días cargados deriva. Publicado v41; horario variable y sin {{HORARIO}}. Actualización documental, sin modificar prompt.
   - 2026-10-08 (tanda 3; publicado el 09/10): v35. Pipelines 0/1 piden
     nombre completo solo si falta. Pipeline 5 incluye pedidos de stock o
@@ -105,7 +123,7 @@
 
 - **Modelo**: `gpt-5.6-terra`, vía OpenAI Chat Model.
 - **Temperature / parámetros de generación**: `{"promptCacheKey": "cerebro"}`.
-- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md` (**v41**, publicado leído el 2026-10-19). Texto completo en ese archivo de referencia; los cambios posteriores a la tanda 3 tienen su propio cierre.
+- **System prompt**: `prompt de agentes/cerebro/prompt-cerebro.md` (referencia histórica v41, leída el 2026-10-19). El publicado del 4b compone ese cuerpo con las secciones de `Preparar entrada.L` documentadas arriba; no debe reconstruirse solo con la referencia histórica.
 - **Tools adjuntas**: `Call 'Agendar turno'` (reservar), `Call 'Consultar mis turnos'` (turnos vigentes), `Call 'Cancelar turno'` (cancelar), `Call 'Consultar disponibilidad'` (horarios libres), `Call 'Reagendar turno'` (mover turno), `Call 'Derivar a dentista'` (derivar), `Call 'Guardar nombre completo'` (guardar nombre), `Call 'Consultar precios'` (importes por tratamiento); consultar cada nota para su contrato.
 - **Memoria / contexto**: `Postgres Chat Memory`, configuración publicada:
 

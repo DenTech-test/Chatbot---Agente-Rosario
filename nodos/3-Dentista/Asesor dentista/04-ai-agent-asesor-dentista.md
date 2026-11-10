@@ -25,7 +25,7 @@
 - **Credenciales**: N/A directamente (usa la credencial del `OpenAI Chat Model` conectado).
 
 - **Entradas**:
-  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente, vino_de_stock }`
+  - `{ dentista_id, nombre, chatInput, conversationId, contextoTemporal, rol, horario_atencion, cierre_pendiente, lista_pendiente, idioma, vino_de_stock, L }`
     (main, de `Preparar Asesor`, que rearma el ítem de `Edit Fields`) + `OpenAI Chat Model` (`ai_languageModel`) +
     `Postgres Chat Memory` (`ai_memory`) + 9 tools (`ai_tool`, ver "Tools
     adjuntas").
@@ -40,8 +40,23 @@
   - Dentro del `systemMessage`: `{{ $json.nombre }}`, `{{ $json.contextoTemporal }}`,
     `{{ $json.horario_atencion }}`, `{{ $json.cierre_pendiente ? 'sí' : 'no' }}`,
     `{{ $json.chatInput }}` — todas referencian el ítem actual (`$json`), que
-    en este punto es la salida de `Preparar Asesor` (los 9 campos de
-    `Edit Fields` más `vino_de_stock`, que el prompt no usa).
+    en este punto es la salida de `Preparar Asesor` (los 10 campos de
+    `Edit Fields` más `vino_de_stock` y `L`, que el prompt no usa).
+
+
+**Interpolaciones publicadas del escalón 4b:**
+
+```text
+{{ $json.L.identidad }}
+{{ $json.L.tablas }}
+{{ $json.L.fechas }}
+{{ $json.L.tono }}
+{{ $json.L.capa }}
+```
+
+`L.capa` se inserta inmediatamente antes de `## Contexto de esta conversación`. Solo `pt-BR` activa la capa portuguesa: traduce resultados y ejemplos sin alterar nombres de herramientas ni sentinels; `es-AR` conserva el texto español y su capa vacía. El parámetro `text` no cambia. Los bloques completos viven en `26-preparar-asesor.md`.
+
+Las cuatro secciones variables son identidad, tablas, fechas y tono; `idioma` y `L` llegan desde `Preparar Asesor`.
 
 - **Comportamiento**:
   En la tanda 3 (v26), el `turno_id` para cancelar/reagendar se toma de
@@ -133,6 +148,7 @@
     nota 27).
 
 - **Historial de cambios**:
+  - 2026-11-10 (escalón 4b del portugués): SystemMessage interpola secciones `L` y `L.capa`; herramientas, conexiones y entrada de texto sin cambios. Publicado `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86` = borrador; `updatedAt: 2026-11-10T11:24:11.450Z`. Leído con n8n-nativo; conexiones sin cambios.
   - 2026-10-20: Horario propio en horario_atencion desde horarios_atencion_texto (base horarios_atencion). Sustituye dias_atencion/hora_atencion_inicio/hora_atencion_fin. Acota fechas y bloqueos a días de atención; separa tramos no consecutivos. Sin horario cargado no agenda. Publicado v29; horario variable y sin {{HORARIO}}. Actualización documental, sin modificar prompt.
   - 2026-10-08 (tanda 3; publicado el 09/10): v26. Regla dura 7 y
     pipelines 4/5 exigen agenda en el mensaje de confirmación; pipeline 3
@@ -197,7 +213,7 @@
   `05-openai-chat-model-asesor-dentista.md`).
 - **Temperature / parámetros de generación**: `options.reasoningEffort: "low"`
   y `options.promptCacheKey: "asesor"` (en `05-openai-chat-model-asesor-dentista.md`).
-- **System prompt**: puntero a
+- **System prompt**: El publicado del 4b usa las interpolaciones `L` documentadas arriba, con bloques completos en `26-preparar-asesor.md`. Referencia del cuerpo anterior: puntero a
   `prompt de agentes/asesor de dentista/prompt-asesor-dentista.md` (no se
   copia acá completo). Versión publicada actual: **v29**, leída el 2026-10-19.
   - **Comparación con el archivo de referencia (2026-10-01)**: el archivo
