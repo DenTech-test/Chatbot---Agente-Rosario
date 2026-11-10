@@ -1,11 +1,15 @@
-"""Arma los archivos del portugués para Stock y Renegociación (escalón 4a).
+"""Arma los archivos del portugués de los agentes (escalones 4a y 4b).
 
-Uso:  python scripts/armar-bloques-idioma.py
+Uso:  python scripts/armar-bloques-idioma.py [4a|4b] [carpeta]
+      4b (por defecto): Cerebro y Asesor. 4a: Stock y Renegociación (ya cargados:
+      solo sirve con la carpeta del respaldo anterior a la carga).
 Lee:  el último respaldo de cada workflow en respaldos-n8n/ (el español sale de ahí,
       nunca de una copia) y today's plan/idioma-portugues-bloques.md (el portugués).
 Deja: en "prompt de agentes/_para-pegar/" (fuera de git, lleva datos reales):
-      stock-system.txt, stock-preparar-idioma.js, renegociacion-system.txt,
-      contexto-temporal.js y sanitizar-formato.js.
+      4a: stock-system.txt, stock-preparar-idioma.js, renegociacion-system.txt,
+          contexto-temporal.js y sanitizar-formato.js.
+      4b: cerebro-system.txt, cerebro-preparar-entrada.js,
+          cerebro-sanitizar-formato.js, asesor-system.txt y asesor-preparar-asesor.js.
 Frena con error si el systemMessage nuevo, resuelto en es-AR, no es carácter por
 carácter igual al del respaldo (decisiones 5 y 17 del plan).
 """
@@ -20,12 +24,19 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 BLOQUES = RAIZ / "today's plan" / "idioma-portugues-bloques.md"
 SALIDA = RAIZ / "prompt de agentes" / "_para-pegar"
 STOCK, RENEG = "p3z8kXAtFMURi26C", "qaIjHARdOqVI2nIt"
+CEREBRO, ASESOR = "5ap95dap1xBGUVTw", "ATCmt3cnHKezcwZw"
 CONTEXTO = "## Contexto de esta conversación"
 
 spec = importlib.util.spec_from_file_location("armar", RAIZ / "scripts" / "armar-prompt.py")
 armar = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(armar)
 VALORES, NOMBRES = armar.marcadores(), armar.nombres()
+
+
+# Primer argumento opcional: la tanda (4a o 4b). Lo que sigue es la carpeta de respaldos.
+_args = sys.argv[1:]
+TANDA = _args.pop(0) if _args and _args[0] in ("4a", "4b") else "4b"
+ARGS = [sys.argv[0]] + _args
 
 
 def real(texto):
@@ -42,8 +53,8 @@ def real(texto):
 def workflow(i):
     # Con una carpeta como argumento, lee <carpeta>/<id>.json: sirve para rearmar
     # desde el respaldo anterior a la carga, cuando el último ya tiene el cambio.
-    if len(sys.argv) > 1:
-        return json.loads((pathlib.Path(sys.argv[1]) / f"{i}.json").read_text(encoding="utf-8"))
+    if len(ARGS) > 1:
+        return json.loads((pathlib.Path(ARGS[1]) / f"{i}.json").read_text(encoding="utf-8"))
     archivos = sorted(glob.glob(str(RAIZ / "respaldos-n8n" / f"{i}-*.json")))
     if not archivos:
         sys.exit(f"Falta el respaldo de {i}")
@@ -101,26 +112,29 @@ def capa(salida, pares, extra):
     )
 
 
-def cortar(prompt, titulos):
+def cortar(prompt, titulos, ref="$json"):
     """Reemplaza secciones enteras por variables; devuelve (prompt, {clave: es})."""
-    es = {}
+    # Los bordes se buscan todos sobre el prompt original y se cortan de atrás para
+    # adelante: así dos secciones seguidas no se pisan.
+    es, cortes = {}, []
     for clave, titulo in titulos.items():
         m = re.search(rf"^=?(## {re.escape(titulo)}\s*$)", prompt, re.M)
         if not m:
             sys.exit(f"No está la sección en el prompt: {titulo}")
         ini = m.start(1)
-        fin = prompt.index("\n## ", ini) + 1
+        cortes.append((ini, prompt.index("\n## ", ini) + 1, clave))
+    for ini, fin, clave in sorted(cortes, reverse=True):
         es[clave] = prompt[ini:fin]
-        prompt = prompt[:ini] + "{{ $json.L." + clave + " }}" + prompt[fin:]
+        prompt = prompt[:ini] + "{{ " + ref + ".L." + clave + " }}" + prompt[fin:]
     if prompt.count(CONTEXTO) != 1:
         sys.exit("El bloque de contexto no aparece exactamente una vez")
-    return prompt.replace(CONTEXTO, "{{ $json.L.capa }}" + CONTEXTO), es
+    return prompt.replace(CONTEXTO, "{{ " + ref + ".L.capa }}" + CONTEXTO), es
 
 
-def control(original, nuevo, L):
+def control(original, nuevo, L, ref="$json"):
     resuelto = nuevo
     for clave, valor in L.items():
-        resuelto = resuelto.replace("{{ $json.L." + clave + " }}", valor)
+        resuelto = resuelto.replace("{{ " + ref + ".L." + clave + " }}", valor)
     if resuelto != original:
         sys.exit("ERROR: en es-AR el systemMessage no da igual al del respaldo")
 
@@ -193,11 +207,16 @@ def armar_reneg(md):
     guardar("contexto-temporal.js", nuevo_codigo)
 
     san = nodo(w, "Sanitizar formato")["parameters"]["jsCode"]
+    guardar("sanitizar-formato.js", sanitizar_por_idioma(san, "Contexto temporal"))
+
+
+def sanitizar_por_idioma(san, origen):
+    """Las reglas de tildes y de ¿/¡ solo con es-AR; las de Markdown, siempre."""
     viejo = re.search(r"const sanitizado = relajarTildesSeguras\(.*?\n\);\n", san, re.S)
     if not viejo:
         sys.exit("Sanitizar formato cambió: revisar el armado")
-    guardar("sanitizar-formato.js", san.replace(viejo.group(0), (
-        "const idioma = $('Contexto temporal').first().json.idioma;\n"
+    return san.replace(viejo.group(0), (
+        f"const idioma = $('{origen}').first().json.idioma;\n"
         "const base = texto\n"
         "  .replace(/\\*\\*(.+?)\\*\\*/g, '*$1*')   // **negrita** -> *negrita*\n"
         "  .replace(/^- /gm, '• ');              // \"- \" al inicio de línea -> \"• \"\n"
@@ -205,6 +224,76 @@ def armar_reneg(md):
         "const sanitizado = idioma === 'pt-BR'\n"
         "  ? base\n"
         "  : relajarTildesSeguras(base.replace(/[¿¡]/g, ''));\n"
+    ))
+
+
+def armar_cerebro(md):
+    w = workflow(CEREBRO)
+    ref = "$('Preparar entrada').item.json"
+    original = nodo(w, "AI Agent")["parameters"]["options"]["systemMessage"]
+    titulos = {"identidad": "Identidad y rol", "datos": "Datos de la clínica",
+               "tablas": "Tablas de referencia", "fechas": "Resolución de fechas ambiguas",
+               "tono": "Tono", "ejemplos": "Ejemplos de estilo"}
+    nuevo, es = cortar(original, titulos, ref)
+    a = parte(md, "A. Cerebro")
+    pt = {k: seccion_pt(t, sub(a, t)) for k, t in titulos.items()}
+    # En el prompt, la verificación de fechas es una ### dentro de la resolución.
+    verif = "Verificación de fechas contra `contextoTemporal`"
+    pt["fechas"] += real(f"### {verif}\n\n{sub(a, verif)}\n\n")
+    salida = re.search(r"```text\n(.*?)\n```", sub(parte(md, "E. Bloque salida"), "Cerebro"), re.S).group(1)
+    extra = ("Nunca traduza nem altere os nomes das ferramentas, os campos nem os valores internos "
+             "(obra_social, asignacion, pide, mismo_dentista e os demais). As notas internas do "
+             "contexto (\"Nota interna: ...\") e os resultados das ferramentas estão em espanhol: use a "
+             "informação, mas nunca os copie. Na resposta ao paciente, \"obra social\" é sempre \"convênio\".")
+    pares = filas(sub(a, "Frases de Pipelines de acción")) + filas(sub(a, "Obra social"))
+    pt["capa"] = capa(salida, pares, extra)
+    es["capa"] = ""
+    control(original, nuevo, es, ref)
+    guardar("cerebro-system.txt", nuevo)
+
+    codigo = nodo(w, "Preparar entrada")["parameters"]["jsCode"]
+    ancla = "  cliente = $('Buscar cliente por telefono').first().json;\n}\n"
+    ctx = re.search(r"contextoTemporal: (`Hoy es .*?`)\n", codigo)
+    if codigo.count(ancla) != 1 or not ctx or codigo.count("'es-AR', {") != 2:
+        sys.exit("Preparar entrada cambió: revisar el armado")
+    nuevo_codigo = codigo.replace(ancla, ancla + (
+        "const idioma = cliente && cliente.idioma === 'pt-BR' ? 'pt-BR' : 'es-AR';\n"
+        f"const I18N = {js({'es-AR': es, 'pt-BR': pt})};\n"
+    )).replace("'es-AR', {", "idioma, {")
+    pt_ctx = real("`Hoje é ${fechaContexto}, são ${horaContexto} (horário de {{CIUDAD}}, Argentina).`")
+    nuevo_codigo = nuevo_codigo.replace(
+        "contextoTemporal: " + ctx.group(1),
+        f"contextoTemporal: idioma === 'pt-BR' ? {pt_ctx} : {ctx.group(1)},\n    idioma,\n    L: I18N[idioma]",
+    )
+    guardar("cerebro-preparar-entrada.js", nuevo_codigo)
+    guardar("cerebro-sanitizar-formato.js",
+            sanitizar_por_idioma(nodo(w, "Sanitizar formato")["parameters"]["jsCode"], "Preparar entrada"))
+
+
+def armar_asesor(md):
+    w = workflow(ASESOR)
+    original = nodo(w, "AI Agent")["parameters"]["options"]["systemMessage"]
+    titulos = {"identidad": "Identidad y rol", "tablas": "Tablas de referencia",
+               "fechas": "Resolución de fechas ambiguas", "tono": "Tono"}
+    nuevo, es = cortar(original, titulos)
+    b = parte(md, "B. Asesor")
+    pt = {k: seccion_pt(t, sub(b, t)) for k, t in titulos.items()}
+    salida = re.search(r"```text\n(.*?)\n```", sub(parte(md, "E. Bloque salida"), "Asesor"), re.S).group(1)
+    extra = ("Nunca traduza nem altere DERIVAR_STOCK, NO_RESPONDER nem os nomes das ferramentas. "
+             "A agenda do pipeline 1 continua em lista, com os dados traduzidos.")
+    pt["capa"] = capa(salida, filas(sub(b, "Ejemplos de Pipelines de acción")), extra)
+    es["capa"] = ""
+    control(original, nuevo, es)
+    guardar("asesor-system.txt", nuevo)
+
+    codigo = nodo(w, "Preparar Asesor")["parameters"]["jsCode"]
+    viejo = "return [{ json: { ...base, vino_de_stock: vinoDeStock }, pairedItem: 0 }];"
+    if codigo.count(viejo) != 1 or "const base = $('Edit Fields').first().json;" not in codigo:
+        sys.exit("Preparar Asesor cambió: revisar el armado")
+    guardar("asesor-preparar-asesor.js", codigo.replace(viejo, (
+        "const idioma = base.idioma === 'pt-BR' ? 'pt-BR' : 'es-AR';\n"
+        f"const I18N = {js({'es-AR': es, 'pt-BR': pt})};\n"
+        "return [{ json: { ...base, vino_de_stock: vinoDeStock, idioma, L: I18N[idioma] }, pairedItem: 0 }];"
     )))
 
 
@@ -212,9 +301,13 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     SALIDA.mkdir(parents=True, exist_ok=True)
     md = BLOQUES.read_text(encoding="utf-8")
-    armar_stock(md)
-    armar_reneg(md)
-    print("Control es-AR: los dos systemMessage dan igual al respaldo.")
+    if TANDA == "4a":
+        armar_stock(md)
+        armar_reneg(md)
+    else:
+        armar_cerebro(md)
+        armar_asesor(md)
+    print(f"Control es-AR ({TANDA}): los dos systemMessage dan igual al respaldo.")
 
 
 if __name__ == "__main__":

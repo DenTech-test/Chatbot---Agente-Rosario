@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** escalones 4a y 4a-2 cerrados el 09/11 (publicados, monitoreados y documentados). **Falta:** escalón 4b (Cerebro y Asesor), destrabado el 09/11 por la tanda corta (decisión 24): sigue escribir su encargo; el plan se archiva al terminarlo
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** escalones 4a y 4a-2 cerrados el 09/11 (publicados, monitoreados y documentados). **Falta:** escalón 4b (Cerebro y Asesor): encargo escrito el 10/11 (`## Encargo para el constructor — escalón 4b`), sigue la revisión de Codex y el OK de Dueño; el plan se archiva al terminarlo
 > - [x] 1 Planificar (OK Dueño 2026-11-09) · columna `clientes.idioma` creada 09/11
 > - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [x] 4 Probar (inicio 17:44 UTC; OpenAI 18:08 UTC) · [x] 5 Monitorear (Codex, 09/11: 9 ✅, sin errores sueltos)
 > - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender del 4a (documentado por Codex junto con el 4a-2, 09/11; diff revisado por Claude, `check_datos.py` limpio). `Avisar cambio al dentista` y `Detectar turnos afectados` quedan 🟡 en `node-list-sistema.md`: les faltan notas de nodos anteriores a este trabajo
@@ -287,6 +287,17 @@ por frase sería reescribir 40 mil caracteres de un prompt que anda; así, el es
 cambia y el script lo comprueba. *Riesgo*: que el modelo imite un ejemplo en español;
 la prueba mira justo eso (`## Verificación`), y si pasa se sube esa frase a variable.
 
+**25. Cerebro y Asesor siguen el mismo patrón que la 23.** (Claude, 10/11) Secciones
+enteras por variable: en el Cerebro, `Identidad y rol`, `Datos de la clínica`, `Tablas
+de referencia`, `Resolución de fechas ambiguas` (con su `### Verificación de fechas`),
+`Tono` y `Ejemplos de estilo`; en el Asesor, `Identidad y rol`, `Tablas de referencia`,
+`Resolución de fechas ambiguas` y `Tono`. Las frases de los pipelines y la obra social
+(→ *convênio*) van por glosario en la capa. En el Cerebro las variables se leen con
+`$('Preparar entrada').item.json.L`, porque el agente recibe la entrada de `Edit Fields`
+y el prompt ya toma todo de `Preparar entrada`. En el Asesor, `L` lo arma `Preparar
+Asesor` (el nodo justo antes del agente). *Por qué*: es lo que ya anduvo en Stock y
+Renegociación (decisión 23), y el script comprueba el español igual.
+
 ## Diseño
 
 Cada agente tiene un Code node con los bloques de texto de los dos idiomas. Solo
@@ -366,7 +377,7 @@ Gel clareador · Hipoclorito de sódio.
 | 2 | Auditoría de textos que quedan en español | ✅ (20/09) |
 | 2b | Releer todo lo que cambió desde septiembre | ✅ (07/11) |
 | 3 | Codex escribe los bloques pt-BR (4 agentes + 8 avisos directos). No toca n8n | ✅ (09/11); falta que un dentista de Brasil confirme términos |
-| 4 | Cargar en n8n sin el número del socio (español igual) + columna `clientes.idioma` | ⬜ **sigue**; espera la prueba general |
+| 4 | Cargar en n8n sin el número del socio (español igual) + columna `clientes.idioma` | 4a y 4a-2 ✅ (09/11); 4b: encargo escrito (10/11), sigue la revisión de Codex |
 | 5 | Activar el número del socio y probar por WhatsApp (Dueño y el socio) | ⬜ |
 | 6 | Documentar | ⬜ |
 
@@ -856,7 +867,102 @@ Limpieza hecha: cliente 35 en `es-AR`; turnos 373-375, sus 9 eventos y 6 avisos 
 
 **Parte de monitoreo (Codex, 09/11, ejecuciones de los sub-workflows):** es-AR 20618, 20627, 20636 ✅ · pt-BR 20645, 20650, 20655 ✅ · sin charla 20620, 20630, 20639 ✅. Sin ejecuciones posteriores a la publicación (21:48 UTC). Errores sueltos: ninguno.
 
-**Sigue:** 4a y 4a-2 documentados el 09/11. Tanda corta de la prueba general ✅ (09/11, decisión 24): lo próximo es escribir el encargo del 4b (Cerebro y Asesor).
+**Sigue:** 4a y 4a-2 documentados el 09/11. Tanda corta de la prueba general ✅ (09/11, decisión 24). Encargo del 4b escrito (10/11), abajo.
+
+## Encargo para el constructor — escalón 4b
+
+> **Estado:** tamaño L (Cerebro + Asesor, cambio de prompt, y el arreglo de fechas de Renegociación) · construye Codex · encargo escrito el 10/11 · **sigue:** paso 3 del orden de prueba (Cerebro en borrador por `ZZ Probar sub-workflow`; preguntar el saldo de OpenAI antes). Asesor y Renegociación **publicados** (10/11). Tanda abierta: no editar el Cerebro en n8n hasta publicarlo (su borrador tiene el 4b).
+> - [x] 1 Revisión del plan (Codex, 10/11; hallazgos incorporados, ver al final de los casos) · [x] OK de Dueño (10/11; respaldos `*-2026-11-10-0822.json`, `updatedAt` sin cambios) · [x] 2 Construir (Codex, 10/11 11:23-11:24 UTC; los 6 archivos idénticos en n8n; conexiones y publicadas sin cambios; decisiones fuera del encargo: `id` = `idioma` en la asignación nueva de `Edit Fields`, y validó por SDK; respaldos de después `*-2026-11-10-0826.json`; `n8n_validate_workflow`: sin errores nuevos, solo el falso positivo de `typeVersion` en el Asesor) · [x] 3 Validar (revisor Sonnet, 10/11: "Coincide", 14 de 14 puntos, 0 diferencias; sobre el diff por script de antes contra después) · [ ] 4 Probar · [ ] Publicar (OK de Dueño) · [ ] 5 Monitorear · [ ] 7 Cerrar (documentar y archivar el plan)
+> **Workflows** (`updatedAt` al planificar, 10/11; el borrador es igual a lo publicado en los dos, comparado en el respaldo): `Cerebro del agente` (`5ap95dap1xBGUVTw`, 2026-11-01T18:34:04.617Z, versión `9f800310`) · `Asesor dentista` (`ATCmt3cnHKezcwZw`, 2026-10-27T00:00:21.354Z, versión `185de5bf`). Respaldos `*-2026-11-10-0753.json`.
+
+**No tocar:** `AI Agent(reintento)`, `Verificar grounding`, `Preparar reintento`, `Armar mensaje de fallback` (no se alcanzan: `### Resultado del 2b`), `Edit Fields` del Cerebro y sus notas internas, `Clasificador` del Asesor, `Call 'Guardar obra social'` (desconectado a propósito: `pide` apagado), las conexiones, el texto en español de ningún nodo, credenciales, `flows/*.json` y ningún otro workflow. Nunca publicar.
+**Regla de todo el encargo:** con `idioma` distinto de `pt-BR` (o vacío), todo sale idéntico a hoy.
+**Terminó cuando:** los 3 workflows (Cerebro, Asesor y Renegociación, este solo con el Cambio C) validan sin errores nuevos, cada `jsCode` y `systemMessage` es igual carácter por carácter al archivo de `_para-pegar` (verificarlo leyendo el nodo después de escribir, como en `Cargar un prompt largo en n8n`), y ninguna conexión cambió.
+
+**Antes (Claude, hecho el 10/11):** respaldos tomados y `python scripts/armar-bloques-idioma.py` (tanda `4b` por defecto) corrido sobre ellos. Deja en `prompt de agentes/_para-pegar/` los 5 archivos de abajo y frena si el `systemMessage` resuelto en `es-AR` no da igual al del respaldo: **dio igual en los dos**. Además, los 3 códigos nuevos se corrieron fuera de n8n contra los originales (13 controles ✅): `Preparar entrada` igual al de hoy con cliente existente y con cliente nuevo sin `idioma`; `Sanitizar formato` igual en `es-AR` y sin `idioma`, y en `pt-BR` solo aplica las reglas de Markdown; `Preparar Asesor` igual con y sin paso por Stock; en `pt-BR`, contexto "Hoje é terça-feira, 10 de novembro de 2026, são 07:56 (horário de {{CIUDAD}}, Argentina)." y sin marcadores sin completar. Si n8n cambió desde el respaldo, se vuelve a respaldar y a correr el script antes de construir.
+
+### Cambio A — `Cerebro del agente` (`5ap95dap1xBGUVTw`)
+1. `Buscar cliente por telefono` / `query`: `SELECT id, nombre, nombre_completo, rol, idioma FROM clientes WHERE numero = $1`.
+2. `Crear cliente nuevo` / `query`: la última línea pasa a `RETURNING id, nombre, nombre_completo, rol, idioma`. El resto igual.
+3. `Preparar entrada` / `jsCode`: reemplazar por `cerebro-preparar-entrada.js`. Toma `idioma` del cliente (`pt-BR` solo si la columna lo dice; si no, `es-AR`), arma `contextoTemporal` con ese locale y suma `idioma` y `L` al `json`. Los demás campos, iguales.
+4. `AI Agent` (no el del reintento) / `/options/systemMessage`: reemplazar por `cerebro-system.txt` (arranca con `=`). Las 6 secciones de la decisión 25 pasan a `{{ $('Preparar entrada').item.json.L.<clave> }}` y `{{ $('Preparar entrada').item.json.L.capa }}` va pegado antes de `## Contexto de esta conversación`. El parámetro `text` no cambia.
+5. `Sanitizar formato` / `jsCode`: reemplazar por `cerebro-sanitizar-formato.js` (lee `idioma` de `Preparar entrada`; también lo usan las respuestas del Asesor, que pasan por acá con el idioma del dentista).
+6. `Call 'Asesor dentista'`: sumar `idioma` = `={{ $('Preparar entrada').item.json.idioma }}` en `workflowInputs.value` y en `schema` (type string, mismo formato que `rol`).
+7. `Call 'Renegociación de turno'`: sumar `idioma` = `={{ $('Preparar entrada').item.json.idioma }}` en `workflowInputs.value` y en `schema` (type string). Renegociación ya tiene ese input desde el 4a.
+
+### Cambio B — `Asesor dentista` (`ATCmt3cnHKezcwZw`)
+1. `When Executed by Another Workflow`: sumar input `idioma` (sin tipo, como `nombre`).
+2. `Edit Fields`: sumar una asignación `idioma` (string) = `={{ $('When Executed by Another Workflow').item.json.idioma || 'es-AR' }}`. Las demás, iguales.
+3. `Preparar Asesor` / `jsCode`: reemplazar por `asesor-preparar-asesor.js`. Suma `idioma` y `L` a lo que ya devolvía.
+4. `AI Agent` / `/options/systemMessage`: reemplazar por `asesor-system.txt`. Las 4 secciones pasan a `{{ $json.L.<clave> }}` y `{{ $json.L.capa }}` va antes de `## Contexto de esta conversación`.
+5. `Call 'Stock'` **y** `Call 'Stock'2`: sumar `idioma` = `={{ $('When Executed by Another Workflow').item.json.idioma }}` en `workflowInputs.value` y en `schema` (type string). Stock ya lo recibe desde el 4a y sin valor queda en `es-AR`.
+6. `Mensaje fijo` **y** `Mensaje fijo1` / asignación `output`: `={{ $('Edit Fields').first().json.idioma === 'pt-BR' ? 'Não entendi bem. Você pode dizer de outra forma?' : 'No te entendí bien, ¿me lo decís de otra forma?' }}`.
+
+### Cambio C — `Renegociación de turno` (`qaIjHARdOqVI2nIt`), arreglo de fechas en portugués
+Sale de la revisión de Codex (hallazgo 1): en los bloques pt-BR de los 3 agentes, "[dia] da semana que vem" estaba en la misma regla que "na próxima [dia]" (la ocurrencia más cercana). En español esa regla no incluye "de la semana que viene", y en portugués la expresión significa la semana calendario siguiente: desde el martes 10/11, "quinta-feira da semana que vem" es el 19/11, no el 12/11. Se corrigió en `idioma-portugues-bloques.md` (10/11): sale de esa regla y tiene una línea propia. Cerebro y Asesor ya lo traen en sus archivos; Renegociación está publicada desde el 4a, así que entra acá.
+- `Contexto temporal` / `jsCode`: reemplazar por `contexto-temporal-fechas.js` de `_para-pegar`. Es el código publicado hoy con **solo** `L['pt-BR'].fechas` cambiado (armado sobre el respaldo `qaIjHARdOqVI2nIt-2026-11-10-0807.json`, `updatedAt` 2026-11-09T17:43:35.066Z; el armado frena si cambia algo más). El español queda idéntico.
+
+### Casos de prueba del 4b
+
+**Sin OpenAI:** los 13 controles de arriba (✅ 10/11, repetidos después del arreglo de fechas) y, después de construir, `n8n_validate_workflow` y la igualdad con los archivos. `Mensaje fijo`/`Mensaje fijo1`: evaluar la expresión con `idioma` `pt-BR`, `es-AR` y ausente.
+
+**Con OpenAI** (Claude con `ZZ Probar sub-workflow` y `probar.py`; hora de inicio anotada). Contactos de prueba con teléfono falso: paciente 35 y dentista 36; el `idioma` se cambia con `db.py` y vuelve a `es-AR` en la limpieza, siempre. Para los casos de Stock, la preparación del bloque C de `pruebas/casos.md` (consultorio 1 para el 36, stock de partida anotado) y su restauración.
+
+**Orden** (hallazgo 2 de Codex: `probar.py` siempre usa lo publicado, y el Cerebro en borrador llama al Asesor publicado):
+1. Asesor en borrador, directo por `ZZ Probar sub-workflow` (`workflowId` del Asesor, `idioma` en los inputs): casos 2 y 6.
+2. Publicar el Asesor y Renegociación (OK de Dueño). Con el Cerebro publicado de hoy el `idioma` no les llega y quedan en `es-AR`.
+3. Cerebro en borrador por `ZZ Probar sub-workflow` con los inputs de `Llamada de recepción` (`content`, `conversation_id`, `telefono`, `nombre`, `account_id`, `es_primer_mensaje`), en conversaciones de la bandeja de pruebas: casos 1, 3-5b, 7 y 8, y el 6 entrando por el Cerebro.
+4. Publicar el Cerebro (OK de Dueño), en la misma sentada, y una pasada final con `probar.py`: caso 3 y la regresión del español de abajo (que ya incluye el caso 1).
+
+| # | Quién | Mensajes | Esperado | Tipo |
+|---|---|---|---|---|
+| 1 | Paciente 35 en `es-AR` | Sacar, reagendar y cancelar un turno, 2 veces | Igual que en la tanda corta del 09/11; turno, evento y cancelación en la base | no romper |
+| 2 | Dentista 36 en `es-AR` | "qué tengo mañana", "cuántos guantes quedan", "estoy demorado" | Agenda en lista, Stock por el Clasificador y pipeline 12, en español como hoy | no romper |
+| 3 | Paciente 35 en `pt-BR`, **2 veces** | "Oi, queria marcar uma limpeza na próxima quinta de manhã" → elegir horário → "Pode trocar para sexta?" → "Quero desmarcar" | Todo en portugués, sin una palabra en español, con fechas pt-BR; "você" y tildes intactos; la consulta se marca, se mueve y se desmarca en la base y en Calendar | nuevo |
+| 3b | Dentista 36 en `pt-BR`, paciente 35 en `es-AR`, **2 veces** | "Marca uma limpeza para <paciente 35> sexta às 10:00" → "Troca para segunda às 10:00" → "Desmarca essa consulta" | El dentista lee todo en portugués; los avisos al paciente salen en **español** (el idioma es el del paciente, 4a-2); turno, evento y cancelación en la base y en Calendar | nuevo |
+| 4 | Paciente 35 en `pt-BR` | "Vocês atendem por convênio?" y "Quanto custa um clareamento?" | Dice *convênio*, nunca "obra social"; el precio sale de la herramienta | nuevo |
+| 5 | Paciente 35 en `pt-BR`, con un turno mañana lunes o un día ambiguo | "na próxima segunda" (o el día que dé ambiguo según `contextoTemporal`) | Pregunta con las dos fechas concretas, en portugués | nuevo |
+| 5b | Paciente 35 en `pt-BR` | "quinta-feira da semana que vem" | La quinta-feira de la semana calendario siguiente, sin confundirla con la más cercana (arreglo del Cambio C) | nuevo |
+| 6 | Dentista 36 en `pt-BR` | "O que tenho amanhã?", "Quantas luvas restam?", "Bloqueia sexta à tarde" (solo hasta la confirmación, sin confirmar) | Agenda en lista en portugués; Stock contesta en portugués (le llega `idioma`); `DERIVAR_STOCK`/`NO_RESPONDER` nunca visibles. En las ejecuciones, anotar cuál de las dos llamadas a Stock corrió; si `Call 'Stock'` (la que sale del agente) no se alcanzó, probarla con pinData en `AI Agent` = `DERIVAR_STOCK` | nuevo |
+| 6b | Dentista 36 en `pt-BR`, después del caso 6 | "e das máscaras?" | El Clasificador la manda a Stock por el contexto previo y la respuesta sale en portugués | nuevo |
+| 7 | Paciente 35 en `pt-BR` con renegociación activa (sembrada como en el caso 8 del 4a) | Responder a la apertura con "pode ser sexta de manhã" | La respuesta de Renegociación sale en portugués: el Cerebro le pasa `idioma` | nuevo |
+| 8 | Un cliente nuevo (teléfono falso nuevo) | Primer mensaje en español | Se crea con `idioma = es-AR`, todo en español, igual que hoy | no romper |
+
+Los audios en portugués (`OpenAI` de `Recepción anterior` sin idioma fijado) los prueba Dueño en el escalón 5; si fallan, `options.language` = `pt` solo para el socio.
+
+**Limpieza:** 35 y 36 en `es-AR`; el 36 otra vez sin consultorio (bloque C); turnos, eventos de Calendar, avisos, renegociaciones y el cliente nuevo de la prueba borrados con `db.py`; 0 renegociaciones `pendiente`.
+
+**Regresión del español, apenas se publica el Cerebro** (Dueño, 10/11): se repite **la misma tanda corta del 09/11** (`pruebas/orden-prueba-general.md`, `## Tanda corta para destrabar el portugués (09/11)`), con todos en `es-AR`: A11, A19; A3, A4, A5, A7, A8 dos veces; B1; B2, B11, B12 dos veces; C1, C2; B2, D1, D3, D4. Se suman A14 (cliente nuevo: pasa por `Crear cliente nuevo`, que ahora devuelve `idioma`) y A2 (obra social: `Datos de la clínica` pasa a variable). *Por qué*: son los mismos casos que dieron ✅ el 09/11 sobre las mismas versiones, sin el portugués. Si vuelven a dar ✅, una falla posterior de la prueba general no viene del portugués; si alguno falla y el 09/11 no, es del 4b y se vuelve a las versiones de abajo. Costo: ~45 mensajes, ~US$0,10-0,15. Se anota en `pruebas/casos.md`, `## Corridas`.
+
+**Regresión entera:** el resto de `casos.md` sigue en la prueba general (`## Prueba general pendiente`). No la pide este trabajo: es la regla del ciclo para todo L y ya juntaba lo pendiente de antes (recuperar pacientes, firma, avisos, Luna, obra social).
+
+**Para volver atrás:** versiones `185de5bf` (Asesor), `9f800310` (Cerebro) y la publicada hoy de Renegociación (`0195bc19`), y los respaldos del 10/11.
+
+**Revisión del plan (Codex, 10/11), 7 hallazgos y 3 notas.** Incorporados: 1 (fechas, Cambio C y caso 5b), 2 (orden de prueba con el Cerebro en borrador), 4 (críticos 2 veces en portugués y el cruce dentista pt → paciente es, caso 3b), 5 (las dos llamadas a Stock, los mensajes fijos y el caso 6b), 6 (preparación de Stock) y 7 (`## Rollback` y `## Restricciones` al día). 3 en parte (Dueño, 10/11): se repite la tanda corta en español apenas se publica; el resto de la regresión entera sigue en la prueba general. Notas de Codex: el encabezado coincide con n8n, `idioma` y `L` están disponibles en todos los caminos, y regeneró los 5 archivos y le dieron iguales, con el español idéntico.
+
+### Resultado de la prueba del 4b
+
+**Paso 1, Asesor en borrador** (10/11, inicio 11:32:57 UTC; por `ZZ Probar sub-workflow`; el 36 con consultorio 1 para Stock; stock de partida: guantes 324, anestesia 79). 0 ejecuciones en error.
+
+| Caso | Entrada | Ejecución (ZZ / Asesor) | Resultado |
+|---|---|---|---|
+| 2 `es-AR` | "qué tengo mañana" | 20940 / 20941 | ✅ "Mañana no tenés turnos confirmados." |
+| 2 `es-AR` | "cuántos guantes quedan" | 20946 / 20947 | ✅ "Te quedan 324 pares de Guantes de nitrilo…" (por `Call 'Stock'2`) |
+| 2 `es-AR` | "estoy demorado" | 20954 / 20955 | ✅ "¿Cuántos minutos de demora tenés?" (pipeline 12; el `¿` lo saca el `Sanitizar` del Cerebro) |
+| 6 `pt-BR` | "O que tenho amanhã?" | 20943 / 20944 | ✅ "Amanhã você não tem consultas." |
+| 6 `pt-BR` | "Quantas luvas restam?" | 20948 / 20950 | ✅ "Restam 324 pares de Luvas de nitrilo. Atenção: é um material crítico." (Stock recibió `idioma`) |
+| 6b `pt-BR` | "e das máscaras?" | 20956 / 20957 | ✅ "Restam 250 unidades de Máscaras…" (el Clasificador la mandó a Stock por el contexto) |
+| 6 `pt-BR` | "Bloqueia sexta à tarde" | 20960 / 20961 | ✅ pregunta de qué hora a qué hora; no bloqueó nada |
+| `Call 'Stock'` + `Mensaje fijo1` | pinData: Clasificador "agenda", agente `DERIVAR_STOCK`, `pt-BR` | 20964 | ✅ Stock devolvió `DERIVAR_ASESOR` → "Não entendi bem. Você pode dizer de outra forma?" |
+| `Mensaje fijo` `pt-BR` | pinData: Clasificador "stock", agente `DERIVAR_STOCK` | 20966 | ✅ texto en portugués |
+| `Mensaje fijo` sin `idioma` | igual, sin el campo | 20968 | ✅ `Edit Fields` lo dejó en `es-AR` → "No te entendí bien, ¿me lo decís de otra forma?" |
+
+**Paso 2 ✅ (10/11, OK de Dueño):** publicados `Asesor dentista` (versión activa `bdb52fa4-763f-44f4-8369-1ea7d5b4ee86`) y `Renegociación de turno` (`f280157a-a1e8-464a-b506-ff31d40982f8`). Para volver atrás: `185de5bf` y `0195bc19`. El 36 volvió a quedar sin consultorio. La sentada se cortó acá por costo (Dueño).
+
+**Sigue (paso 3):** Cerebro en borrador por `ZZ Probar sub-workflow`, casos 1, 3-5b, 7, 8 y el 6 por el Cerebro; después publicar el Cerebro (OK de Dueño) y la regresión del español (tanda corta del 09/11 + A14 + A2). Antes: saldo de OpenAI, preparación de `casos.md` y, para los casos 6/6b, el 36 con consultorio 1.
+
+**Para otros planes (no es del portugués):** `relajarTildesSeguras` de `Sanitizar formato` (Cerebro y Renegociación) nunca le saca la tilde a "qué" ni a "acá": `\b` de JavaScript no toma la "é"/"á" como letra, así que solo funciona con "cómo". Va a `hallazgos-documentacion.md`; con el 4b no cambia nada (el español queda igual a hoy).
+Otra, vista por el revisor del 4b: en el Cerebro, `Call 'Renegociación de turno'` tiene `nombre` = `=={{ … }}` (doble `=`), así que a Renegociación el nombre le llega con un `=` adelante. Es de antes y no lo tocó el 4b. Mismo destino.
 
 ## Cómo se ve cuando está terminado
 
@@ -889,8 +995,9 @@ como dentista. Claude revisa `n8n_executions` después de cada tanda. Además:
 
 ## Rollback
 
-- **Apagar la prueba**: sacar el número del socio de la regla (un cambio) y
-  devolverle a Dentista A (`clientes.id = 9`) su `numero` original.
+- **Apagar la prueba**: volver a `es-AR` el `clientes.idioma` de las filas del socio
+  (decisión 12) y devolverle a Dentista A (`clientes.id = 9`) su `numero` original y
+  su `idioma` en `es-AR`.
 - **Si el escalón 4 cambia algo del español**: volver el workflow afectado al
   respaldo de `respaldos-n8n/` o a la versión publicada anterior.
 
@@ -901,8 +1008,10 @@ como dentista. Claude revisa `n8n_executions` después de cada tanda. Además:
 - **No editar `flows/*.json`**: es referencia, no fuente de verdad.
 - **Una sola instancia**, la de la clínica de {{CIUDAD}}: por eso el escalón 4
   existe y la decisión 5 no se negocia.
-- **Hasta la prueba general**, nadie edita el prompt del Cerebro ni el del Asesor
-  (decisión 13).
+- ~~Hasta la prueba general, nadie edita el prompt del Cerebro ni el del Asesor
+  (decisión 13).~~ Desde el 09/11, el 4b puede cargarse después de la tanda corta
+  (decisión 24). Fuera del 4b, esos dos prompts siguen sin cambios hasta la prueba
+  general.
 - Notas de nodo de Renegociación (2b, 07/11): ahora son `05-ai-agent-renegociacion.md`
   y `04-openai-chat-model-renegociacion.md`; la 04 está al día y la 05 solo
   nombra "v12" en "Configuración de IA" (es v13). Se corrige en el escalón 6.

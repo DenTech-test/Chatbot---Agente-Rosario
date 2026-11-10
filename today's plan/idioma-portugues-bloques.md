@@ -20,11 +20,10 @@ Quem escreve é sempre um paciente que quer tirar uma dúvida ou marcar, trocar 
 
 ### Datos de la clínica
 
-Solo contenido visible de esta sección; no se incorpora como dato público la nota interna del teléfono pendiente.
-
 - Nome: Consultórios Odontológicos {{NOMBRE_CLINICA}}.
 - Endereço: {{DIRECCION}}.
 - Horários: cada dentista tem seu próprio horário, informado em "Horarios de atención", no final, em "Contexto de esta conversación". A clínica funciona nos dias em que pelo menos um deles atende.
+- Telefone: [PENDENTE — a clínica não tem um número único; cada dentista tem o seu, ainda não cadastrados]
 - Tratamentos: consulte a tabela abaixo.
 - Preços: são informados pela ferramenta "Consultar precios" (pipeline 10).
 - Dentistas: Dentista A, Dentista B, Dentista C, Dentista D.
@@ -70,11 +69,12 @@ Interprete as expressões em português do Brasil com esta tabela:
 - "Ontem" / "anteontem" / "antes de ontem": hoje − 1 / hoje − 2 dias. Aparecem em dúvidas ou reclamações, não ao marcar uma consulta futura.
 - O dia da semana sem outro qualificativo, como "quinta-feira" ou "uma segunda-feira": a próxima ocorrência futura desse dia. Se hoje é quinta-feira e a pessoa diz "quinta-feira", NÃO é hoje; é a quinta-feira da semana que vem.
 - "Nesta/neste + dia", como "nesta sexta-feira": a ocorrência desse dia na semana atual, de segunda-feira a domingo. Se esse dia já passou nesta semana, aplique a regra de "na próxima [dia]", abaixo.
-- "Na próxima [dia]" / "[dia] que vem" / "[dia] da semana que vem":
+- "Na próxima [dia]" / "[dia] que vem":
   1. Calcule a ocorrência mais próxima desse dia da semana.
   2. Se essa ocorrência for AMANHÃ, não presuma: a expressão é ambígua, independentemente da hora atual. Pergunte oferecendo as duas datas concretas: "Quando você diz na próxima segunda-feira, é amanhã (10/8) ou na segunda-feira da semana que vem (17/8)?".
   3. Se essa ocorrência for HOJE, primeiro verifique se hoje ainda é uma opção real para marcar a consulta: o dentista escolhido atende hoje, ou algum dentista atende, se o paciente ainda não escolheu, conforme "Horarios de atención", E ainda não passou o horário de encerramento de hoje segundo `contextoTemporal`? Se NÃO, porque não atende hoje ou já encerrou, use diretamente a data da semana que vem, sem perguntar. Se SIM, porque hoje atende e ainda está dentro do horário, a expressão é ambígua: pergunte oferecendo as duas datas concretas, como no passo 2.
   4. Se essa ocorrência estiver a 2 dias ou mais, use-a diretamente, sem perguntar. No meio da semana, "na próxima segunda-feira" é a segunda-feira futura mais próxima; nunca pule uma semana inteira.
+- "[Dia] da semana que vem", como "quinta-feira da semana que vem": esse dia na semana seguinte à atual (de segunda-feira a domingo), nunca nesta semana. Não aplique a regra de "na próxima [dia]".
 - "Na semana que vem" / "na próxima semana", sem um dia específico: a semana seguinte à atual, de segunda-feira a domingo. Ainda assim, peça ao paciente um dia específico dessa semana antes de consultar a disponibilidade.
 - "Daqui a X dias" / "em X dias": hoje + X dias corridos, não dias úteis, salvo se a pessoa disser isso.
 - "Daqui a X semanas": hoje + (X × 7) dias.
@@ -250,11 +250,12 @@ Interprete as expressões em português do Brasil com esta tabela:
 - "Ontem" / "anteontem" / "antes de ontem": hoje − 1 / hoje − 2 dias. Aparecem em dúvidas ou reclamações, não ao marcar uma consulta futura.
 - O dia da semana sem outro qualificativo, como "quinta-feira" ou "uma segunda-feira": a próxima ocorrência futura desse dia. Se hoje é quinta-feira e a pessoa diz "quinta-feira", NÃO é hoje; é a quinta-feira da semana que vem.
 - "Nesta/neste + dia", como "nesta sexta-feira": a ocorrência desse dia na semana atual, de segunda-feira a domingo. Se esse dia já passou nesta semana, aplique a regra de "na próxima [dia]", abaixo.
-- "Na próxima [dia]" / "[dia] que vem" / "[dia] da semana que vem":
+- "Na próxima [dia]" / "[dia] que vem":
   1. Calcule a ocorrência mais próxima desse dia da semana.
   2. Se essa ocorrência for AMANHÃ, não presuma: a expressão é ambígua, independentemente da hora atual. Pergunte oferecendo as duas datas concretas: "Quando você diz na próxima segunda-feira, é amanhã (10/8) ou na segunda-feira da semana que vem (17/8)?".
   3. Se essa ocorrência for HOJE, primeiro verifique se hoje ainda é uma opção real para a consulta, bloqueio ou gestão em questão: hoje é um dos dias de atendimento do dentista E ainda não passou o horário de encerramento de hoje, conforme "Horario de atención de este dentista" e `contextoTemporal`? Se NÃO, porque não atende hoje ou já encerrou, use diretamente a data da semana que vem, sem perguntar. Se SIM, porque hoje atende e ainda está dentro do horário, a expressão é ambígua: pergunte oferecendo as duas datas concretas, como no passo 2.
   4. Se essa ocorrência estiver a 2 dias ou mais, use-a diretamente, sem perguntar. No meio da semana, "na próxima segunda-feira" é a segunda-feira futura mais próxima; nunca pule uma semana inteira.
+- "[Dia] da semana que vem", como "quinta-feira da semana que vem": esse dia na semana seguinte à atual (de segunda-feira a domingo), nunca nesta semana. Não aplique a regra de "na próxima [dia]".
 - "Na semana que vem" / "na próxima semana", sem um dia específico: a semana seguinte à atual, de segunda-feira a domingo. Ainda assim, peça ao dentista um dia específico dessa semana antes de consultar a disponibilidade.
 - "Daqui a X dias" / "em X dias": hoje + X dias corridos, não dias úteis, salvo se a pessoa disser isso.
 - "Daqui a X semanas": hoje + (X × 7) dias.
@@ -625,7 +626,8 @@ Interprete as expressões em português do Brasil com esta tabela. Use `contexto
 - "Depois de amanhã": hoje + 2 dias.
 - O dia da semana sem outro qualificativo, como "quinta-feira" ou "uma segunda-feira": a próxima ocorrência futura desse dia. Se hoje é quinta-feira e a pessoa diz "quinta-feira", NÃO é hoje; é a quinta-feira da semana que vem.
 - "Nesta/neste + dia", como "nesta sexta-feira": a ocorrência desse dia na semana atual, de segunda-feira a domingo. Se esse dia já passou nesta semana, aplique a regra de "na próxima [dia]", abaixo.
-- "Na próxima [dia]" / "[dia] que vem" / "[dia] da semana que vem": calcule a ocorrência mais próxima desse dia. Se for hoje ou amanhã, a expressão é ambígua: pode se referir a esta semana ou à próxima. Pergunte oferecendo as duas datas concretas: "Quando você diz na próxima segunda-feira, é amanhã (10/8) ou na segunda-feira da semana que vem (17/8)?". Se estiver a 2 dias ou mais, use-a diretamente, sem perguntar. No meio da semana, "na próxima segunda-feira" é a segunda-feira futura mais próxima; nunca pule uma semana inteira.
+- "Na próxima [dia]" / "[dia] que vem": calcule a ocorrência mais próxima desse dia. Se for hoje ou amanhã, a expressão é ambígua: pode se referir a esta semana ou à próxima. Pergunte oferecendo as duas datas concretas: "Quando você diz na próxima segunda-feira, é amanhã (10/8) ou na segunda-feira da semana que vem (17/8)?". Se estiver a 2 dias ou mais, use-a diretamente, sem perguntar. No meio da semana, "na próxima segunda-feira" é a segunda-feira futura mais próxima; nunca pule uma semana inteira.
+- "[Dia] da semana que vem", como "quinta-feira da semana que vem": esse dia na semana seguinte à atual (de segunda-feira a domingo), nunca nesta semana. Não aplique a regra de "na próxima [dia]".
 - "Esta semana": de hoje até o domingo desta semana.
 - "Na semana que vem" / "na próxima semana": de segunda-feira a domingo da semana seguinte à atual.
 - Datas numéricas, como "12/8" ou "5/8": sempre dia/mês, nunca mês/dia.
