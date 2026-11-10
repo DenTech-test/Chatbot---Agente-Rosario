@@ -88,6 +88,18 @@ un bug, sumarla a "Decisiones intencionales".
     tiene que ir en serie (`HTTP Request` → espera → `Loop Over Items`). Visto
     en el Cerebro (tema 28, tanda 3, 09/10) y en Renegociación (tanda de
     Renegociación, 11/10).
+42. **Falso positivo: Code "una vez para todos" que devuelve 1 ítem antes de
+    un `$('Loop…').item`.** Parece que pierde el enlace con el loop, pero n8n
+    lo enlaza solo si todas sus entradas vienen del mismo ítem. Antes de
+    reportarlo, mirar si las entradas pueden venir de ítems distintos y, si
+    hay una ejecución, su `pairedItem`. Visto en `Agrupar insumos`, antes de
+    `Enviar recuento` (🟠 7 de la auditoría del 26/10; ejec. 18183: 10
+    insumos, `pairedItem: {item: 0}`, y los nodos siguientes corrieron bien).
+43. **Falso positivo: hallazgo sacado de una foto vieja del workflow.** Antes
+    de dar por bueno un hallazgo, comparar el `updatedAt` de la foto con el
+    del workflow en n8n y, si cambió, releer el nodo. Visto en `Avisar demora
+    a pacientes` (🟠 1 de la auditoría del 26/10): el `''::time` ya estaba
+    arreglado en el borrador cuando se reportó.
 
 ### Fechas y horarios
 15. **SQL sin `AT TIME ZONE`.** n8n corre en hora de Nueva York y Supabase en
