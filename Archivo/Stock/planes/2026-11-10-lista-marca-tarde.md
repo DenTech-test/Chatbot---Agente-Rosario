@@ -1,7 +1,7 @@
-> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 4. Probar ✅ (29/10, Sonnet: L1-L4 y R1-R2 pasaron, ver `### Resultado`); sigue 5. Monitorear
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** CERRADO (10/11, Opus + Codex): 5 ✅, L5 corrido ✅, 7 ✅. Sigue en borrador y apagado hasta el paso 46 de stock
 > - [x] 1 Planificar (OK Dueño 2026-10-28)
-> - [x] 2 Construir (Codex, 28/10; respaldo `Ih33GYNAknuIGfEu-2026-10-28-1331.json`; updatedAt nuevo 2026-10-28T16:32:54.652Z; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrones 39 y 22 ya aceptados en las decisiones 6 y 7) · [x] 4 Probar (29/10, Sonnet; ejecuciones 19293, 19296, 19300, 19301, 19307, 19311; sin OpenAI) · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [x] 2 Construir (Codex, 28/10; respaldo `Ih33GYNAknuIGfEu-2026-10-28-1331.json`; updatedAt nuevo 2026-10-28T16:32:54.652Z; decisiones fuera del encargo: ninguna) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo falsos positivos de typeVersion; patrones 39 y 22 ya aceptados en las decisiones 6 y 7) · [x] 4 Probar (29/10, Sonnet; ejecuciones 19293, 19296, 19300, 19301, 19307, 19311; sin OpenAI) · [x] 5 Monitorear (10/11, Codex `medium`; todo ✅)
+> - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender (10/11: sin fallas, nada para `patrones.md` ni casos nuevos; Codex documentó 13 notas, el índice y la fila de `node-list-sistema.md`; Claude revisó el diff y restauró `{{NOMBRE_ASISTENTE}}` y `<TELEGRAM_CHAT_ID>` en 3 notas, que había sacado por un error del encargo; `check_datos.py` ✅)
 > **Workflows del encargo:** `Generar lista de compra` (`Ih33GYNAknuIGfEu`, borrador y apagado, updatedAt al planificar: 2026-10-22T03:21:44.675Z)
 > **Se leen pero no se tocan:** `Generar lista de compras` (`01UuCF3kex78L22W`, publicado, 2026-10-02T20:59:44.271Z) y `Avisar a dentistas del consultorio` (`otYrSWpO3WHdnBSQ`, publicado, 2026-10-16T20:54:53.841Z)
 
@@ -376,7 +376,8 @@ dieron lo esperado:
 | R1 | 19307 | Recordatorio con envío fallido: Telegram "el recordatorio no le llegó a ningún dentista" (177); `recordada_at` NULL; `Avisar críticos` sin avisos |
 | R2 | 19311 | Un recordatorio al 36 (6038) con los dos proveedores; `lista_ids` = "21,22" y las dos listas con `recordada_at` (la coma funciona) |
 | R3 | — | Leído con la misma consulta del workflow: 0 candidatas, no saldría otro recordatorio |
-| L0, L5, L6 | — | No corridos. L0 lo cubre L3 (0 filas corta todo, aunque con el reinicio hecho y no con ambos apagados). L5 (lista vacía) **no se probó ni se leyó**: queda sin cubrir. L6 se revisó en Validar |
+| L0, L6 | — | No corridos. L0 lo cubre L3 (0 filas corta todo, aunque con el reinicio hecho y no con ambos apagados). L6 se revisó en Validar |
+| L5 | 21549, 21553 | **Corrido el 10/11 (Opus, inicio 22:50:55 UTC)**, preparación y limpieza con `apply_migration` (OK de Dueño) y `db.py`. 1ª: `listas: []`, al 36 le llegó "Mañana es día de compras. Por ahora no hace falta comprar nada.", `enviados: 1`, marca puesta (`lista_enviada_para` = 2026-11-11), 0 listas creadas. 2ª: `Consultorios que compran mañana` con 0 filas, no corrió nada más. Limpieza verificada: consultorios 1 y 2 en NULL/false, insumos 20 = 0 y 21 = 10, `listas_compra` e ítems en 0, el 36 sin consultorio y sin mensajes de prueba |
 
 Ids reales: `<CP>` = 2, `<D2>` = 12. Dos cosas que el plan no decía: el
 consultorio de prueba del plan de stock (id 3) ya no existe, y para probar la
@@ -395,6 +396,28 @@ después de L4).
 `pruebas/casos.md` entero con los críticos 2-3 veces. No traba esta tanda (no
 cambia ningún agente ni nada que llamen), así que se anota en `casos.md`,
 `## Prueba general pendiente` (memoria "Prueba general al final").
+
+## Parte de monitoreo — pruebas desde 2026-10-29 04:30 UTC
+
+Codex (`gpt-6.1-sol`, `medium`, solo lectura, 10/11) leyó las ejecuciones de
+`Ih33GYNAknuIGfEu`, `01UuCF3kex78L22W` y `otYrSWpO3WHdnBSQ` en la ventana de la
+prueba. Claude controló L4 a mano y coincide: `Armar mensaje de lista` dejó
+cada lista con su consultorio, el 2 fue por true y se marcó, y el 1 fue al
+Telegram.
+
+- ✅ L1 — ejec. 19293
+- ✅ L2 — ejec. 19296
+- ✅ L3 — ejec. 19300
+- ✅ L4 — ejec. 19301
+- ✅ R1 — ejec. 19307
+- ✅ R2 — ejec. 19311
+- Errores sueltos: ninguno.
+
+Re-listado 10/11: el borrador `Ih33` sigue en `2026-10-28T16:32:54.652Z`.
+`Avisar a dentistas del consultorio` se publicó de nuevo el 09/11 (portugués);
+sigue devolviendo `{ ok, dentistas, enviados }`, así que el If no cambia. Sumó
+un `texto_pt` opcional que este cron no manda: un dentista en `pt-BR`
+recibiría la lista en español. No es de este plan (es del de portugués).
 
 ### Limpieza (siempre, aunque algo falle)
 
@@ -419,8 +442,10 @@ cambia ningún agente ni nada que llamen), así que se anota en `casos.md`,
    **Sigue: etapa 5 (Monitorear)**, y de ahí la 7. Pendiente de la etapa 4:
    anotar en `casos.md`, `## Prueba general pendiente`, la regresión con
    crédito.
-4. En la 7: marcar ✅ el 🟠 6 y el 🟡 16 en el reporte del 26/10 y anotar en
-   el paso 46 de `control-de-stock.md` que la lista ya se reintenta sola.
+4. ✅ (10/11) Etapa 5 todo ✅, L5 corrido, y en la 7: 🟠 6 y 🟡 16 marcados ✅
+   en el reporte del 26/10, y anotado en el paso 46 de `control-de-stock.md`
+   que la lista ya se reintenta sola (con el aviso de que no manda
+   `texto_pt`).
 
 ## Revisión de Codex (28/10)
 

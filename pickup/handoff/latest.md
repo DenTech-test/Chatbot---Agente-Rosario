@@ -41,8 +41,6 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 - 🟠 2, fotos en recepción: **para después, no es prioridad** (Dueño, 10/11); el plan
   quedó desactualizado (`updatedAt`, v42), revisarlo al retomarlo →
   `today's plan/fotos-en-recepcion.md`, `## Próximos pasos`.
-- 🟠 6, lista de compra: faltan las etapas 5 y 7 →
-  `today's plan/lista-de-compra-marca-tarde.md`, `## Próximos pasos`.
 - Paso 46 de stock: los 6 crons siguen en borrador y apagados →
   `today's plan/control-de-stock.md`, buscar "paso 46". Ver también si sigue el retest
   de `🟡 Pendiente (2026-09-28)`.
@@ -103,9 +101,9 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
   "Bloqueado".
 - Chatwoot: sacar las etiquetas `prueba` y `necesita-dentista` de la conversación 136;
   en la 7, sacar `prueba` si la tiene.
-- Insumos 20-21: el handoff viejo pedía una limpieza por SQL Editor, y
-  `today's plan/lista-de-compra-marca-tarde.md` dice que quedaron como estaban. Mirar si
-  sigue haciendo falta.
+- Insumos 20-21: el handoff viejo pedía una limpieza por SQL Editor. Leído el 10/11:
+  siguen 20 = 0 y 21 = 10 (los valores de antes de las pruebas), sin listas. Mirar si
+  igual hace falta algo más (`Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md`).
 - Servidor: ver el disco del VPS y la red (tema 55) →
   `today's plan/hallazgos-documentacion.md`, buscar "red del VPS".
 - Copias del repo: re-clonar en las otras y cargar `SUPABASE_PROJECT_REF` en la nube.

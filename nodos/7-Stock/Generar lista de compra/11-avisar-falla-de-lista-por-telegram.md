@@ -43,4 +43,6 @@ Resto de parámetros configurados (expresiones literales incluidas):
 
 ## Historial de cambios
 
+- 2026-10-28: `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md` (🟠 6 / 🟡 16 de la auditoría del 26/10): Agrega aviso de falla del generador por Telegram, sin marcar entrega.
+
 - 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

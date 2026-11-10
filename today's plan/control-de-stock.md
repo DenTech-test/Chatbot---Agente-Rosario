@@ -2343,6 +2343,10 @@ seguidas.
     Los dos construidos, probados (P1-P3) y publicados, salvo el cron
     `Generar lista de compra`, que queda en borrador hasta el paso 46. Plan
     archivado en `Archivo/Stock/planes/2026-10-15-lista-y-criticos.md`.
+    (10/11) El borrador ya se reintenta solo: marca la lista recién después de
+    que le llega a alguien, y si no llega vuelve a probar a las 13 y a las 17
+    (cambia las decisiones 6 y 13 de ese plan). Plan
+    `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md`.
 
 > 🔴 **(2026-10-12) Dueño: los pasos 42 y 43 se construyen YA**, apenas se
 > cierre el cuestionario de la clínica (`today's plan/cuestionario-clinica.md`,
@@ -3427,8 +3431,13 @@ de arriba.
     Lista al 03/11 (plan `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`):
     1. Condición del tema 19 cumplida, y 🟡 11, 14 y 21 de la auditoría del
        26/10 arreglados: están en el borrador de los crons.
-    2. La lista de compra se reintenta sola a las 13 y a las 17 (lo anota el
-       cierre de `lista-de-compra-marca-tarde.md`).
+    2. ✅ (10/11) La lista de compra se reintenta sola a las 13 y a las 17 y
+       se marca recién cuando le llega a alguien: está en el borrador de
+       `Generar lista de compra`, probado (plan
+       `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md`). Al publicar,
+       vigilar también las pasadas de las 13 y las 17. Ojo: el cron no manda
+       `texto_pt` a `Avisar a dentistas del consultorio`, así que un dentista
+       en portugués la recibe en español.
     3. En el corte: cargar `hora_cierre_dia` y `frecuencia_recuento` reales. Es
        el interruptor de los 4 crons del dentista.
     4. Publicar los 6 crons en la misma sentada, y vigilar la primera noche

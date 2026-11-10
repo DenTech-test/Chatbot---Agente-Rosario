@@ -46,7 +46,7 @@ es trabajo del Plan Omega, Fase 0.
 | 🟠 1 | Avisar demora, modo `ver` | No hacía falta (ya arreglado el 26/10) |
 | 🟠 2 | Fotos y adjuntos sin respuesta | Plan `fotos-en-recepcion.md`; espera OK de Dueño |
 | 🟠 3, 4 | Cancelar/Reagendar (dentista) dicen "listo" sin avisar; Agendar/Reagendar aceptan horarios pasados | `arreglos-auditoria-26-10.md`; construidos, falta probar y publicar |
-| 🟠 6 y 🟡 16 | Lista de compra marcada antes de mandarse | `lista-de-compra-marca-tarde.md`; etapa 4 hecha el 29/10 |
+| 🟠 6 y 🟡 16 | Lista de compra marcada antes de mandarse | `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md`; ✅ cerrado el 10/11 |
 | 🟠 7 | Enviar recuento con 2 o más insumos | No hacía falta (27/10) |
 
 ### Sin repartir hasta hoy

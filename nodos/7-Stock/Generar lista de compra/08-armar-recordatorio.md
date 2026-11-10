@@ -44,9 +44,11 @@ Resto de parámetros configurados (expresiones literales incluidas):
   - `Call 'Avisar a dentistas del consultorio'1` (main, salida 0 → entrada 0).
 
 - **Manejo de errores (configuración)**: N/A: comportamiento por defecto; un error detiene el workflow.
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**: Descarta el {} que emite Listas para recordar cuando no hay filas. Conserva lista_ids como cadena separada por comas; la marca posterior la recupera por enlace de ítem.
 
 ## Historial de cambios
+
+- 2026-10-28: `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md` (🟠 6 / 🟡 16 de la auditoría del 26/10): Conserva lista_ids en la salida para marcar después de entregar.
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T22:10:59.865Z`.
 - 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

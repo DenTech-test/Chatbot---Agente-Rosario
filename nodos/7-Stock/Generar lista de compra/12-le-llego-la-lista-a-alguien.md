@@ -55,8 +55,10 @@ Resto de parámetros configurados (expresiones literales incluidas):
   - `Avisar lista sin entregar por telegram` (main, salida 1 → entrada 0).
 
 - **Manejo de errores (configuración)**: N/A: comportamiento por defecto; un error detiene el workflow.
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**: Con validación loose, enviados ausente o igual a 0 va a false. Basta una entrega para marcar, aunque otros dentistas no hayan recibido. Si el sub-workflow anterior devuelve cero ítems, el If no corre (sin alwaysOutputData).
 
 ## Historial de cambios
+
+- 2026-10-28: `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md` (🟠 6 / 🟡 16 de la auditoría del 26/10): Agrega enviados > 0 como condición previa a la marca de lista enviada.
 
 - 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.

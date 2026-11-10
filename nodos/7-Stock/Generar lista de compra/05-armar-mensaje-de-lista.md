@@ -63,9 +63,11 @@ Resto de parámetros configurados (expresiones literales incluidas):
   - `Call 'Avisar a dentistas del consultorio'` (main, salida 0 → entrada 0).
 
 - **Manejo de errores (configuración)**: N/A: comportamiento por defecto; un error detiene el workflow.
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**: itemMatching(i) sigue el enlace del ítem, no la posición de una lista paralela: evita cruzar mensajes entre consultorios (🟡 16). Sin resultado descarta el ítem; con resultado y listas vacías emite el mensaje de que no hace falta comprar, que también pasa por la confirmación de entrega.
 
 ## Historial de cambios
+
+- 2026-10-28: `Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md` (🟠 6 / 🟡 16 de la auditoría del 26/10): Usa itemMatching(i) para no mezclar consultorios y falla si falta el origen.
 
 - 2026-10-15: documentación de stock-lista-y-criticos contra n8n real; updatedAt `2026-10-13T22:10:59.865Z`.
 - 2026-11-03: mantenimiento de tanda 4 (Partes 1 y 2 y Ronda 1); parámetros y conexiones leídos de n8n-nativo.
