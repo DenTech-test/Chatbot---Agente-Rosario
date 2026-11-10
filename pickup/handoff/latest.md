@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-09)
+# Handoff: qué falta (actualizado 2026-11-10)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -7,11 +7,14 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 
 ## Sigue
 1. **Portugués para el socio — PRUEBAS, no traba la salida:** escalón 4 entero ✅ (4b
-   publicado, probado y documentado el 10/11). Sigue el escalón 5: Dueño y el socio por
-   WhatsApp, con los audios → `today's plan/idioma-portugues-switch.md`, `## Verificación`.
+   publicado, probado y documentado el 10/11). **Escalón 5 en curso (10/11, como paciente):**
+   `clientes.id = 7` (socio) quedó en `pt-BR`; esperando que el socio pruebe y Dueño avise,
+   para analizar las ejecuciones. **Al terminar, devolver la fila 7 a `es-AR`** →
+   `today's plan/idioma-portugues-switch.md`, `## Verificación` y `## Rollback`.
 2. **🟠 4: casos 1-10 ✅ y publicado (09/11);** faltan etapas 5 y 7 →
    `today's plan/arreglos-auditoria-26-10.md`, `## Próximos pasos`, pasos 3 y 4.
-3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11:** casos 1-6 ✅; si no
+3. **Evolution reconectada (09/11), falta cerrarla desde el 11/11 ~16:11 UTC:** casos 1-7 ✅
+   (10/11 reconfirmada: `connected`, texto entró y respuesta llegó); solo falta el 8; si no
    hubo avisos de WhatsApp en 48 h, etapa 7 (documentar `Switch1` y cerrar el plan) →
    `today's plan/reconexion-evolution-passkey.md`, `## Cierre (etapa 7)`. Junto con eso,
    marcar hecho el mensaje real de stock (ejecuciones 20503-20507) →
