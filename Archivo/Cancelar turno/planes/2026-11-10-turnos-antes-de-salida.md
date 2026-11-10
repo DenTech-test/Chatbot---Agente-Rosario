@@ -1,7 +1,7 @@
-> **Tamaño:** L (4 workflows) · **Construye:** Codex · **Etapa actual:** 7. Cerrar y aprender (pendiente). Parte A ✅ y A11-A12 ✅; **publicados los 4 el 01/11 ~00:00 UTC** con OK de Dueño, en el orden de la decisión 6 (versiones activas: PG4C `833959b6`, QQNH `b302af48`, Tg36 `f9ce8506`, D13jo `c1759c01`). Monitoreo: 0 ejecuciones con error desde 23:50 UTC. La parte B (con crédito) quedó en `pruebas/casos.md`, `## Prueba general pendiente`. **Sigue:** etapa 7 (patrones, documentación por Codex, archivar). La tanda ya no está abierta. Construido por Codex el 31/10 (decisiones fuera del encargo: ninguna); `updatedAt` del borrador: D13jo 23:49:36.387Z, PG4C 23:49:47.689Z, QQNH 23:49:54.595Z, Tg36 23:49:55.122Z. Validar: `n8n_validate_workflow` sin errores reales (solo el falso positivo de `typeVersion`); revisor Sonnet "Coincide" en la vuelta 1. Respaldos previos `respaldos-n8n/<id>-2026-10-31-2048.json`. Tanda abierta avisada a Dueño
+> **Tamaño:** L (4 workflows) · **Construye:** Codex · **Etapa actual:** ✅ Cerrado el 10/11 (etapa 7: patrones 40 y 41, tema 60 de `hallazgos-documentacion.md`, documentación por Codex revisada, triage y reporte marcados). Parte A ✅ y A11-A12 ✅; **publicados los 4 el 01/11 ~00:00 UTC** con OK de Dueño, en el orden de la decisión 6 (versiones activas: PG4C `833959b6`, QQNH `b302af48`, Tg36 `f9ce8506`, D13jo `c1759c01`). Monitoreo: 0 ejecuciones con error desde 23:50 UTC. La parte B (con crédito) quedó en `pruebas/casos.md`, `## Prueba general pendiente`. **Sigue:** etapa 7 (patrones, documentación por Codex, archivar). La tanda ya no está abierta. Construido por Codex el 31/10 (decisiones fuera del encargo: ninguna); `updatedAt` del borrador: D13jo 23:49:36.387Z, PG4C 23:49:47.689Z, QQNH 23:49:54.595Z, Tg36 23:49:55.122Z. Validar: `n8n_validate_workflow` sin errores reales (solo el falso positivo de `typeVersion`); revisor Sonnet "Coincide" en la vuelta 1. Respaldos previos `respaldos-n8n/<id>-2026-10-31-2048.json`. Tanda abierta avisada a Dueño
 > - [x] 1 Planificar (OK Dueño 2026-10-31) · revisión de Codex hecha e incorporada (31/10, 11 puntos, `## Revisión de Codex`)
 > - [x] 2 Construir · [x] 3 Validar (vuelta 1) · [x] 4 Probar (inicio 23:52 UTC 31/10; parte B en la prueba general) · [x] 5 Monitorear (0 errores)
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender (10/11)
 > **Workflows del encargo** (`updatedAt` al planificar, 31/10; en los 4 el borrador = lo publicado, `versionId` = `activeVersionId`):
 > - `Cancelar turno (renegociación)` (`D13joDImr3hO0bnL`, 2026-10-02T20:59:46.986Z)
 > - `Cancelar turno` (`PG4C3sSwatVgIMjx`, 2026-10-25T22:53:14.246Z)
@@ -312,7 +312,7 @@ return [{ json: out }];
 1. ✅ (31/10) Revisión de Codex, incorporada (`## Revisión de Codex`).
 2. ✅ (31/10-01/11) OK de Dueño, construido, validado, parte A y A11-A12 ✅, publicado. Texto original: OK de Dueño → etapa 2: aviso de tanda abierta (4
    workflows), re-listar `updatedAt`, respaldo, Codex construye.
-3. **Sigue (en otra conversación, decisión de Dueño 01/11): etapa 7.** Antes de documentar, re-listar `updatedAt` (los publicados son los de la etapa 2 del encabezado). Etapa 7: anotar en `patrones.md` "cancelar sin
+3. ✅ (10/11) Etapa 7 hecha. Texto original: **Sigue (en otra conversación, decisión de Dueño 01/11): etapa 7.** Antes de documentar, re-listar `updatedAt` (los publicados son los de la etapa 2 del encabezado). Etapa 7: anotar en `patrones.md` "cancelar sin
    mirar si el turno ya pasó" y "un wrapper que no lee el `ok` del
    sub-workflow"; borrar las columnas `recordatorio_*_enviado` en la próxima
    migración; marcar el triage y el reporte.

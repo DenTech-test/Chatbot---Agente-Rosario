@@ -8,16 +8,16 @@
 - **Estado**: Productivo, aplicado y probado el 2026-09-09/10.
 
 - **Descripción**:
-  Tool del `AI Agent` que cancela definitivamente el turno en negociación, cuando el paciente pide cancelar en vez de reprogramar — llama al workflow wrapper "Cancelar turno (renegociación)" (`D13joDImr3hO0bnL`, ver `nodos/5-Renegociación/Cancelar turno (renegociación)/workflow.md`).
+  Tool del `AI Agent` que cancela definitivamente el turno en negociación, cuando el paciente pide cancelar en vez de reprogramar — llama al workflow wrapper "Cancelar turno (renegociación)" (`D13joDImr3hO0bnL`, ver `index/5-Renegociación/Cancelar turno (renegociación).md`).
 
 - **Rol en el sistema**:
   Antes de esta tool, el agente no tenía ninguna vía real de cancelación: el 2026-09-08 un paciente pidió cancelar y el bot contestó "queda cancelado" sin ejecutar nada (turnos 90/91 siguieron `confirmado`). Esta tool, sumada por `today's plan/plan maestro de mejora/4-cancelar-desde-renegociacion.md`, le da al agente una acción real y de bajo riesgo, reutilizando "Cancelar turno" (que ya verifica el estado, borra el evento de Calendar y avisa por Telegram si falla) más el cierre determinístico de la fila de renegociación.
 
 - **Sub-workflow invocado**:
-  - **Workflow invocado**: "Cancelar turno (renegociación)" (`D13joDImr3hO0bnL`), wrapper delgado de 4 nodos, no clonado.
+  - **Workflow invocado**: "Cancelar turno (renegociación)" (`D13joDImr3hO0bnL`), wrapper de 6 nodos con rama If, no clonado.
   - **Tools que expone**: N/A (es la tool en sí).
   - **Input que espera**: `turno_id` (Number), `cliente_id` (Number).
-  - **Output que devuelve**: `{ cancelado: true }` (nodo `Respuesta OK` del wrapper) si el cierre salió bien.
+  - **Output que devuelve**: `{ cancelado: true, mensaje: string }` si se canceló y el cierre salió bien; `{ cancelado: false, motivo: string, mensaje: string }` si se rechazó, sin cerrar la renegociación.
 
 - **Credenciales**: N/A directamente (las tiene el sub-workflow).
 
@@ -38,13 +38,13 @@
 
 - **Comportamiento**: El modelo la llama recién después de confirmar una vez con el paciente ("¿te lo cancelo entonces?") y con la respuesta afirmativa — regla 8 del prompt (`prompt-renegociacion-turno.md`).
 
-- **Salidas**: `{ cancelado: true }` (o el sub-workflow en error si algo falla) → al `AI Agent`.
+- **Salidas**: `{ cancelado: boolean, mensaje: string, motivo?: string }` (o error técnico propagado) → al `AI Agent`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): N/A (tool, conexión `ai_tool`).
   - Nodo(s) siguiente(s): `AI Agent` (vía `ai_tool`).
 
-- **Manejo de errores (configuración)**: N/A directamente en este nodo (el wrapper invocado sí tiene `alwaysOutputData` en su nodo de cierre — ver `nodos/5-Renegociación/Cancelar turno (renegociación)/workflow.md`).
+- **Manejo de errores (configuración)**: N/A directamente en este nodo (el wrapper invocado sí tiene `alwaysOutputData` en su nodo de cierre — ver `index/5-Renegociación/Cancelar turno (renegociación).md`).
 
 - **Notas / gotchas**:
   - El guardrail "nunca afirmes una acción sin herramienta" (prompt `## Seguridad`) es la otra mitad del fix del bug original: si esta tool falla, el modelo tiene instrucción explícita de no decir "quedó cancelado".
@@ -54,3 +54,5 @@
   - 2026-09-09 (`today's plan/plan maestro de mejora/4-cancelar-desde-renegociacion.md`): tool creada y conectada, inputs fijos.
   - 2026-09-10: retesteada end-to-end (cancelación explícita, guardrail de "no afirmar sin ejecutar" — ver `retest-renegociacion-pendientes.md`, bloque 2.C, pendiente de correrse formalmente pero con el camino feliz ya confirmado el 2026-09-10, ejecuciones `7833`/`7834`).
   - 2026-09-24: nota nueva — el nodo existía en n8n desde el 2026-09-09 pero nunca había tenido nota propia (no estaba entre las 26 notas originales de la Fase 3, movidas por el L0).
+
+  - 2026-11-10: enlaces migrados al índice del wrapper y contrato actualizado; description e inputs contrastados con el nodo publicado, sin cambios.

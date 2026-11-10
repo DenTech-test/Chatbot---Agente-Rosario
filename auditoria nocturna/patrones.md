@@ -106,6 +106,19 @@ un bug, sumarla a "Decisiones intencionales".
     Argentina, que daría el día anterior) y la hora con `.slice(0, 5)`. Visto
     en los avisos del dentista (arreglado el 03/10,
     `Archivo/asesor dentista/planes/2026-10-03-fecha-en-avisos.md`).
+40. **Cancelar (o cambiar) un turno sin mirar si ya pasó.** Si `Traer turno`
+    solo pide `estado = 'confirmado'`, el paciente puede cancelar un turno de
+    hoy cuya hora ya pasó: queda fuera del cierre del día y del stock, y se
+    borra su evento de Calendar. Arreglo estándar: calcular en el `SELECT` si
+    la hora del turno es posterior a "ahora" en hora de la clínica (patrón 15)
+    y cortar con un mensaje antes del `UPDATE`, como hace Reagendar. **Ojo con
+    quién más llama al workflow:** el sistema (`Vencer renegociaciones`, con
+    `origen = 'sistema'`) y un turno con renegociación `pendiente` sí tienen
+    que poder cancelar un turno ya pasado, porque es el registro verdadero de
+    un turno afectado por un bloqueo. Al revisar un workflow que cancela o
+    mueve turnos: buscar la condición de "turno futuro" y ver quiénes lo
+    llaman. Visto en `Cancelar turno` (🟡 12 de la auditoría del 26/10,
+    arreglado el 31/10, tanda 1 del triage).
 
 ### Datos y multi-clínica
 18. **Falta filtro por `consultorio_id`**, o falta el cruce por consultorio
@@ -230,6 +243,19 @@ un bug, sumarla a "Decisiones intencionales".
     algunos antes de fallar. Visto en `Bloquear horario` (tema 45) y
     `Agendar turno (dentista)` (tema 52), 26/10,
     `Archivo/asesor dentista/planes/2026-10-26-lote-hallazgos-45-52-53.md`.
+
+41. **Wrapper que llama a un sub-workflow y no lee su resultado.** El
+    sub-workflow contesta bien (`cancelado: false`, `ok: false`, con
+    `motivo`), pero el wrapper sigue igual: cierra su propio estado y le
+    devuelve al agente un éxito fijo (`cancelado: true`). El bot confirma
+    algo que no pasó y la base queda mintiendo. Distinto del 39: acá el
+    sub-workflow no falla, contesta "no". Arreglo estándar: un If sobre el
+    campo de éxito justo después del `Call`; en la rama falsa, devolver el
+    `motivo` y el `mensaje` tal como vinieron, sin tocar el estado propio.
+    Al revisar un `Call` dentro de un tool-workflow: buscar quién lee el
+    campo de éxito antes de escribir o responder. Visto en
+    `Cancelar turno (renegociación)` (🟡 18 de la auditoría del 26/10,
+    arreglado el 31/10, tanda 1 del triage).
 
 ## Decisiones intencionales (no son bugs)
 

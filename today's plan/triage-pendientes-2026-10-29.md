@@ -52,12 +52,12 @@ es trabajo del Plan Omega, Fase 0.
 ### Sin repartir hasta hoy
 | # | Qué | Cuándo |
 |---|---|---|
-| 🟠 5 | Buscar paciente por nombre: con texto vacío devuelve todos los pacientes, y busca en todas las clínicas | Lo del texto vacío y el `LIMIT` antes de la salida; el filtro por consultorio, con la 2ª clínica |
+| 🟠 5 | Buscar paciente por nombre: con texto vacío devuelve todos los pacientes, y busca en todas las clínicas | ✅ texto vacío y `LIMIT` (tanda 1, 01/11); el filtro por consultorio, con la 2ª clínica |
 | 🟠 8 | Chatwoot y Telegram con datos de una sola clínica en 8 workflows | Con la 2ª clínica, junto con los temas 15 y 51 |
-| 🟡 18 | `Cancelar turno (renegociación)` responde `cancelado: true` aunque no cancele nada | **Antes de la salida** (el más grave: el bot confirma algo que no pasó) |
-| 🟡 19 | Ese mismo workflow: el cierre de la renegociación no tiene reintento | Antes de la salida, con el 18 |
-| 🟡 12 | Cancelar (paciente) deja cancelar un turno que ya pasó | Antes de la salida (copiar `es_futuro` de Reagendar) |
-| 🟡 13 | Detectar turnos afectados no excluye turnos con renegociación pendiente | Antes de la salida (aviso doble al paciente) |
+| 🟡 18 | `Cancelar turno (renegociación)` responde `cancelado: true` aunque no cancele nada | ✅ tanda 1 (01/11) |
+| 🟡 19 | Ese mismo workflow: el cierre de la renegociación no tiene reintento | ✅ tanda 1 (01/11) |
+| 🟡 12 | Cancelar (paciente) deja cancelar un turno que ya pasó | ✅ tanda 1 (01/11) |
+| 🟡 13 | Detectar turnos afectados no excluye turnos con renegociación pendiente | ✅ tanda 1 (01/11) |
 | 🟡 9 | Un audio que falla queda sin respuesta, con el buffer ya borrado | Antes de la salida, en la misma tanda que fotos (mismo workflow, `Recepción anterior`) |
 | 🟡 11, 14, 17, 20, 21 | Crons del dentista a las 20:00 duplicados; el barrido traga errores; días que dura distinto en el bot y la planilla; Registrar recuento ignora valores que no entiende; Enviar recuento: el Telegram de falla no vuelve al loop | ✅ (03/11) `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`. 17 y 20 publicados; 11, 14 y 21 en el borrador de los crons, salen en el paso 46 |
 | 🟢 26, 27 | Agregar insumo sincroniza aunque no agregó nada; Registrar recuento con un insumo repetido | ✅ (03/11, publicados) mismo plan archivado |
@@ -65,7 +65,7 @@ es trabajo del Plan Omega, Fase 0.
 
 ### Sospechas
 - **Secuencia de `renegociaciones_activas`: descartada** (29/10). `last_value` 73, `max(id)` 28, el próximo es 74.
-- **Reagendar no reinicia los recordatorios**: abierto. Las columnas `recordatorio_24h_enviado` y `recordatorio_2h_enviado` existen en `turnos`. Verificar antes de la salida, porque publicar recordatorios los prende.
+- **Reagendar no reinicia los recordatorios**: ✅ descartada (31/10, tanda 1, decisión 5; las columnas sin uso son el tema 60 de `hallazgos-documentacion.md`). Texto original: abierto. Las columnas `recordatorio_24h_enviado` y `recordatorio_2h_enviado` existen en `turnos`. Verificar antes de la salida, porque publicar recordatorios los prende.
 - **Orden de publicación**: el borrador del Cerebro llama a "Guardar preferencia de mensajes" y el del Asesor a "Avisar demora a pacientes". Publicarlos **antes** que los agentes (ya anotado en `reunion-y-salida.md`, fila 5).
 - El resto de las sospechas (carrera en Cancelar/Reagendar, `¿Tiene conversación?` estricto, Bloquear con varios tramos, stock) queda en el reporte original.
 
@@ -102,8 +102,8 @@ Los temas 9 al 13 están en `hallazgos-auditoria-final.md`, que no se leyó.
 
 ## 5. Tandas propuestas (cada una se planifica en una conversación nueva)
 
-1. **Turnos, antes de la salida** (M): 🟡 18+19, 12, 13, 🟠 5 (texto vacío) y verificar los recordatorios de Reagendar. Toca `Cancelar turno (renegociación)`, `Cancelar turno`, `Detectar turnos afectados` y `Buscar paciente por nombre`.
-2. **Con fotos en recepción**: 🟡 9 (audio que falla), en `Recepción anterior`. Se planifica dentro de `fotos-en-recepcion.md` o aparte, pero en la misma tanda de n8n.
+1. ✅ (01/11 publicada, 10/11 cerrada) **Turnos, antes de la salida** (L): 🟡 18+19, 12, 13, 🟠 5 (texto vacío) y la sospecha de los recordatorios de Reagendar (descartada). Plan: `Archivo/Cancelar turno/planes/2026-11-10-turnos-antes-de-salida.md`; la parte B quedó en la prueba general.
+2. **Con fotos en recepción** (para después, no es prioridad: Dueño, 10/11): 🟡 9 (audio que falla), en `Recepción anterior`. Ya está dentro de `fotos-en-recepcion.md` (cambios 6 y 7).
 3. ✅ (03/11) **Paso 46 de stock, arreglos previos:** 🟡 11, 14, 17, 20, 21, 🟢 26, 27, el tema 14 y los subs de los temas 16 al 18, publicados; lo que está en los crons sale al prenderlos (`today's plan/control-de-stock.md`, paso 46). Plan: `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`.
 4. **Con la 2ª clínica**: 🟠 8, 🟠 5 (filtro por consultorio), temas 15 y 51.
 5. **Antes de la salida, aparte**: `google-oauth-produccion`.
@@ -111,9 +111,10 @@ Los temas 9 al 13 están en `hallazgos-auditoria-final.md`, que no se leyó.
 ## Próximos pasos
 
 1. ✅ (29/10) Triage y limpieza de documentos.
-2. ✅ (31/10-01/11) Tanda 1 (turnos) planificada, construida, probada sin
-   OpenAI y publicada: `today's plan/turnos-antes-de-salida.md` (falta la
-   etapa 7 y la parte B en la prueba general). Texto original del paso:
+2. ✅ (31/10-01/11, cerrada 10/11) Tanda 1 (turnos) planificada, construida,
+   probada sin OpenAI, publicada y documentada (patrones 40 y 41, tema 60 de
+   `hallazgos-documentacion.md`): `Archivo/Cancelar turno/planes/2026-11-10-turnos-antes-de-salida.md`
+   (la parte B va en la prueba general). Texto original del paso:
    **Planificar la tanda 1 (turnos)** en una conversación nueva, por el ciclo:
    leer este archivo (`## 2`) y el reporte `auditoria nocturna/reportes/2026-10-26.md`
    (hallazgos 🟡 18, 19, 12, 13 y 🟠 5); re-listar `updatedAt` de los 4

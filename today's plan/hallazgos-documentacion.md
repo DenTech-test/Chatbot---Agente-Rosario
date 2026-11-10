@@ -1186,6 +1186,22 @@ pasa igual, y ninguno rompió una prueba.
   seguido, en la descripción de las herramientas de turnos decir "el parámetro se
   llama `turno_id`, no `id`". Tamaño S (descripciones).
 
+## Agregado 2026-11-10: cierre de la tanda 1 de turnos
+
+Sale de la decisión 5 de la tanda 1 del triage (archivada en
+`Archivo/Cancelar turno/planes/2026-11-10-turnos-antes-de-salida.md`).
+
+### 60. 🟢 Columnas `recordatorio_24h_enviado` y `recordatorio_2h_enviado` sin uso
+- **Qué pasa:** `Enviar recordatorios de turnos` registra cada aviso en
+  `recordatorios_enviados` (turno, aviso, hora de inicio) y no lee esas dos
+  columnas de `turnos`. Quedaron de un diseño viejo.
+- **Ojo:** los dos `Insertar turno` (`Agendar turno` y `Agendar turno
+  (dentista)`) todavía las escriben con `false`, y `config/esquema-base.sql` las
+  crea. Borrarlas de la base sin tocar esos dos nodos rompe el agendado.
+- **Arreglo sugerido:** con la próxima migración, en este orden: sacarlas de los
+  dos `Insertar turno` (publicar), después `alter table turnos drop column …`
+  (lo corre Dueño) y sacarlas de `esquema-base.sql`. No traba la salida.
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.

@@ -72,6 +72,8 @@ La consulta agrega el idioma del paciente y la llamada lo pasa desde Turnos afec
 - **Manejo de errores (configuración)**: N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
+  - **Por qué NOT EXISTS (decisión 3 de turnos-antes-de-salida)**: un turno que cruza dos bloqueos y ya tiene renegociación pendiente no recibe un segundo aviso que confunda al paciente. Al excluirlo antes del loop, el INSERT ya no choca con el índice único parcial de pendientes en el caso secuencial. ON CONFLICT DO NOTHING dejaría un ítem vacío que podría seguir por Chatwoot y la llamada al agente.
+  - **Riesgo aceptado**: si dos bloqueos del mismo dentista y día corren en el mismo segundo, ambas consultas pueden pasar antes de insertar y el segundo INSERT aún puede fallar. No hay candado; se acepta porque requiere dos bloqueos superpuestos casi simultáneos y Telegram muestra el error. El caso habitual, uno después del otro, queda cubierto.
   - `tratamiento_id` se sumó al SELECT en el paso 7 del plan (2026-08-11) — no estaba en el diseño original del paso 3, se agregó cuando se detectó que "Renegociación de turno" no tenía forma de saber ese dato sin arriesgarse a inventarlo (ver la nota 08 de este workflow y la nota 05 ("AI Agent") de "Renegociación de turno" para el resto de la cadena de este fix).
 
 - **Historial de cambios**:
@@ -80,3 +82,5 @@ La consulta agrega el idioma del paciente y la llamada lo pasa desde Turnos afec
   - 2026-08-11: nodo creado (paso 3 del plan).
   - 2026-08-11: sumado `t.tratamiento_id` al SELECT (paso 7, fix del bug de `dentista_id`/`tratamiento_id` faltantes en "Renegociación de turno").
   - 2026-09-24: nota revisada contra n8n (updatedAt 2026-09-08T13:19:57.372Z); renumerada de 03 a 02, sin cambios de contenido.
+
+  - 2026-10-31: NOT EXISTS excluye turnos con renegociación pendiente para evitar un segundo aviso y el choque del INSERT (turnos-antes-de-salida, publicado 01/11).

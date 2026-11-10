@@ -3,7 +3,7 @@
 - **ID del workflow**: `Tg36zktXWXiLjkjT`
 - **Grupo**: `3-Dentista`
 - **Estado**: Productivo
-- **`updatedAt` documentado**: 2026-09-07T02:29:16.467Z
+- **`updatedAt` documentado**: 2026-10-31T23:49:55.122Z
 
 ## Propósito
 
@@ -42,14 +42,21 @@ agendar un turno nuevo (pipeline 6).
 - **Parámetros / query / expresiones**:
 - Reintento: 3 intentos, 3 s entre intentos (tema 49, 16/10)
   ```sql
-  SELECT c.id, c.nombre, c.nombre_completo, c.numero,
+  SELECT c.id::int AS id, c.nombre, c.nombre_completo, c.numero,
          (SELECT t.fecha FROM turnos t
           WHERE t.cliente_id = c.id
           ORDER BY t.fecha DESC LIMIT 1) AS ultima_fecha
   FROM clientes c
+  CROSS JOIN LATERAL (
+    SELECT replace(replace(replace(btrim(coalesce($1, '')), '\', '\\'), '%', '\%'), '_', '\_') AS patron,
+           length(regexp_replace(coalesce($1, ''), '[^[:alpha:]]', '', 'g')) AS letras
+  ) b
   WHERE c.rol = 'cliente'
-    AND (unaccent(c.nombre) ILIKE unaccent('%' || $1 || '%')
-     OR  unaccent(c.nombre_completo) ILIKE unaccent('%' || $1 || '%'))
+    AND b.letras >= 2
+    AND (unaccent(c.nombre) ILIKE unaccent('%' || b.patron || '%')
+     OR  unaccent(c.nombre_completo) ILIKE unaccent('%' || b.patron || '%'))
+  ORDER BY ultima_fecha DESC NULLS LAST, c.nombre
+  LIMIT 11
   ```
   Query Replacement: `={{ [$json.nombre_buscado] }}`.
 - **Credencial**: `Postgres account` (id `BxgCJtUlvqAcshZQ`)
@@ -57,11 +64,20 @@ agendar un turno nuevo (pipeline 6).
 
 ### 3. Code in JavaScript — `Code` (`n8n-nodes-base.code`, v2, modo por defecto) — ID `5dde8ba2-4460-4223-8553-8cf1726edbce`
 - **Qué hace**: cuenta las coincidencias reales (filtra ítems sin `id`) y
-  arma la respuesta con `cantidad` y `encontrados`.
-- **Parámetros / query / expresiones** (código completo, 2 líneas):
+  arma la respuesta con `cantidad`, `encontrados` y `hay_mas`; rechaza búsquedas con menos de dos letras.
+- **Parámetros / query / expresiones** (código completo):
   ```javascript
+  const buscado = String($('When Executed by Another Workflow').first().json.nombre_buscado ?? '').trim();
+  if ((buscado.match(/\p{L}/gu) || []).length < 2) {
+    return [{ json: { cantidad: 0, encontrados: [], motivo: 'nombre_muy_corto',
+      mensaje: 'Necesito al menos el nombre del paciente para buscarlo.' } }];
+  }
   const rows = $input.all().map(i => i.json).filter(r => r && r.id);
-  return [{ json: { cantidad: rows.length, encontrados: rows } }];
+  const hayMas = rows.length > 10;
+  const encontrados = rows.slice(0, 10);
+  const out = { cantidad: encontrados.length, encontrados, hay_mas: hayMas };
+  if (hayMas) out.mensaje = 'Hay más de 10 pacientes con ese nombre: pedile nombre y apellido para achicar la búsqueda.';
+  return [{ json: out }];
   ```
 - **Credencial**: N/A
 - **Manejo de errores**: N/A.
@@ -73,12 +89,19 @@ JavaScript`.
 
 ## Salida
 
+Con menos de 2 letras devuelve `{ cantidad: 0, encontrados: [], motivo: "nombre_muy_corto", mensaje: "Necesito al menos el nombre del paciente para buscarlo." }`. Espacios y símbolos no cuentan como letras.
+
 `{ cantidad: number, encontrados: [{ id, nombre, nombre_completo, numero,
-ultima_fecha }, ...] }` — `cantidad: 0` (lista vacía) es la respuesta normal
+ultima_fecha }, ...], hay_mas: boolean, mensaje?: string }` — `cantidad: 0` (lista vacía) es la respuesta normal
 cuando no hay ningún paciente con ese nombre, no un error (reforzado en el
 `systemMessage` de "Asesor dentista", pipeline 6 paso 2).
 
 ## Notas / gotchas
+
+- SQL exige al menos 2 letras, recorta espacios y escapa `\`, `%` y `_` para que no funcionen como comodines. `id::int` devuelve el ID numérico.
+- `LIMIT 11` permite detectar si hay más de 10 coincidencias. Ordena por última consulta descendente (nulos al final) y nombre; el Code entrega solo las primeras 10 y `hay_mas: true` con mensaje para pedir nombre y apellido si recibió 11. Con hasta 10, `hay_mas: false`.
+- Con 0 filas SQL, `alwaysOutputData: true` entrega un ítem vacío; el Code lo filtra y devuelve cantidad 0, sin cortar la respuesta.
+- No se cambió el prompt del Asesor: no se garantiza que use motivo, hay_mas o mensaje; la protección principal es no devolver la base entera y limitar coincidencias.
 
 - **`numero` viaja en la respuesta sin redactar**: el campo `c.numero`
   (teléfono del paciente) sale directo en `encontrados`, aunque el
@@ -104,3 +127,6 @@ cuando no hay ningún paciente con ese nombre, no un error (reforzado en el
 - 2026-09-24 (L5): nota nueva (`workflow.md`, simple — 3 nodos, sin ramas),
   escrita contra n8n (updatedAt 2026-09-07T02:29:16.467Z). No tenía notas
   previas en `Archivo/` ni movidas por el L0.
+
+- 2026-10-31: mínimo de dos letras, escape de comodines, LIMIT 11, id::int y Code con hay_mas (turnos-antes-de-salida); publicado 01/11.
+- 2026-11-10: documentación actualizada contra la versión publicada. Fuente: n8n-nativo.get_workflow_details; versión publicada `f9ce8506-bb00-45a0-97de-6bae75b89fe8`; publicado = borrador; `updatedAt: 2026-10-31T23:49:55.122Z`; leído el 2026-11-10.

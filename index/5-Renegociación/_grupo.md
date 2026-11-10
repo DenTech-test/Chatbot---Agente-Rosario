@@ -23,7 +23,7 @@ renegociaciones" corre aparte, una vez por hora, sin que nadie lo dispare.
 |---|---|---|---|---|
 | Detectar turnos afectados | `QQNHlE4sFH5Lt74l` | Por nodo | Detecta qué turnos confirmados pisa un bloqueo y arranca la negociación de cada uno | `nodos/5-Renegociación/Detectar turnos afectados/`, `index/5-Renegociación/Detectar turnos afectados.md` |
 | Renegociación de turno | `qaIjHARdOqVI2nIt` | Por nodo | Agente que negocia el reagendo (o cancela, si el paciente lo pide) con el paciente afectado | `nodos/5-Renegociación/Renegociación de turno/`, `index/5-Renegociación/Renegociación de turno.md` |
-| Cancelar turno (renegociación) | `D13joDImr3hO0bnL` | Simple | Wrapper: cancela el turno en negociación y cierra la fila de renegociación | `nodos/5-Renegociación/Cancelar turno (renegociación)/workflow.md` |
+| Cancelar turno (renegociación) | `D13joDImr3hO0bnL` | Por nodo | Cierra la renegociación solo si se canceló el turno; devuelve éxito o rechazo con mensaje | `nodos/5-Renegociación/Cancelar turno (renegociación)/`, `index/5-Renegociación/Cancelar turno (renegociación).md` |
 | Vencer renegociaciones | `Lrwhqj6rgUkI7zDc` | Por nodo | Barrido horario que cierra las renegociaciones abandonadas (72 h o turno ya pasado) | `nodos/5-Renegociación/Vencer renegociaciones/`, `index/5-Renegociación/Vencer renegociaciones.md` |
 
 ## Cómo se llaman entre sí y con otros grupos
@@ -57,3 +57,5 @@ respuestas del paciente mientras la fila esté `pendiente`).
   workflows con partes de "Bloquear horario", "Cerebro del agente" y
   "Reagendar turno" que ahora viven en los índices de esos otros grupos
   (documentadas en el L2, L3 y L5).
+
+- 2026-11-10: Cancelar turno (renegociación) pasa a seis notas por nodo y un índice propio (turnos-antes-de-salida, publicado 01/11).

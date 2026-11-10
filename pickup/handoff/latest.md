@@ -27,9 +27,8 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   general) y el reintento del Cerebro, código que no corre (pasar a
   `hallazgos-documentacion.md`) → `today's plan/idioma-portugues-switch.md`,
   `### Resultado del 2b`, "Para otros planes".
-- Tanda 1 de turnos: falta la etapa 7 → `today's plan/turnos-antes-de-salida.md`,
-  `## Próximos pasos`, paso 3.
-- Triage: faltan las tandas 2, 4 y 5 → `today's plan/triage-pendientes-2026-10-29.md`,
+- Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
+  producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
 - Obra social: los valores ya están (06/11); la parte B va en la prueba general, con
   el SQL y el Cerebro v44 → `today's plan/obra-social.md`, `## Próximos pasos`, pasos
@@ -39,8 +38,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 - Con qué dentista se da el turno: confirmar qué quedó hecho; la clínica todavía no
   contestó la D14 del cuestionario (no traba) → `today's plan/asignar-dentista.md`,
   `## Próximos pasos`.
-- 🟠 2, fotos en recepción: falta el OK de Dueño; no entra en la versión de obra social
-  (Dueño, 06/11) → `today's plan/fotos-en-recepcion.md`, `## Próximos pasos`.
+- 🟠 2, fotos en recepción: **para después, no es prioridad** (Dueño, 10/11); el plan
+  quedó desactualizado (`updatedAt`, v42), revisarlo al retomarlo →
+  `today's plan/fotos-en-recepcion.md`, `## Próximos pasos`.
 - 🟠 6, lista de compra: faltan las etapas 5 y 7 →
   `today's plan/lista-de-compra-marca-tarde.md`, `## Próximos pasos`.
 - Paso 46 de stock: los 6 crons siguen en borrador y apagados →

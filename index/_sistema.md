@@ -55,6 +55,7 @@ Al resolver una charla, Chatwoot dispara `Devolver charla al bot` (`bT36b1QCEpSZ
 | Agendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
 | Reagendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
 | Cancelar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Execute Workflow |
+| Cancelar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow; asíncrono (`waitForSubWorkflow: false`), publicado; verificado 2026-11-10 |
 | Asesor dentista → `Call 'Consultar agenda propia'` | Consultar agenda propia (`OiYh8KSPIoyxcnIX`) | toolWorkflow |
 | Asesor dentista → `Call 'Bloquear horario'` | Bloquear horario (`pysarHA4RAN2DVit`) | toolWorkflow |
 | Asesor dentista → `Call 'Cancelar turno (dentista)'` | Cancelar turno (dentista) (`dOYqA4iAM1OVenKT`) | toolWorkflow |

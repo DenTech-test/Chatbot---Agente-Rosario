@@ -5,9 +5,9 @@
 Todo lo que atiende al paciente por WhatsApp: el agente conversacional
 ("Cerebro del agente") y las seis tools que usa para agendar, reagendar,
 cancelar y consultar turnos y precios, más guardar el nombre completo del paciente
-cuando lo recibe. "Cerebro del agente" es el único punto de entrada del
-grupo — las seis tools nunca se invocan directo desde fuera de este
-grupo, solo desde el Cerebro.
+cuando lo recibe. "Cerebro del agente" es el punto de entrada conversacional.
+Cancelar turno también lo invocan Cancelar turno (renegociación) y Vencer
+renegociaciones, del grupo 5-Renegociación.
 
 ## Workflows
 
@@ -40,6 +40,7 @@ Consultar precios: `nodos/2-Paciente/Consultar precios/workflow.md` contiene el 
 | Agendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Crear/actualizar el evento del turno nuevo |
 | Reagendar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Actualizar el evento con el nuevo horario |
 | Cancelar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado |
+| Cancelar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Notifica cancelación sin esperar; llamada publicada verificada el 10/11 |
 | Agendar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow sin espera; notifica el agendado del paciente |
 
 
@@ -53,3 +54,5 @@ Consultar precios: `nodos/2-Paciente/Consultar precios/workflow.md` contiene el 
   documentaban los índices de cada uno.
 
 - 2026-10-26: llamada asíncrona del agendado verificada contra su versión publicada.
+
+- 2026-11-10: elegibilidad temporal de Cancelar turno (turnos-antes-de-salida); aclarados llamadores de renegociación y la llamada publicada a Avisar cambio al dentista.
