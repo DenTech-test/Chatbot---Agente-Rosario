@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** escalones 4a y 4a-2 cerrados el 09/11 (publicados, monitoreados y documentados). **Falta:** escalón 4b (Cerebro y Asesor), después de la prueba general (decisión 20); el plan se archiva al terminarlo
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** escalones 4a y 4a-2 cerrados el 09/11 (publicados, monitoreados y documentados). **Falta:** escalón 4b (Cerebro y Asesor), destrabado el 09/11 por la tanda corta (decisión 24): sigue escribir su encargo; el plan se archiva al terminarlo
 > - [x] 1 Planificar (OK Dueño 2026-11-09) · columna `clientes.idioma` creada 09/11
 > - [x] 2 Construir (Codex, 09/11 17:34-17:37 UTC; respaldos `*-2026-11-09-14*.json`; decisiones fuera del encargo: posición y metadatos de los 2 nodos nuevos) · [x] 3 Validar (vuelta 1: revisor Sonnet "Coincide"; `n8n_validate_workflow` solo con el falso positivo de `typeVersion`; 1 diferencia menor, hueco del generador: nombre de la clínica repetido en pt-BR, corregido en vuelta 2 y comprobado igual a los archivos) · [x] 4 Probar (inicio 17:44 UTC; OpenAI 18:08 UTC) · [x] 5 Monitorear (Codex, 09/11: 9 ✅, sin errores sueltos)
 > - [ ] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender del 4a (documentado por Codex junto con el 4a-2, 09/11; diff revisado por Claude, `check_datos.py` limpio). `Avisar cambio al dentista` y `Detectar turnos afectados` quedan 🟡 en `node-list-sistema.md`: les faltan notas de nodos anteriores a este trabajo
@@ -253,6 +253,16 @@ los números en `es-AR`. **4b, apenas termine la prueba general:** Cerebro y Ase
 impediría saber qué rompió algo si falla. El resto no tiene ese problema. *Contra*:
 el socio recién puede probar después de la 4b, porque el idioma se decide en el
 Cerebro.
+
+**24. La 4b espera solo a una tanda corta, no a la prueba general entera.**
+(Dueño, 09/11; ajusta la decisión 20) Se publicaron Cerebro v44 y Asesor v31 y
+se corrió una tanda de 43 mensajes con los casos críticos (sacar, cancelar y
+reagendar, del paciente y del dentista, dos veces), el Clasificador y la
+renegociación: todo ✅ (`pruebas/casos.md`, `## Corridas`, 09/11). *Por qué*:
+deja al socio probar antes, sin gastar la prueba general completa. *Riesgo*: si
+después falla un caso de la prueba completa, hay que descartar primero el
+portugués; se acota porque con `es-AR` el texto no cambia y el script lo
+comprueba (decisión 5).
 
 **21. Los avisos de stock eligen idioma por destinatario, en el envío.** (Claude,
 09/11) `Avisar críticos` y `Registrar compra` arman un solo texto y
@@ -846,7 +856,7 @@ Limpieza hecha: cliente 35 en `es-AR`; turnos 373-375, sus 9 eventos y 6 avisos 
 
 **Parte de monitoreo (Codex, 09/11, ejecuciones de los sub-workflows):** es-AR 20618, 20627, 20636 ✅ · pt-BR 20645, 20650, 20655 ✅ · sin charla 20620, 20630, 20639 ✅. Sin ejecuciones posteriores a la publicación (21:48 UTC). Errores sueltos: ninguno.
 
-**Sigue:** 4a y 4a-2 documentados el 09/11. Lo próximo es el 4b, después de la prueba general (decisión 20).
+**Sigue:** 4a y 4a-2 documentados el 09/11. Tanda corta de la prueba general ✅ (09/11, decisión 24): lo próximo es escribir el encargo del 4b (Cerebro y Asesor).
 
 ## Cómo se ve cuando está terminado
 

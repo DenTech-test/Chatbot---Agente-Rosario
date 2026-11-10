@@ -329,9 +329,10 @@ se corre una vez sola. Cada fila dice qué falta y dónde está el detalle.
 | Obra social + asignar dentista (Ronda 1 publicada 03/11; Cerebro v44 sin cargar) | Antes: cargar v44 (después de v42) y correr el SQL de `### Respuestas de la clínica`. Parte B de `## Verificación` con los valores reales (pide, en cada turno, sin número, 6 obras sociales, solo tratamientos 1, 2, 4 y 8). Después, parte B de `reagendar-con-otro-dentista.md` | `today's plan/obra-social.md`, `## Próximos pasos` pasos 2, 4 y 5 |
 | Todo | `casos.md` entero, con los críticos 2-3 veces, y la `## Limpieza` | Este archivo |
 
-Mientras tanto, **nadie edita el prompt del Cerebro ni el del Asesor**: los
-borradores v42 (Cerebro) y v30 + v31 (Asesor: recuperar pacientes y "estoy
-demorado") están sin publicar.
+**09/11:** Cerebro v44 (con Luna) y Asesor v30 + v31 quedaron publicados con la
+tanda corta del portugués (ver `## Corridas`). Desde ahí el único cambio
+previsto en esos dos prompts antes de la prueba general es el escalón 4b del
+portugués (`today's plan/idioma-portugues-switch.md`, decisión 24).
 
 ## Corridas
 
@@ -348,6 +349,7 @@ demorado") están sin publicar.
 | 2026-10-19 | 14:04:18 | mar 27/10 | Horario por dentista, 2ª tanda: A3-A4, A7, A7b, A7d, A8, B11, B15, D1-D3, D5, D6 ✅; H5, H5b, H5c, H5d, H6 ✅. B2 ⚠️ pidió el "sí" dos veces (la memoria perdió la búsqueda del paciente de 15702 y la repitió al "sí", Asesor 15708: patrón "memoria pierde llamadas"; ya pasó el 02/10). 226 ejecuciones, 0 en error | `Archivo/Consultar disponibilidad/planes/2026-10-20.md`, "Resultados de Probar" |
 | 2026-10-20 | 12:44 | mar 27/10 | **Corrida entera (R del aviso de derivación por Chatwoot + H7): A1-A20, P0-P14, B1-B15, C1-C15 y D1-D6, todos ✅.** B5 falló 2 veces por DNS de la red del VPS (ejec. 16453 y 16459, `HTTP Request` de envío a Chatwoot, `EAI_AGAIN`); a la 3ª ✅ | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` (H7) y `Archivo/derivación/planes/2026-10-20.md` (R) |
 | 2026-10-25 | 22:03 | mar 3/11 | Temas 50/54, 3ª sentada (solo lo que traba): H3, H4, A7b-A7e, A9, A10 y críticos del paciente 3ª corrida (A3-A5, A7, A8), todos ✅; firma true en paciente y dentista (R4b). B2 ⚠️ pidió el "sí" dos veces (igual que el 19/10). 121 ejecuciones en `success`, 0 en error. A13-A15 a la prueba general | `Archivo/Agendar turno/planes/2026-10-25-respuesta-y-horario.md`, "Tercera sentada" |
+| 2026-11-09 | 23:44:18 | mar 24/11 | **Tanda corta para destrabar el portugués** (Cerebro v44 con Luna, Asesor v30+v31, R1 y `Avisar demora` recién publicados; corrió Sonnet): A11, A19; A3, A4 (+ permiso "dale"), A5, A7, A8 dos veces; B1; B2, B11, B12 dos veces; C1, C2; B2, D1, D3, D4, todos ✅ (43 mensajes, ~US$0,10). Detalle: A4 no llamó al paciente por ningún nombre (`casos.md` espera "Juan"); no frena. Banco del Clasificador con el texto nuevo: 93/94 y las 4 frases de demora en `agenda`. 0 ejecuciones en error. El resto de la prueba general sigue pendiente | `pruebas/orden-prueba-general.md`, `## Tanda corta para destrabar el portugués (09/11)` |
 | 2026-10-26 | 23:29:47 | — | Lote 45/52/53 (`Agregar insumo`, `Bloquear horario`, `Agendar turno (dentista)`), por `ZZ Probar sub-workflow`, sin OpenAI: S1-S9 ✅, 0 ejecuciones en error | Ver abajo |
 
 ### 2026-10-02 — línea de base

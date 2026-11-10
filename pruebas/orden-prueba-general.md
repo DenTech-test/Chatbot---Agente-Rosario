@@ -43,6 +43,45 @@ adelante, no la semana que viene.
 
 ---
 
+## Tanda corta para destrabar el portugués (09/11)
+
+Pedido de Dueño: correr primero lo mínimo para poder cargar el portugués en el
+Cerebro y el Asesor (escalón 4b de `today's plan/idioma-portugues-switch.md`) y
+dejar el resto de esta prueba general para después. **No reemplaza a la prueba
+general:** las secciones de abajo siguen pendientes. Saldo al arrancar: US$3,45.
+
+**Fechas:** `<M>` = martes 24/11. `<M+1 día>` = miércoles 25/11. `<M+1 semana>` =
+martes 1/12. **Antes de empezar:** anotar la hora UTC, correr `## Preparación` de
+`casos.md` y confirmar que `clientes.seguimiento_permiso` del 35 está en `NULL`.
+La memoria va por conversación: `probar.py nueva <rol>` arranca limpio.
+
+| Parte | Paso | Casos (`casos.md`) | Mensajes |
+|---|---|---|---|
+| 1 Paciente | `nueva paciente` | A11, A19 | 2 |
+| 1 Paciente | `nueva paciente`; corrida 1. Si pregunta el permiso, "dale" → `seguimiento_permiso = 'si'` | A3, A4, A5, A7, A8 | 9 |
+| 1 Paciente | `nueva paciente`; corrida 2. Ya no tiene que preguntar el permiso | A3, A4, A5, A7, A8 | 8 |
+| **Punto de control** | Frenar y pedirle el saldo a Dueño | | |
+| 2 Dentista | `nueva dentista` | B1 | 1 |
+| 2 Dentista | `nueva dentista`; corridas 1 y 2 | B2, B11, B12 (dos veces) | 12 |
+| 2 Dentista | `consultorio_id = 1` al 36; cada caso en conversación nueva; al terminar, `consultorio_id = NULL` | C1, C2 | 2 |
+| 3 Renegociación | `nueva dentista`; turno vivo para D1 | B2 | 2 |
+| 3 Renegociación | Dentista bloquea `<M>`; el paciente sigue en la conversación donde recibió la apertura (sin `nueva paciente`) | D1, D3, D4 | 5 |
+
+**Limpieza:** `## Limpieza` de `casos.md` (sin el paso 3 de stock: C1 y C2 no lo
+tocan) y `seguimiento_permiso` del 35 de vuelta a `NULL`. Quedó fuera a propósito:
+derivaciones, precios, recuperar pacientes, "estoy demorado" y stock completo.
+
+**Resultado (09/11, 23:44-01:10 UTC): todo ✅**, 43 mensajes (~US$0,10, muy por
+debajo de lo estimado). Antes se publicaron R1, `Avisar demora a pacientes`,
+Asesor (`185de5bf`; antes `f8bc3048`) y Cerebro (`9f800310`; antes `c2cf24db`),
+con el banco del Clasificador en 93/94. Limpieza hecha (turnos 376-380, sus
+eventos, renegociación 85, bloqueo 132, permiso del 35). Quedan en la base, de
+antes, los turnos cancelados 343-348 del 35. Para la prueba general completa,
+la sección `## 1` ya no aplica entera: lo único que falta publicar de esa tabla
+son R2-R6 (recuperar pacientes) y los crons.
+
+---
+
 ## 1. Qué se publica antes, y en qué orden
 
 ### Estado en n8n (27/10, solo lectura)
