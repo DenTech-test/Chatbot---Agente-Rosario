@@ -1,14 +1,20 @@
 # Qué hace el sistema: lista para vender
 
 > Tema 19 de `today's plan/ideas-de-reuniones.md`. Lo arma Dueño (con Claude)
-> con lo que el sistema hace **de verdad** al 25/10; el socio elige el orden y
+> con lo que el sistema hace **de verdad** al 10/11; el socio elige el orden y
 > los argumentos. Sin jerga a propósito: es para hablar con clínicas.
 >
+> **Puesta al día del 10/11 (Claude):** se rehízo leyendo los planes y el estado
+> de los workflows, **sin probar nada de nuevo**. Cambió respecto del 25/10:
+> "Estoy demorado" y obra social dejaron de ser "en construcción", el portugués
+> está en prueba con el socio, y turnos cada 30 minutos se pospuso.
+>
 > **Para revisar Dueño antes de pasárselo al socio:**
-> 1. Que cada punto de "Funciona hoy" sea algo que viste andar. Lo armé desde
->    los planes cerrados y el mapa del sistema, no probándolo de nuevo.
+> 1. Que cada punto de "Funciona hoy" sea algo que viste andar.
 > 2. Los ejemplos de recordatorios ("el día anterior y 2 horas antes") son
 >    ejemplos: la clínica elige.
+> 3. Que la sección "Construido, falta la prueba final" te cierre: son cosas
+>    hechas, pero que todavía no se probaron con mensajes reales.
 >
 > **Cómo se mantiene:** cuando un plan pasa a cerrado o se prende algo en la
 > salida, se mueve su renglón de sección acá. La versión técnica (con estados
@@ -26,7 +32,7 @@ el stock del consultorio.
 
 - **Saca, cambia y cancela turnos sola**, a cualquier hora. Antes de ofrecer
   un horario mira la agenda real en ese momento: nunca da un turno que ya
-  está ocupado.
+  está ocupado. Tampoco agenda ni cancela un horario que ya pasó.
 - **Respeta el horario de cada dentista**: los días y horas que atiende cada
   uno, y los días que no viene.
 - **Si el horario pedido no está, ofrece otro**: otra hora, otro día u otro
@@ -74,10 +80,22 @@ Está construido y probado; queda apagado a propósito hasta la salida.
 - **Stock en automático**: al final del día le pregunta al dentista quién vino
   y si usó algo de más; después de cada turno puede preguntar al momento; cada
   tanto pide un recuento para corregir diferencias; y manda la lista de compra
-  sola.
+  sola. (Los avisos programados están en borrador y apagados hasta la salida.)
 
-## En la prueba final, antes de la salida
+## Construido, falta la prueba final
 
+Está hecho. Falta correrlo con mensajes reales (esa prueba usa crédito de
+OpenAI y se hace una sola vez, antes de la salida). Se puede mostrar como
+"ya está", aclarando que se está terminando de probar.
+
+- **"Estoy demorado"**: el dentista avisa que viene atrasado y el sistema le
+  avisa a los pacientes que siguen. Solo se avisa a los turnos dentro de la
+  demora; el calendario no se mueve. Probado sin OpenAI; falta publicarlo y la
+  parte con el bot.
+- **Obra social**: el bot la pregunta una sola vez, la guarda, y en cada turno
+  nuevo la confirma ("¿seguís con OSDE?") en vez de volver a preguntarla. Si el
+  paciente cambia de obra social, se actualiza. Los datos de la clínica ya
+  están; falta cargarlos y probar.
 - **Recuperar pacientes perdidos**: el que canceló y no volvió, el que no
   vino, el que hace mucho que no viene, y el que preguntó pero nunca sacó
   turno. El bot les escribe para que vuelvan, con una promo si la clínica
@@ -88,14 +106,25 @@ Está construido y probado; queda apagado a propósito hasta la salida.
 
 ## En construcción: entra antes de la salida
 
-Decisión de Dueño (26/10): estas cuatro tienen que estar el día que arranca la
-clínica. Todavía no están construidas (plan `today's plan/reunion-y-salida.md`,
-parte 8).
+- **Elegir con qué dentista se da el turno** (clínica familiar o comercial) y
+  **pasar a un paciente a otro dentista de la clínica**. Armado en parte junto
+  con obra social; falta confirmar qué quedó hecho, la definición de la clínica
+  (pregunta D14, sin contestar) y el visto bueno de Dueño al paso de
+  "reagendar con otro dentista".
 
-- Guardar la obra social del paciente una sola vez.
-- Turnos cada 30 minutos (si la clínica lo elige).
-- "Estoy demorado": avisar a los pacientes que siguen.
-- Derivar a un paciente a otro dentista de la clínica.
+## En prueba, sin fecha
+
+- **Atender en portugués (Brasil)**: el bot contesta en portugués solo a los
+  números que se marquen (hoy, el del socio) y en español a todos los demás.
+  Construido y publicado; el socio lo está probando como paciente. **Falta que
+  un dentista de Brasil confirme algunos términos** (por ejemplo, cómo se dice
+  "obra social" allá). No es parte de la salida: se ofrece como "lo estamos
+  probando", sin fecha.
+
+## Pospuesto
+
+- **Turnos cada 30 minutos** (hoy son cada 15): se decide con la clínica,
+  porque con 30 minutos los tratamientos de 45 dejan huecos.
 
 ## Todavía no: no prometerlo
 
@@ -103,5 +132,4 @@ Son ideas anotadas, sin construir. Si una clínica pregunta, la respuesta es
 "está en el plan", no "lo tenemos".
 
 - Panel web con la agenda, las charlas, el stock y estadísticas.
-- Atender en portugués.
 - Resumen mensual del stock en PDF.
