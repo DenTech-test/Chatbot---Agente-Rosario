@@ -62,7 +62,9 @@
   - Nodo(s) siguiente(s): `If: ¿turno existe?`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+  - `retryOnFail`: `true`; `maxTries: 3`, `waitBetweenTries: 3000` ms.
+  - `alwaysOutputData`: `true`.
+  - `onError`: no configurado.
 
 - **Notas / gotchas**:
   - `t.cliente_id = $2` es el filtro que garantiza que un cliente no pueda
@@ -101,3 +103,4 @@
     `today's plan/hallazgos-documentacion.md`, tema 1.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios; la query ya traía el `AT TIME ZONE` (cambio del 2026-09-26, ya descrito arriba).
   - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `alwaysOutputData: true` agregado al nodo (antes: sin respuesta con 0 filas). Revisada contra n8n (updatedAt 2026-10-02T23:55:58.008Z); query sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); query y settings sin cambios; completado el bloque de manejo de errores (reintento y `alwaysOutputData`, que ya estaban en n8n).

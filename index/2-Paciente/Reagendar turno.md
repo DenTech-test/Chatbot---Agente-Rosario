@@ -9,7 +9,8 @@ pasado; revalida que el nuevo horario esté libre; actualiza el turno en la
 tabla `turnos` (mismo `id`, sin crear fila nueva); sincroniza el evento en
 Google Calendar invocando al sub-workflow compartido "Sincronizar turno con
 Calendar"; y, si la sincronización falla, revierte el turno al horario que
-tenía antes.
+tenía antes. Si sale bien, cierra la renegociación pendiente (si la hay),
+pide el aviso al dentista sin esperar y responde éxito.
 
 ## Nodos principales
 
@@ -31,6 +32,7 @@ tenía antes.
 - `16-responder-error-de-sincronizacion.md` → responde error al agente.
 - `17-responder-turno-ya-pasado.md` → responde error si el turno original ya pasó.
 - `18-edit-fields.md` → responde error si el turno no existe/no es del cliente/ya no está confirmado.
+- `19-call-avisar-cambio-al-dentista.md` → pide el aviso al dentista (sin esperar) antes de responder éxito.
 
 ## Conexiones y lógica
 
@@ -72,11 +74,11 @@ tenía antes.
 
 - **`¿Turno es futuro?` → `Revalidar slot libre`** (rama true)
   - **Razón**: el horario nuevo pudo haberse ocupado entre que el cliente lo consultó y confirmó el cambio.
-  - **Lógica**: consulta si hay otro turno `confirmado` del dentista (o de otro que comparta su `consultorio_id`) que empiece a la misma hora o se superponga con el intervalo nuevo, calculado con la duración del tratamiento; excluye el propio turno. También revisa bloqueos de agenda del propio dentista.
+  - **Lógica**: consulta si hay otro turno `confirmado` del dentista (o de otro que comparta su `consultorio_id`) que empiece a la misma hora o se superponga con el intervalo nuevo, calculado con la duración del tratamiento; excluye el propio turno. También revisa bloqueos de agenda del propio dentista, que el intervalo entero caiga dentro de `horarios_atencion` y, desde el 2026-11-09, que el horario nuevo no sea igual o anterior a la hora actual de {{CIUDAD}} (hora pasada → `ocupado: true`).
 
 - **`Revalidar slot libre` → `If: ¿Slot libre?`**
   - **Razón**: separar la consulta de la decisión.
-  - **Lógica**: evalúa `ocupado`.
+  - **Lógica**: evalúa `ocupado` (incluye el caso de horario nuevo ya pasado).
 
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
@@ -118,9 +120,13 @@ tenía antes.
 
 - **`¿Sync exitosa?` → `Cerrar renegociación si corresponde`** (rama true)
   - **Razón**: si este reagendo resolvió una renegociación pendiente, cerrarla sola, sin depender del agente de Renegociación.
-  - **Lógica**: `UPDATE renegociaciones_activas SET estado = 'resuelta' WHERE turno_id = $1 AND estado = 'pendiente'` — sin efecto si no había ninguna.
+  - **Lógica**: `UPDATE renegociaciones_activas SET estado = 'resuelta' WHERE turno_id = $1 AND estado = 'pendiente' RETURNING id` — sin efecto si no había ninguna; con `alwaysOutputData: true` emite un ítem vacío en ese caso.
 
-- **`Cerrar renegociación si corresponde` → `Responder éxito`**
+- **`Cerrar renegociación si corresponde` → `Call 'Avisar cambio al dentista'`**
+  - **Razón**: avisar al dentista del cambio, indicando si el reagendo cerró una renegociación.
+  - **Lógica**: llama al sub-workflow compartido con `accion: "movio"`, `origen: "paciente"`, fecha/hora anteriores (de `Traer turno`) y `es_renegociacion` según si el nodo anterior devolvió algún `id` (`RETURNING id`). `waitForSubWorkflow: false` y `onError: continueRegularOutput`: no espera ni se cae si el aviso falla.
+
+- **`Call 'Avisar cambio al dentista'` → `Responder éxito`**
   - **Razón**: cierre del flujo feliz.
   - **Lógica**: arma la respuesta de éxito para el agente.
 
@@ -137,14 +143,15 @@ tenía antes.
 | Nodo | Workflow llamado (ID) | Para qué |
 |---|---|---|
 | `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`) | Actualizar el evento de Google Calendar con el nuevo horario del turno |
+| `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Avisar al dentista que el paciente movió el turno, sin esperar el resultado |
 
 ## Estado actual del flujo
 
-- **Implementados**: los 18 nodos, activo y en producción en n8n (id `ffX2QZ5G98mx0J4U`).
+- **Implementados**: los 19 nodos y 18 conexiones, activo y en producción en n8n (id `ffX2QZ5G98mx0J4U`); versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador, `updatedAt` `2026-10-28T02:48:35.015Z`.
 - **En desarrollo**: ninguno.
-- **Pendientes**: completar `modificado_por` en `Actualizar turno` y
-  `Revertir turno a horario anterior`. (La zona horaria de `Traer turno`
-  quedó corregida el 2026-09-26; plan en
+- **Pendientes**: ninguno de este flujo. (`modificado_por` en `Actualizar turno` y
+  `Revertir turno a horario anterior` ya está completo desde el 2026-10-08;
+  la zona horaria de `Traer turno` quedó corregida el 2026-09-26; plan en
   `Archivo/Reagendar turno/planes/2026-09-28.md`.)
 
 ## Historial de cambios
@@ -163,3 +170,4 @@ tenía antes.
   existe.
 - 2026-09-28: revisado contra n8n (`updatedAt` 2026-09-26T18:36:02.827Z): 18/18 nodos y 17/17 conexiones sin cambios; `Revalidar slot libre` ya no cruza por `consultorio_id` (ver nota 05).
 - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): `Traer turno` con `alwaysOutputData: true` y `Edit Fields` con mensaje nuevo y `motivo: "turno_no_encontrado"`. Conexiones sin cambios (17/17). Verificado contra n8n (`updatedAt` 2026-10-02T23:55:58.008Z).
+- 2026-11-11: revisado contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador): 19 nodos y 18 conexiones. Se documenta el arreglo "hora pasada" (🟠 4, publicado el 2026-11-09) en `Revalidar slot libre` (nodo 05), y se completan cambios publicados antes sin reflejar en el índice: nodo `Call 'Avisar cambio al dentista'` (nota 19) entre `Cerrar renegociación si corresponde` y `Responder éxito`; `RETURNING id` y `alwaysOutputData` en `Cerrar renegociación si corresponde`; query de `Revalidar slot libre` con `horarios_atencion`. El resto de las conexiones, sin cambios.

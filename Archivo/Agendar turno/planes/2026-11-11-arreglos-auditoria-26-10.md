@@ -1,7 +1,7 @@
-> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 7 Cerrar y aprender: solo falta documentar y archivar (ver `## Próximos pasos`, paso 4). Casos 1-10 ✅, los 5 workflows publicados el 09/11 y monitoreo ✅ el 10/11. **(07/11) El cambio C (🟠 4 en `Agendar turno`) ya está publicado sin probar** (salió con la ronda 1 de obra social, versión `1a17130e`); los otros 4 workflows siguen en borrador (ver `## Próximos pasos`, paso 0)
+> **Tamaño:** L (5 workflows, 6 nodos) · **Construye:** Codex · **Etapa actual:** 7 Cerrar y aprender ✅ cerrada el 11/11 (documentación al día y plan archivado). Casos 1-10 ✅, los 5 workflows publicados el 09/11 y monitoreo ✅ el 10/11. **(07/11) El cambio C (🟠 4 en `Agendar turno`) ya está publicado sin probar** (salió con la ronda 1 de obra social, versión `1a17130e`); los otros 4 workflows siguen en borrador (ver `## Próximos pasos`, paso 0)
 > - [x] 1 Planificar (OK Dueño 2026-10-27; Codex revisó el plan: 7 huecos, ver "Revisión del plan")
 > - [x] 2 Construir (Codex, 28/10 02:48 UTC; respaldos `*-2026-10-27-2347.json`; decisiones fuera del encargo: ninguna. updatedAt nuevos: lY33 02:48:37.109Z · dOYq 02:48:23.079Z · mzjO 02:48:34.437Z · ffX2 02:48:35.015Z · 2LPX 02:48:36.278Z) · [x] 3 Validar (vuelta 1: "Coincide", revisor Sonnet, 0 diferencias; también revisó los patrones 15, 28, 39 y 5. `n8n_validate_workflow`: sin errores en los nodos tocados, solo el falso positivo de `typeVersion` en nodos sin cambios; diff contra los respaldos: exactamente los 6 cambios, conexiones/settings/versión publicada iguales) · [x] 4 Probar (inicio 19:22 UTC, 09/11; corrida parcial 17:39 UTC) · [x] 5 Monitorear (Codex, 10/11)
-> - [ ] 6 Corregir · [ ] 7 Cerrar y aprender
+> - [x] 6 Corregir (no hizo falta) · [x] 7 Cerrar y aprender (11/11: documentó Sonnet, un subagente por workflow; revisó Codex en solo lectura: 101 nodos y 99 conexiones, 8 diferencias menores de texto viejo, corregidas; ids de versión publicada de n8n: `1a17130e` Agendar turno, `5efcb4f5` Reagendar turno, `1df35715` Agendar turno (dentista), `593334e9` Reagendar turno (dentista), `49f5a56f` Cancelar turno (dentista); no coinciden con los ids que cita este plan (`02ebaa87`/`5efcb4f5`, `c1539a57`, `d2041147`, `686e7ccf`) y n8n solo guarda una versión por workflow en su historial; no se pudo reconciliar)
 > **Workflows del encargo (updatedAt al planificar, 27/10):**
 > `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`, 2026-10-25T22:53:39.593Z) ·
 > `Cancelar turno (dentista)` (`dOYqA4iAM1OVenKT`, 2026-10-25T22:53:51.241Z) ·
@@ -225,7 +225,7 @@ del Cerebro ni del Asesor en borrador.
    la base no quedó nada de las pruebas: turnos 370-372, sus eventos, renegociación 84
    ni pendientes de los clientes 33 y 35.
 4. **Etapa 7. Hecho el 10/11:** el caso en `pruebas/casos.md`, los patrones 42 y 43 en
-   `patrones.md` y los 🟠 3 y 4 ✅ en `reunion-y-salida.md`. **Falta:** documentar
+   `patrones.md` y los 🟠 3 y 4 ✅ en `reunion-y-salida.md`. **Documentado el 11/11 y plan archivado** (ver la casilla de la etapa 7). Texto de antes: **Falta:** documentar
    (Codex; Dueño la dejó para cuando nadie esté usando Claude) y recién ahí archivar
    el plan. Texto original: sumar a `pruebas/casos.md`, `## Prueba general pendiente`, el
    caso "hoy a una hora que ya pasó"; documentar (Codex); en

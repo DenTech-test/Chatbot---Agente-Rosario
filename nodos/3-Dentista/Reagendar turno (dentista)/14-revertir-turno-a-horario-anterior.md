@@ -67,8 +67,8 @@ WHERE id = $4
   - `modificado_por = 'sistema'`: deshacer un cambio tras fallar Calendar es una compensación automática; permite distinguirla de una reprogramación pedida por el paciente o el dentista.
   - Como "Reagendar turno (dentista)" no invoca "Renegociación de turno"
     (decisión 2 de `notificacion-acciones-dentista.md`), a diferencia de
-    "Reagendar turno" (paciente) tampoco tiene un paso de "cerrar
-    renegociación si corresponde" — no aplica acá.
+    "Reagendar turno" (paciente), esta rama de reversión no cierra
+    renegociaciones: el cierre (`Cerrar renegociación si corresponde`, nodo 20, `UPDATE renegociaciones_activas SET estado = 'resuelta', updated_at = now() WHERE turno_id = $1 AND estado = 'pendiente'`) corre solo en la rama de éxito.
 
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado.

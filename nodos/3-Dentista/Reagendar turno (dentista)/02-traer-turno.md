@@ -62,15 +62,15 @@ WHERE t.id = $1 AND t.dentista_id = $2 AND t.estado = 'confirmado'
 ```
 
 - **Comportamiento**: Si hay match, devuelve `id`, `fecha`, `hora_inicio`,
-
-La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
   `hora_fin`, `dentista_id`, `cliente_id`, `tratamiento_id`,
   `google_event_id`, `google_calendar_id`, `nombre_dentista`,
-  `telefono_paciente`, `nombre_paciente`, `es_futuro`. Si no hay match, la
+  `telefono_paciente`, `nombre_paciente`, `idioma_paciente`, `es_futuro`. Si no hay match, la
   query devuelve 0 filas pero el nodo emite igual **un ítem vacío**
   (`alwaysOutputData: true`).
 
-- **Salidas**: los campos de arriba, o un ítem vacío `{}` si no matchea. Va a: `If: ¿turno existe?` (siempre).
+  La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
+
+- **Salidas**: los campos de arriba (incluido `idioma_paciente`), o un ítem vacío `{}` si no matchea. Va a: `If: ¿turno existe?` (siempre).
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `Reagendar turno` (trigger).

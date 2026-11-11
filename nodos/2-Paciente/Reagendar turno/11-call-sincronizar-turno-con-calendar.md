@@ -65,3 +65,4 @@
     HTTP Request directo por la llamada al sub-workflow compartido.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); sin cambios.

@@ -20,8 +20,8 @@
 - **Entradas**:
   - `hora_inicio`, `hora_fin` — vienen de `Calcular hora_fin` (item
     actual).
-  - `cliente_id`, `tratamiento_id`, `dentista_id`, `fecha` — vienen de
-    `Agendar turno` (trigger).
+  - `cliente_id`, `tratamiento_id`, `dentista_id`, `fecha`, `como_particular`
+    — vienen de `Agendar turno` (trigger).
 
 - **Parámetros técnicos**:
   - `schema`: `public`; `table`: `turnos`; `operation`: `insert (valor por defecto; no aparece explícito)`.
@@ -39,7 +39,8 @@
   "hora_inicio": "={{$json.hora_inicio}}",
   "hora_fin": "={{$json.hora_fin}}",
   "estado": "confirmado",
-  "modificado_por": "paciente"
+  "modificado_por": "paciente",
+  "obra_social": "={{ $('Agendar turno').item.json.como_particular === 'true' ? 'particular' : null }}"
 }
 ```
 
@@ -59,6 +60,7 @@
 ```
 
   - La columna se incluye en el esquema guardado y en el mapeo para que n8n la reconozca al escribir.
+  - `columns.schema` también tiene `obra_social` (`string`, `removed: false`, mapeada arriba) y `obra_social_numero` (`string`, `removed: true`, no se escribe); `id` figura con `removed: true`.
   - `attemptToConvertTypes`: `false`; `convertFieldsToString`: `false`; `options`: `{}`.
 
 - **Expresiones clave**:
@@ -66,6 +68,7 @@
     `.dentista_id`, `.fecha` → datos del trigger original.
   - `{{$json.hora_inicio}}`, `{{$json.hora_fin}}` → salida de `Calcular
     hora_fin`.
+  - `{{ $('Agendar turno').item.json.como_particular === 'true' ? 'particular' : null }}` → `'particular'` si el paciente eligió venir como particular; `NULL` si no.
 
 - **Comportamiento**:
   Como no se pasa `id` para matchear, siempre inserta una fila nueva (no
@@ -87,6 +90,7 @@
 
 - **Notas / gotchas**:
   - `modificado_por = 'paciente'`: atribuye el agendado a quien lo pidió (paciente).
+  - `obra_social`: solo se escribe `'particular'` cuando `como_particular` es `'true'`; en otro caso queda `NULL` (no se copia la obra social del paciente al turno).
   Entre `Revalidar slot libre` (nodo 02) y este insert hay una ventana de
   tiempo (varias queries en el medio) en la que otra ejecución concurrente
   podría reservar el mismo horario — no hay constraint único en base de
@@ -100,3 +104,4 @@
     salida (antes iba a `Buscar calendario del dentista`, hoy va a
     `Preparar id para sync`); agregada nota de `modificado_por` pendiente.
   - 2026-10-08: escritura de `modificado_por` y motivo documentados contra la versión publicada.
+  - 2026-11-11: cotejado con n8n-nativo (versión `1a17130e-644e-4dce-b275-ae81dacc5f9c`, `updatedAt` `2026-11-01T18:33:59.603Z`, publicado = borrador): nueva columna `obra_social` en `columns.value` (`'particular'` o `NULL` según `como_particular`) y `obra_social_numero` en el esquema como `removed: true`. Resto sin cambios.

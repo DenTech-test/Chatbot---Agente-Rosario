@@ -30,7 +30,10 @@
 - **Comportamiento**:
   Si `ocupado == true`, el horario ya no está disponible → corta a
   "horario no disponible". Si `ocupado == false`, sigue con el cálculo de
-  `nueva_hora_fin` y la actualización del turno.
+  `nueva_hora_fin` y la actualización del turno. Desde el arreglo "hora
+  pasada" (2026-11-09) `ocupado` también es `true` si el horario nuevo ya
+  pasó (ver nodo 05): en ese caso el flujo corta igual en `horario no
+  disponible`.
 
 - **Salidas**:
 
@@ -55,3 +58,4 @@
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); el If no cambió; se aclara en Comportamiento que `ocupado` ahora cubre también la hora pasada (nodo 05).

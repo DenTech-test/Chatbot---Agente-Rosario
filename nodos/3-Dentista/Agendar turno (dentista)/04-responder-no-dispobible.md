@@ -17,7 +17,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ ocupado: true }` (rama true de `¿Slot libre?`).
+- **Entradas**: `{ ocupado: true }` (rama true de `¿Slot libre?`). Desde 2026-11-09 `ocupado: true` también significa "hora ya pasada" (ver `02-revalidar-slot-libre.md`); el mensaje es el mismo.
 
 - **Parámetros técnicos**:
   - Assignments: `disponible` (boolean) = `false`; `mensaje` (string) =
@@ -36,7 +36,7 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**: Mismo texto que el nodo equivalente de "Agendar turno"
-  (paciente, `04-responder-no-disponible.md`), que no tiene el typo en el
+  (paciente, `04-responder-no-disponible.md`), que tiene el mismo typo en el
   nombre — es un detalle solo del nombre visible del nodo, no del mensaje que
   recibe el usuario.
 

@@ -42,6 +42,7 @@ Consultar precios: `nodos/2-Paciente/Consultar precios/workflow.md` contiene el 
 | Cancelar turno → `Call 'Sincronizar turno con Calendar'` | Sincronizar turno con Calendar (`EiYAShjmkhLNSSpj`, grupo `6-Calendar`) | Borrar el evento del turno cancelado |
 | Cancelar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Notifica cancelación sin esperar; llamada publicada verificada el 10/11 |
 | Agendar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow sin espera; notifica el agendado del paciente |
+| Reagendar turno → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow sin espera; notifica el reagendado del paciente; verificado el 11/11 |
 
 
 ## Historial de cambios

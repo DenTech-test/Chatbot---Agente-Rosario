@@ -16,8 +16,9 @@
   El nodo `Marcar turno con error de sync` (más adelante) referencia este
   punto de fusión, no `Insertar turno` directamente — así no importa por qué
   rama vino el turno. Ver `today's plan/corrección de duplicados en db.md`,
-  decisión 4. `Send a text message` (nodo 14) sí sigue referenciando
-  `Insertar turno` directo — ver su nota, "Notas / gotchas".
+  decisión 4. `Send a text message` (nodo 14) también toma el id de este nodo
+  (`{{ $('Preparar id para sync').item.json.id }}`, verificado contra n8n el 2026-11-11; antes
+  referenciaba `Insertar turno` directo) — ver su nota, "Notas / gotchas".
 
 - **Credenciales**: N/A.
 

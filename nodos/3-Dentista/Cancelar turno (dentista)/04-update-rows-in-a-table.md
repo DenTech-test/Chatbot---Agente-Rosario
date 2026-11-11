@@ -20,7 +20,7 @@
   - `Postgres account` (id `BxgCJtUlvqAcshZQ`).
 
 - **Entradas**:
-  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente }` (de `Traer turno`, vía la rama `true` de `If`).
+  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente, idioma_paciente }` (de `Traer turno`, vía la rama `true` de `If`).
   - Viene de: `If` (rama true).
 
 - **Parámetros técnicos**:
@@ -61,7 +61,7 @@
 
 - **Comportamiento**: Actualiza `estado` y `modificado_por` de la fila con ese `id`.
 
-- **Salidas**: `{ success: true }` → `Cerrar renegociación (cancelar dentista)`. Ese nodo precede las dos ramas: Calendar y búsqueda del contacto para avisar al paciente.
+- **Salidas**: `{ success: true }` → `Cerrar renegociación (cancelar dentista)`. Ese nodo va en serie antes de `Call 'Sincronizar turno con Calendar'`; el aviso al paciente viene después, ya en serie (ver `05-call-sincronizar-turno-con-calendar.md`).
 
 - **Conexiones**:
   - Nodo(s) anterior(es):
@@ -91,11 +91,12 @@
   - `modificado_por = 'dentista'`: atribuye el cancelado a quien lo pidió (dentista).
   - A diferencia del nodo homónimo del "Cancelar turno" original (que
     conectaba directo a un único `Borrar turno en Google Calendar`, HTTP
-    DELETE), este ahora pasa primero por `Cerrar renegociación (cancelar dentista)`; después se abren **dos ramas en paralelo**: la sincronización
-    con Calendar (vía sub-workflow compartido) y el aviso al paciente. El
-    aviso **no espera** el resultado de la sincronización: al paciente
-    siempre se le confirma la cancelación (ya es un hecho en base), aunque
-    el borrado del evento de Calendar falle.
+    DELETE), este ahora pasa primero por `Cerrar renegociación (cancelar dentista)`; después todo corre **en serie**: sincronización
+    con Calendar (vía sub-workflow compartido), `¿Sync exitosa?` y el aviso al paciente. El
+    aviso se prepara en las dos ramas de `¿Sync exitosa?` (si Calendar falla, antes pasa por el
+    Telegram a Dueño), así que al paciente siempre se le avisa la cancelación (ya es un hecho
+    en base), aunque el borrado del evento de Calendar falle. (Desde el 2026-10-21 ya no hay
+    ramas en paralelo: ver el historial.)
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
@@ -111,3 +112,4 @@
 
 - 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
   - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.
+  - 2026-11-09: texto de "Notas / gotchas" y "Salidas" corregido (decía dos ramas en paralelo; el cableado en serie existe desde W6, 2026-10-21). Parámetros y conexión sin cambios; cotejado con n8n-nativo, versión `49f5a56f-5cfd-44e9-a1d4-30987974fa5f`, `updatedAt` `2026-11-09T19:32:34.722Z`.

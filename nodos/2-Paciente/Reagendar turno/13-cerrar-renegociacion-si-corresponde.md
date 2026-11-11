@@ -32,6 +32,7 @@
     UPDATE renegociaciones_activas
     SET estado = 'resuelta', updated_at = now()
     WHERE turno_id = $1 AND estado = 'pendiente'
+    RETURNING id
     ```
   - Query Replacement: `={{ [$('Reagendar turno').item.json.turno_id] }}`
 
@@ -43,18 +44,26 @@
   Si no hay ninguna fila `pendiente` para ese `turno_id` (caso normal:
   paciente reagendando por su cuenta sin ninguna renegociación en curso),
   el `UPDATE` no afecta ninguna fila y no pasa nada más — la condición va
-  en el propio `WHERE`, sin necesidad de un `If` previo.
+  en el propio `WHERE`, sin necesidad de un `If` previo. Con `RETURNING id`
+  devuelve el `id` de cada renegociación cerrada, y el nodo tiene
+  `alwaysOutputData: true`: con 0 filas emite un ítem vacío (`{}`) en vez de
+  cortar el flujo. `Call 'Avisar cambio al dentista'` (nodo 19) lee ese
+  resultado (`$('Cerrar renegociación si corresponde').all().some(i =>
+  i.json.id)`) para saber si el reagendo cerró una renegociación.
 
 - **Salidas**:
-  - Confirmación del update (0 o 1 fila afectada).
-  - Va a `Responder éxito`.
+  - `{ id }` de la renegociación cerrada (con `RETURNING id`), o un ítem
+    vacío `{}` si no había ninguna `pendiente`.
+  - Va a `Call 'Avisar cambio al dentista'`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `¿Sync exitosa?` (rama true)
-  - Nodo(s) siguiente(s): `Responder éxito`
+  - Nodo(s) siguiente(s): `Call 'Avisar cambio al dentista'`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+  - `retryOnFail`: `true`; `maxTries: 3`, `waitBetweenTries: 3000` ms.
+  - `alwaysOutputData`: `true`.
+  - `onError`: no configurado.
 
 - **Notas / gotchas**:
   Corre **siempre** que se reagenda un turno con sync exitosa, sin
@@ -74,3 +83,4 @@
     entrada actualizada (antes "Actualizar evento", nodo eliminado desde;
     hoy `¿Sync exitosa?` rama true).
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: documentado contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador): la query ahora termina en `RETURNING id`, el nodo tiene `alwaysOutputData: true` y su salida va a `Call 'Avisar cambio al dentista'` (nodo 19), ya no directo a `Responder éxito`. Condición y `queryReplacement` sin cambios.

@@ -24,7 +24,7 @@
     - Operador: `true` (boolean, single value)
 
 - **Expresiones clave**:
-  - `{{$json.ocupado}}` → `true` si ya hay un turno confirmado en esa fecha/hora.
+  - `{{$json.ocupado}}` → `true` si ya hay un turno confirmado en esa fecha/hora o si la hora pedida ya pasó (desde 2026-11-09, ver `02-revalidar-slot-libre.md`).
 
 - **Comportamiento**:
   - `true` (ocupado) → `Responder no dispobible`.

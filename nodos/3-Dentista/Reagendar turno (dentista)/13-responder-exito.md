@@ -30,7 +30,7 @@
       {
         "id": "4712f307-cb51-4a2e-b72a-8a04b5fb0cc5",
         "name": "mensaje",
-        "value": "Turno reagendado con éxito",
+        "value": "={{ ($json.enviado === false || $json.error !== undefined) ? 'Turno reagendado con éxito, pero no se pudo avisar al paciente. Decile al dentista que el turno quedó reagendado y que avise él al paciente.' : 'Turno reagendado con éxito' }}",
         "type": "string"
       }
     ]
@@ -41,11 +41,11 @@
 
 
 
-- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo.
+- **Expresiones clave**: completas en los parámetros anteriores; se conservan las referencias por nombre de nodo. `$json` es la salida de `Call 'Avisar al paciente'`: `enviado` (true/false) o `error` si el Call falló.
 
-- **Comportamiento**: Devuelve la confirmación del turno reagendado después de intentar el aviso al paciente.
+- **Comportamiento**: Devuelve la confirmación del turno reagendado después de intentar el aviso al paciente. Si `enviado === false` o el Call devolvió `error`, el `mensaje` aclara que el turno quedó reagendado pero no se pudo avisar al paciente y que el dentista debe avisarle él.
 
-- **Salidas**: `{ disponible: true, mensaje: "Turno reagendado con éxito" }`.
+- **Salidas**: `{ disponible: true, mensaje: "Turno reagendado con éxito" }` cuando el aviso salió; `{ disponible: true, mensaje: "Turno reagendado con éxito, pero no se pudo avisar al paciente. Decile al dentista que el turno quedó reagendado y que avise él al paciente." }` cuando no.
 
 - **Conexiones**:
 
@@ -65,7 +65,7 @@ Nodo terminal: devuelve su resultado al llamador.
   - `executeOnce`: no configurado.
   - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
-- **Notas / gotchas**: No inspecciona `enviado`; la confirmación no garantiza que el paciente haya recibido el aviso.
+- **Notas / gotchas**: Desde el 2026-11-09 sí inspecciona `enviado` y `error` (🟠 3): ya no confirma a ciegas, pero `enviado: true` solo significa que el sub-workflow compartido lo registró como enviado; no garantiza que el paciente lo haya leído. `disponible` queda en `true` en los dos casos (el turno sí se movió). Antes de ese cambio no inspeccionaba `enviado` y siempre decía "Turno reagendado con éxito".
 
 - **Historial de cambios**:
 
@@ -76,3 +76,4 @@ Nodo terminal: devuelve su resultado al llamador.
 - 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:40.784Z). Decisión 2b: cerrar la renegociación impide que el cron cancele a las 72 h el turno que el dentista acaba de mover. Va en serie antes de la respuesta y del aviso; los sucesores leen el trigger y Traer turno, no dependen de su $json.
   - 2026-10-25: documentado W4 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.
   - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:39.593Z`.
+  - 2026-11-09 (🟠 3 de `today's plan/arreglos-auditoria-26-10.md`): `mensaje` pasa a expresión que avisa si el paciente no recibió el aviso (`enviado === false` o `error`). Publicado el 09/11 con OK de Dueño (según el plan, versión `d2041147`); la versión publicada que lee n8n hoy es `593334e9-65c7-473a-abd6-5d3a9007091d` (única en su historial) y ya trae este cambio; cotejado con n8n-nativo, publicado = borrador, `updatedAt` `2026-11-09T19:32:34.996Z`. `disponible`, conexiones y settings sin cambios.

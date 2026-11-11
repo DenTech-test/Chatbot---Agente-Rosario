@@ -11,8 +11,9 @@
   Evalúa si `Call 'Sincronizar turno con Calendar'` actualizó bien el evento.
 
 - **Rol en el sistema**:
-  Igual que en "Agendar turno (dentista)": si la sincronización falla, se
-  revierte el cambio en `turnos` (a diferencia de "Cancelar", donde la baja
+  Parecido a "Agendar turno (dentista)" (allí, si la sincronización falla, el
+  turno se marca `estado = 'error'`; no se restaura nada): si la sincronización
+  falla, se revierte el cambio en `turnos` al horario anterior (a diferencia de "Cancelar", donde la baja
   ya es irreversible) — no se le confirma al dentista/paciente un cambio que
   en los hechos no quedó reflejado en Calendar.
 
@@ -28,7 +29,7 @@
 - **Expresiones clave**:
   - `{{ $json.sync_exitosa }}` → resultado del sub-workflow de Calendar.
 
-- **Comportamiento**: Output 0 (`sync_exitosa == true`) → `Cerrar renegociación si corresponde`; recién después se abren la respuesta y el aviso al paciente. Output 1 → `Revertir turno a horario anterior`.
+- **Comportamiento**: Output 0 (`sync_exitosa == true`) → `Cerrar renegociación si corresponde`; recién después sigue la cadena en serie `Preparar mensaje de reagendado` → `Mensaje por idioma` → `Call 'Avisar al paciente'` → `Responder éxito`. Output 1 → `Revertir turno a horario anterior`.
 
 - **Salidas**: mismo ítem, sin transformar.
 

@@ -66,12 +66,12 @@ WHERE t.id = $1 AND t.dentista_id = $2 AND t.estado = 'confirmado'
 La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
   `cliente_id`, `tratamiento_id`, `fecha`, `hora_inicio`, `google_event_id`,
   `google_calendar_id`, `nombre_dentista`, `telefono_paciente`,
-  `nombre_paciente`. Si no hay match (turno inexistente, no `confirmado`, o
+  `nombre_paciente`, `idioma_paciente`. Si no hay match (turno inexistente, no `confirmado`, o
   de otro dentista), la query devuelve 0 filas pero el nodo emite igual **un
   ítem vacío** (`alwaysOutputData: true`).
 
 - **Salidas**:
-  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente }`, o un ítem vacío `{}` si no matchea. Va a: `If`.
+  - `{ id, dentista_id, cliente_id, tratamiento_id, fecha, hora_inicio, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente, idioma_paciente }`, o un ítem vacío `{}` si no matchea. Va a: `If`.
 
 - **Conexiones**:
   - Nodo(s) anterior(es): `When Executed by Another Workflow`.

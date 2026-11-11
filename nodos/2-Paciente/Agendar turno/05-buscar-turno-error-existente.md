@@ -43,7 +43,10 @@
     ORDER BY created_at DESC
     LIMIT 1
     ```
-  - Query Replacement: `={{ $('Agendar turno').item.json.cliente_id }},{{ $('Agendar turno').item.json.dentista_id }},{{ $('Agendar turno').item.json.tratamiento_id }},{{ $('Agendar turno').item.json.fecha }},{{ $('Agendar turno').item.json.hora_inicio }}`
+  - Query Replacement (lista de 5 valores, `$1` a `$5`):
+    ```
+    ={{ [$('Agendar turno').item.json.cliente_id, $('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.tratamiento_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio] }}
+    ```
 
 - **Expresiones clave**:
   - `$('Agendar turno').item.json.<campo>` → los 5 parámetros posicionales,
@@ -87,3 +90,4 @@
     plan `today's plan/corrección de duplicados en db.md` que lo definía
     como pendiente de armar. Verificado contra n8n: el fix está aplicado.
   - 2026-10-26: cotejado con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`.
+  - 2026-11-11: cotejado con n8n-nativo (versión `1a17130e-644e-4dce-b275-ae81dacc5f9c`, `updatedAt` `2026-11-01T18:33:59.603Z`, publicado = borrador); el `queryReplacement` figuraba como cinco expresiones separadas por coma y en n8n es una lista `{ [ ... ] }` (mismos cinco valores, mismo orden). Query y conexiones sin cambios.

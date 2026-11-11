@@ -17,7 +17,7 @@
 
 - **Credenciales**: N/A.
 
-- **Entradas**: `{ id, fecha, hora_inicio, hora_fin, dentista_id, cliente_id, tratamiento_id, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente, es_futuro }` (0 o 1 fila). Viene de: `Traer turno`.
+- **Entradas**: `{ id, fecha, hora_inicio, hora_fin, dentista_id, cliente_id, tratamiento_id, google_event_id, google_calendar_id, nombre_dentista, telefono_paciente, nombre_paciente, idioma_paciente, es_futuro }` (0 o 1 fila). Viene de: `Traer turno`.
 
 - **Parámetros técnicos**:
   - Una condición, combinador `and`:
@@ -76,3 +76,4 @@
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
   - 2026-10-02 (`Archivo/Cancelar turno/planes/2026-10-03-turno-inexistente.md`): descripción corregida — con `alwaysOutputData: true` en `Traer turno` el `If` recibe el ítem vacío y la rama false se alcanza. Nodo sin cambios (updatedAt 2026-10-02T23:55:58.842Z).
   - 2026-10-03 (tema 33 de `today's plan/hallazgos-documentacion.md`): activado `looseTypeValidation` para que un `dentista_id` numérico no corte el flujo. Probado por la bandeja (ejec. 10756, agendar → reagendar → cancelar como dentista). updatedAt 2026-10-03T03:36:53.345Z.
+  - 2026-11-09: nodo sin cambios; solo se agrega `idioma_paciente` a "Entradas" (campo nuevo de `Traer turno`, ver `02-traer-turno.md`). Cotejado con n8n-nativo, `updatedAt` `2026-11-09T19:32:34.996Z`.

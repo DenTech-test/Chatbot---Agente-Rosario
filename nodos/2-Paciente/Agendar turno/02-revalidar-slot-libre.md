@@ -26,7 +26,7 @@
 
 - **Entradas**:
 
-  - Ítem de `Agendar turno` → `Revalidar slot libre` (`main`, output 0 → input 0).
+  - Ítem de `¿Dentista compatible?` → `Revalidar slot libre` (`main`, output 0 → input 0). Desde la ronda 1 de obra social ya no viene directo del trigger; por eso los datos se leen por nombre de nodo (ver `queryReplacement`).
 
 - **Parámetros técnicos**:
 
@@ -34,7 +34,7 @@
 {
   "operation": "executeQuery",
   "options": {
-    "queryReplacement": "={{ [$json.dentista_id, $json.fecha, $json.hora_inicio, $json.tratamiento_id] }}"
+    "queryReplacement": "={{ [$('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio, $('Agendar turno').item.json.tratamiento_id] }}"
   }
 }
 ```
@@ -87,13 +87,14 @@ OR (
     (extract(epoch FROM $3::time)/60)::int
       + (SELECT duracion_minutos FROM tratamientos WHERE id = $4)
   ), false)
-) AS ocupado
+)
+OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado
 ```
 
 - **Expresiones clave**:
 
 ```text
-={{ [$json.dentista_id, $json.fecha, $json.hora_inicio, $json.tratamiento_id] }}
+={{ [$('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio, $('Agendar turno').item.json.tratamiento_id] }}
 ```
 
   - $1: dentista_id; $2: fecha; $3: hora_inicio; $4: tratamiento_id.
@@ -103,6 +104,7 @@ OR (
   - Detecta turnos confirmados del dentista o de otro que comparte su consultorio, y bloqueos de agenda del propio dentista, por inicio coincidente o superposición del intervalo completo.
   - Si existe duración para el tratamiento (`$4`), exige que todo el intervalo esté cubierto por `horarios_atencion` del dentista y el día ISO de `$2::date`.
   - `range_agg(int4range(...))` une franjas contiguas o superpuestas; permite comenzar en apertura y terminar en cierre. Si cruza un corte entre franjas, excede el cierre o ese día no tiene franjas, devuelve `ocupado: true`.
+  - Hora pasada: la última condición compara `$2::date + $3::time` con `now() AT TIME ZONE 'America/Argentina/Buenos_Aires'` y, si el inicio es igual o anterior al momento actual, devuelve `ocupado: true`. Cubre tanto fechas pasadas como "hoy" a una hora que ya pasó; una hora de hoy todavía futura no se rechaza.
   - Sin duración, omite la comprobación de horario; conserva las comprobaciones de turnos y bloqueos. En agendado, si no hay otro conflicto, puede llegar a `Responder tratamiento no encontrado`.
 
 - **Salidas**:
@@ -116,7 +118,7 @@ OR (
 
   | Origen | Tipo / output | Destino / input |
   |---|---|---|
-  | `Agendar turno` | `main` / 0 | `Revalidar slot libre` / 0 |
+  | `¿Dentista compatible?` | `main` / 0 | `Revalidar slot libre` / 0 |
 
   - Nodo(s) siguiente(s):
 
@@ -134,6 +136,7 @@ OR (
 
   - El SELECT siempre devuelve una fila: el If siguiente corre aunque no haya coincidencias. Sin conflictos, `ocupado` solo es `false` si el horario está cubierto (o falta duración y se omite esa comprobación).
   - Consulta y escritura son operaciones separadas: no garantizan una reserva atómica.
+  - La comparación de hora pasada usa la zona fija `America/Argentina/Buenos_Aires` escrita en la consulta (no la zona de n8n ni la de Supabase); para otra clínica en otra zona hay que cambiarla a mano.
   - El cálculo de superposición con `time + interval` vuelve al inicio del día al cruzar medianoche; no modela correctamente esos intervalos.
 
 - **Historial de cambios**:
@@ -145,3 +148,4 @@ OR (
     movida a `nodos/2-Paciente/Agendar turno/`; sin cambios de contenido.
   - 2026-10-04: documentada la versión publicada (`6b7d0b29-d488-4b14-affa-fba0cdbe2172`; `updatedAt 2026-10-04T18:31:48.382Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22). Incluye bloqueos personales de agenda.
   - 2026-10-25: documentado W1 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:01:19.238Z`.
+  - 2026-11-11: cotejado con n8n-nativo (versión `1a17130e-644e-4dce-b275-ae81dacc5f9c` "Obra social ronda 1: comprobar antes de agendar", `updatedAt` `2026-11-01T18:33:59.603Z`, publicado = borrador). Cambios: (1) 🟠 4 del plan `arreglos-auditoria-26-10`: la consulta termina en `OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado` para rechazar horas ya pasadas (el cambio quedó en el borrador el 28/10 y salió publicado junto con la ronda 1 de obra social; probado el 09/11, casos 1, 1b y 2 a 2d); (2) `queryReplacement` pasó a leer `$('Agendar turno').item.json.<campo>` porque el nodo anterior ya no es el trigger; (3) su nodo anterior es ahora `¿Dentista compatible?`.

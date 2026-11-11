@@ -11,8 +11,8 @@
   Bifurca según si la sincronización con Google Calendar salió bien.
 
 - **Rol en el sistema**:
-  Decide si el sub-workflow cierra la renegociación (si corresponde) y
-  responde éxito, o si hay que revertir el turno a su horario anterior.
+  Decide si el sub-workflow cierra la renegociación (si corresponde),
+  avisa al dentista y responde éxito, o si hay que revertir el turno a su horario anterior.
 
 - **Credenciales**:
   N/A
@@ -30,7 +30,8 @@
 
 - **Comportamiento**:
   Si `sync_exitosa == true`, cierra renegociaciones pendientes de ese
-  turno y responde éxito. Si `sync_exitosa == false`, revierte el turno a
+  turno, avisa al dentista (`Call 'Avisar cambio al dentista'`) y responde
+  éxito. Si `sync_exitosa == false`, revierte el turno a
   su horario anterior en base de datos y responde error.
 
 - **Salidas**:
@@ -59,3 +60,4 @@
     sincronización a sub-workflow.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); el If y sus conexiones no cambiaron; Comportamiento y Rol mencionan el aviso al dentista que ahora ocurre en la rama true.

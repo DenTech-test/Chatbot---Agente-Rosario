@@ -36,9 +36,10 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**: desde el 2026-11-09 este mensaje también se devuelve cuando la hora nueva elegida ya pasó (ver `05-revalidar-slot-libre.md`); el texto no cambió.
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt 2026-09-16T22:54:36.622Z); renumerada de 27 a 07; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-11-09: nodo sin cambios; solo se aclara en gotchas el caso nuevo de hora pasada. Cotejado con n8n-nativo, `updatedAt` `2026-11-09T19:32:34.996Z`.

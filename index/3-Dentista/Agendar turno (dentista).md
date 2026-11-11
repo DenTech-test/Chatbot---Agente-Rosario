@@ -5,13 +5,13 @@
 Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniza Calendar. Después consulta los datos de contacto, prepara el mensaje y espera a `Avisar al paciente`. La respuesta conserva el éxito del turno y advierte si el envío al paciente falló; `ok_sin_memoria` conserva el éxito normal.
 
 - **ID**: `2LPXRyLlHfLdU4lH`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:33.724Z`; versión `1b52287d-a467-49d1-8644-b254119d8864`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:33.724Z`; versión `1df35715-1a30-4dc1-86bf-2c4855506673`.
 
 ## Nodos principales
 
 - [01-agendar-turno-trigger.md](<../../nodos/3-Dentista/Agendar turno (dentista)/01-agendar-turno-trigger.md>) — Recibe paciente, dentista, tratamiento, fecha y hora para agendar.
-- [02-revalidar-slot-libre.md](<../../nodos/3-Dentista/Agendar turno (dentista)/02-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno.
-- [03-slot-libre-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/03-slot-libre-if.md>) — Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
+- [02-revalidar-slot-libre.md](<../../nodos/3-Dentista/Agendar turno (dentista)/02-revalidar-slot-libre.md>) — Consulta ocupación, superposición y hora ya pasada antes de escribir el turno.
+- [03-slot-libre-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/03-slot-libre-if.md>) — Evalúa ocupado: true (turno superpuesto u hora ya pasada) rechaza el horario y false permite buscar un reintento previo.
 - [04-responder-no-dispobible.md](<../../nodos/3-Dentista/Agendar turno (dentista)/04-responder-no-dispobible.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 - [05-buscar-turno-error-existente.md](<../../nodos/3-Dentista/Agendar turno (dentista)/05-buscar-turno-error-existente.md>) — Busca una fila error del mismo paciente, dentista, tratamiento, fecha y hora.
 - [06-existe-turno-error-previo-if.md](<../../nodos/3-Dentista/Agendar turno (dentista)/06-existe-turno-error-previo-if.md>) — Con id reutiliza la fila error; sin id consulta el tratamiento.
@@ -39,14 +39,14 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
 ### Agendar turno → Revalidar slot libre
 
 - **`Agendar turno` → `Revalidar slot libre`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Consulta ocupación y superposición antes de escribir el turno.
-  - **Lógica**: Salida regular; Consulta ocupación y superposición antes de escribir el turno.
+  - **Razón**: Consulta ocupación, superposición y hora ya pasada antes de escribir el turno.
+  - **Lógica**: Salida regular; Consulta ocupación, superposición y hora ya pasada antes de escribir el turno.
 
 ### Revalidar slot libre → ¿Slot libre?
 
 - **`Revalidar slot libre` → `¿Slot libre?`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
-  - **Lógica**: Salida regular; Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
+  - **Razón**: Evalúa ocupado: true (turno superpuesto u hora ya pasada) rechaza el horario y false permite buscar un reintento previo.
+  - **Lógica**: Salida regular; `ocupado` sale `true` si hay un turno confirmado superpuesto o si fecha + hora pedidas son iguales o anteriores a la hora actual de Argentina (desde 2026-11-09); en ambos casos el destino es el mismo rechazo.
 
 ### ¿Slot libre? → Responder no dispobible
 
@@ -183,7 +183,7 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
 
 ## Estado actual del flujo
 
-- **Implementados**: 23 nodos publicados; 23 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T19:32:33.724Z`.
+- **Implementados**: 23 nodos publicados; 23 conexiones contrastadas una por una. Publicado = borrador; versión `1df35715-1a30-4dc1-86bf-2c4855506673`; `updatedAt: 2026-11-09T19:32:33.724Z`.
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -201,3 +201,4 @@ Agenda o reactiva un turno para un paciente, revalida disponibilidad y sincroniz
 - 2026-10-25: W2 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 25/25 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:29.582Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
 - 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de agendado` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Llamadas a otros workflows sin cambios.
+- 2026-11-09 (🟠 3 y 4, hora pasada): `Revalidar slot libre` termina en `OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado`, así que `¿Slot libre?` también rechaza horas ya pasadas con "Ese horario ya no está disponible". Conexiones sin cambios: se recontrastaron las 23 una por una contra n8n-nativo (23 nodos, publicado = borrador, versión `1df35715-1a30-4dc1-86bf-2c4855506673`, `updatedAt` `2026-11-09T19:32:33.724Z`). Corregida la versión citada en "Visión global" (decía `1b52287d…`).

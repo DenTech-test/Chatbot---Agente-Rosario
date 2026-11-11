@@ -30,7 +30,7 @@
       {
         "id": "47cbd186-2fe2-45b6-bfae-692fb2558ba7",
         "name": "mensaje",
-        "value": " Listo, tu turno quedó cancelado.",
+        "value": "={{ ($json.enviado === false || $json.error !== undefined) ? 'Turno cancelado, pero no se pudo avisar al paciente. Decile al dentista que el turno quedó cancelado y que avise él al paciente.' : ' Listo, tu turno quedó cancelado.' }}",
         "type": "string"
       }
     ]
@@ -45,7 +45,7 @@
 
 - **Comportamiento**: Devuelve la respuesta de cancelación después de intentar el aviso al paciente.
 
-- **Salidas**: `{ cancelado: true, mensaje: " Listo, tu turno quedó cancelado." }`; respuesta terminal.
+- **Salidas**: `{ cancelado: true, mensaje }`; respuesta terminal. `mensaje` es `" Listo, tu turno quedó cancelado."` (con espacio inicial, tal cual está en n8n) si el aviso salió, o `"Turno cancelado, pero no se pudo avisar al paciente. Decile al dentista que el turno quedó cancelado y que avise él al paciente."` si `Call 'Avisar al paciente'` devolvió `enviado === false` o un ítem con `error`.
 
 - **Conexiones**:
 
@@ -65,7 +65,7 @@ Nodo terminal: devuelve su resultado al llamador.
   - `executeOnce`: no configurado.
   - Si falla, detiene el workflow después de agotar los reintentos configurados.
 
-- **Notas / gotchas**: No inspecciona `enviado` del aviso: su respuesta refleja la cancelación, incluso si el aviso falló.
+- **Notas / gotchas**: Desde el 2026-11-09 (🟠 3 de `today's plan/arreglos-auditoria-26-10.md`) **sí** inspecciona el resultado del aviso: si `enviado === false` o hay `error`, el mensaje avisa que el turno quedó cancelado pero no se pudo avisar al paciente, para que el dentista avise él. La cancelación se informa siempre como hecha (`cancelado: true`); solo cambia el texto. `$json` es la salida directa de `Call 'Avisar al paciente'` (`onError: continueRegularOutput`).
 
 - **Historial de cambios**:
 
@@ -75,3 +75,4 @@ Nodo terminal: devuelve su resultado al llamador.
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
   - 2026-10-25: documentado W6 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:02:01.640Z`.
   - 2026-10-26: documentación contrastada con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-25T22:53:51.241Z`.
+  - 2026-11-09: 🟠 3 de `today's plan/arreglos-auditoria-26-10.md`: `mensaje` pasa de texto fijo a expresión que distingue aviso enviado de aviso fallido. Contrastado con n8n-nativo; publicado = borrador, versión `49f5a56f-5cfd-44e9-a1d4-30987974fa5f`, `updatedAt` `2026-11-09T19:32:34.722Z`.

@@ -51,7 +51,7 @@ WHERE cli.id = $1 AND den.id = $2
 
 La consulta agrega idioma_paciente desde clientes.idioma. El aviso usa el idioma del paciente, independientemente del idioma del dentista.
 
-- **Salidas**: `{ telefono_paciente, nombre_paciente, nombre_dentista }`; con 0 filas emite `{}` por alwaysOutputData.
+- **Salidas**: `{ telefono_paciente, nombre_paciente, idioma_paciente, nombre_dentista }`; con 0 filas emite `{}` por alwaysOutputData.
 
 - **Conexiones**:
 

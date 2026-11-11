@@ -273,7 +273,7 @@ y el envío elige con el `idioma` de cada dentista. Un llamador que no mande
 
 **22. `Agendar`, `Cancelar` y `Reagendar turno (dentista)` van en una tanda 4a-2.**
 (Claude, 09/11) Sus borradores tienen cambios del 🟠 4 sin probar y
-`arreglos-auditoria-26-10.md` pide no editarlos hasta publicarlos. Hay un solo
+`Archivo/Agendar turno/planes/2026-11-11-arreglos-auditoria-26-10.md` pide no editarlos hasta publicarlos. Hay un solo
 borrador por workflow: publicar el portugués sacaría también esos cambios. Su encargo
 se escribe cuando el 🟠 4 esté publicado, con el mismo nodo `Mensaje por idioma` de
 `Vencer renegociaciones`.

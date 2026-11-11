@@ -43,7 +43,8 @@
   - Nodo(s) siguiente(s): `Calcular nueva_hora_fin`
 
 - **Manejo de errores (configuración)**:
-  N/A (comportamiento por defecto de n8n).
+  - `retryOnFail`: `true`; `maxTries: 3`, `waitBetweenTries: 3000` ms.
+  - `onError`: no configurado; `alwaysOutputData`: no configurado.
 
 - **Notas / gotchas**:
   Mismo nombre de nodo que en "Agendar turno" y "Consultar disponibilidad",
@@ -56,3 +57,4 @@
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); parámetros sin cambios; completado el bloque de manejo de errores (reintento, que ya estaba en n8n).

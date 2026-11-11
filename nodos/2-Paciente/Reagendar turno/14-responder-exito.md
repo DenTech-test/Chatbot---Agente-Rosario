@@ -18,7 +18,7 @@
   N/A
 
 - **Entradas**:
-  - Viene de `Cerrar renegociación si corresponde`.
+  - Viene de `Call 'Avisar cambio al dentista'`.
 
 - **Parámetros técnicos**:
   - Asigna `disponible` = `true` (boolean)
@@ -35,7 +35,7 @@
   - Nodo terminal (no tiene salida conectada).
 
 - **Conexiones**:
-  - Nodo(s) anterior(es): `Cerrar renegociación si corresponde`
+  - Nodo(s) anterior(es): `Call 'Avisar cambio al dentista'`
   - Nodo(s) siguiente(s): `None`
 
 - **Manejo de errores (configuración)**:
@@ -49,3 +49,4 @@
     sincronización a sub-workflow.
   - 2026-09-24: Nota creada por primera vez, verificada contra n8n.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); el nodo no cambió; su entrada ahora viene de `Call 'Avisar cambio al dentista'` (nodo 19), antes de `Cerrar renegociación si corresponde`.

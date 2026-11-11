@@ -114,6 +114,7 @@ Al resolver una charla, Chatwoot dispara `Devolver charla al bot` (`bT36b1QCEpSZ
 | Avisar demora a pacientes (`Yjdh37M8CtBZx34R`, borrador sin publicar, apagado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
 | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`, publicado) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow; espera el resultado (`waitForSubWorkflow: true`) |
 | Agendar turno (`mzjO31ZGj9opz0d4`) → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow; asíncrono (`waitForSubWorkflow: false`), publicado |
+| Reagendar turno (`ffX2QZ5G98mx0J4U`) → `Call 'Avisar cambio al dentista'` | Avisar cambio al dentista (`30sSU3xC2lEeiRWb`) | Execute Workflow; asíncrono (`waitForSubWorkflow: false`, `onError: continueRegularOutput`), publicado; verificado 2026-11-11 |
 | Enviar recordatorios de turnos (borrador sin publicar, apagado hasta la salida) → `Call 'Avisar al paciente'` | Avisar al paciente (`JZEfWBgoX5MWKhxJ`) | Execute Workflow — `waitForSubWorkflow: true` |
 | Avisar al paciente (`settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |
 | Enviar recordatorios de turnos (borrador; `settings.errorWorkflow`) → Notificación de error | Notificación de error (`GauPCQRT2vpzfG9C`) | errorWorkflow |

@@ -45,13 +45,16 @@
   N/A (comportamiento por defecto de n8n).
 
 - **Notas / gotchas**:
-  A diferencia de `Edit Fields` (nodo 18, que solo devuelve `mensaje`),
-  este nodo además incluye `disponible: false` — pequeña inconsistencia de
-  formato de respuesta entre las dos ramas de error del flujo, sin impacto
-  funcional porque el agente igual interpreta el `mensaje`.
+  Este nodo devuelve `disponible: false` y `mensaje`; `Edit Fields` (nodo
+  18) devuelve además `motivo: "turno_no_encontrado"`, y `Responder turno
+  ya pasado` (nodo 17) solo `mensaje` — pequeña inconsistencia de formato
+  de respuesta entre las ramas de error del flujo, sin impacto funcional
+  porque el agente igual interpreta el `mensaje`. Desde el 2026-11-09 este
+  mensaje también se devuelve cuando el horario nuevo ya pasó (nodo 05).
 
 - **Historial de cambios**:
   - 2026-08-07: Documentación inicial.
   - 2026-09-24: Nota revisada contra n8n (updatedAt 2026-08-16T21:06:56.442Z);
     movida a `nodos/2-Paciente/Reagendar turno/`; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:02.827Z); sin cambios.
+  - 2026-11-11: revisada contra n8n (`updatedAt` `2026-10-28T02:48:35.015Z`, versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c` = borrador); nodo sin cambios; corregida la comparación con `Edit Fields` (ahora tiene `motivo`) y anotado el caso de hora pasada.

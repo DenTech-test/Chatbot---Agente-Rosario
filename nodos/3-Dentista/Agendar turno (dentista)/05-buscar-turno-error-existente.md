@@ -41,7 +41,7 @@
     ORDER BY created_at DESC
     LIMIT 1
     ```
-  - Query Replacement: `={{ $('Agendar turno').item.json.cliente_id }},{{ $('Agendar turno').item.json.dentista_id }},{{ $('Agendar turno').item.json.tratamiento_id }},{{ $('Agendar turno').item.json.fecha }},{{ $('Agendar turno').item.json.hora_inicio }}`.
+  - Query Replacement (una sola expresión que devuelve una lista): `={{ [$('Agendar turno').item.json.cliente_id, $('Agendar turno').item.json.dentista_id, $('Agendar turno').item.json.tratamiento_id, $('Agendar turno').item.json.fecha, $('Agendar turno').item.json.hora_inicio] }}`.
 
 - **Expresiones clave**:
   - `$('Agendar turno').item.json.<campo>` → los 5 parámetros, tomados del trigger.

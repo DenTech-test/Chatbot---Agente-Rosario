@@ -14,7 +14,7 @@ probado sin que el bot lo use, y prenderlo publicando el prompt.
 
 - **Parte A, `Reagendar turno`:** ahora se planifica y revisa. Se construye
   cuando estén publicadas las tandas que ya tienen borrador o tocan este
-  workflow: 🟠 4 de `arreglos-auditoria-26-10.md` (borrador de este mismo
+  workflow: 🟠 4 de `Archivo/Agendar turno/planes/2026-11-11-arreglos-auditoria-26-10.md` (borrador de este mismo
   workflow) y tanda 1 de turnos de `triage-pendientes-2026-10-29.md`
   (toca `Cancelar turno`, que este plan llama), y la tanda de obra social
   publicada en `Agendar turno` (el input `como_particular` solo existe en
@@ -375,7 +375,7 @@ dice la lista.
   `no_toma_obra_social`, nada cambió; el mismo con turno viejo
   `particular` → se pasa.
 - No romper: **`pruebas/casos.md` entero** (M), con los críticos 2-3
-  veces, y los casos 3, 3b y 4 de `arreglos-auditoria-26-10.md` (🟠 4).
+  veces, y los casos 3, 3b y 4 de `Archivo/Agendar turno/planes/2026-11-11-arreglos-auditoria-26-10.md` (🟠 4).
 - Limpieza de `casos.md` al final: turnos de prueba, eventos de Calendar,
   renegociaciones sembradas y la copia temporal de R5.
 

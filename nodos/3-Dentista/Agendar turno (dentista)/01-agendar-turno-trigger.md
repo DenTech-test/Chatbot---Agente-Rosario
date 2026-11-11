@@ -13,8 +13,9 @@
 
 - **Rol en el sistema**:
   Frontera de entrada de la Función 1 de `notificacion-acciones-dentista.md`
-  (agendar turno con aviso al paciente). Mismos 5 campos que el trigger de
-  "Agendar turno" (paciente) — no hay campo `rol`/`dentista_id` extra de
+  (agendar turno con aviso al paciente). Mismos campos que el trigger de
+  "Agendar turno" (paciente), salvo `como_particular` (el trigger del paciente tiene 6 campos
+  desde la ronda 1 de obra social, 03/11; este sigue con 5) — no hay campo `rol`/`dentista_id` extra de
   autorización porque acá `dentista_id` ya viene decidido por quién ejecuta
   la acción (el `AI Agent` de "Asesor dentista", que fija `dentista_id`
   siempre desde el ítem actual, nunca en modo IA).

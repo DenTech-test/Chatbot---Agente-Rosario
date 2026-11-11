@@ -45,9 +45,10 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: N/A.
+- **Notas / gotchas**: desde el 2026-11-09 `ocupado: true` también llega cuando la hora nueva ya pasó (la query de `Revalidar slot libre` lo suma con un `OR`); este If no distingue el motivo y ambos casos van a `horario no disponible`.
 
 - **Historial de cambios**:
   - 2026-08-09: nodo clonado tal cual del original.
   - 2026-09-24 (L6): nota revisada contra n8n (updatedAt 2026-09-16T22:54:36.622Z); renumerada de 26 a 06; sin cambios de contenido.
   - 2026-09-28: revisada contra n8n (updatedAt 2026-09-26T18:36:14.418Z); sin cambios de contenido.
+  - 2026-11-09: el nodo no cambió (condición, conexiones y asignaciones iguales); solo se aclara en gotchas que `ocupado` ahora cubre también la hora pasada. Cotejado con n8n-nativo, `updatedAt` `2026-11-09T19:32:34.996Z`.

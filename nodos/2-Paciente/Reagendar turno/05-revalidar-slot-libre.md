@@ -14,7 +14,7 @@
 
 - **Descripción**:
 
-  Comprueba si el intervalo del nuevo horario sigue libre antes de escribir el turno. Incluye turnos confirmados del dentista y de quienes comparten su consultorio. También revisa los bloqueos de agenda del dentista del turno.
+  Comprueba si el intervalo del nuevo horario sigue libre antes de escribir el turno. Incluye turnos confirmados del dentista y de quienes comparten su consultorio. También revisa los bloqueos de agenda del dentista del turno y rechaza horarios que ya pasaron.
 
 - **Rol en el sistema**:
 
@@ -88,7 +88,8 @@ OR (
     (extract(epoch FROM $3::time)/60)::int
       + (SELECT duracion_minutos FROM tratamientos WHERE id = $5)
   ), false)
-) AS ocupado
+)
+OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado
 ```
 
 - **Expresiones clave**:
@@ -104,6 +105,7 @@ OR (
   - Detecta turnos confirmados del dentista o de otro que comparte su consultorio, y bloqueos de agenda del propio dentista, por inicio coincidente o superposición del intervalo completo. Excluye el turno que se está moviendo (`t.id <> $4`).
   - Si existe duración para el tratamiento (`$5`), exige que todo el intervalo esté cubierto por `horarios_atencion` del dentista y el día ISO de `$2::date`.
   - `range_agg(int4range(...))` une franjas contiguas o superpuestas; permite comenzar en apertura y terminar en cierre. Si cruza un corte entre franjas, excede el cierre o ese día no tiene franjas, devuelve `ocupado: true`.
+  - Hora pasada (agregado el 2026-11-09, 🟠 4): el último `OR` compara `$2::date + $3::time` contra la hora actual de {{CIUDAD}} (`now() AT TIME ZONE 'America/Argentina/Buenos_Aires'`); si el nuevo horario es igual o anterior a "ahora" devuelve `ocupado: true`. Se evalúa siempre, también cuando falta la duración del tratamiento.
   - Sin duración, omite la comprobación de horario; conserva las comprobaciones de turnos y bloqueos. En agendado, si no hay otro conflicto, puede llegar a `Responder tratamiento no encontrado`.
 
 - **Salidas**:
@@ -133,7 +135,8 @@ OR (
 
 - **Notas / gotchas**:
 
-  - El SELECT siempre devuelve una fila: el If siguiente corre aunque no haya coincidencias. Sin conflictos, `ocupado` solo es `false` si el horario está cubierto (o falta duración y se omite esa comprobación).
+  - El SELECT siempre devuelve una fila: el If siguiente corre aunque no haya coincidencias. Sin conflictos, `ocupado` solo es `false` si el horario está cubierto (o falta duración y se omite esa comprobación) y el horario nuevo es posterior a la hora actual.
+  - Una hora pasada se informa con el mismo mensaje que un horario ocupado (`horario no disponible`): "Ese horario ya no está disponible".
   - Consulta y escritura son operaciones separadas: no garantizan una reserva atómica.
   - El cálculo de superposición con `time + interval` vuelve al inicio del día al cruzar medianoche; no modela correctamente esos intervalos.
 
@@ -153,3 +156,4 @@ OR (
   - 2026-09-28: corrección post-auditoría (L11b): sacada de "Comportamiento" la frase sobre el cruce por `consultorio_id` (la query real ya no lo tiene); sumado el gotcha de la comparación por `hora_inicio` exacta.
   - 2026-10-04: documentada la versión publicada (`7aa264b1-ee4a-4ce8-a2dd-4bdec5b639a7`; `updatedAt 2026-10-04T18:31:58.782Z`): superposición por duración del tratamiento, casts `date`/`time` y `queryReplacement` como lista (tema 22). Incluye bloqueos personales de agenda. Recuperado el cruce por consultorio compartido (tema 20).
   - 2026-10-25: documentado W3 de respuesta-subworkflows-y-horario (publicado el 2026-10-21 15:07 UTC); parámetros, settings y conexiones verificados con n8n-nativo, publicado = borrador; `updatedAt` `2026-10-20T23:01:36.977Z`.
+  - 2026-11-11: documentado el arreglo "hora pasada" (🟠 4 de `today's plan/arreglos-auditoria-26-10.md`, publicado el 2026-11-09; versión publicada `5efcb4f5-d7d0-43d0-81f9-2763fbc2aa5c`, anterior `02ebaa87`; n8n `updatedAt` `2026-10-28T02:48:35.015Z`, publicado = borrador): la query termina en un `OR` nuevo (`($2::date + $3::time) <= now() AT TIME ZONE 'America/Argentina/Buenos_Aires'`) que marca `ocupado` si el horario ya pasó. El resto de la query, el `queryReplacement` y los settings, sin cambios (verificados contra n8n).

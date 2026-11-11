@@ -5,7 +5,7 @@
 Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actualiza el turno, sincroniza Calendar y revierte el horario si falla. Con sync exitosa cierra la renegociación pendiente, prepara el mensaje y espera a Avisar al paciente antes de responder; la confirmación no evalúa la entrega del aviso.
 
 - **ID**: `lY33QUWMDnhzyZMX`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:34.996Z`; versión `4c5578d9-bb04-4d0a-9b5c-4d7cafd353c0`.
+- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-11-09T19:32:34.996Z`; versión publicada `593334e9-65c7-473a-abd6-5d3a9007091d` (21 nodos, 20 conexiones). Incluye el arreglo "hora pasada" (🟠 3 y 4, versión `d2041147` del 09/11) y el idioma portugués (4a/4a-2).
 
 ## Nodos principales
 
@@ -13,7 +13,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 - [02-traer-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/02-traer-turno.md>) — Busca un turno confirmado del dentista e incluye los datos de contacto del paciente.
 - [03-if-turno-existe.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/03-if-turno-existe.md>) — Con turno encontrado verifica si es futuro; sin turno responde turno_no_encontrado.
 - [04-turno-es-futuro-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/04-turno-es-futuro-if.md>) — Si es futuro revalida la nueva franja; si ya pasó responde sin moverlo.
-- [05-revalidar-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/05-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno.
+- [05-revalidar-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/05-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno; desde el 2026-11-09 también marca ocupado si la nueva fecha y hora ya pasaron.
 - [06-if-slot-libre.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/06-if-slot-libre.md>) — Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
 - [07-horario-no-disponible.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/07-horario-no-disponible.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 - [08-duracion-del-tratamiento.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/08-duracion-del-tratamiento.md>) — Consulta duración del tratamiento para calcular la hora de fin.
@@ -21,7 +21,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 - [10-actualizar-turno.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/10-actualizar-turno.md>) — Guarda la nueva fecha y horas con modificado_por dentista.
 - [11-call-sincronizar-turno-con-calendar.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/11-call-sincronizar-turno-con-calendar.md>) — Sincroniza el turno por id con el workflow compartido de Calendar.
 - [12-sync-exitosa-if.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/12-sync-exitosa-if.md>) — Bifurca por sync_exitosa: true continúa el flujo confirmado; false procesa el fallo de Calendar.
-- [13-responder-exito.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/13-responder-exito.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
+- [13-responder-exito.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/13-responder-exito.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal. Si el aviso al paciente no salió (`enviado === false` o `error`), el mensaje lo aclara.
 - [14-revertir-turno-a-horario-anterior.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/14-revertir-turno-a-horario-anterior.md>) — Si falla Calendar restaura la fecha y horas previas con modificado_por sistema.
 - [15-responder-error-de-sincronizacion.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/15-responder-error-de-sincronizacion.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 - [16-responder-turno-ya-pasado.md](<../../nodos/3-Dentista/Reagendar turno (dentista)/16-responder-turno-ya-pasado.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
@@ -61,7 +61,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 ### Revalidar slot libre → If: ¿Slot libre?
 
 - **`Revalidar slot libre` → `If: ¿Slot libre?`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
+  - **Razón**: Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario. Desde el 2026-11-09 `ocupado` es true también si la nueva hora ya pasó.
   - **Lógica**: Salida regular; Evalúa ocupado: true rechaza el horario y false permite calcular el nuevo horario.
 
 ### If: ¿Slot libre? → horario no disponible
@@ -118,7 +118,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
   - **Razón**: elegir el idioma antes de generar o enviar la respuesta.
   - **Lógica**: el nodo previo conserva su preparación en español; el siguiente selecciona portugués solo con `pt-BR`.
 
-### Mensaje por idioma
+### Mensaje por idioma → Call 'Avisar al paciente'
 
 - **`Mensaje por idioma` → `Call 'Avisar al paciente'`** (`main`, output 0 → input 0).
   - **Razón**: entregar el texto y los campos necesarios al siguiente nodo.
@@ -163,7 +163,7 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 
 ## Estado actual del flujo
 
-- **Implementados**: 21 nodos publicados; 20 conexiones contrastadas una por una. Publicado = borrador; `updatedAt: 2026-11-09T19:32:34.996Z`.
+- **Implementados**: 21 nodos publicados; 20 conexiones contrastadas una por una (todas las de la sección anterior). Publicado = borrador; `updatedAt: 2026-11-09T19:32:34.996Z`; versión `593334e9-65c7-473a-abd6-5d3a9007091d`.
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -194,3 +194,4 @@ Busca el turno del dentista, verifica que sea futuro y revalida el horario. Actu
 - 2026-10-25: W4 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 22/22 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:44.963Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
 - 2026-11-09: idioma portugués (4a/4a-2): `Preparar mensaje de reagendado` salida 0 → `Mensaje por idioma` entrada 0; `Mensaje por idioma` salida 0 → `Call 'Avisar al paciente'` entrada 0. Llamadas a otros workflows sin cambios.
+- 2026-11-09 (🟠 3 y 4 de `today's plan/arreglos-auditoria-26-10.md`, publicados el 09/11 con OK de Dueño, según el plan versión `d2041147`): `Revalidar slot libre` termina en `OR (($2::date + $3::time) <= (now() AT TIME ZONE 'America/Argentina/Buenos_Aires')) AS ocupado` (rechaza horas ya pasadas con el mensaje de `horario no disponible`) y `Responder éxito` avisa si el paciente no recibió el aviso (`enviado === false` o `error`). Conexiones sin cambios (20/20 cotejadas una por una con n8n-nativo; 21 nodos; publicado = borrador; `updatedAt` `2026-11-09T19:32:34.996Z`, versión `593334e9-65c7-473a-abd6-5d3a9007091d`). Corregida la versión del encabezado (decía `4c5578d9`, que era la publicada antes del 09/11).

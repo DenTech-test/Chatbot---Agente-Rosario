@@ -19,7 +19,7 @@
 
 - **Credenciales**: N/A directamente (las tiene el sub-workflow).
 
-- **Entradas**: Recibe el resultado de `Cerrar renegociación (cancelar dentista)`, después de cancelar en `Update rows in a table`. El `turno_id` se lee del trigger; no usa el `$json` del cierre. Corre en paralelo con la búsqueda de contacto, ambas después del cierre.
+- **Entradas**: Recibe el resultado de `Cerrar renegociación (cancelar dentista)`, después de cancelar en `Update rows in a table`. El `turno_id` se lee del trigger; no usa el `$json` del cierre. Corre en serie: después del cierre y antes de `¿Sync exitosa?`; el aviso al paciente viene después.
 
 - **Parámetros técnicos**:
   - `workflowId`: `EiYAShjmkhLNSSpj` ("Sincronizar turno con Calendar").
@@ -57,10 +57,11 @@
 
 - **Manejo de errores (configuración)**: N/A.
 
-- **Notas / gotchas**: A diferencia de "Agendar turno (dentista)" y
-  "Reagendar turno (dentista)", acá la sincronización corre en paralelo al
-  aviso al paciente (no antes) — si falla, el paciente igual se entera de la
-  cancelación (decisión 3 de `notificacion-acciones-dentista.md`).
+- **Notas / gotchas**: Desde el recableado en serie del
+  2026-10-21 (W6), la sincronización corre **antes** del aviso al paciente (ya no en paralelo):
+  si falla, `¿Sync exitosa?` sale por la rama false, avisa por Telegram a Dueño y de todos
+  modos se prepara el aviso, así que el paciente igual se entera de la cancelación
+  (decisión 3 de `notificacion-acciones-dentista.md`).
 
 - **Historial de cambios**:
   - 2026-09-12/16 (aprox.): nodo creado, reemplazando el `HTTP Request`
@@ -68,3 +69,4 @@
   - 2026-09-24 (L6): nota creada por primera vez, verificada contra n8n.
 
 - 2026-10-12: conexiones de la tanda-renegociacion verificadas contra publicado (`updatedAt` 2026-10-11T22:30:41.586Z). Decisión 2b: cerrar la renegociación evita seguir desviando al paciente al agente de renegociación por un turno cancelado. Va en serie antes de Calendar y del aviso; los sucesores leen el trigger y Traer turno.
+  - 2026-11-09: corregido el texto sobre paralelismo (desde W6, 2026-10-21, todo va en serie). Parámetros y conexiones sin cambios; cotejado con n8n-nativo, `updatedAt` `2026-11-09T19:32:34.722Z`.

@@ -2,15 +2,15 @@
 
 ## Visión global
 
-Agenda o reactiva un turno del paciente, revalida superposición, bloqueos y horario de atención y sincroniza Calendar. En caso de éxito lanza Avisar cambio al dentista sin esperar a que termine, y devuelve la confirmación al Cerebro. Si falla Calendar marca error, intenta Telegram y responde el fallo de sincronización.
+Agenda o reactiva un turno del paciente. Primero comprueba que el dentista atienda la obra social del paciente (salvo que venga como particular), después revalida superposición, bloqueos, horario de atención y que la hora no haya pasado, y sincroniza Calendar. En caso de éxito lanza Avisar cambio al dentista sin esperar a que termine, y devuelve la confirmación al Cerebro. Si falla Calendar marca error, intenta Telegram y responde el fallo de sincronización.
 
 - **ID**: `mzjO31ZGj9opz0d4`.
-- **Verificación**: n8n-nativo, publicado = borrador; `updatedAt` `2026-10-25T23:57:13.094Z`; versión `88cfcdce-4b18-4844-a7f1-8caa4a5bb289`.
+- **Verificación**: n8n-nativo (11/11/2026), publicado = borrador (`activeVersion.sameAsDraft`), activo; 25 nodos; `updatedAt` `2026-11-01T18:33:59.603Z`; versión `1a17130e-644e-4dce-b275-ae81dacc5f9c` ("Obra social ronda 1: comprobar antes de agendar").
 
 ## Nodos principales
 
-- [01-agendar-turno-trigger.md](<../../nodos/2-Paciente/Agendar turno/01-agendar-turno-trigger.md>) — Recibe paciente, dentista, tratamiento, fecha y hora para agendar.
-- [02-revalidar-slot-libre.md](<../../nodos/2-Paciente/Agendar turno/02-revalidar-slot-libre.md>) — Consulta ocupación y superposición antes de escribir el turno.
+- [01-agendar-turno-trigger.md](<../../nodos/2-Paciente/Agendar turno/01-agendar-turno-trigger.md>) — Recibe paciente, dentista, tratamiento, fecha, hora y `como_particular` para agendar.
+- [02-revalidar-slot-libre.md](<../../nodos/2-Paciente/Agendar turno/02-revalidar-slot-libre.md>) — Consulta ocupación, superposición, horario de atención y hora ya pasada antes de escribir el turno.
 - [03-slot-libre-if.md](<../../nodos/2-Paciente/Agendar turno/03-slot-libre-if.md>) — Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
 - [04-responder-no-disponible.md](<../../nodos/2-Paciente/Agendar turno/04-responder-no-disponible.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 - [05-buscar-turno-error-existente.md](<../../nodos/2-Paciente/Agendar turno/05-buscar-turno-error-existente.md>) — Busca una fila error del mismo paciente, dentista, tratamiento, fecha y hora.
@@ -29,20 +29,55 @@ Agenda o reactiva un turno del paciente, revalida superposición, bloqueos y hor
 - [18-tratamiento-existe-if.md](<../../nodos/2-Paciente/Agendar turno/18-tratamiento-existe-if.md>) — Con duración presente calcula el fin; sin duración devuelve tratamiento_no_encontrado.
 - [19-responder-tratamiento-no-encontrado.md](<../../nodos/2-Paciente/Agendar turno/19-responder-tratamiento-no-encontrado.md>) — Devuelve la respuesta de negocio definida en sus assignments; nodo terminal.
 - [20-call-avisar-cambio-al-dentista.md](<../../nodos/2-Paciente/Agendar turno/20-call-avisar-cambio-al-dentista.md>) — Lanza el aviso al dentista con el id unificado, sin esperar la entrega.
+- [21-toma-su-obra-social.md](<../../nodos/2-Paciente/Agendar turno/21-toma-su-obra-social.md>) — Consulta si hay que filtrar por obra social y qué dentistas la aceptan.
+- [22-comprobo-la-obra-social.md](<../../nodos/2-Paciente/Agendar turno/22-comprobo-la-obra-social.md>) — Separa "la consulta respondió" de "la consulta falló".
+- [23-dentista-compatible.md](<../../nodos/2-Paciente/Agendar turno/23-dentista-compatible.md>) — Deja pasar si no hay filtro o si el dentista está entre los que aceptan la obra social.
+- [24-responder-no-toma-su-obra-social.md](<../../nodos/2-Paciente/Agendar turno/24-responder-no-toma-su-obra-social.md>) — Devuelve `no_toma_obra_social`; nodo terminal.
+- [25-responder-error-de-obra-social.md](<../../nodos/2-Paciente/Agendar turno/25-responder-error-de-obra-social.md>) — Devuelve `error_obra_social`; nodo terminal.
 
 ## Conexiones y lógica
 
-### Agendar turno → Revalidar slot libre
+### Agendar turno → ¿Toma su obra social?
 
-- **`Agendar turno` → `Revalidar slot libre`** (`main`, salida 0 → entrada 0).
-  - **Razón**: Consulta ocupación y superposición antes de escribir el turno.
-  - **Lógica**: Salida regular; Consulta ocupación y superposición antes de escribir el turno.
+- **`Agendar turno` → `¿Toma su obra social?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Antes de mirar el horario hay que saber si el dentista elegido atiende la obra social del paciente.
+  - **Lógica**: Salida regular; la consulta usa `cliente_id` y `como_particular` del trigger.
+
+### ¿Toma su obra social? → ¿Comprobó la obra social?
+
+- **`¿Toma su obra social?` → `¿Comprobó la obra social?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: El Postgres sigue por la salida regular aunque falle (`onError: continueRegularOutput`); hay que distinguir ese caso.
+  - **Lógica**: Salida regular; el If evalúa `typeof $json.filtra === 'boolean'`.
+
+### ¿Comprobó la obra social? → ¿Dentista compatible?
+
+- **`¿Comprobó la obra social?` → `¿Dentista compatible?`** (`main`, salida 0 → entrada 0).
+  - **Razón**: La consulta respondió; se puede decidir con `filtra` y `aceptan_ids`.
+  - **Lógica**: Rama true; condición literal: `={{ typeof $json.filtra === 'boolean' }}` / `boolean.true`.
+
+### ¿Comprobó la obra social? → Responder error de obra social
+
+- **`¿Comprobó la obra social?` → `Responder error de obra social`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Si la consulta falló no se agenda a ciegas.
+  - **Lógica**: Rama false; devuelve `disponible: false`, `motivo: error_obra_social`; nodo terminal.
+
+### ¿Dentista compatible? → Revalidar slot libre
+
+- **`¿Dentista compatible?` → `Revalidar slot libre`** (`main`, salida 0 → entrada 0).
+  - **Razón**: Sin filtro, o con el dentista entre los que aceptan la obra social, se sigue con la disponibilidad.
+  - **Lógica**: Rama true; condición literal: `={{ $json.filtra !== true || (Array.isArray($json.aceptan_ids) ? $json.aceptan_ids : JSON.parse($json.aceptan_ids || '[]')).map(Number).includes(Number($('Agendar turno').item.json.dentista_id)) }}` / `boolean.true`. `Revalidar slot libre` lee sus datos del trigger por nombre de nodo.
+
+### ¿Dentista compatible? → Responder no toma su obra social
+
+- **`¿Dentista compatible?` → `Responder no toma su obra social`** (`main`, salida 1 → entrada 0).
+  - **Razón**: Un dentista que no atiende la obra social del paciente no puede recibir el turno.
+  - **Lógica**: Rama false; devuelve `disponible: false`, `motivo: no_toma_obra_social`; nodo terminal.
 
 ### Revalidar slot libre → ¿Slot libre?
 
 - **`Revalidar slot libre` → `¿Slot libre?`** (`main`, salida 0 → entrada 0).
   - **Razón**: Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
-  - **Lógica**: Salida regular; Evalúa ocupado: true rechaza el horario y false permite buscar un reintento previo.
+  - **Lógica**: Salida regular; `ocupado` es true también si el inicio solicitado ya pasó (zona `America/Argentina/Buenos_Aires`).
 
 ### ¿Slot libre? → Responder no dispobible
 
@@ -161,7 +196,7 @@ Agenda o reactiva un turno del paciente, revalida superposición, bloqueos y hor
 
 ## Estado actual del flujo
 
-- **Implementados**: 20 nodos publicados y 20 conexiones contrastadas una por una.
+- **Implementados**: 25 nodos publicados y 25 conexiones contrastadas una por una (11/11/2026).
 - **En desarrollo**: N/A en este alcance documental.
 - **Pendientes**: N/A para las conexiones de este lote. Los riesgos de comportamiento se conservan en las notas de nodo; no se modificó n8n.
 
@@ -179,3 +214,4 @@ Agenda o reactiva un turno del paciente, revalida superposición, bloqueos y hor
   nodos nuevos y respuestas para resultados vacíos documentados.
 - 2026-10-25: W1 de respuesta-subworkflows-y-horario, publicado el 2026-10-21 15:07 UTC: recableado en serie con `Responder…` al final. 19/19 conexiones contrastadas una por una con n8n-nativo; publicado = borrador; `updatedAt` `2026-10-20T23:01:19.238Z`.
 - 2026-10-26: pase final del lote 45/52/53; notas vigentes por ID, numeración y todas las conexiones cotejadas contra la versión publicada.
+- 2026-11-11: puesta al día contra la versión `1a17130e-644e-4dce-b275-ae81dacc5f9c` (`updatedAt` `2026-11-01T18:33:59.603Z`, 25 nodos, publicado = borrador). Cinco nodos nuevos de la ronda 1 de obra social (21 a 25) antes de `Revalidar slot libre`, que ahora lee los datos del trigger por nombre; `Revalidar slot libre` rechaza también horas ya pasadas (🟠 4 de `arreglos-auditoria-26-10`, probado el 09/11); input `como_particular` en el trigger; `Reactiva turno existente` e `Insertar turno` escriben `obra_social`. La conexión `Agendar turno` → `Revalidar slot libre` fue reemplazada por la cadena de obra social.
