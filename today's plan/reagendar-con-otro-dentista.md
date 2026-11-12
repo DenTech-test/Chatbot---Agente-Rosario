@@ -523,8 +523,10 @@ borraron con `Cancelar turno`. `## Preparación` de `casos.md` da 0 filas.
 4. **Prueba general (con OpenAI, cuando Dueño recargue):** parte B de
    `## Verificación`, R12 (con obra social `pide` y obras sociales
    cargadas) y `casos.md` entero; fila en `pruebas/casos.md`, `## Prueba
-   general pendiente`. Después, publicar el Cerebro (v45 + v46 juntas) con
-   OK de Dueño y monitorear.
+   general pendiente`. **(12/11, Dueño) El Cerebro (v45 + v46 juntas) se
+   publica al arrancar la pasada**, con OK, porque la bandeja solo habla con
+   el publicado; volver atrás con `9f800310`. Orden en
+   `pruebas/orden-prueba-general.md`, `## 0. Pasada única`.
 5. Etapa 7: patrones nuevos a `auditoria nocturna/patrones.md`: (a) error
    de validación de inputs de un Execute Workflow sale por la salida
    normal aunque tenga `continueErrorOutput` (Ronda 1); (b) patrón 34

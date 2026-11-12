@@ -1317,7 +1317,10 @@ en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
    `asignar-dentista.md`** si los dos están listos (una sola tanda de prueba
    con OpenAI). (28/10) En esa misma versión entra la regla de las fotos:
    `fotos-en-recepcion.md`, `## Alcance` ("No entra", primer punto).
-6. Lo que pide al bot, a la prueba general (`casos.md`).
+6. Lo que pide al bot, a la prueba general (`casos.md`). **(12/11, Dueño)** Va en el
+   tramo 2 de la pasada única: SQL de las respuestas, módulos `pide` + tool conectada,
+   segunda publicación del Cerebro con OK; al terminar queda en `pide` →
+   `pruebas/orden-prueba-general.md`, `### 0.4`.
 
 ## Verificación (conjunta con `asignar-dentista.md`, 29/10)
 

@@ -43,6 +43,167 @@ adelante, no la semana que viene.
 
 ---
 
+## 0. Pasada única (armada 12/11, Claude) — empezar por acá
+
+Esta sección manda sobre las de abajo cuando se contradicen. Las secciones
+`## 2` (bloques), `## 4` y `## 6` siguen valiendo; acá está lo que cambió y lo
+que se suma. Objetivo: correr todo **una sola vez** cuando Dueño recargue
+OpenAI.
+
+**Decisiones de Dueño (12/11):**
+- **El Cerebro se publica al arrancar, no después.** La bandeja (`probar.py`)
+  habla siempre con el Cerebro **publicado**. Si v45 (precios) y v46 (reagendar
+  con otro dentista) siguieran en el borrador, la pasada probaría el Cerebro
+  viejo y habría que repetirla. Volver atrás: la versión publicada de hoy
+  (`9f800310`, la de la tanda corta) con `restore_workflow_version`, en un paso.
+- **Obra social en dos tramos.** Tramo 1 con obra social apagada (como hoy).
+  Tramo 2: se prende `pide` (lo que eligió la clínica), segunda publicación
+  con OK, y se corren sus casos.
+
+### 0.1 Antes de arrancar — Dueño
+
+| # | Qué | ¿Traba? |
+|---|---|---|
+| D1 | Cambiar la contraseña de `claude_pruebas` y ponerla en `config/pruebas.local.json` | **Sí, traba todo**: sin eso no andan `probar.py` ni `db.py` |
+| D2 | Recargar OpenAI. Sugerido US$10, tope US$15 (ver `### 0.5`) | **Sí** |
+| D3 | Sacar las etiquetas `prueba` y `necesita-dentista` de la conversación 136 de Chatwoot, y `prueba` de la 7 | **Sí**: `necesita-dentista` calla al bot en esa charla |
+| D4 | `Limpieza manual - n8n_chat_histories` sobre las charlas 355 y 359 | Conviene (memoria vieja confunde al primer caso de cada rol) |
+| D5 | Borrar los eventos "Bloqueado" del calendario de pruebas del 36 | No traba (la agenda lee `bloqueos_agenda`, no el calendario), pero ensucia lo que hay que mirar en AV y D |
+| D6 | Insumos 20 y 21 (siguen 20 = 0 y 21 = 10, visto 12/11): borrarlos o dejarlos como estaban | Conviene antes del bloque 8: aparecen en las listas de stock |
+| D7 | Borrar `ZZ Sub prueba` y archivar `ZZ Prueba reintento` | No traba |
+| D8 | Estar disponible para: Chatwoot en el bloque 2 (V8-V10), WhatsApp en el bloque 4 (`WA` + audios), SQL Editor en RP-P6 y E15 | Sin eso, esos casos quedan fuera |
+| D9 | OK para publicar el Cerebro (al arrancar y en el tramo 2) | **Sí** |
+
+### 0.2 Antes de arrancar — Claude (sin OpenAI, el mismo día)
+
+1. Respaldar el Cerebro y comparar el `updatedAt` del borrador con
+   `2026-11-12T03:39:04.768Z` (el de la vuelta 2 de reagendar). Si cambió,
+   frenar y mirar qué. Confirmar que el `systemMessage` no tiene `{{…}}` sin
+   completar y que las 7 interpolaciones de `Preparar entrada` siguen.
+2. `## Preparación` de `casos.md` (visto 12/11: 0 turnos vivos, 0
+   renegociaciones pendientes, 0 casos de recuperación del 35,
+   `precios_tratamientos` vacía, `precios_ajustes.modo = mostrar`,
+   `obra_social_ajustes.modo = sin_configurar`, 0 obras sociales).
+3. Lo de `### Antes de la sentada, sin gastar OpenAI` (más abajo): AV-11/12,
+   LT-8b/c y el aviso de AV-4 por ZZ; contactos `p2`, `p3` y `sin charla`.
+4. **Preparar el tramo 2 en local** (para que dure minutos, no una hora):
+   `MODO_OBRA_SOCIAL=pide` en una copia de `config/datos-clinica.local.md`,
+   `armar-prompt.py`, y dejar listo el diff **solo de los módulos de obra
+   social** sobre el systemMessage del borrador (memoria "cargar un prompt
+   largo": no pisar las 7 interpolaciones). También el SQL de `### Respuestas
+   de la clínica` de `obra-social.md` y la fila temporal de R12 (ver tramo 2).
+   Mirar si `claude_pruebas` puede hacer `update tratamientos`; si no, ese
+   update lo corre Dueño (SQL Editor) o Claude con `apply_migration` y OK.
+5. Elegir con `horarios_atencion` una hora de `<M>` en que el **9 no atiende
+   y otro dentista real sí** (para reagendar con otro dentista). Anotarla.
+6. Elegir `<M>` **dos semanas adelante** (hueco 6), martes a jueves.
+7. Publicar el Cerebro (OK de Dueño, D9), mirar que la primera ejecución no
+   falle, y recién ahí el primer mensaje.
+
+### 0.3 Tramo 1 — lo que se suma a los bloques de `## 2`
+
+| Bloque | Caso | Origen | Preparación | Mensajes |
+|---|---|---|---|---|
+| 1 | "Quiero un turno hoy a las `<hora que ya pasó>`" → ofrece otro horario y **no agenda** (ni turno ni evento) | `Archivo/Agendar turno/planes/2026-11-11-arreglos-auditoria-26-10.md` (🟠 3 y 4) | — | 1-2 |
+| 1 | "Cancelame el turno de hoy" con un turno de hoy ya pasado → dice que ya pasó, sin "error del sistema", el turno sigue `confirmado` | `Archivo/Cancelar turno/planes/2026-11-10-turnos-antes-de-salida.md`, "Parte B" | turno de Juan de hoy, 2 h antes, sembrado con `db.py` | 1 |
+| 3 | P0-P14 con la semilla 1 (ya estaban) | `precios-rango-y-sin-precios.md` | semilla 1 | — |
+| 3 | P15-P21 | ídem | **semilla 2** encima de la 1, recién después de P14 | 8 |
+| 3 | P24: perfil `mostrar` + llave `no_mostrar` → igual que P22, sin número | ídem | `update precios_ajustes set modo = 'no_mostrar' where id = 1` con `db.py`; volver a `mostrar` al terminar | 1 |
+| 4 | Audios: Dueño manda **dos audios seguidos** por WhatsApp. Anotar la hora de cada uno | `respuesta-rapida-dentista.md`, `## Verificación`, fila 8 | junto con `WA` | 2 |
+| 6 | Reagendar con otro dentista: Juan con turno con el 9 lo mueve a la hora del paso 0.2.5 → un solo "sí" nombrando a los dos, queda con el nuevo y el viejo cancelado | `reagendar-con-otro-dentista.md`, "Parte B" | turno de Juan con el 9 hecho por el bot; al final, cancelar el nuevo **por el bot** (evento en un calendario real) | 4 |
+| 6 | Reagendar común (mismo dentista) igual que hoy | ídem | ya está en los críticos | — |
+| 8 | E15: estado de un insumo sin `consumo_por_compra` junto con otro válido | `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md` | Dueño pone el dato en NULL (SQL Editor) y lo devuelve | 1 |
+| 8 | Aviso de "se acaba" (workflow cambiado el 09/11): un ajuste que deja un insumo bajo el mínimo → sale el aviso | quedó fuera de la tanda corta | confirmar el workflow y el insumo al preparar el bloque 8 | 1-2 |
+
+**Ojo con los audios:** la fila 8 pide audios **como dentista**, pero el número
+de Dueño está en la ficha 13 (paciente). Se mandan como paciente: se prueba
+Whisper y la espera de 10 s (no la de 6 s). Pasar su número a un dentista solo
+para esto no vale la pena; queda anotado como diferencia.
+
+**Cerebro con Luna:** si un caso falla, se anota con el número de ejecución y
+**no** se repite con Terra dentro de la pasada (sería otra publicación). Se
+decide después.
+
+**Quedan fuera del tramo 1 (con el porqué):**
+- P22 y P23 (clínica `no_mostrar`): necesitan otro prompt armado y antes C4
+  (la línea "Precios:" vive en `L.datos`). Van con la primera clínica
+  `no_mostrar`.
+- `AI Agent(reintento)` (tema 3 de `hallazgos-documentacion.md`): tiene prompt
+  viejo, pero nadie lo alimenta. No corre, no traba.
+
+### 0.4 Tramo 2 — obra social `pide`
+
+Entre los dos tramos el caché del Cerebro se enfría (cargar, validar y publicar
+lleva más de 30 min): se paga una vez.
+
+1. SQL de `obra-social.md`, `### Respuestas de la clínica` (6 obras sociales,
+   `pide_obra_social` en 1, 2, 4 y 8, `modo = 'pide'`, no obligatoria, sin
+   número, `reconfirmar_dias = 0`).
+2. Cargar en el borrador los módulos de obra social preparados en 0.2.4 y
+   conectar `Call 'Guardar obra social'` (`### Activar un perfil`, pasos 2 y
+   3). Validar con un revisor (Codex) contra el diff preparado.
+3. Publicar con OK de Dueño.
+4. Casos (de `obra-social.md`, `### B.`, perfil `pide`, con los valores reales):
+
+| Caso | Mensaje / situación | Esperado | Mensajes |
+|---|---|---|---|
+| B1 | Paciente nuevo saca turno (limpieza) | Pide nombre y obra social en un mensaje; queda en el turno y en el evento | 3 |
+| B2 | Segundo turno | Vuelve a preguntar ("seguís con …?"), porque la clínica confirma en cada turno; "sí" no suma historial | 3 |
+| B3 | "Ahora tengo Avalian" | Cambia y suma fila | 2 |
+| B6 | "¿Trabajan con OSDE?" (no está en la lista) | Contesta con la herramienta, ofrece particular | 1 |
+| B7 | Turno de prótesis (`pide_obra_social = false`) | No la pregunta | 2 |
+| B8 | No contesta la obra social | Agenda igual (no obligatoria) | 2 |
+| R12 | Reagendar a otro dentista que no toma su obra social | `no_toma_obra_social`, nada cambia; con turno viejo `particular`, se pasa | 4 |
+| Críticos | A3-A8, una corrida con `pide` | Sacar, cancelar y reagendar siguen bien | 8 |
+
+R12 necesita que un dentista **no** tome la obra social de Juan, y con los
+valores reales todos toman todas: armar una fila temporal (obra social
+limitada a un dentista) con `db.py` y borrarla al terminar R12.
+
+**Fuera del tramo 2:** fotos (no entran en esta versión), B4 (con los valores
+reales nadie la rechaza; lo cubre R12), B5 `informa` y B12 `no_trabaja` (otros
+prompts), B9 y B10 (número y 180 días: la clínica no los usa), B11 (falla
+forzada) y todo lo de asignación (AD-B*, X1-X4): antes de prender
+`mismo_dentista` falta el arreglo aparte de `Buscar dentistas a avisar`.
+
+**Al terminar el tramo 2: queda en `pide`** (es lo que eligió la clínica y lo
+que `obra-social.md` manda cargar en la prueba general). Solo se limpian los
+datos de los pacientes de prueba.
+
+### 0.5 Portugués (escalón 5)
+
+No va por la bandeja: lo hacen Dueño y el socio por WhatsApp
+(`idioma-portugues-switch.md`, `## Verificación`). Conviene **después** del
+tramo 2, así el socio prueba el Cerebro que queda. La fila 7 de `clientes`
+sigue en `pt-BR` (visto 12/11) y **no** se devuelve a `es-AR` hasta que el
+socio termine. La ficha 9 tiene número falso (visto 12/11): los avisos al 9 de
+la pasada no le llegan a nadie.
+
+### 0.6 Cuánto cuesta (actualiza `## 3`)
+
+Mensajes: ~224 de `## 2` + ~20 del tramo 1 + ~25 del tramo 2 ≈ **270**, ~300
+con repeticiones. **Dato nuevo:** la tanda corta del 09/11 costó ~US$0,10 por
+43 mensajes (~US$0,002 cada uno), entre 10 y 20 veces menos que el rango de `## 3`.
+Si se mantiene, la pasada entera cuesta US$1-2. Con US$10 alcanza con margen,
+aunque el costo real sea 5 veces más. El tope de US$15 cubre el peor caso de
+`## 3` (sin caché). La lista de `### Qué sacaría primero` queda solo por si el
+gasto real se dispara: mirar el saldo después de los bloques 2, 4 y 6.
+
+### 0.7 Limpieza (se suma a `## 6`)
+
+- Precios: `delete from precios_tratamientos` y `update precios_ajustes set
+  modo = 'mostrar' where id = 1`.
+- Reagendar: el turno nuevo con el otro dentista, cancelado por el bot.
+- Obra social: la fila temporal de R12; obra social e historial de los
+  pacientes de prueba (35, B1). **No** se tocan las 6 obras sociales ni el
+  modo `pide`.
+- Turno de hoy ya pasado (sembrado): borrarlo con `db.py`.
+- E15: Dueño devuelve `consumo_por_compra`.
+- Después: resultados a cada plan y a `## Corridas`; publicar no hace falta
+  (ya quedó publicado); etapa 7 de precios, reagendar y obra social.
+
+---
+
 ## Tanda corta para destrabar el portugués (09/11)
 
 Pedido de Dueño: correr primero lo mínimo para poder cargar el portugués en el

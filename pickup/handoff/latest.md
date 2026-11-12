@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-11)
+# Handoff: qué falta (actualizado 2026-11-12)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -20,17 +20,11 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    `### Próximos pasos de la Parte 2`, paso 7.
 
 ## Abierto, con plan
-- Del 2b del portugués, para otros planes: `Call 'Guardar obra social'` desconectado
-  en el borrador del Cerebro (confirmar en `obra-social.md` antes de la prueba
-  general) → `today's plan/idioma-portugues-switch.md`, `### Resultado del 2b`,
-  "Para otros planes". El reintento del Cerebro ya está en el tema 3 de
-  `hallazgos-documentacion.md` (12/11).
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
   producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
-- Obra social: los valores ya están (06/11); la parte B va en la prueba general, con
-  el SQL y el Cerebro v44 → `today's plan/obra-social.md`, `## Próximos pasos`, pasos
-  2 y 4.
+- Obra social: la parte B (`pide`) va en el tramo 2 de la pasada única →
+  `pruebas/orden-prueba-general.md`, `### 0.4`.
 - Reagendar con otro dentista (12/11, opus1): parte A publicada y monitoreada; parte B
   (Cerebro v46) validada en el borrador, junto con precios v45. Falta: prueba general +
   R12, publicar el Cerebro y etapa 7 → `today's plan/reagendar-con-otro-dentista.md`,
@@ -54,8 +48,6 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   de `🟡 Pendiente (2026-09-28)`.
 - BSUID (pacientes sin teléfono) → `today's plan/lecciones-agentkit.md`,
   `## Próximos pasos`, ítem 1.
-- Caso 8 de los audios y archivar → `today's plan/respuesta-rapida-dentista.md`,
-  `## Verificación`, fila 8.
 - Pase a producción y plan B si falla OpenAI → `today's plan/pase-a-produccion.md`,
   `## Próximos pasos` y decisión 8.
 - Integrador de WhatsApp: Dueño lo quiere **al final**, cuando todo esté probado en su
@@ -71,17 +63,13 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   16 y 17.
 
 ## Prueba general, antes de la salida
-**⚠ IMPORTANTE, en pausa por fondos (11/11):** no hay saldo en OpenAI. Se corre cuando
-Dueño recargue (sugerido US$10 + tope US$15). Costo estimado: US$1-5. Las 43 de la
-tanda corta costaron ~US$0,10, pero falta stock, que gasta más (`orden-prueba-general.md`,
-`## 3. Cuánto cuesta`). Sumar ahí también: audios (caso 8), "no agenda un horario que ya
-pasó" y el aviso de "se acaba" (workflow cambiado el 09/11).
-Junta todo lo que falta probar con crédito de OpenAI (recuperar pacientes, firma,
-avisos, "estoy demorado", Cerebro con Luna, obra social; precios P15-P24 y reagendar con
-otro dentista, que van juntos en el borrador del Cerebro: se publica después de la
-pasada, con OK) → `pruebas/casos.md`,
-`## Prueba general pendiente`; orden en `pruebas/orden-prueba-general.md` (tanda corta
-✅ 09/11; Cerebro y Asesor ya publicados). Hasta entonces, esos dos prompts solo cambian por el 4b del portugués.
+**⚠ En pausa por fondos:** se corre cuando Dueño recargue OpenAI (US$10, tope US$15).
+**Armada para correr de una vez (12/11):** `pruebas/orden-prueba-general.md`,
+`## 0. Pasada única` (empezar por `### 0.1` y `### 0.2`). Decidido por Dueño: el Cerebro
+v45+v46 se publica **al arrancar** (la bandeja solo habla con el publicado) y obra social
+`pide` va en un tramo 2 con una segunda publicación. Ya incluye audios, horario pasado,
+"se acaba", precios P15-P21/P24, reagendar con otro dentista, R12 y el orden de tus
+limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendiente`.
 
 ## De Dueño
 - Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
