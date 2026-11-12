@@ -92,17 +92,35 @@ create table public.tratamientos (
 -- Precios (plan Archivo/cerebro del agente/planes/2026-10-18-precios.md, 18/10). Una fila con
 -- dentista_id vacío = precio para todos; una por dentista solo donde cobra
 -- distinto. En pesos, sin centavos. La carga la clínica (cuestionario, C2).
+-- Desde el 12/11 (today's plan/precios-rango-y-sin-precios.md): tipo `rango`
+-- (con precio_hasta) y `a_evaluar` (sin precio, solo en el general).
 create table public.precios_tratamientos (
     id bigserial primary key,
     tratamiento_id bigint not null references public.tratamientos(id),
     dentista_id bigint references public.clientes(id),
-    precio integer not null,
+    precio integer,
     tipo text not null default 'fijo',
     updated_at timestamptz not null default now(),
-    constraint precios_tratamientos_precio_chk check (precio > 0),
-    constraint precios_tratamientos_tipo_chk check (tipo = any (array['fijo', 'desde'])),
+    precio_hasta integer,
+    -- los "is not null" van explícitos: un CHECK que da NULL pasa
+    constraint precios_tratamientos_precio_chk check (
+        (tipo in ('fijo', 'desde') and precio is not null and precio > 0
+           and precio_hasta is null)
+     or (tipo = 'rango' and precio is not null and precio > 0
+           and precio_hasta is not null and precio_hasta > precio)
+     or (tipo = 'a_evaluar' and precio is null and precio_hasta is null
+           and dentista_id is null)),
+    constraint precios_tratamientos_tipo_chk check (tipo in ('fijo', 'desde', 'rango', 'a_evaluar')),
     constraint precios_tratamientos_unico unique nulls not distinct (tratamiento_id, dentista_id)
 );
+
+-- Una sola fila: si el bot da precios por chat (cuestionario, C2b; 12/11).
+-- Tiene que coincidir con MODO_PRECIOS de la ficha (armado del prompt).
+create table public.precios_ajustes (
+    id smallint primary key default 1 check (id = 1),
+    modo text not null default 'mostrar' check (modo in ('mostrar', 'no_mostrar'))
+);
+insert into public.precios_ajustes default values;
 
 -- Horario de atención (plan today's plan/horario-por-dentista.md, 18/10). Una fila
 -- por franja: si el dentista corta al mediodía, dos filas ese día. Lo carga
@@ -724,7 +742,7 @@ commit;
 -- =============================================================================
 -- Verificación (correr después; el manual, paso 2.2, "Verificar")
 -- =============================================================================
--- Tiene que dar 25 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos y horarios_atencion desde el 18/10; las 3 de versión de la parte 8 desde el 25/10):
+-- Tiene que dar 26 tablas, todas con rls = true (las 3 de recordatorios desde el 16/10; precios_tratamientos y horarios_atencion desde el 18/10; las 3 de versión de la parte 8 desde el 25/10; precios_ajustes desde el 12/11):
 --   select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' order by 1;
 -- Tiene que dar anon/authenticated/public en false y n8n_app en true:
 --   select has_function_privilege('anon', 'public.registrar_evento_turno()', 'EXECUTE') as anon,

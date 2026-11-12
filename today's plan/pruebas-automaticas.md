@@ -263,6 +263,9 @@ grant insert, update, delete on
 -- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
 -- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
 grant update on recordatorios_ajustes to claude_pruebas;
+-- precios_ajustes: solo leer y cambiar la llave de precios (12/11,
+-- today's plan/precios-rango-y-sin-precios.md)
+grant update on precios_ajustes to claude_pruebas;
 grant usage on all sequences in schema public to claude_pruebas;
 
 -- 3. RLS: n8n entra como administrador y no lo ve; claude_pruebas necesita
@@ -281,6 +284,10 @@ begin
   create policy claude_lee on public.recordatorios_ajustes for select
     to claude_pruebas using (true);
   create policy claude_cambia on public.recordatorios_ajustes for update
+    to claude_pruebas using (true) with check (true);
+  create policy claude_lee on public.precios_ajustes for select
+    to claude_pruebas using (true);
+  create policy claude_cambia on public.precios_ajustes for update
     to claude_pruebas using (true) with check (true);
   foreach t in array array['tratamientos','consultorios','proveedores',
     'insumos','recetas_consumo','listas_compra','listas_compra_items',
@@ -342,7 +349,7 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
-    'precios_tratamientos','horarios_atencion'] loop
+    'precios_tratamientos','precios_ajustes','horarios_atencion'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I

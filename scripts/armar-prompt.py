@@ -1,12 +1,12 @@
 """Arma un prompt listo para pegar en n8n, reemplazando los marcadores {{...}}.
 
 Uso:  python scripts/armar-prompt.py "prompt de agentes/cerebro/prompt-cerebro.md"
-      python scripts/armar-prompt.py "<prompt>.md" --perfil obra_social=pide,asignacion=mismo_dentista
+      python scripts/armar-prompt.py "<prompt>.md" --perfil obra_social=pide,asignacion=mismo_dentista,precios=no_mostrar
 Deja el resultado en "prompt de agentes/_para-pegar/<nombre>" (no se sube a git).
 Resuelve bloques <!-- si obra_social=pide,informa --> ... <!-- fin si -->
-(también asignacion), con cada marcador en su propia línea y sin anidamiento.
-El perfil usa MODO_OBRA_SOCIAL y MODO_ASIGNACION de la ficha; si faltan,
-usa sin_configurar y preguntar. --perfil pisa solo las claves indicadas.
+(también asignacion y precios), con cada marcador en su propia línea y sin
+anidamiento. El perfil usa MODO_OBRA_SOCIAL, MODO_ASIGNACION y MODO_PRECIOS de
+la ficha; si faltan, usa sin_configurar, preguntar y mostrar. --perfil pisa solo las claves indicadas.
 Los valores salen de config/datos-clinica.local.md; se usa la primera fila de
 cada marcador {{...}}. También reemplaza "Dentista A" a "Dentista D" y "Dueño"
 por el nombre de la ficha (si la fila está vacía, avisa que quedó sin valor).
@@ -22,16 +22,18 @@ SALIDA = RAIZ / "prompt de agentes" / "_para-pegar"
 MODOS = {
     "obra_social": ("sin_configurar", "no_trabaja", "informa", "pide"),
     "asignacion": ("preguntar", "mismo_dentista", "primero_libre"),
+    "precios": ("mostrar", "no_mostrar"),
 }
 CLAVES_FICHA = {
     "MODO_OBRA_SOCIAL": "obra_social",
     "MODO_ASIGNACION": "asignacion",
+    "MODO_PRECIOS": "precios",
 }
 
 
 def validar_modo(clave, modo, ubicacion):
     if clave not in MODOS:
-        raise ValueError(f"{ubicacion}: clave desconocida; usar obra_social o asignacion.")
+        raise ValueError(f"{ubicacion}: clave desconocida; usar obra_social, asignacion o precios.")
     if modo not in MODOS[clave]:
         raise ValueError(
             f"{ubicacion}: modo desconocido para {clave}; "
@@ -123,7 +125,7 @@ def main():
         flujo.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prompt", type=pathlib.Path)
-    parser.add_argument("--perfil", metavar="obra_social=...,asignacion=...")
+    parser.add_argument("--perfil", metavar="obra_social=...,asignacion=...,precios=...")
     args = parser.parse_args()
     if not LOCAL.exists():
         sys.exit("Falta config/datos-clinica.local.md (copiar datos-clinica.example.md y completarlo).")
@@ -145,7 +147,7 @@ def main():
     # write_text en Windows convierte \n en \r\n; el prompt se pega con \n
     destino.write_bytes(texto.encode("utf-8"))
     print(f"Listo: {destino} (perfil obra_social={perfil['obra_social']}, "
-          f"asignacion={perfil['asignacion']})")
+          f"asignacion={perfil['asignacion']}, precios={perfil['precios']})")
     if faltan:
         print("Ojo, quedaron marcadores sin valor:", ", ".join(faltan))
     # Un <!-- si … --> mal escrito no matchea y quedaría pegado en el prompt

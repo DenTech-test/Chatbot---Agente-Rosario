@@ -76,7 +76,8 @@ Una fila por dentista.
 | Id | Pregunta | Tipo | Se carga en | Bloquea |
 |---|---|---|---|---|
 | C1 | Esta es la lista de tratamientos y cuánto dura cada turno. Corrijan lo que esté mal y agreguen lo que falte. **Precarga:** Limpiezas 60 min · Restauraciones (arreglos) 60 · Blanqueamientos 30 · Extracciones 60 · Extracciones muela de juicio 120 · Coronas e incrustaciones 60 · Prótesis 30 · Tratamientos de conducto 120 · Placas bruxismo 30 | corregir (tratamiento → minutos) + texto (los que faltan) | `tratamientos` (nombre, `duracion_minutos`) + tablas de tratamientos de los prompts | Salida |
-| C2 | **Precio** de cada tratamiento. ¿Es un precio fijo o "desde"? ¿Cambia según el dentista? (El asistente se los va a decir a los pacientes que pregunten) | tabla por tratamiento (precio, fijo / desde) + opción (igual para todos / cambia según el dentista → tabla por dentista) | ⚙ `precios_tratamientos` (construido 18/10, `Archivo/cerebro del agente/planes/2026-10-18-precios.md`) | Salida |
+| C2 | **Precio** de cada tratamiento. ¿Es un precio fijo, "desde", "desde…hasta" (por ejemplo, entre $ 300.000 y $ 500.000) o prefieren no decirlo por chat porque hay que evaluarlo en la consulta? ¿Cambia según el dentista? (El asistente se los va a decir a los pacientes que pregunten; con "a evaluar" les ofrece una consulta) | tabla por tratamiento (precio, fijo / desde / desde…hasta / a evaluar) + opción (igual para todos / cambia según el dentista → tabla por dentista; "a evaluar" vale para todos los dentistas) | ⚙ `precios_tratamientos` (construido 18/10, `Archivo/cerebro del agente/planes/2026-10-18-precios.md`; desde…hasta y a evaluar: `today's plan/precios-rango-y-sin-precios.md`, en construcción 12/11) | Salida |
+| C2b | ¿El asistente puede decir los **precios por chat**, o prefieren que diga siempre que el precio se define en la consulta? (Algunas clínicas no los dan por chat para evitar reclamos) Si no, C2 no hace falta | sí / no | ⚙ `precios_ajustes.modo` (`mostrar` / `no_mostrar`) + `MODO_PRECIOS` de la ficha (armado del prompt); los dos iguales (`today's plan/precios-rango-y-sin-precios.md`, en construcción 12/11) | Salida |
 | C3 | ¿Hacen presupuestos? ¿Cómo se pide uno? | texto | FAQ del prompt del Cerebro | Después |
 | C4 | ¿Qué formas de pago aceptan? | opción múltiple (efectivo / débito / crédito / transferencia / cuotas) + texto | FAQ del prompt del Cerebro | Después |
 | C5 | **Cirugías** (extracciones y muelas de juicio): ¿tienen que ser a primera hora de la mañana o de la tarde? | opción (siempre: si no hay lugar a esa hora, otro día / preferencia: se ofrece primero, si no cualquier horario / no hace falta) | Regla de agenda ⚙ (no construida) | Después |
@@ -183,6 +184,7 @@ planes se crean en conversaciones aparte (anotados en el handoff):
 | E7, E9-E10 ("Cómo va a funcionar") | Pasos 42 (lista de compra con confirmación) y 43 (aviso de críticos). **Primero en la cola** | `control-de-stock.md`, lista de pasos 41-43 |
 | D1 | ✅ (16/10) Flujo de recordatorios con cantidad y horario como parámetros: construido y probado | `Archivo/Recordatorios/planes/2026-10-16.md` |
 | C2 | ✅ (18/10) Tabla `precios_tratamientos` + `Consultar precios` + Cerebro v40: construido, probado y publicado con la tabla vacía (el bot deriva hasta que se carguen los precios) | `Archivo/cerebro del agente/planes/2026-10-18-precios.md` |
+| C2, C2b | ⏳ (12/11) desde…hasta, a evaluar y la llave "no dar precios por chat": base hecha; `Consultar precios` y Cerebro en construcción | `today's plan/precios-rango-y-sin-precios.md` |
 | B4 | ✅ (20/10) Tabla `horarios_atencion` (varias franjas por día): `Consultar disponibilidad` y los tres agentes leen de ahí; construido, probado y publicado | `Archivo/Consultar disponibilidad/planes/2026-10-20.md` |
 | Texto de D ("Cómo funciona…") | ✅ (20/10) El aviso dice "contestale desde la app de Chatwoot" y la charla se le asigna al dentista | `Archivo/derivación/planes/2026-10-20.md` |
 | A7-A8, C5 | Obra social (ítem E): diseñada con parámetros el 26/10, sin construir (`obra-social.md`); cirugías a primera hora: sin diseñar. Mientras tanto el bot deriva | `plan maestro de mejora/3-info-necesaria-del-dueno.md`, sección 1 |
@@ -241,7 +243,8 @@ conoce la clínica tiene su pregunta:
 | Email (Chatwoot, Calendar) | B3, A6 |
 | Especialidad y quién hace cada tratamiento | B5, B6 |
 | `tratamientos` | C1 |
-| Precios | C2 |
+| Precios (`precios_tratamientos`) | C2 |
+| Si da precios por chat (`precios_ajustes.modo`, `MODO_PRECIOS`) | C2b |
 | Cirugías a primera hora | C5 |
 | Obra social | A7, A8 |
 | FAQ (pago, presupuestos, cancelación, urgencias, chicos, primera consulta, accesibilidad) | A3, C3, C4, D3, D4, D6, D7, D8, D9 |
