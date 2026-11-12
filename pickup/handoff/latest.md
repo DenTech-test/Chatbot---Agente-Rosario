@@ -22,17 +22,27 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
 ## Abierto, con plan
 - Del 2b del portugués, para otros planes: `Call 'Guardar obra social'` desconectado
   en el borrador del Cerebro (confirmar en `obra-social.md` antes de la prueba
-  general) y el reintento del Cerebro, código que no corre (pasar a
-  `hallazgos-documentacion.md`) → `today's plan/idioma-portugues-switch.md`,
-  `### Resultado del 2b`, "Para otros planes".
+  general) → `today's plan/idioma-portugues-switch.md`, `### Resultado del 2b`,
+  "Para otros planes". El reintento del Cerebro ya está en el tema 3 de
+  `hallazgos-documentacion.md` (12/11).
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
   producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
 - Obra social: los valores ya están (06/11); la parte B va en la prueba general, con
   el SQL y el Cerebro v44 → `today's plan/obra-social.md`, `## Próximos pasos`, pasos
   2 y 4.
-- Reagendar con otro dentista: falta el OK de Dueño al encargo; espera cerrar el 🟠 4 →
-  `today's plan/reagendar-con-otro-dentista.md`, `## Próximos pasos`.
+- Reagendar con otro dentista (12/11, opus1): parte A publicada y monitoreada; parte B
+  (Cerebro v46) validada en el borrador, junto con precios v45. Falta: prueba general +
+  R12, publicar el Cerebro y etapa 7 → `today's plan/reagendar-con-otro-dentista.md`,
+  `## Próximos pasos`, pasos 4 y 5.
+- Precio "desde…hasta", "a evaluar" y clínicas que no dan precios por chat (12/11, opus2):
+  base, `Consultar precios` (publicado) y Cerebro v45 en borrador (tanda con reagendar,
+  v46), validados. Falta: la prueba con el bot (prueba general), C4 (línea "Precios:"
+  en `L.datos`, antes de una clínica `no_mostrar`), etapas 5-7 →
+  `today's plan/precios-rango-y-sin-precios.md`, `## Avance de la construcción`.
+- `config/esquema-base.sql` y la instalación de `claude_pruebas` no tienen
+  `obra_social_ajustes`, `asignacion_ajustes` ni las tablas de recuperación (visto el
+  12/11) → `today's plan/precios-rango-y-sin-precios.md`, "Visto de paso".
 - Con qué dentista se da el turno: confirmar qué quedó hecho; la clínica todavía no
   contestó la D14 del cuestionario (no traba) → `today's plan/asignar-dentista.md`,
   `## Próximos pasos`.
@@ -61,8 +71,15 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   16 y 17.
 
 ## Prueba general, antes de la salida
+**⚠ IMPORTANTE, en pausa por fondos (11/11):** no hay saldo en OpenAI. Se corre cuando
+Dueño recargue (sugerido US$10 + tope US$15). Costo estimado: US$1-5. Las 43 de la
+tanda corta costaron ~US$0,10, pero falta stock, que gasta más (`orden-prueba-general.md`,
+`## 3. Cuánto cuesta`). Sumar ahí también: audios (caso 8), "no agenda un horario que ya
+pasó" y el aviso de "se acaba" (workflow cambiado el 09/11).
 Junta todo lo que falta probar con crédito de OpenAI (recuperar pacientes, firma,
-avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
+avisos, "estoy demorado", Cerebro con Luna, obra social; precios P15-P24 y reagendar con
+otro dentista, que van juntos en el borrador del Cerebro: se publica después de la
+pasada, con OK) → `pruebas/casos.md`,
 `## Prueba general pendiente`; orden en `pruebas/orden-prueba-general.md` (tanda corta
 ✅ 09/11; Cerebro y Asesor ya publicados). Hasta entonces, esos dos prompts solo cambian por el 4b del portugués.
 
@@ -78,7 +95,7 @@ avisos, "estoy demorado", Cerebro con Luna, obra social) → `pruebas/casos.md`,
   `## Mensajes para pedir las confirmaciones`.
 - Revisar el documento para los dentistas → `today's plan/reunion-y-salida.md`,
   `## Partes`, fila 2.
-- Lista para vender (revisar y pasar al socio) y tema 11 (decisiones) →
+- Lista para vender: corregida el 11/11 y pasada al socio ese día. Falta el tema 11 (decisiones) →
   `today's plan/ideas-de-reuniones.md`, `## Próximos pasos`, pasos 5 y 6.
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".

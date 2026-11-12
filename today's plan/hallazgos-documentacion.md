@@ -91,6 +91,14 @@
   herramienta.
 - **Además**: el `systemMessage` de `AI Agent(reintento)` quedó viejo (le falta
   la sección Seguridad y el pipeline 0, y tiene el horario viejo).
+  **12/11 (visto en `reagendar-con-otro-dentista.md`, parte B):** sigue sin
+  alimentarse, pero comparte las tools del principal (incluidas `Call
+  'Reagendar turno'` con `nuevo_dentista_id` y `Call 'Consultar precios'`) y
+  su prompt (25,8 mil caracteres) se quedó antes de v35: sin pipeline 10, su
+  pipeline 4 ofrece otro dentista sin `nuevo_dentista_id`, y no tiene las 7
+  secciones interpoladas desde `Preparar entrada` (portugués). Hoy no rompe
+  nada porque nunca corre. Si se reconecta, regenerar su prompt desde el del
+  principal (el del borrador, con las interpolaciones), no desde el archivo.
 - **Decisión del dueño**: ¿reconectarla (retomando
   `plan-verificar-grounding.md`, después de resolver el bug que motivó el
   bypass: razonamiento interno filtrado al paciente) o borrar la cadena para

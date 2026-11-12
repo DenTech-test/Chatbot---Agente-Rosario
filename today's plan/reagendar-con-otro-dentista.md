@@ -1,8 +1,9 @@
-> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** 1. Planificar (31/10: revisión de Codex, 14 puntos, incorporada; falta OK de Dueño al encargo)
-> - [ ] 1 Planificar (falta: OK de Dueño al encargo; OK de Dueño a la secuencia 31/10; revisión de Codex 31/10 ✅)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
+> **Tamaño:** M · **Construye:** Codex · **Etapa actual:** parte A publicada (12/11, OK de Dueño, versión activa `2390ee25`, `updatedAt` 2026-11-12T03:14:01.346Z) y monitoreada ✅. Parte B (Cerebro v46) construida y validada en el borrador (`updatedAt` 2026-11-12T03:39:04.768Z), en tanda con precios v45 (confirmada por Dueño 12/11); espera la prueba general con OpenAI.
+> - [x] 1 Planificar (OK Dueño 2026-11-12; secuencia OK 31/10; revisión de Codex 31/10 ✅)
+> - [x] 2 Construir (parte A, Codex 12/11: 19 nodos nuevos, decisiones fuera del encargo: ninguna; parte B, Claude + carga compartida 12/11) · [x] 3 Validar (parte A vuelta 1: 0 errores, revisor Sonnet "Coincide", patrón 34 menor; parte B: Codex "Coincide" + patrón 37 grave → vuelta 2 aplicada, ver `### Parte B armada`) · [ ] 4 Probar (parte A ✅ sin OpenAI, inicio 03:06 UTC; parte B, R12 y `casos.md` entero en la prueba general) · [ ] 5 Monitorear (parte A ✅; parte B después de la prueba general)
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
-> **Workflows del encargo:** `Reagendar turno` (`ffX2QZ5G98mx0J4U`, `updatedAt` 2026-10-28T02:48:35.015Z, re-listado 31/10 sin cambios; el borrador tiene el 🟠 4 sin publicar) · `Cerebro del agente` (`5ap95dap1xBGUVTw`, solo prompt y la tool `Call 'Reagendar turno'`, parte B). Se usan sin cambios `Agendar turno` (`mzjO31ZGj9opz0d4`, `updatedAt` 2026-10-29T05:23:23.589Z, borrador de obra social con `como_particular` sin publicar) y `Cancelar turno` (`PG4C3sSwatVgIMjx`, `updatedAt` 2026-10-25T22:53:14.246Z, sin borrador). Los `updatedAt` se re-listan al arrancar la etapa 2.
+> **Re-listado 12/11 (antes de construir):** los 4 publicados, sin borrador ajeno (`versionId` = `activeVersionId`). `Reagendar turno` 2026-10-28T02:48:35.015Z (el 🟠 4 ya publicado), `Agendar turno` 2026-11-01T18:33:59.603Z (`como_particular` publicado), `Cancelar turno` 2026-10-31T23:49:47.689Z, `Cerebro del agente` 2026-11-10T11:24:34.753Z (parte B encima de esta versión, no de "v43"). Respaldos `*-2026-11-12-0001.json`. Desvío acordado con Dueño 12/11: la regresión de `casos.md` entero pasa por el bot (gasta OpenAI) → va a la prueba general; R1-R12 se corren ahora sin OpenAI.
+> **Workflows del encargo:** `Reagendar turno` (`ffX2QZ5G98mx0J4U`, `updatedAt` 2026-10-28T02:48:35.015Z) · `Cerebro del agente` (`5ap95dap1xBGUVTw`, solo prompt y la tool `Call 'Reagendar turno'`, parte B). Se usan sin cambios `Agendar turno` (`mzjO31ZGj9opz0d4`, `updatedAt` 2026-10-29T05:23:23.589Z, borrador de obra social con `como_particular` sin publicar) y `Cancelar turno` (`PG4C3sSwatVgIMjx`, `updatedAt` 2026-10-25T22:53:14.246Z, sin borrador). Los `updatedAt` se re-listan al arrancar la etapa 2.
 
 ## Secuencia (OK de Dueño, 31/10)
 
@@ -332,6 +333,60 @@ dice la lista.
    dentistas. El paso 7 lee `aviso: quedaron_dos_turnos` y lo dice en
    palabras simples.
 
+### Parte B armada (12/11, Claude; tanda compartida con `precios-rango-y-sin-precios.md`)
+
+- **Prompt:** v46 en `prompt de agentes/cerebro/prompt-cerebro.md`, encima de
+  la v45 de precios (mismo archivo; cada uno tocó solo su pipeline). Pipeline
+  4 pasos 5-7 + entrada de historial + título. Arma sin errores con el perfil
+  por defecto y con `obra_social=pide,asignacion=mismo_dentista`. El prompt
+  combinado lo carga **una sola vez** la sesión de precios (acordado 12/11).
+- **Tool `Call 'Reagendar turno'`** (después de la carga del prompt, con
+  respaldo y `updatedAt`), `updateNodeParameters` con el nodo entero:
+  - `workflowInputs.value.nuevo_dentista_id` =
+    `={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nuevo_dentista_id', 'Solo si el paciente confirmó pasarse a otro dentista: el dentista_id del dentista nuevo que nombraste en la pregunta de confirmación, sacado de la Tabla de dentistas. Vacío si sigue con el mismo dentista.', 'string', '') }}`
+    (vuelta 2, patrón 37; antes decía "sacado de Consultar disponibilidad");
+  - `workflowInputs.schema` suma `nuevo_dentista_id`, tipo `string`, igual a
+    los otros;
+  - `description` = "Reagenda (cambia fecha/hora de) un turno existente y
+    actualiza el evento del calendario. También lo pasa a otro dentista si
+    se le da nuevo_dentista_id: saca el turno con el dentista nuevo y da de
+    baja el anterior. Usar solo después de llamar a Consultar mis turnos y
+    de que el paciente confirme cuál turno, a qué fecha/hora nueva y, si
+    cambia, con qué dentista. Si la nueva fecha/hora no fue chequeada antes,
+    primero llamar a Consultar disponibilidad. Parámetros: turno_id (de
+    Consultar mis turnos, nunca inventado), nueva_fecha (YYYY-MM-DD),
+    nueva_hora_inicio (HH:MM), nuevo_dentista_id (solo si cambia de
+    dentista; vacío si no). Si devuelve aviso: quedaron_dos_turnos, el turno
+    nuevo quedó y el anterior lo da de baja la clínica.";
+  - el resto del nodo, igual.
+- **Cargado en el borrador del Cerebro (12/11):** prompt por la sesión de
+  precios (03:30:12, respaldo `-0030`; solo los pipelines 4 y 10 sobre el
+  systemMessage publicado, que interpola 7 secciones desde `Preparar
+  entrada`), tool por Claude (`updatedAt` 2026-11-12T03:31:45.080Z,
+  respaldo `-0031`). Diferencia `-0030` → `-0031`: solo `Call 'Reagendar
+  turno'`. Pipeline 4 del borrador = el del armado por defecto. **Sin
+  publicar** hasta la prueba general. Validar: un solo Codex revisor para
+  las dos partes, lo lanza la sesión de precios.
+- **Validación parte B (Codex high, 12/11):** "Coincide". Riesgo patrón 37
+  (memoria que pierde llamadas): el paso 6 tomaba `nuevo_dentista_id` de
+  una "Consultar disponibilidad" de esta conversación, que en el mensaje
+  del "sí" puede no estar en la memoria. **Grave · hueco del encargo.**
+  Arreglo (vuelta 2, Claude): el id sale de la Tabla de dentistas por el
+  nombre que el bot dijo en su pregunta. **Aplicado (vuelta 2):** archivo
+  local (paso 6 + historial v46) y borrador por Codex (`updatedAt`
+  2026-11-12T03:39:04.768Z, respaldo `-0039`, antes `-0037`). Verificado por
+  script: solo cambiaron el systemMessage de `AI Agent` (7 líneas, igual al
+  archivo preparado; pipeline 4 = armado por defecto) y el `$fromAI` de
+  `nuevo_dentista_id`; conexiones iguales. `n8n_validate_workflow`: 0
+  errores (advertencias ya conocidas). La Tabla de dentistas llega por
+  `L.tablas` y trae los ids en es y pt.
+- **Visto de paso (no es de este plan):** `AI Agent(reintento)` comparte las
+  tools, incluida `Call 'Reagendar turno'`, pero tiene un prompt viejo
+  (25,8 mil caracteres, sin pipeline 10 ni v35+). Su pipeline 4 ofrece otro
+  dentista sin `nuevo_dentista_id`. Es código muerto (cadena de grounding
+  sin alimentar, tema 3 de `hallazgos-documentacion.md`): nunca corre, no
+  rompe nada. Anotado en el tema 3 (12/11, OK de Dueño).
+
 ## Verificación
 
 **Parte A, sin OpenAI** (`ZZ Probar sub-workflow` sobre el borrador de
@@ -402,13 +457,76 @@ prendida); reagendar común (mismo dentista) igual que hoy; los críticos
 - columna `origen` de `turnos_eventos` (13) → R2;
 - If estricto (14) → confirmado, sin cambio.
 
+## Validación parte A (12/11)
+
+Revisor Sonnet: "Coincide" (22 puntos, 16 conexiones nuevas, nodos viejos
+solo con los 3 cambios pedidos, `chatId` igual al de `Cancelar turno`).
+
+| # | Diferencia o riesgo | Gravedad | Origen | Qué se hace |
+|---|---|---|---|---|
+| 1 | Patrón 34: `Buscar turno nuevo`, `Cerrar renegociación del turno viejo`, `Comprobar turno viejo` y `Comprobar turno nuevo tras error` llevan `alwaysOutputData` + salida de error. Si la base falla después de 3 reintentos, el ítem sale por las dos salidas | Menor | Diseño del encargo | Se deja. En los 4 nodos las dos ramas terminan en la misma respuesta; lo peor es un Telegram duplicado. Sin loop |
+| 2 | Patrón 41: `Call 'Cancelar turno'` no lee `cancelado` | — | Decisión del encargo (punto 11) | Se deja |
+
+## Ronda 1 (12/11, S, Claude)
+
+- **Causa** (R2, ejec. 21626): Postgres devuelve `tratamiento_id` como texto
+  ("1") y el input de `Agendar turno` es `number` → `ExpressionError` en
+  `Call 'Agendar turno'`. n8n mandó ese error por la salida **normal**, no por
+  la de error: `¿Agendó?` false → `Responder no se pudo pasar` con
+  `mensaje: null`. No cambió nada en la base.
+- **Arreglo:** `tratamiento_id` = `={{ Number($('Traer turno').item.json.tratamiento_id) }}`.
+  Es la única diferencia contra lo que construyó Codex (respaldo `-0014`).
+- **Para aprender (etapa 7):** un error de validación de inputs de un Execute
+  Workflow sale por la salida normal aunque tenga `continueErrorOutput`. Va a
+  `patrones.md`.
+
+## Pruebas parte A (12/11, sin OpenAI, inicio 03:06 UTC)
+
+`ZZ Probar sub-workflow` sobre el borrador. Fecha `<M>` = martes 17/11.
+
+| Caso | Resultado | Ejecución |
+|---|---|---|
+| R1 sin `nuevo_dentista_id` | ✅ camino de hoy | 21617 |
+| R4 mismo dentista en `nuevo_dentista_id` | ✅ camino de hoy | 21621 |
+| R2 otro dentista libre | ❌ → Ronda 1 → ✅: turno nuevo con el 36, viejo `cancelado` y evento borrado, `creado`/`cambio_estado` con `origen = 'paciente'`, recordatorios en false | 21625 → 21627 |
+| R6 renegociación `pendiente` | ✅ queda `resuelta` (en la misma ejecución que R2) | 21627 |
+| R3 otro dentista ocupado | ✅ "no disponible", viejo igual | 21636 |
+| R3b fuera de horario / pasado / bloqueado | ✅ los tres "no disponible" | 21639, 21642, 21645 |
+| R11 turno inexistente / de otro paciente | ✅ `turno_no_encontrado` | 21648, 21650 |
+| R9 falla de `Agendar turno` (hora 25:99) | ✅ `error_agendar`, nada cambió. Patrón 34 visto: la respuesta salió **2 veces** (la consulta de `Comprobar turno nuevo tras error` también falla con esa hora) y llegó un Telegram de "estado desconocido". Menor | 21652 |
+| R7b mismo horario, consultorios distintos | ✅ éxito | 21655 |
+| R7 mismo horario, mismo consultorio | ✅ "no disponible" | 21663 |
+| R8 obra social: ficha OSDE, turno IOMA → OSDE; turno `particular` → `particular` | ✅ (no se miró la descripción del evento) | 21666, 21674 |
+| R10 reactivación de un turno en `error` | ✅ reactiva y cancela el viejo. Sembrado con recordatorios en true, quedaron en true: es la decisión "Recordatorios" (la reactivación no los toca; un turno en `error` nunca los tuvo) | 21682 |
+| R5 falla de `Cancelar turno` | ✅ `quedaron_dos_turnos`, los dos confirmados, Telegram. Sin copia temporal: se cambió el `workflowId` en el borrador (no publicado) y se volvió al original (verificado contra `-0005`) | 21690 |
+| R12 obra social `no_toma_obra_social` | ⏸ a la prueba general: obra social está `sin_configurar` y `obras_sociales` está vacía | — |
+| 🟠 4 casos 3, 4 y 3b (no romper) | ✅ 3 y 4 "no disponible" (turno y renegociación sin cambios), 3b éxito | 21707, 21709 |
+| `casos.md` entero | ⏸ a la prueba general (pasa por el bot, gasta OpenAI) | — |
+
+**Parte de monitoreo (Codex, 12/11):** todo ✅ (R1 21618, R4 21622, R2
+21626 falla conocida / 21628, R3 21637, R3b 21640-21646, R11 21649/21651,
+R9 21653 con los dos ítems del patrón 34, R7b 21656, R7 21664, R8
+21667/21675, R10 21683, R5 21691, regresión 21708/21710). Errores sueltos:
+ninguno.
+
+Limpieza hecha: turnos 393-401 con su `turnos_eventos`, renegociaciones 88
+y 89, bloqueo 134, ficha de Juan sin obra social. Los eventos de Calendar se
+borraron con `Cancelar turno`. `## Preparación` de `casos.md` da 0 filas.
+
 ## Próximos pasos
 
-1. OK de Dueño al encargo.
-2. Parte A: construir cuando estén publicados el 🟠 4, la tanda 1 de
-   turnos (✅ publicada 31/10-01/11; re-listar el `updatedAt` de `Cancelar
-   turno`, que cambió) y `Agendar turno` con obra social y su Ronda 1. Validar y probar R1-R11 sin
-   OpenAI. Se puede publicar sola: el bot no la usa todavía.
-3. Parte B: encima de v43 publicado (o como v44), en la tanda de prueba
-   con OpenAI. Al publicarla, el pipeline 4 vuelve a ofrecer otros
-   dentistas.
+1. ✅ (12/11) OK de Dueño al encargo.
+2. ✅ (12/11) Parte A construida, validada, probada (R1-R11 + 🟠 4 casos 3,
+   3b y 4), publicada y monitoreada.
+3. ✅ (12/11) Parte B (v46) en el borrador del Cerebro, validada, con la
+   vuelta 2 del patrón 37.
+4. **Prueba general (con OpenAI, cuando Dueño recargue):** parte B de
+   `## Verificación`, R12 (con obra social `pide` y obras sociales
+   cargadas) y `casos.md` entero; fila en `pruebas/casos.md`, `## Prueba
+   general pendiente`. Después, publicar el Cerebro (v45 + v46 juntas) con
+   OK de Dueño y monitorear.
+5. Etapa 7: patrones nuevos a `auditoria nocturna/patrones.md`: (a) error
+   de validación de inputs de un Execute Workflow sale por la salida
+   normal aunque tenga `continueErrorOutput` (Ronda 1); (b) patrón 34
+   visto fuera de un loop (R9: respuesta doble). Documentar `Reagendar
+   turno` (19 nodos nuevos) y la tool del Cerebro; archivar el plan.
