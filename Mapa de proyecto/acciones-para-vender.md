@@ -9,6 +9,13 @@
 > "Estoy demorado" y obra social dejaron de ser "en construcción", el portugués
 > está en prueba con el socio, y turnos cada 30 minutos se pospuso.
 >
+> **Corrección del 11/11 (Claude):** un revisor comparó la lista contra n8n y
+> la base. Se corrigió: el descuento solo del stock, el aviso de "se acaba" y
+> la lista de compra pasaron de "Funciona hoy" a "se prende en la salida"
+> (siguen apagados hasta entonces); "Estoy demorado" ya está publicado; obra
+> social todavía necesita publicar y conectar una pieza; y los precios son
+> fijo o "desde", con rango solo si cambian según el dentista.
+>
 > **Para revisar Dueño antes de pasárselo al socio:**
 > 1. Que cada punto de "Funciona hoy" sea algo que viste andar.
 > 2. Los ejemplos de recordatorios ("el día anterior y 2 horas antes") son
@@ -39,8 +46,9 @@ el stock del consultorio.
   dentista que haga ese tratamiento a esa hora.
 - **Contesta las preguntas de siempre**: horario de la clínica, dirección,
   qué dentistas hay, qué tratamientos hacen, cuánto dura cada uno y cuánto
-  sale (si la clínica carga los precios; puede dar un precio fijo o un
-  "desde… hasta…").
+  sale (si la clínica carga los precios; da un precio fijo o un "desde…" con
+  un solo precio, y solo si el precio cambia según el dentista, da el rango
+  entre el más barato y el más caro).
 - **Le recuerda al paciente cuándo es su turno** si pregunta ("¿cuándo tenía
   el turno?").
 - **Entiende audios** y mensajes partidos en varios ("hola" / "quería un
@@ -65,10 +73,9 @@ el stock del consultorio.
 - **Stock del consultorio:**
   - preguntan cuánto queda de algo ("¿cuántos guantes hay?");
   - cargan una compra o un insumo nuevo con un mensaje;
-  - el sistema descuenta solo lo que usa cada tratamiento;
-  - avisa cuando algo está por acabarse;
-  - arma la lista de compra pensando en los turnos que vienen, para salir a
-    comprar pocas veces y llevar todo junto;
+  - cierran el día a mano, por el mismo chat, y el sistema descuenta lo que
+    usa cada tratamiento (el descuento solo, sin que el dentista haga nada,
+    se prende en la salida: ver la sección de abajo);
   - hay una planilla de Google siempre al día para mirarlo de un vistazo.
 
 ## Listo, se prende el día que arranca la clínica
@@ -77,10 +84,14 @@ Está construido y probado; queda apagado a propósito hasta la salida.
 
 - **Recordatorios de turno al paciente**, en la cantidad y el horario que
   elija la clínica (por ejemplo, el día anterior y 2 horas antes).
-- **Stock en automático**: al final del día le pregunta al dentista quién vino
-  y si usó algo de más; después de cada turno puede preguntar al momento; cada
-  tanto pide un recuento para corregir diferencias; y manda la lista de compra
-  sola. (Los avisos programados están en borrador y apagados hasta la salida.)
+- **Stock en automático**: el sistema descuenta solo lo que usa cada
+  tratamiento; al final del día le pregunta al dentista quién vino y si usó
+  algo de más; después de cada turno puede preguntar al momento; cada tanto
+  pide un recuento para corregir diferencias; **avisa cuando algo está por
+  acabarse**; y **arma y manda la lista de compra** pensando en los turnos
+  que vienen, para salir a comprar pocas veces y llevar todo junto. (Los
+  avisos programados están en borrador y apagados hasta la salida; el aviso de
+  "se acaba" es un interruptor de cada consultorio, que se prende al arrancar.)
 
 ## Construido, falta la prueba final
 
@@ -90,12 +101,15 @@ OpenAI y se hace una sola vez, antes de la salida). Se puede mostrar como
 
 - **"Estoy demorado"**: el dentista avisa que viene atrasado y el sistema le
   avisa a los pacientes que siguen. Solo se avisa a los turnos dentro de la
-  demora; el calendario no se mueve. Probado sin OpenAI; falta publicarlo y la
-  parte con el bot.
+  demora; el calendario no se mueve. Ya está publicado y conectado al asistente
+  de los dentistas; probado sin OpenAI. Falta solo la parte con el bot en la
+  prueba general.
 - **Obra social**: el bot la pregunta una sola vez, la guarda, y en cada turno
   nuevo la confirma ("¿seguís con OSDE?") en vez de volver a preguntarla. Si el
   paciente cambia de obra social, se actualiza. Los datos de la clínica ya
-  están; falta cargarlos y probar.
+  están. Falta cargarlos, **publicar la pieza que guarda la obra social del
+  paciente** (está armada pero nunca se puso en marcha), **conectarla al
+  asistente de los pacientes** al activar esta función y probar.
 - **Recuperar pacientes perdidos**: el que canceló y no volvió, el que no
   vino, el que hace mucho que no viene, y el que preguntó pero nunca sacó
   turno. El bot les escribe para que vuelvan, con una promo si la clínica

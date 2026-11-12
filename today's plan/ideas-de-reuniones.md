@@ -259,7 +259,9 @@ la agenda de nadie.
    Dueño revisa el recuadro de arriba del archivo y se lo pasa al socio, que
    elige el orden y los argumentos. Sigue el #11. (10/11) Puesta al día con el
    estado real (Claude, leyendo planes, sin probar); Dueño todavía no la revisó
-   ni se la pasó al socio.
+   ni se la pasó al socio. (11/11) Corrección tras comparar con n8n y la base
+  (stock automático, "Estoy demorado", obra social, precios); ver el recuadro
+  del archivo.
 6. ✅ (25/10) #11: procedimiento de alta escrito (`manual-instalacion.md`,
    `### 3.1 Entra un dentista nuevo`); se prueba con el primer dentista que
    entre. Falta de Dueño: decidir si se arma la propuesta de sacar los

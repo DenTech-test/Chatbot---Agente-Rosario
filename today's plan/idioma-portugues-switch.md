@@ -479,6 +479,12 @@ fijado. Acepta `options.language` como expresión, con el código `pt` y no
   conectado a ningún agente (Claude, 07/11, por la estructura). Puede ser a
   propósito, porque `pide` está apagado. Confirmarlo en `obra-social.md` antes
   de la prueba general.
+  ✅ **Resuelto (11/11): es a propósito.** `obra-social.md` lo dice en la
+  decisión 6 (la tool no se conecta con obra social apagada), en el paso 4,
+  punto 5 ("Queda sin conectar"), en "activar un perfil", paso 3 (se conecta
+  a los dos agentes solo si el perfil queda en `informa` o `pide`) y en el
+  encabezado de la ronda 1 ("tool desconectada"); n8n coincide. Se conecta al
+  activar el perfil, en la prueba general.
 - El circuito de grounding con el reintento viejo es código que no corre:
   anotarlo en `hallazgos-documentacion.md`.
 

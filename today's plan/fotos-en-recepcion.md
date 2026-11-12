@@ -3,6 +3,8 @@
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** `Recepción anterior` (`v0AU0ExcDt4flZK9`, updatedAt al planificar: 2026-10-25T22:55:51.680Z)
+>
+> **⚠️ PLAN VIEJO (anotado el 11/11): rehacer el Cambio 1 y revisar la decisión 7 antes de retomarlo.** `Recepción anterior` tiene hoy `updatedAt` 2026-11-09T16:11:27.403Z, posterior al de este plan. La regla "Audio" de `Switch1` ya **no** es `equals "audio/opus"`: ahora es `startsWith "audio/"`, o sea que acepta cualquier `audio/*` (ronda 1 de `reconexion-evolution-passkey.md`: el adjunto llegó como `audio/ogg` y la regla vieja lo descartaba). Aplicados tal cual, el Cambio 1 (regla 1, regex) y la decisión 7 (`aac` y `amr` a "otro adjunto") parten de una regla que ya no existe y harían que esos audios **dejen de transcribirse**. No se rehizo el plan: no es prioridad.
 
 # Fotos y otros adjuntos en Recepción (🟠 2 de la auditoría del 26/10)
 
@@ -387,6 +389,7 @@ Cerebro está fijado).
 
 ## Próximos pasos
 
+0. **⚠️ (11/11) Al retomar, antes que nada:** el plan quedó viejo. `Switch1` de `Recepción anterior` cambió el 09/11 (regla "Audio" = `startsWith "audio/"`, `updatedAt` 2026-11-09T16:11:27.403Z). **Rehacer el Cambio 1** (partir de la regla actual, no de `equals "audio/opus"`; no hacer que `aac`/`amr` u otro `audio/*` dejen de transcribirse sin decidirlo) y **revisar la decisión 7** (los formatos que van a "otro adjunto"). Después re-listar `updatedAt`, tomar el respaldo y recién ahí seguir. Hasta entonces, el encargo no se le pasa a Codex tal cual. Origen del cambio: `reconexion-evolution-passkey.md`, Ronda 1 (cierre pendiente: documentar `Switch1`).
 1. ✅ (28/10) Plan escrito; futuras mejoras en
    `futuras mejoras/otros-adjuntos-y-comprobantes.md`.
 2. ✅ (28/10) Revisión del plan por Codex: 13 hallazgos, copiados al final

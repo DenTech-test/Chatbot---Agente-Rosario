@@ -567,29 +567,66 @@ clínica (2.11) ni se activa nada (2.12).
    - `chatwoot_agent_id` (paso 3, si ya está);
    - `mostrar_a_pacientes = false` (se prende en el paso 7);
    - `aviso_cambios_horas`: 24 si no eligió otra cosa (0 = nunca, 9999 =
-     siempre).
+     siempre);
+   - `idioma`: la columna es obligatoria, con `es-AR` por defecto y solo
+     admite `es-AR` o `pt-BR`. Los avisos al dentista (cambios de turno,
+     derivaciones, stock) salen en el idioma de **su** fila: si el
+     dentista nuevo es de Brasil, cargar `pt-BR`; si no, dejar el
+     defecto.
    Anotar el `id` que le tocó: va al prompt.
 6. [ ] **Horarios y precios**:
    - `horarios_atencion` (B4), una fila por franja, como en 2.11. Sin filas,
      el bot nunca le ofrece turnos;
    - `precios_tratamientos` solo donde cobra distinto (C2); si no, usa el
-     precio general.
-7. [ ] **Prompt del Cerebro** (`prompt de agentes/cerebro/prompt-cerebro.md`),
-   siguiendo el ciclo como cambio de prompt. Son 5 lugares:
-   - `## Datos de la clínica` → la línea "Dentistas:";
-   - `## Tablas de referencia` → la tabla de dentistas, con el `id` del paso 5;
-   - `## Tablas de referencia` → las restricciones por tratamiento (B6): en
-     qué columna va para cada tratamiento que no hacen todos;
-   - `### 2. Agendar un turno`, paso 1: "son los 4" y quiénes hacen
-     conductos;
-   - `### 6. Info general sin herramienta`, paso 5: la lista de dentistas y
-     su especialidad (B5).
+     precio general;
+   - `obras_sociales`: si la clínica dijo que las obras sociales cambian
+     según el dentista (A7 del cuestionario; la columna es
+     `obras_sociales.dentista_id`, y `NULL` significa "todos"), el dentista
+     nuevo necesita **sus propias filas**, una por cada obra social que
+     toma, con su `id` en `dentista_id` (diseño en `obra-social.md`,
+     decisión 2). Sin ellas, esas obras sociales no figuran como aceptadas
+     para él. Si la lista es la misma para todos (filas con `dentista_id`
+     `NULL`), no hay nada que cargar.
+7. [ ] **Prompt del Cerebro**, siguiendo el ciclo como cambio de prompt. Los
+   datos de los dentistas no viven en el `systemMessage` del nodo `AI Agent`
+   sino en el nodo Code `Preparar entrada`, que se los pasa por idioma
+   (`L.datos` y `L.tablas`; ver `nodos/2-Paciente/Cerebro del agente/15-ai-agent.md`
+   y `06-preparar-entrada.md`). Son estos lugares:
+   - **Nodo `Preparar entrada`, objeto `I18N`, copia `es-AR`**:
+     - `datos` → la línea "Dentistas:";
+     - `tablas` → la tabla de dentistas, con el `id` del paso 5;
+     - `tablas` → las restricciones por tratamiento (B6): en qué columna
+       va para cada tratamiento que no hacen todos;
+   - **Nodo `Preparar entrada`, objeto `I18N`, copia `pt-BR`**: lo mismo,
+     traducido: `datos` → la línea "Dentistas:"; `tablas` → "Tabela de
+     dentistas" y "Restrições por tratamento". Se hace aunque hoy no haya
+     pacientes en portugués: si no, esa copia queda con la lista vieja;
+   - `prompt de agentes/cerebro/prompt-cerebro.md` (copia de referencia,
+     `## Datos de la clínica` y `## Tablas de referencia`): se actualiza en
+     el mismo cambio para que no quede vieja;
+   - `### 2. Agendar un turno`, paso 1 (en el `systemMessage` de `AI Agent`
+     y en `prompt-cerebro.md`): "son los 4" y quiénes hacen conductos;
+   - `### 6. Info general sin herramienta`, paso 5 (ídem): la lista de
+     dentistas y su especialidad (B5).
 
-   ⚠ Hoy `scripts/armar-prompt.py` no reemplaza los nombres "Dentista A-D"
-   (`reduccion-tokens-openai.md`, `#### Escalón 5`, bloque
-   `**Hallazgo aparte**`): los nombres reales se completan a mano antes de
-   pegarlo. El Asesor, la Renegociación y Stock no nombran dentistas: no se
-   tocan.
+   ⚠ `scripts/armar-prompt.py` reemplaza "Dentista A" a "Dentista D" por los
+   nombres reales de la ficha (resuelto el 26/10: `reduccion-tokens-openai.md`,
+   `#### Escalón 5`, bloque `**Hallazgo aparte**`), pero **solo esas cuatro
+   letras**: la expresión que usa busca `Dentista [A-D]`. Para un "Dentista
+   E" o siguientes no reemplaza nada ni avisa que quedó sin valor (el
+   aviso final también busca solo `[A-D]`): esos nombres se completan a
+   mano antes de pegar y se busca con un grep `Dentista [E-Z]` que no
+   haya quedado ninguno. Los textos del nodo `Preparar entrada` no pasan por
+   `armar-prompt.py`: se escriben en el nodo ya con los nombres reales. El
+   Asesor, la Renegociación y Stock no nombran dentistas: no se tocan.
+
+   Nota: `AI Agent(reintento)` tiene su propia copia del `systemMessage`
+   (desactualizada respecto del principal), con su propia línea
+   "Dentistas:". Esa cadena (nodos 25-31, verificación de grounding) está
+   desconectada de la rama principal y nunca se ejecuta (ver
+   `nodos/2-Paciente/Cerebro del agente/29-ai-agent-reintento.md`), así que
+   no hay que tocarla para que el dentista nuevo ande. Si algún día se
+   reconecta, hay que actualizarla.
 
    Con el prompt publicado: `mostrar_a_pacientes = true`.
 8. [ ] **Aviso a la clínica**: que el dentista acepte el calendario y la

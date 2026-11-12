@@ -1,4 +1,4 @@
-> **Tamaño:** L (29/10: se construye junto con `obra-social.md`; crea tabla) · **Construye:** Codex · **Etapa actual:** 1. Planificar (29/10: se construye sin las respuestas, decisión 7; revisión de Codex y encargo conjunto en `obra-social.md`)
+> **Tamaño:** L (29/10: se construye junto con `obra-social.md`; crea tabla) · **Construye:** Codex · **Etapa actual (al 11/11):** 2-3 construida y validada con `obra-social.md`; falta probar y publicar (el estado de la tanda lo lleva `obra-social.md`, encabezado: ronda 1 construida y validada el 01/11; `Consultar disponibilidad` y `Agendar turno` publicados el 03/11; falta la parte B, en la prueba general). La tabla `asignacion_ajustes` ya existe con los valores por defecto (`modo` `preguntar`, `modo_sin_historial` `preguntar`, `ofrecer_otros` true, 24 meses); la D14 (M1-M3) sigue sin respuesta de la clínica, así que el bot se queda en `preguntar` (decisión 7).
 > - [x] 1 Planificar (OK Dueño 2026-10-29; se construye con `obra-social.md`, que lleva el estado de la tanda)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
@@ -178,8 +178,12 @@ de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
 
 ## Próximos pasos
 
-0. **Duda del 05/11:** el encabezado dice sin construir y `obra-social.md` lleva el
-   estado de la tanda. Confirmar qué parte quedó hecha antes de retomar.
+0. ✅ **Duda del 05/11 resuelta (11/11):** el estado real lo lleva `obra-social.md`
+   (encabezado). Está hecho: migración con `asignacion_ajustes` (valores por
+   defecto), construcción y validación (29/10 y ronda 1 del 01/11),
+   `Consultar disponibilidad` y `Agendar turno` publicados el 03/11. Falta: la
+   parte B (casos D*, AD-B* y C*, en la prueba general con OpenAI) y publicar el
+   Cerebro con el resto. D14 sin respuesta de la clínica: no traba nada.
 1. ✅ Reunión 28/10: sin respuestas para M1-M3 (decisión 7).
 2. Cargar los valores en este plan **cuando la clínica conteste** (no traba
    la construcción). M1-M3 son la D14 de `cuestionario-clinica.md`; al 06/11
