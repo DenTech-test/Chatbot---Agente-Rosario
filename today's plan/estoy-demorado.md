@@ -462,7 +462,9 @@ n8n_chat_histories"). El Telegram de "sin charla" del S7 le llegó a Dueño.
    sin OpenAI`). **Sigue en la prueba general:** publicar `Avisar demora a
    pacientes` (`Yjdh37M8CtBZx34R`) **antes** que el Asesor (lo llama), el
    Asesor con v30+v31, y correr B1-B8, N2-N4 (`casos.md`, `## Prueba general
-   pendiente`). Después, etapas 5-7.
+   pendiente`). Después, etapas 5-7. (14/11) Un revisor vio en n8n que
+   `Avisar demora a pacientes` figura activo (publicado); confirmarlo antes
+   de la prueba general. Lo del Asesor v30+v31 sigue como lo dice este plan (sin verificar hoy).
 6. ✅ (26/10) Cuestionario: D13 (umbral).
 
 ## Verificación

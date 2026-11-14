@@ -35,8 +35,8 @@ mensajes (está incluido en el abono). Ustedes no cargan tarjetas ni reciben
 facturas de nadie más.
 
 **Qué necesitamos de ustedes:** 7 cosas, casi todas cortas. En total son unas
-**2 semanas** desde que reciben esta guía hasta que el asistente atiende
-pacientes (fecha estimada: {{FECHA_SALIDA}}). Lo que más demora son los pasos
+**2 a 3 semanas**, contadas desde que tenemos la línea, la llamada y el
+cuestionario contestado, hasta que el asistente atiende pacientes (fecha estimada: {{FECHA_SALIDA}}). Lo que más demora son los pasos
 1 a 4: si los hacen en los primeros días, no se atrasa nada.
 
 ## Calendario

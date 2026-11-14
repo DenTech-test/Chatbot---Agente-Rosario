@@ -30,12 +30,12 @@ construye con parámetros, la clínica elige el valor).
 | 22 | Actualizar clínicas en producción | A | 2 | `actualizar-clinicas.md` (25/10) | Plan con OK; DEV + ensayo y tanda A antes de la salida, scripts después |
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
 | 11 | La clínica contrata un dentista | A, D | 2 | `manual-instalacion.md`, `### 3.1 Entra un dentista nuevo` (25/10) | Procedimiento escrito, sin probar; la baja (3.2) sin diseñar; sacar los dentistas del prompt, propuesto |
-| 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Borrador listo; falta que Dueño lo revise y el socio elija orden y argumentos |
+| 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Corregida el 11/11 y el 14/11 y pasada al socio el 11/11; falta que Dueño termine su revisión y el socio elija orden y argumentos |
 | 6 | ¿HighLevel? | N | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto (Dueño, 26/10): no es importante por ahora |
 | 16 | ¿"Agent" de Hostinger? | N, A | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto con el 6 |
-| 8 | Obra social guardada una vez | P, C | **1** (26/10) | `obra-social.md` (26/10) | **Dueño (26/10): va en la salida** (`reunion-y-salida.md`, parte 8). Diseñada con opciones; espera A7-A8 de la reunión |
-| 4 | Revivir pacientes perdidos | P, C | 2 | `recuperar-pacientes.md` (22/10) | Planificando |
-| 20 | Seguimiento de consultas sin turno | P | 2 | `recuperar-pacientes.md` (22/10) | Planificando, junto con el 4 |
+| 8 | Obra social guardada una vez | P, C | **1** (26/10) | `obra-social.md` (26/10) | **Dueño (26/10): va en la salida** (`reunion-y-salida.md`, parte 8). Diseñada con opciones; respuestas A7-A8 confirmadas el 04/11 (`obra-social.md`); la parte B ("pide") va en la prueba general |
+| 4 | Revivir pacientes perdidos | P, C | 2 | `recuperar-pacientes.md` (22/10) | Construido, workflows apagados; falta publicar y la prueba general con crédito |
+| 20 | Seguimiento de consultas sin turno | P | 2 | `recuperar-pacientes.md` (22/10) | Construido junto con el 4 (mismo estado) |
 | 23 | Asistente de instalación | D | 3 | `guia-instalacion-cliente.md` (C1-C7) | Primero revisar qué hace la clínica |
 | 1 | Turnos cada 30 min | P, C | **1** (26/10) | — | Con pinzas: parámetro por clínica. **Dueño (26/10): va en la salida** (parte 8). **Pospuesto (26/10):** hoy ya son cada 15 y los de 45 min dejarían huecos; se pregunta a los dentistas (D12 del cuestionario) y se construye solo si eligen 30 |
 | 2 | "Estoy demorado" | D, P | **1** (26/10) | — | Alcance decidido el 20/10. **Dueño (26/10): va en la salida** (parte 8) |
@@ -258,10 +258,12 @@ la agenda de nadie.
    (funciona hoy / se prende en la salida / en prueba / no prometer). Falta:
    Dueño revisa el recuadro de arriba del archivo y se lo pasa al socio, que
    elige el orden y los argumentos. Sigue el #11. (10/11) Puesta al día con el
-   estado real (Claude, leyendo planes, sin probar); Dueño todavía no la revisó
-   ni se la pasó al socio. (11/11) Corrección tras comparar con n8n y la base
+   estado real (Claude, leyendo planes, sin probar). El 11/11 se la pasó al socio; la revisión
+   de Dueño sigue pendiente. (11/11) Corrección tras comparar con n8n y la base
   (stock automático, "Estoy demorado", obra social, precios); ver el recuadro
-  del archivo.
+  del archivo. (14/11) Otra corrección contra planes y n8n (reagendar con otro
+  dentista, recordatorios, recuperar pacientes); decisiones de Dueño: costo de
+  los mensajes de WhatsApp incluido en el abono, plazo de 2 a 3 semanas.
 6. ✅ (25/10) #11: procedimiento de alta escrito (`manual-instalacion.md`,
    `### 3.1 Entra un dentista nuevo`); se prueba con el primer dentista que
    entre. Falta de Dueño: decidir si se arma la propuesta de sacar los

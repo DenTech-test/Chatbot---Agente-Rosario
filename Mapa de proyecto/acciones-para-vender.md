@@ -1,7 +1,8 @@
 # Qué hace el sistema: lista para vender
 
 > Tema 19 de `today's plan/ideas-de-reuniones.md`. Lo arma Dueño (con Claude)
-> con lo que el sistema hace **de verdad** al 10/11; el socio elige el orden y
+> con lo que el sistema hace **de verdad** al 10/11 (corregida el 11/11 y el
+> 14/11); el socio elige el orden y
 > los argumentos. Sin jerga a propósito: es para hablar con clínicas.
 >
 > **Puesta al día del 10/11 (Claude):** se rehízo leyendo los planes y el estado
@@ -16,12 +17,25 @@
 > social todavía necesita publicar y conectar una pieza; y los precios son
 > fijo o "desde", con rango solo si cambian según el dentista.
 >
-> **Para revisar Dueño antes de pasárselo al socio:**
+> **Corrección del 14/11 (Claude):** un revisor comparó la lista con los
+> planes y con n8n. Se corrigió: "otro dentista" al reagendar salió de
+> "Funciona hoy" (hoy falla; se arregla con la parte B, en borrador); los
+> recordatorios y recuperar pacientes ahora dicen de qué dependen (plantilla
+> de WhatsApp aprobada por Meta, que sale con el integrador, y piezas apagadas
+> hasta la salida); obra social y "con qué dentista" ya no dicen "falta
+> definir" ni "falta confirmar"; y se anotó que la lista ya se le pasó al
+> socio el 11/11. Por decisión de Dueño (14/11), el costo de los mensajes de
+> recuperar pacientes va incluido en el abono.
+>
+> **Pasada al socio el 11/11. Para revisar Dueño (sigue pendiente):**
 > 1. Que cada punto de "Funciona hoy" sea algo que viste andar.
 > 2. Los ejemplos de recordatorios ("el día anterior y 2 horas antes") son
 >    ejemplos: la clínica elige.
 > 3. Que la sección "Construido, falta la prueba final" te cierre: son cosas
 >    hechas, pero que todavía no se probaron con mensajes reales.
+> 4. Que "Entiende audios" y "no agenda un horario que ya pasó" te cierren
+>    en "Funciona hoy": los arreglos están publicados y probados sin OpenAI,
+>    pero el caso con el bot sigue en la prueba general.
 >
 > **Cómo se mantiene:** cuando un plan pasa a cerrado o se prende algo en la
 > salida, se mueve su renglón de sección acá. La versión técnica (con estados
@@ -42,8 +56,8 @@ el stock del consultorio.
   está ocupado. Tampoco agenda ni cancela un horario que ya pasó.
 - **Respeta el horario de cada dentista**: los días y horas que atiende cada
   uno, y los días que no viene.
-- **Si el horario pedido no está, ofrece otro**: otra hora, otro día u otro
-  dentista que haga ese tratamiento a esa hora.
+- **Si el horario pedido no está, ofrece otro**: otra hora u otro día.
+  (Ofrecer otro dentista al reagendar está en construcción: ver más abajo.)
 - **Contesta las preguntas de siempre**: horario de la clínica, dirección,
   qué dentistas hay, qué tratamientos hacen, cuánto dura cada uno y cuánto
   sale (si la clínica carga los precios; da un precio fijo o un "desde…" con
@@ -83,7 +97,11 @@ el stock del consultorio.
 Está construido y probado; queda apagado a propósito hasta la salida.
 
 - **Recordatorios de turno al paciente**, en la cantidad y el horario que
-  elija la clínica (por ejemplo, el día anterior y 2 horas antes).
+  elija la clínica (por ejemplo, el día anterior y 2 horas antes). **Ojo:**
+  WhatsApp solo deja escribirle primero a un paciente con una plantilla
+  aprobada por Meta; esa plantilla se carga con el integrador de WhatsApp, que
+  todavía no está elegido. Sin ella no sale ningún recordatorio fuera de las
+  24 horas del último mensaje del paciente.
 - **Stock en automático**: el sistema descuenta solo lo que usa cada
   tratamiento; al final del día le pregunta al dentista quién vino y si usó
   algo de más; después de cada turno puede preguntar al momento; cada tanto
@@ -106,25 +124,32 @@ OpenAI y se hace una sola vez, antes de la salida). Se puede mostrar como
   prueba general.
 - **Obra social**: el bot la pregunta una sola vez, la guarda, y en cada turno
   nuevo la confirma ("¿seguís con OSDE?") en vez de volver a preguntarla. Si el
-  paciente cambia de obra social, se actualiza. Los datos de la clínica ya
-  están. Falta cargarlos, **publicar la pieza que guarda la obra social del
+  paciente cambia de obra social, se actualiza. Los valores de la clínica ya
+  están definidos en el plan; falta cargarlos en el sistema, **publicar la pieza que guarda la obra social del
   paciente** (está armada pero nunca se puso en marcha), **conectarla al
   asistente de los pacientes** al activar esta función y probar.
 - **Recuperar pacientes perdidos**: el que canceló y no volvió, el que no
   vino, el que hace mucho que no viene, y el que preguntó pero nunca sacó
   turno. El bot les escribe para que vuelvan, con una promo si la clínica
-  quiere, y la clínica recibe un resumen por mes. (Estos mensajes los cobra
-  WhatsApp aparte; se le cobran a la clínica.)
+  quiere, y la clínica recibe un resumen por mes. (El costo de estos mensajes
+  va incluido en el abono.) **Depende de:** que se publiquen las versiones
+  nuevas del Cerebro y del Asesor (hoy en borrador), de que los mensajes
+  salgan con plantilla de WhatsApp (con el integrador, todavía sin elegir) y,
+  para el paciente que no vino, de que se prendan los avisos de cierre del
+  día. Hoy esas piezas están apagadas.
 - **Aviso al dentista cuando un paciente cambia o cancela un turno cercano**
   (dentro de las próximas 24 horas), para que no se entere al llegar.
 
 ## En construcción: entra antes de la salida
 
 - **Elegir con qué dentista se da el turno** (clínica familiar o comercial) y
-  **pasar a un paciente a otro dentista de la clínica**. Armado en parte junto
-  con obra social; falta confirmar qué quedó hecho, la definición de la clínica
-  (pregunta D14, sin contestar) y el visto bueno de Dueño al paso de
-  "reagendar con otro dentista".
+  **pasar a un paciente a otro dentista de la clínica**. Ya publicado: elegir
+  dentista al sacar el turno (3/11) y la parte A de "reagendar con otro
+  dentista" (12/11). Falta la parte B: hoy el bot ofrece "las 17 con otro
+  dentista" pero después contesta "ese horario ya no está disponible"; se
+  arregla en la próxima versión del Cerebro, ya validada en borrador. Falta
+  probarla con el bot en la prueba general y publicarla. Además, la clínica
+  todavía no contestó la pregunta D14 del cuestionario (no traba).
 
 ## En prueba, sin fecha
 

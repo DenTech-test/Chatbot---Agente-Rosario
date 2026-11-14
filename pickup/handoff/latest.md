@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-12)
+# Handoff: qué falta (actualizado 2026-11-14)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -87,9 +87,14 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
   lista de términos en `today's plan/idioma-portugues-bloques.md`, `## A confirmar con un dentista de Brasil`.
 - Mandar los textos a Twilio y 360dialog → `today's plan/integrador-whatsapp.md`,
   `## Mensajes para pedir las confirmaciones`.
-- Revisar el documento para los dentistas → `today's plan/reunion-y-salida.md`,
-  `## Partes`, fila 2.
-- Lista para vender: corregida el 11/11 y pasada al socio ese día. Falta el tema 11 (decisiones) →
+- Documento para los dentistas (documento de Claude; link en `today's plan/reunion-y-salida.md`,
+  `## Partes`, fila 2): leído el 14/11 y **desactualizado** (llamada "con Meta", recuperar
+  "cobra aparte", stock automático y portugués mal ubicados, "esta semana", preguntas de la
+  reunión). Falta que Dueño decida si queda "Preguntas para la reunión" y si queda "desde…hasta";
+  después Claude deja los cambios como sugerencias en el documento.
+- Lista para vender: corregida el 11/11 y el 14/11 (Dueño decidió: mensajes de WhatsApp
+  incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
+  11/11. Falta el tema 11 (decisiones) y la revisión de Dueño →
   `today's plan/ideas-de-reuniones.md`, `## Próximos pasos`, pasos 5 y 6.
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".
@@ -104,8 +109,10 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
   escalón 0.
 - Borrar las 3 rutinas apagadas → `today's plan/auditoria-nocturna.md`, `## Etapa 2`,
   escalón 6.
-- Limpiezas en n8n: borrar `ZZ Sub prueba` y archivar `ZZ Prueba reintento`
-  (`JrclguBIqG5NFYWB`).
+- Limpiezas en n8n, **a mano en la interfaz** (ninguna herramienta puede archivar ni borrar):
+  borrar `ZZ Sub prueba` (`htLCDmkOMrhPkFmA`) y archivar `ZZ Prueba reintento`
+  (`JrclguBIqG5NFYWB`); sin uso y respaldados en `respaldos-n8n/` (fuera de git). De paso,
+  mirar si siguen activos `ZZ Banco Cerebro — herramienta falsa` y `ZZ Probar firma webhook`.
 - Eventos "Bloqueado" del calendario del 36 → `pruebas/orden-prueba-general.md`, buscar
   "Bloqueado".
 - Chatwoot: sacar las etiquetas `prueba` y `necesita-dentista` de la conversación 136;

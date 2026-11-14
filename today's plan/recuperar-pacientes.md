@@ -59,7 +59,7 @@ El bot les escribe para que vuelvan, con una oferta fija si la clínica quiere.
 | 11 | Textos | Los escribe el sistema (plantillas armadas por nosotros) |
 | 12 | Aviso del descuento | El bot le avisa al dentista y le dice al paciente que mencione el descuento al llegar |
 | 13 | Oferta | Fija; el bot no negocia |
-| 14 | Costo de plantillas | Se cobra aparte a la clínica |
+| 14 | Costo de plantillas | Incluido en el abono (Dueño, 14/11; antes decía "se cobra aparte a la clínica") |
 | 15 | Informe de "pacientes recuperados" | Opcional, no es el argumento principal |
 | 16 | Permiso | Se le pide permiso al paciente; solo se le escribe a quien dijo que sí |
 | 18 | Con qué dentista | Con su dentista si tiene lugar; si no, el sistema ofrece otros horarios con ese o con otro y el paciente elige |
@@ -453,6 +453,10 @@ en ajustes (`activo = false`); columnas nuevas en `clientes` (todas en
 Antes de correrla, revisar con Codex si `n8n_app` necesita `grant update` en
 las columnas nuevas de `clientes` (hoy ya escribe esa tabla).
 
+✅ **12/11: hecho como `migraciones/0003-recuperar-pacientes-e-idioma.sql`**
+(el número 0002 lo tomó obra social), en `config/esquema-base.sql` y en
+`pruebas-automaticas.md` (los tres bloques). Falta registrarla en la base
+actual (`manual-instalacion.md`, pieza 0.1). Texto original:
 Al cerrar: **(25/10) sacarla como `migraciones/0002-recuperar-pacientes.sql`**
 (registrada en `esquema_migraciones` de DEV y aplicada en la clínica de ensayo
 con el método a mano de `actualizar-clinicas.md`; hallazgo de
