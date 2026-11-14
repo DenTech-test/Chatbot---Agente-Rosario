@@ -20,6 +20,12 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    `### Próximos pasos de la Parte 2`, paso 7.
 
 ## Abierto, con plan
+- Historias clínicas (14/11, plan nuevo, tamaño L): orden confirmado (E0 → E1 base → E2
+  Asesor con datos de prueba → E3 panel mínimo → revisión legal → datos reales). Falta el OK
+  de Dueño al borrador de esquema y a las 15 decisiones, hacer la consulta legal corta
+  (las 5 preguntas ya están escritas, falta anotar las respuestas) y que el socio confirme
+  la demanda → `today's plan/historias-clinicas.md`, `## Consulta legal corta` y
+  `## Próximos pasos`.
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
   producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
