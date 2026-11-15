@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-11-14)
+# Handoff: qué falta (actualizado 2026-11-15)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -11,13 +11,13 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    `clientes.id = 7` (socio) quedó en `pt-BR`; esperando que el socio pruebe y Dueño avise,
    para analizar las ejecuciones. **Al terminar, devolver la fila 7 a `es-AR`** →
    `today's plan/idioma-portugues-switch.md`, `## Verificación` y `## Rollback`.
-2. **Evolution reconectada (09/11), falta cerrarla desde el 11/11 ~16:11 UTC:** casos 1-7 ✅
-   (10/11 reconfirmada: `connected`, texto entró y respuesta llegó); solo falta el 8; si no
-   hubo avisos de WhatsApp en 48 h, etapa 7 (documentar `Switch1` y cerrar el plan) →
-   `today's plan/reconexion-evolution-passkey.md`, `## Cierre (etapa 7)`. Junto con eso,
-   marcar hecho el mensaje real de stock (ejecuciones 20503-20507) →
-   `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md`,
-   `### Próximos pasos de la Parte 2`, paso 7.
+2. **Evolution, plan casi cerrado (15/11):** caso 8 ✅ y `Switch1` documentado; solo faltan
+   las tres tareas de Dueño de "De Dueño" (perfil de Chrome, token en Bitwarden,
+   `ssh-add -D`); con eso se archiva el plan →
+   `today's plan/reconexion-evolution-passkey.md`.
+3. **Tema 11 (opus1, 15/11):** opus1 escribe `dentistas-desde-la-base.md` (L); falta el OK
+   de Dueño. La baja de un dentista (b) va en otro plan →
+   `today's plan/ideas-de-reuniones.md`, tema 11 ("Decidido (Dueño, 14/11)").
 
 ## Abierto, con plan
 - Historias clínicas (14/11, plan nuevo, tamaño L): orden confirmado (E0 → E1 base → E2
@@ -40,12 +40,14 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   v46), validados. Falta: la prueba con el bot (prueba general), C4 (línea "Precios:"
   en `L.datos`, antes de una clínica `no_mostrar`), etapas 5-7 →
   `today's plan/precios-rango-y-sin-precios.md`, `## Avance de la construcción`.
-- `config/esquema-base.sql` y la instalación de `claude_pruebas` no tienen
-  `obra_social_ajustes`, `asignacion_ajustes` ni las tablas de recuperación (visto el
-  12/11) → `today's plan/precios-rango-y-sin-precios.md`, "Visto de paso".
-- Con qué dentista se da el turno: confirmar qué quedó hecho; la clínica todavía no
-  contestó la D14 del cuestionario (no traba) → `today's plan/asignar-dentista.md`,
-  `## Próximos pasos`.
+- Esquema (15/11): `esquema-base.sql` y la base de pruebas ya tienen las tablas de obra
+  social, asignación y recuperación; falta commitear `esquema-base.sql` y la migración 0003
+  (sin trackear) y comprobar los hashes de `esquema_migraciones` → `migraciones/README.md`.
+- Con qué dentista se da el turno (revisado el 15/11): falta cargar el módulo del prompt, la
+  prueba con OpenAI (B1-B8) y, antes de prender `mismo_dentista`, pasar `Buscar dentistas a
+  avisar` a la misma regla; la D14 no traba. Sin documentar: `Traer contexto de turno` y
+  `Armar contexto de turno` (etapa 7 de `obra-social.md`); marcar las casillas 2 y 3 →
+  `today's plan/asignar-dentista.md`, `## Próximos pasos`.
 - 🟠 2, fotos en recepción: **para después, no es prioridad** (Dueño, 10/11); el plan
   quedó desactualizado (`updatedAt`, v42), revisarlo al retomarlo →
   `today's plan/fotos-en-recepcion.md`, `## Próximos pasos`.
@@ -79,8 +81,7 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
 
 ## De Dueño
 - Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
-  token de `PruebasDenTech` en Bitwarden, correr `ssh-add -D` y avisar si WhatsApp
-  restringe la cuenta hasta el 11/11. **Nunca "Cerrar sesión" en ese dispositivo** →
+  token de `PruebasDenTech` en Bitwarden y correr `ssh-add -D`. **Nunca "Cerrar sesión" en ese dispositivo** →
   `today's plan/reconexion-evolution-passkey.md`, decisión 7.
 - Portugués: que el socio consulte con un dentista de Brasil las preguntas 1, 7 y 8 y
   conteste la 9 → `today's plan/idioma-portugues-switch.md`, `## Preguntas para el socio`;
@@ -94,8 +95,12 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
   después Claude deja los cambios como sugerencias en el documento.
 - Lista para vender: corregida el 11/11 y el 14/11 (Dueño decidió: mensajes de WhatsApp
   incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
-  11/11. Falta el tema 11 (decisiones) y la revisión de Dueño →
-  `today's plan/ideas-de-reuniones.md`, `## Próximos pasos`, pasos 5 y 6.
+  11/11. Revisión del 14/11: puntos 2-4 confirmados; falta solo el punto 1 (que Dueño lea
+  "Funciona hoy") → `Mapa de proyecto/acciones-para-vender.md`, recuadro de arriba.
+- Tema 11 (dentista nuevo), decidido el 14/11: (a) escribir el plan (M, con Opus) para que
+  el Cerebro lea los dentistas desde la base, sin construirlo todavía; (b) plan aparte,
+  también con Opus, para la baja de un dentista (3.2: corte de acceso y turnos futuros) →
+  `today's plan/ideas-de-reuniones.md`, tema 11 (buscar "Decidido (Dueño, 14/11)").
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".
 - Seguridad: export de Bitwarden, logs de sidekiq, 4b y 4c →
