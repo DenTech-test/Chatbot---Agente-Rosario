@@ -29,7 +29,7 @@ construye con parámetros, la clínica elige el valor).
 | 13 | Base de datos | A | — | Decidido en `pase-a-produccion.md`: un Supabase Pro (São Paulo) por clínica | Cerrado |
 | 22 | Actualizar clínicas en producción | A | 2 | `actualizar-clinicas.md` (25/10) | Plan con OK; DEV + ensayo y tanda A antes de la salida, scripts después |
 | 14 | Clonar para una clínica nueva | A | 2 | `manual-instalacion.md` | Se corrige en la 1ª instalación real |
-| 11 | La clínica contrata un dentista | A, D | 2 | `manual-instalacion.md`, `### 3.1 Entra un dentista nuevo` (25/10) | Procedimiento escrito, sin probar; la baja (3.2) sin diseñar; sacar los dentistas del prompt, propuesto |
+| 11 | La clínica contrata un dentista | A, D | 2 | `manual-instalacion.md`, `### 3.1 Entra un dentista nuevo` (25/10) | Procedimiento escrito, sin probar; sacar los dentistas del prompt: plan con OK (15/11, `dentistas-desde-la-base.md`), se construye después de la prueba general; la baja (3.2): abierta, plan con Opus más adelante |
 | 19 | Lista de acciones para vender | N | 2 | `resultados esperados/Acciones esperadas del agente.md` (técnica); versión para clientes en `Mapa de proyecto/acciones-para-vender.md` (25/10) | Corregida el 11/11 y el 14/11 y pasada al socio el 11/11; falta que Dueño termine su revisión y el socio elija orden y argumentos |
 | 6 | ¿HighLevel? | N | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto (Dueño, 26/10): no es importante por ahora |
 | 16 | ¿"Agent" de Hostinger? | N, A | 3 (26/10) | `futuras mejoras/highlevel-y-hostinger-agent.md` | Pospuesto con el 6 |
@@ -102,10 +102,18 @@ avísennos si…`. Lo que salió al armarlo:
   tratamiento hace cada dentista) y un cambio en el Cerebro (M). Mientras
   haya una sola clínica y las altas sean raras, el procedimiento a mano
   alcanza.
+- **Decidido (Dueño, 14/11): la propuesta va.** No se construye ahora, pero se
+  deja diseñada para poder actuar enseguida cuando entre otra clínica o otro
+  dentista. Falta escribir su plan (M, con Opus): tabla de qué tratamiento hace
+  cada dentista, cambio del Cerebro y cómo se prueba.
+  ✅ (15/11) Plan escrito y con OK: `today's plan/dentistas-desde-la-base.md`
+  (quedó L por el cambio en la base; suma un freno por tratamiento en las
+  herramientas). Se construye después de la prueba general.
 - **La baja tiene un riesgo**: mientras su número siga con `rol =
   'dentista'`, el bot lo trata como dentista (ve y cambia su agenda, recibe
   avisos). Falta decidir cómo se le corta el acceso y qué pasa con sus turnos
-  futuros (3.2).
+  futuros (3.2). **Dueño (14/11): queda abierto; el plan se define más
+  adelante, en una sesión con Opus.**
 
 **19. Acciones para vender.** Barato y suma directo a la venta: tomar la lista
 técnica y pasarla a lenguaje de cliente ("el bot agenda, reagenda, avisa…").
@@ -266,9 +274,9 @@ la agenda de nadie.
   los mensajes de WhatsApp incluido en el abono, plazo de 2 a 3 semanas.
 6. ✅ (25/10) #11: procedimiento de alta escrito (`manual-instalacion.md`,
    `### 3.1 Entra un dentista nuevo`); se prueba con el primer dentista que
-   entre. Falta de Dueño: decidir si se arma la propuesta de sacar los
-   dentistas del prompt (tema 11, arriba) y, con la clínica, la baja (3.2).
-   Sigue el #6/16.
+   entre. (14/11) Dueño decidió que la propuesta de sacar los dentistas del
+   prompt va (plan por escribir, sin construir) y que la baja (3.2) queda
+   abierta para un plan aparte con Opus. Sigue el #6/16.
 7. ⏸ (26/10) #6/16 pospuesto por Dueño a
    `futuras mejoras/highlevel-y-hostinger-agent.md`. Del cubo 2 quedan 4/20
    (en prueba general) y 8 (parte 8 de `reunion-y-salida.md`).

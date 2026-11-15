@@ -97,10 +97,9 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
   incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
   11/11. Revisión del 14/11: puntos 2-4 confirmados; falta solo el punto 1 (que Dueño lea
   "Funciona hoy") → `Mapa de proyecto/acciones-para-vender.md`, recuadro de arriba.
-- Tema 11 (dentista nuevo), decidido el 14/11: (a) escribir el plan (M, con Opus) para que
-  el Cerebro lea los dentistas desde la base, sin construirlo todavía; (b) plan aparte,
-  también con Opus, para la baja de un dentista (3.2: corte de acceso y turnos futuros) →
-  `today's plan/ideas-de-reuniones.md`, tema 11 (buscar "Decidido (Dueño, 14/11)").
+- Tema 11 (a), dentistas desde la base + freno por tratamiento: plan L con OK (15/11); se
+  construye después de la prueba general → `today's plan/dentistas-desde-la-base.md`, encabezado.
+  (b) baja de un dentista: falta escribir su plan (Opus) → `ideas-de-reuniones.md`, tema 11.
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".
 - Seguridad: export de Bitwarden, logs de sidekiq, 4b y 4c →
