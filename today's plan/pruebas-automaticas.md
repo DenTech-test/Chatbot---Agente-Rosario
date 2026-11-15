@@ -380,10 +380,53 @@ grant  execute on function public.obras_sociales_sin_mezcla() to claude_pruebas;
 grant  execute on function public.turnos_copiar_obra_social() to claude_pruebas;
 revoke execute on function public.auditar_claude()         from anon, authenticated, public;
 revoke execute on function public.tope_claude()            from anon, authenticated, public;
+
+-- 7. Historias clínicas (E1): solo funciones, sin acceso directo.
+-- Sin políticas, auditoría extra ni tope: cada fila ya registra session_user.
+grant execute on function public.hc_buscar_paciente(bigint,text,text),
+    public.hc_crear_ficha(bigint,text,jsonb),
+    public.hc_agregar_entrada(bigint,text,bigint,jsonb,jsonb),
+    public.hc_leer_ficha(bigint,text,bigint,text,int),
+    public.hc_exportar_ficha(bigint,text,bigint),
+    public.hc_verificar_cadena(bigint), public.hc_firmar(bigint,bigint) to claude_pruebas;
+revoke all on table public.hc_ajustes, public.hc_fichas, public.hc_entradas,
+    public.hc_piezas, public.hc_firmas, public.hc_lecturas,
+    public.hc_odontograma from claude_pruebas;
+revoke all on sequence public.hc_fichas_id_seq, public.hc_entradas_id_seq,
+    public.hc_piezas_id_seq, public.hc_firmas_id_seq, public.hc_lecturas_id_seq
+    from claude_pruebas;
+-- Todo GRANT general posterior termina con este REVOKE y la matriz.
+-- Matriz hc_*: tablas/vista/secuencias deben dar false; funciones: solo
+-- las seis públicas para n8n_app y las siete para claude_pruebas en pruebas.
+with roles as (
+    select rolname from pg_roles
+    where rolname in ('anon','authenticated','n8n_app','claude_pruebas')
+), objetos as (
+    select c.oid,c.relname,c.relkind from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and left(c.relname,3) = 'hc_' and c.relkind in ('r','v','S')
+)
+select r.rolname as rol, o.relname as objeto,
+    case when o.relkind = 'S' then 'secuencia' else 'tabla/vista' end as tipo,
+    case when o.relkind = 'S' then has_sequence_privilege(r.rolname,o.oid,'USAGE,SELECT,UPDATE')
+    else has_table_privilege(r.rolname,o.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
+      or has_any_column_privilege(r.rolname,o.oid,'SELECT,INSERT,UPDATE,REFERENCES') end as tiene_permiso
+from roles r cross join objetos o
+union all
+select r.rolname,p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
+    'función EXECUTE',has_function_privilege(r.rolname,p.oid,'EXECUTE')
+from roles r cross join pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and left(p.proname,3) = 'hc_'
+order by 1,3,2;
+
 ```
 
 En una clínica nueva, esto se corre **después** de `config/esquema-base.sql`
 (paso 2.2 de `manual-instalacion.md`), que crea las tablas y `n8n_app`.
+
+En la base actual, el punto 7 se corre aparte, con el mismo OK que la
+migración 0005. **Todo `grant` general posterior termina con el `revoke`
+y la matriz del punto 7.**
 
 Notas:
 - Los triggers miran `session_user`, no `current_user`. Así también se
@@ -396,6 +439,14 @@ Notas:
 ### Modo producción (correr el día del pase)
 
 ```sql
+-- Con datos reales Claude pierde también las siete funciones hc_*.
+revoke execute on function public.hc_buscar_paciente(bigint,text,text),
+    public.hc_crear_ficha(bigint,text,jsonb),
+    public.hc_agregar_entrada(bigint,text,bigint,jsonb,jsonb),
+    public.hc_leer_ficha(bigint,text,bigint,text,int),
+    public.hc_exportar_ficha(bigint,text,bigint),
+    public.hc_verificar_cadena(bigint), public.hc_firmar(bigint,bigint) from claude_pruebas;
+
 create function public.claude_es_prueba(p_cliente bigint) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from clientes

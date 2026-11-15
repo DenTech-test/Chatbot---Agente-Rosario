@@ -22,10 +22,10 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    regresión → `today's plan/dentistas-desde-la-base.md`, encabezado y `## Verificación`.
 
 ## Abierto, con plan
-- Historias clínicas (L): E0 ✅, Dueño dio el OK a las 15 decisiones y al esquema el 15/11.
-  El plan de E1 está escrito (`historias-clinicas-e1.md`, migración 0005, una base por
-  clínica); Codex lo revisa y después va el OK de Dueño para construir. Faltan la consulta
-  legal corta (la 4 ya trae el cuadro de Brasil) y que el socio confirme la demanda →
+- Historias clínicas (L): E1 construida y validada (15/11, `0005-historias-clinicas.sql` y
+  `pruebas/hc-e1.sql`, sin aplicar). Sigue: OK de Dueño al ensayo con rollback (migración +
+  A1-A18 en una tanda que termina en error a propósito), después aplicar con OK, B y C. Faltan
+  la consulta legal corta y que el socio confirme la demanda →
   `today's plan/historias-clinicas-e1.md`, `## Próximos pasos`, y
   `today's plan/historias-clinicas.md`, `## Consulta legal corta`.
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
@@ -44,8 +44,8 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   `today's plan/precios-rango-y-sin-precios.md`, `## Avance de la construcción`.
 - Esquema (15/11): `esquema-base.sql` y la base de pruebas ya tienen las tablas de obra
   social, asignación y recuperación. Hashes comprobados el 15/11: la 0003 se registró ese
-  día (faltaba) y la 0004 de dentistas está aplicada. Falta commitear `0004` y
-  `esquema-base.sql`; las historias clínicas (E1) van como 0005 → `migraciones/README.md`.
+  día (faltaba) y la 0004 de dentistas está aplicada y commiteada. La parte 9 de E1 (0005)
+  ya está en `esquema-base.sql`, sin aplicar → `migraciones/README.md`.
 - Con qué dentista se da el turno (revisado el 15/11): falta cargar el módulo del prompt, la
   prueba con OpenAI (B1-B8) y, antes de prender `mismo_dentista`, pasar `Buscar dentistas a
   avisar` a la misma regla; la D14 no traba. Sin documentar: `Traer contexto de turno` y
