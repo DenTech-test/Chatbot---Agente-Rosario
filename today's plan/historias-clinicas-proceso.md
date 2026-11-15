@@ -100,8 +100,46 @@ Ley 26.529, resumen de los artículos leídos del texto oficial:
   Conversations, vector stores, archivos) conservan lo suyo igual. Residencia
   regional solo encontrada para Europa. La página oficial dio 403 al leerla:
   **verificarla directamente**.
-- Brasil, plazo de guarda: la búsqueda no encontró una norma del CFO con 20
-  años; ese plazo aparece en normas de otros consejos. Se deja como parámetro.
+- Brasil, plazo de guarda del prontuário odontológico (investigado 15/11,
+  reemplaza la búsqueda anterior que no encontró nada). El "20 años" **sí
+  existe**, pero viene de la ley federal, no del CFO, y es el plazo desde el
+  cual se **puede eliminar**, no un mínimo obligatorio:
+  - [FAQ oficial del CFO (2026)](https://website.cfo.org.br/wp-content/uploads/2026/03/FAQ-PERGUNTAS-FREQUENTES-1.pdf),
+    pregunta 17: Parecer CFO 125/92, guarda obligación del profesional, mínimo
+    10 años desde la última visita; si el paciente tenía menos de 18 años, los
+    10 años cuentan desde que cumple 18. Y agrega que la Lei 13.787/18 fija
+    mínimo de 20 años desde el último registro, con posibles plazos diferenciados.
+  - [Resolução CFO-SEC 91/2009](https://sistemas.cfo.org.br/visualizar/atos/RESOLU%C3%87%C3%83O/SEC/2009/91)
+    (texto oficial leído): art. 8, papel no archivado electrónicamente, mínimo
+    10 años desde el último registro; art. 7, prontuários archivados en medio
+    óptico, microfilmado o digitalizado, **guarda permanente** "considerando a
+    evolução tecnológica"; arts. 3-5, sistema sin papel solo con nivel NGS2, que
+    exige firma digital (se autoriza ICP-Brasil); art. 4, con NGS1 no se puede
+    eliminar el papel.
+  - [Lei 13.787/2018](https://legis.senado.leg.br/norma/30763714/publicacao/30763749)
+    (leída en el Senado, resumen con citas cortas; el Planalto redirigió), art. 6:
+    pasados 20 años desde el último registro, los prontuários en papel y
+    digitalizados **pueden** eliminarse; §1 plazos diferenciados por reglamento
+    (investigación, fines legales y probatorios); §2 alternativa: devolver al
+    paciente; §3 la eliminación protege intimidad y sigilo; §4 destino final y
+    eliminación se registran; §5 aplica a todo prontuário, incluido el creado
+    en formato electrónico. Arts. 2-5: digitalización con integridad,
+    autenticidad y confidencialidad, ICP-Brasil u otro estándar legal, mismo
+    valor probatorio que el original.
+  - **Tensión sin resolver (interpretación nuestra):** la Res. 91 dice permanente
+    para el digital; la ley, posterior y de mayor jerarquía, dice que a los 20
+    años se puede eliminar, incluso lo electrónico (§5). No se encontró una
+    resolución del CFO 2024-2026 que lo concilie ni que cambie los plazos.
+  - Por estado: no se encontró ninguna ley estadual sobre el plazo; las normas
+    son federales y del CFO. Un artículo secundario ([Jus](https://jus.com.br/artigos/77934/direito-odontologico-5-principais-duvidas))
+    dice que muchos Conselhos Regionais recomiendan guardar indefinidamente;
+    **no verificado en un CRO**.
+  - LGPD art. 16: al terminar el tratamiento se elimina, salvo conservar por
+    obligación legal o regulatoria (solo fuente secundaria, [Confidata](https://confidata.com.br/blog/odontologia-lgpd-consultorios-clinicas)).
+  - **No confirmado:** reglamento que fije "plazos diferenciados" (no se
+    encontró); vigencia consolidada de la Res. 91; prescripción civil (Código
+    Civil, Código de Defensa del Consumidor), que no se buscó y queda para el
+    abogado; si los 18 años del menor aplican también a los 20 de la ley.
 - Ley 27.706 (2023): sistema federal de historias clínicas electrónicas,
   auditable y conectable; es otro motivo para usar códigos estándar (FDI).
   Algunas provincias tienen reglas propias (Santa Fe cuenta el plazo desde la

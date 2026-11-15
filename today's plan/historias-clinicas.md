@@ -82,7 +82,9 @@ por defecto).
     permiten duplicados; el menor lleva un tutor. Por qué: "Fulano" puede ser
     otro paciente.
 11. **País, provincia y años de conservación son parámetros por clínica**
-    (Argentina: mínimo 10 años desde la última actuación; Brasil: a confirmar).
+    (Argentina: mínimo 10 años desde la última actuación; Brasil: a confirmar
+    con el abogado, valor provisorio 20 años desde el último registro y sin
+    eliminar automáticamente lo digital, ver "Lo que se pudo confirmar").
     Por qué: cambian según la jurisdicción.
 12. **El consentimiento informado y el aviso de datos son parte de la historia
     y van como entrada**, con fecha y firma, aparte del permiso de mensajes de
@@ -123,6 +125,15 @@ Es una propuesta; los nombres finales los cierra el plan de E1.
   (arts. 12-19), la conservación de 10 años, la firma como requisito de la
   historia digital, la numeración FDI temporal y las partes de una ficha
   universitaria.
+- **Brasil, plazo de guarda (investigado 15/11, detalle y fuentes en
+  `historias-clinicas-proceso.md`, sección "Datos, OpenAI y registro"):** papel,
+  mínimo 10 años desde el último registro (Res. CFO 91/2009, art. 8); digital,
+  la Res. 91 (art. 7) dice guarda permanente; la Lei 13.787/2018 (art. 6) dice
+  que a los 20 años desde el último registro se **puede** eliminar (no es
+  obligatorio), incluso lo electrónico. Los dos textos chocan para el digital y
+  no se encontró norma que lo concilie. Sin ley estadual encontrada. Valor
+  provisorio a cargar: 20 años y sin eliminación automática de lo digital.
+  Sigue siendo pregunta 4 para el abogado.
 - **Sin confirmar (consulta legal corta, 5 preguntas):** (1) qué firma alcanza
   para un consultorio privado en cada provincia; (2) responsable y encargado
   de los datos, y si hay que inscribir la base ante la AAIP; (3) transferencia
@@ -171,9 +182,13 @@ qué parte del diseño cambia con la respuesta. Anotar la respuesta debajo de ca
    **Respuesta:** _(pendiente)_
 4. **Plazos de conservación.** ¿Cuántos años hay que conservar la historia clínica
    odontológica y desde cuándo se cuentan en Argentina (hoy entendemos 10 años
-   desde la última actuación) y en Brasil (entendemos 20, pero no lo pudimos
-   confirmar para dentistas)? ¿Varía por provincia? ¿Qué se puede hacer con la
-   historia al vencer el plazo?
+   desde la última actuación) y en Brasil? ¿Varía por provincia o estado? ¿Qué
+   se puede hacer con la historia al vencer el plazo? Para Brasil ya tenemos el
+   cuadro (ver "Lo que se pudo confirmar"): lo que hay que preguntar es si, para
+   un consultorio odontológico con prontuário digital, alcanza la Lei
+   13.787/2018 (20 años y después se puede eliminar) o manda la guarda
+   permanente de la Res. CFO 91/2009; y si los 18 años del menor también
+   aplican a los 20 de la ley.
    *Define:* el parámetro de años de conservación por clínica (decisión 11).
    **Respuesta:** _(pendiente)_
 5. **Cuando una clínica se va.** Si una clínica deja de ser cliente, ¿quién es el
