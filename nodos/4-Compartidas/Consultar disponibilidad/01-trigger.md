@@ -9,9 +9,9 @@
 
 - **Descripción**:
   Punto de entrada del sub-workflow. Recibe `dentista_id`, `tratamiento_id`,
-  `fecha` y los opcionales `hora_deseada`, `excluir_turno_id` y
-  `otros_dentistas_ids` para calcular horarios libres y comprobar la hora pedida con
-  otros dentistas en una llamada.
+  `fecha` y los opcionales `hora_deseada`, `excluir_turno_id`,
+  `otros_dentistas_ids`, `cliente_id` y `como_particular` para calcular horarios
+  libres del principal y de otros dentistas, con filtro de obra social cuando corresponde.
 
 - **Rol en el sistema**:
   Permite que cualquier agente conteste "¿qué horarios tenés libres el
@@ -30,16 +30,19 @@
   - `excluir_turno_id` (number, opcional)
   - `otros_dentistas_ids` (sin tipo declarado, texto opcional como
     `"10,11,12"`; vacío o nulo si no hace falta el chequeo cruzado).
+  - `cliente_id` (string, opcional): paciente cuya obra social se consulta.
+  - `como_particular` (string, opcional): el valor literal `"true"` desactiva el filtro de obra social.
 
 - **Parámetros técnicos**:
   - `workflowInputs.values`: `dentista_id` (number), `tratamiento_id`
     (number), `fecha` (sin tipo), `hora_deseada` (sin tipo), `excluir_turno_id`
-    (number), `otros_dentistas_ids` (sin tipo).
+    (number), `otros_dentistas_ids` (sin tipo), `cliente_id` (string),
+    `como_particular` (string).
 
 - **Expresiones clave**: N/A.
 
 - **Comportamiento**:
-  Recibe los 6 valores y dispara en paralelo las dos consultas siguientes
+  Recibe los 8 valores y dispara en paralelo las dos consultas siguientes
   (`Turnos ocupados del día` y `Duración del tratamiento`).
 
 - **Salidas**:
@@ -54,8 +57,8 @@
 - **Manejo de errores (configuración)**: N/A.
 
 - **Notas / gotchas**:
-  - Ninguno de los 6 campos tiene tipo forzado excepto `dentista_id`,
-    `tratamiento_id` y `excluir_turno_id` — `fecha`/`hora_deseada`/`otros_dentistas_ids` quedan sin
+  - `dentista_id`, `tratamiento_id` y `excluir_turno_id` declaran tipo number;
+    `cliente_id` y `como_particular`, string. `fecha`/`hora_deseada`/`otros_dentistas_ids` quedan sin
     tipo declarado. No genera problema porque se usan como string en las
     queries y en el cálculo de día de la semana.
   - `excluir_turno_id` se usa para que, al
@@ -63,11 +66,13 @@
     se está moviendo no cuente como "ocupado" contra sí mismo — ver
     `02-turnos-ocupados-del-dia.md`. No hay registro en el repo de la fecha
     exacta en que se agregó.
-  - `pinData` del workflow trae un ejemplo real de prueba: `dentista_id: 9,
-    tratamiento_id: 1, fecha: "2026-08-19", hora_deseada: "09:00"` (sin
-    `excluir_turno_id`, que queda `undefined` en ese ejemplo).
+  - `pinData`: no expuesto por `get_workflow_details`; no se pudo reconfirmar el ejemplo que describía la nota anterior.
+  - `excluir_turno_id` también permite consultar la obra social guardada en ese turno, solo si pertenece a `cliente_id`; si está vacía o no coincide, se usa la del paciente.
+
+- **Versión consultada**: `updatedAt=2026-11-01T18:33:56.532Z`; `activeVersionId=fcabb10f-a704-46d8-ab7e-aa0c458d9a7f`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-11-15.
 
 - **Historial de cambios**:
+  - 2026-11-15: documentados `cliente_id` y `como_particular` y su uso en el filtro, contra el publicado de 2026-11-01.
   - 2026-10-01: input opcional `otros_dentistas_ids`. Documentado el
     2026-10-05 contra la versión publicada
     `8317af12-b831-440e-aca1-a50003c58409`, igual al borrador.

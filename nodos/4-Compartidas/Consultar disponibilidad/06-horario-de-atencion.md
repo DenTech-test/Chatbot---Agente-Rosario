@@ -45,18 +45,19 @@ WHERE h.dentista_id IN (SELECT id FROM dentistas)
 
 - **Expresiones clave**: las expresiones literales están en los bloques anteriores; `$json` lee la entrada actual y `$('Nombre')` recupera la salida de ese nodo.
 - **Comportamiento**: Consulta todas las franjas de los dentistas pedidos en horarios_atencion y calcula el día ISO de la fecha en Postgres.
-- **Salidas**: Una fila { franjas: array, dia_pedido: number }; sin horarios devuelve franjas=[].
+- **Salidas**: Una fila { franjas: array, dia_pedido: number }; sin horarios devuelve franjas=[]. Va a `Quién toma su obra social`; el Code recupera estas franjas por nombre.
 
 - **Conexiones** (una fila por conexión; incluye entradas y salidas):
 
 | Origen | Tipo / output | Destino / input |
 |---|---|---|
 | `Merge` | main / 0 | `Horario de atención` / 0 |
-| `Horario de atención` | main / 0 | `Calcular slots libres` / 0 |
+| `Horario de atención` | main / 0 | `Quién toma su obra social` / 0 |
 
 - **Manejo de errores (configuración)**: `onError=stopWorkflow (por defecto)`; `retryOnFail=true`; `maxTries=3`; `waitBetweenTries=3000` ms; `alwaysOutputData=false`; `executeOnce=true`.
 - **Notas / gotchas**: executeOnce=true evita repetir la consulta por cada ítem del Merge. La agregación devuelve una fila sin necesitar alwaysOutputData.
-- **Versión consultada**: `updatedAt=2026-10-18T19:19:52.205Z`; `activeVersionId=c4c5bba8-3cf2-43f2-b03b-157aedf7588d`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-10-20. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
+- **Versión consultada**: `updatedAt=2026-11-01T18:33:56.532Z`; `activeVersionId=fcabb10f-a704-46d8-ab7e-aa0c458d9a7f`; publicado idéntico al borrador. Leído con n8n-nativo el 2026-11-15. `updatedAt` es la fecha de guardado reportada por n8n, no una fecha de publicación separada.
 
 - **Historial de cambios**:
+  - 2026-11-15: documentada la salida hacia `Quién toma su obra social`; consulta y configuración sin cambios, verificadas contra el publicado de 2026-11-01.
   - 2026-10-20: documentación del publicado de horario por dentista; Consulta todas las franjas de los dentistas pedidos en horarios_atencion y calcula el día ISO de la fecha en Postgres.
