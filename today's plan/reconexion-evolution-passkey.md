@@ -1,4 +1,4 @@
-> **Tamaño:** M · **Construye:** Claude con Dueño (es infraestructura, no n8n; Codex no entra) · **Etapa actual:** 4. Probar (inicio 16:11 UTC del 09/11. ✅ casos 1, 2, 3, 4, 5 y 6, con la Ronda 1 publicada; ejecuciones de stock 20503-20507; registros del dentista de prueba y Dueño restaurados. Faltan las 48 h del caso 8 (11/11), borrar el perfil de Chrome, guardar el token en Bitwarden, y documentar `Switch1` al cerrar)
+> **Tamaño:** M · **Construye:** Claude con Dueño (es infraestructura, no n8n; Codex no entra) · **Etapa actual:** 4. Probar (inicio 16:11 UTC del 09/11. ✅ casos 1, 2, 3, 4, 5 y 6, con la Ronda 1 publicada; ejecuciones de stock 20503-20507; registros del dentista de prueba y Dueño restaurados. Caso 8 ✅ 15/11 (sin avisos de WhatsApp en más de 48 h, según Dueño; n8n sin errores de WhatsApp; mensaje de prueba contestado). `Switch1` documentado 15/11 (Codex, revisado). Faltan, de Dueño: borrar el perfil de Chrome, guardar el token en Bitwarden y `ssh-add -D`; con eso se archiva el plan)
 > - [x] 1 Planificar (OK Dueño 09/11)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender

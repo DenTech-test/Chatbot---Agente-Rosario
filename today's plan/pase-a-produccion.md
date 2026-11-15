@@ -146,6 +146,12 @@ Por eso la respuesta escrita es la primera puerta.
   cambian la cuenta", punto 2.
 - El producto tiene su propio Meta Business. Sirve para las plantillas y para
   el número de prueba.
+- **Evolution se sostuvo con una sesión importada (09/11, verificado hasta el
+  15/11).** El QR de vinculación sigue roto; la instancia de pruebas quedó
+  conectada importando la sesión de Chrome y funcionó sin avisos de WhatsApp
+  de cuenta restringida durante más de 48 h. Es un parche hasta el integrador,
+  no una base para clientes reales. Detalle y qué hacer si se cae:
+  `today's plan/reconexion-evolution-passkey.md`.
 - Los mensajes que el bot manda **por su cuenta** tienen que salir como
   **plantillas aprobadas por Meta**: renegociación, cierre de día, recuento,
   aviso a dentistas, avisos al paciente cuando el dentista agenda, mueve o

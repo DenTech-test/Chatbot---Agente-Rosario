@@ -992,6 +992,9 @@ Copiada al paso 46 de `control-de-stock.md` el 03/11:
    confirmación si el cambio es grande; (d) C2 revisado, no llama a Stock.
    ✅ `### Ronda 1 de la Parte 2` publicada, probada y monitoreada; (b) y (c)
    hechos; hallazgos y triage marcados.
+   ✅ (15/11) Mensaje real de stock por WhatsApp: ejecuciones 20503-20507 del
+   09/11 (`Recepción anterior` → Cerebro → Asesor → Stock → `Consultar stock`),
+   todas en success; verificación 5 de `reconexion-evolution-passkey.md`.
    **Sigue, etapa 7 (cortada el 03/11 a pedido de Dueño, sin commit).** Codex fue
    frenado cuando escribía, sin dar su informe final ni su lista de archivos. El
    último archivo que tocó es de las 23:59:25 UTC. Dónde quedó, leído del disco:

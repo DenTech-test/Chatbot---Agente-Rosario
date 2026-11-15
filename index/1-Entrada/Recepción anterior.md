@@ -175,7 +175,7 @@ A nivel workflow, `settings.errorWorkflow` apunta a `Notificación de error` (`G
 | Rama / output | Condición | Nodo destino |
 |---|---|---|
 | Texto | `file_type` vacío | `Datos texto` |
-| Audio | `attachment_content_type == "audio/opus"` | `Descarga Audio` |
+| Audio | `attachment_content_type` empieza con `audio/` | `Descarga Audio` |
 | Fallback (none) | ningún adjunto reconocido | (sin conectar — se descarta) |
 
 ### Normalización de mensajes (texto/audio) y unión
