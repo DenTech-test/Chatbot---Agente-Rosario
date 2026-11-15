@@ -22,12 +22,12 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    regresión → `today's plan/dentistas-desde-la-base.md`, encabezado y `## Verificación`.
 
 ## Abierto, con plan
-- Historias clínicas (14/11, plan nuevo, tamaño L): orden confirmado (E0 → E1 base → E2
-  Asesor con datos de prueba → E3 panel mínimo → revisión legal → datos reales). Falta el OK
-  de Dueño al borrador de esquema y a las 15 decisiones, hacer la consulta legal corta
-  (5 preguntas escritas; la 4 ya trae el cuadro de Brasil del 15/11; falta anotar las
-  respuestas) y que el socio confirme la demanda → `today's plan/historias-clinicas.md`,
-  `## Consulta legal corta` y `## Próximos pasos`.
+- Historias clínicas (L): E0 ✅, Dueño dio el OK a las 15 decisiones y al esquema el 15/11.
+  El plan de E1 está escrito (`historias-clinicas-e1.md`, migración 0005, una base por
+  clínica); Codex lo revisa y después va el OK de Dueño para construir. Faltan la consulta
+  legal corta (la 4 ya trae el cuadro de Brasil) y que el socio confirme la demanda →
+  `today's plan/historias-clinicas-e1.md`, `## Próximos pasos`, y
+  `today's plan/historias-clinicas.md`, `## Consulta legal corta`.
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
   producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.

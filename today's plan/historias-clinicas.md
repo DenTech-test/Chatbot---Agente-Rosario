@@ -1,4 +1,4 @@
-> **Tamaño:** L · **Construye:** Codex (E1 en adelante; E0 lo hace Claude) · **Etapa actual:** 1 Planificar, E0 (investigación hecha el 14/11 sin depender de dentistas; falta el OK de Dueño al borrador de esquema y la consulta legal corta).
+> **Tamaño:** L · **Construye:** Codex (E1 en adelante; E0 lo hace Claude) · **Etapa actual:** 1 Planificar, E0 cerrada (investigación hecha el 14/11 sin depender de dentistas; **OK de Dueño a las 15 decisiones y al borrador de esquema el 15/11**). Sigue el plan de E1 en `historias-clinicas-e1.md` (migración 0005); la consulta legal corta sigue pendiente.
 > - [ ] 1 Planificar (orden confirmado por Dueño 14/11 tras la revisión de Opus; E0 en curso) · [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Re-listado de workflows:** no aplica todavía (E0 y E1 no tocan n8n). Se re-lista al arrancar E2.
@@ -200,7 +200,7 @@ qué parte del diseño cambia con la respuesta. Anotar la respuesta debajo de ca
 
 ## Próximos pasos
 
-1. **Dueño:** OK al borrador de esquema y a las 15 decisiones.
+1. ✅ **Dueño:** OK al borrador de esquema y a las 15 decisiones (15/11).
 2. **Dueño o quien corresponda:** hacer la consulta legal corta
    (`## Consulta legal corta`, anotar las respuestas ahí) y verificar la demanda con
    el socio.
@@ -218,7 +218,8 @@ qué parte del diseño cambia con la respuesta. Anotar la respuesta debajo de ca
 ## Verificación
 
 - E1: un intento de modificar o borrar una entrada falla; una alteración rompe
-  la cadena de huellas; un dentista de otra clínica no ve nada.
+  la cadena de huellas; en modo independiente, un dentista no ve la ficha de otro
+  (la clínica no es una columna: hay una base por clínica, decisión de E1).
 - E2: el Asesor registra una consulta de prueba como borrador, relee todos los
   campos, y la lectura de un paciente homónimo pide aclarar quién es.
 - Nada de lo clínico queda en la memoria del chat.
