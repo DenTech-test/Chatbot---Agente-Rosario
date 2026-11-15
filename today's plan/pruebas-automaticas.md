@@ -258,7 +258,8 @@ grant insert, update, delete on
   turnos, turnos_eventos, clientes, renegociaciones_activas, bloqueos_agenda,
   movimientos_stock, mensajes_historial, resumenes_conversaciones,
   recordatorios_config, recordatorios_enviados, precios_tratamientos,
-  horarios_atencion
+  horarios_atencion, obras_sociales, obra_social_cambios,
+  recuperacion_casos, recuperacion_envios, dentistas_tratamientos
   to claude_pruebas;
 -- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
 -- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
@@ -266,6 +267,10 @@ grant update on recordatorios_ajustes to claude_pruebas;
 -- precios_ajustes: solo leer y cambiar la llave de precios (12/11,
 -- today's plan/precios-rango-y-sin-precios.md)
 grant update on precios_ajustes to claude_pruebas;
+-- Ajustes de obra social, asignación y recuperación (migraciones 0002 y
+-- 0003): solo leer y cambiar, igual que la base actual (sumado el 12/11)
+grant update on obra_social_ajustes, asignacion_ajustes, recuperacion_ajustes
+  to claude_pruebas;
 grant usage on all sequences in schema public to claude_pruebas;
 
 -- 3. RLS: n8n entra como administrador y no lo ve; claude_pruebas necesita
@@ -277,18 +282,19 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_enviados',
-    'precios_tratamientos','horarios_atencion'] loop
+    'precios_tratamientos','horarios_atencion',
+    'obras_sociales','obra_social_cambios',
+    'recuperacion_casos','recuperacion_envios','dentistas_tratamientos'] loop
     execute format('create policy claude_escribe on public.%I for all
       to claude_pruebas using (true) with check (true)', t);
   end loop;
-  create policy claude_lee on public.recordatorios_ajustes for select
-    to claude_pruebas using (true);
-  create policy claude_cambia on public.recordatorios_ajustes for update
-    to claude_pruebas using (true) with check (true);
-  create policy claude_lee on public.precios_ajustes for select
-    to claude_pruebas using (true);
-  create policy claude_cambia on public.precios_ajustes for update
-    to claude_pruebas using (true) with check (true);
+  foreach t in array array['recordatorios_ajustes','precios_ajustes',
+    'obra_social_ajustes','asignacion_ajustes','recuperacion_ajustes'] loop
+    execute format('create policy claude_lee on public.%I for select
+      to claude_pruebas using (true)', t);
+    execute format('create policy claude_cambia on public.%I for update
+      to claude_pruebas using (true) with check (true)', t);
+  end loop;
   foreach t in array array['tratamientos','consultorios','proveedores',
     'insumos','recetas_consumo','listas_compra','listas_compra_items',
     'ritmo_tratamientos'] loop
@@ -349,7 +355,10 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
-    'precios_tratamientos','precios_ajustes','horarios_atencion'] loop
+    'precios_tratamientos','precios_ajustes','horarios_atencion',
+    'obras_sociales','obra_social_ajustes','obra_social_cambios',
+    'asignacion_ajustes','recuperacion_ajustes','recuperacion_casos',
+    'recuperacion_envios','dentistas_tratamientos'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I
@@ -367,6 +376,8 @@ end $$;
 grant  execute on function public.auditar_claude()         to n8n_app, claude_pruebas;
 grant  execute on function public.tope_claude()            to n8n_app, claude_pruebas;
 grant  execute on function public.registrar_evento_turno() to claude_pruebas;
+grant  execute on function public.obras_sociales_sin_mezcla() to claude_pruebas;
+grant  execute on function public.turnos_copiar_obra_social() to claude_pruebas;
 revoke execute on function public.auditar_claude()         from anon, authenticated, public;
 revoke execute on function public.tope_claude()            from anon, authenticated, public;
 ```
@@ -407,6 +418,9 @@ alter policy claude_escribe on bloqueos_agenda
 -- Horarios: solo los de los dentistas de prueba (plan horario-por-dentista)
 alter policy claude_escribe on horarios_atencion
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
+-- Tratamientos de cada dentista: igual que los horarios (tema 11, 15/11)
+alter policy claude_escribe on dentistas_tratamientos
+  using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on movimientos_stock
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on mensajes_historial
@@ -426,6 +440,23 @@ alter policy claude_escribe on recordatorios_enviados
 -- (decisión 8 de Archivo/cerebro del agente/planes/2026-10-18-precios.md).
 drop policy claude_escribe on precios_tratamientos;
 revoke insert, update, delete on precios_tratamientos from claude_pruebas;
+-- Obra social, asignación y recuperación (sumado el 12/11, mismo criterio):
+-- la lista de obras sociales y los ajustes son de la clínica; los cambios,
+-- casos y envíos, solo de pacientes de prueba.
+drop policy claude_escribe on obras_sociales;
+revoke insert, update, delete on obras_sociales from claude_pruebas;
+drop policy claude_cambia on obra_social_ajustes;
+drop policy claude_cambia on asignacion_ajustes;
+drop policy claude_cambia on recuperacion_ajustes;
+alter policy claude_escribe on obra_social_cambios
+  using (claude_es_prueba(cliente_id)) with check (claude_es_prueba(cliente_id));
+alter policy claude_escribe on recuperacion_casos
+  using (claude_es_prueba(cliente_id)) with check (claude_es_prueba(cliente_id));
+alter policy claude_escribe on recuperacion_envios
+  using (exists (select 1 from recuperacion_casos c where c.id = caso_id
+                 and claude_es_prueba(c.cliente_id)))
+  with check (exists (select 1 from recuperacion_casos c where c.id = caso_id
+                 and claude_es_prueba(c.cliente_id)));
 ```
 
 ### Desinstalar (si algún día hace falta)
@@ -438,7 +469,10 @@ begin
     'renegociaciones_activas','bloqueos_agenda','movimientos_stock',
     'mensajes_historial','resumenes_conversaciones',
     'recordatorios_config','recordatorios_ajustes','recordatorios_enviados',
-    'precios_tratamientos','horarios_atencion'] loop
+    'precios_tratamientos','precios_ajustes','horarios_atencion',
+    'obras_sociales','obra_social_ajustes','obra_social_cambios',
+    'asignacion_ajustes','recuperacion_ajustes','recuperacion_casos',
+    'recuperacion_envios','dentistas_tratamientos','tratamientos'] loop
     execute format('drop trigger if exists auditar_claude on public.%I', t);
     execute format('drop trigger if exists tope_claude_update on public.%I', t);
     execute format('drop trigger if exists tope_claude_delete on public.%I', t);

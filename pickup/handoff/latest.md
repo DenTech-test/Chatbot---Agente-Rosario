@@ -15,9 +15,11 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    las tres tareas de Dueño de "De Dueño" (perfil de Chrome, token en Bitwarden,
    `ssh-add -D`); con eso se archiva el plan →
    `today's plan/reconexion-evolution-passkey.md`.
-3. **Tema 11 (opus1, 15/11):** opus1 escribe `dentistas-desde-la-base.md` (L); falta el OK
-   de Dueño. La baja de un dentista (b) va en otro plan →
-   `today's plan/ideas-de-reuniones.md`, tema 11 ("Decidido (Dueño, 14/11)").
+3. **Tema 11 (a), tanda 1 hecha (15/11):** base (0004) aplicada; `Consultar disponibilidad` y
+   `Agendar turno` construidos, validados y probados en el borrador (T1-T6 ✅), **sin publicar**.
+   ⚠ Si la prueba general necesita tocar alguno de los dos, ese borrador ya trae el freno.
+   Falta: tanda 2 (Cerebro, 8-10) después de la prueba general, T7 al publicar, los N y la
+   regresión → `today's plan/dentistas-desde-la-base.md`, encabezado y `## Verificación`.
 
 ## Abierto, con plan
 - Historias clínicas (14/11, plan nuevo, tamaño L): orden confirmado (E0 → E1 base → E2
@@ -41,8 +43,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   en `L.datos`, antes de una clínica `no_mostrar`), etapas 5-7 →
   `today's plan/precios-rango-y-sin-precios.md`, `## Avance de la construcción`.
 - Esquema (15/11): `esquema-base.sql` y la base de pruebas ya tienen las tablas de obra
-  social, asignación y recuperación; falta commitear `esquema-base.sql` y la migración 0003
-  (sin trackear) y comprobar los hashes de `esquema_migraciones` → `migraciones/README.md`.
+  social, asignación y recuperación. Hashes comprobados el 15/11: la 0003 se registró ese
+  día (faltaba) y la 0004 de dentistas está aplicada. Falta commitear `0004` y
+  `esquema-base.sql`; las historias clínicas (E1) van como 0005 → `migraciones/README.md`.
 - Con qué dentista se da el turno (revisado el 15/11): falta cargar el módulo del prompt, la
   prueba con OpenAI (B1-B8) y, antes de prender `mismo_dentista`, pasar `Buscar dentistas a
   avisar` a la misma regla; la D14 no traba. Sin documentar: `Traer contexto de turno` y
@@ -97,9 +100,8 @@ limpiezas previas. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendien
   incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
   11/11. Revisión del 14/11: puntos 2-4 confirmados; falta solo el punto 1 (que Dueño lea
   "Funciona hoy") → `Mapa de proyecto/acciones-para-vender.md`, recuadro de arriba.
-- Tema 11 (a), dentistas desde la base + freno por tratamiento: plan L con OK (15/11); se
-  construye después de la prueba general → `today's plan/dentistas-desde-la-base.md`, encabezado.
-  (b) baja de un dentista: falta escribir su plan (Opus) → `ideas-de-reuniones.md`, tema 11.
+- Tema 11 (b), la baja de un dentista: falta escribir su plan (Opus) → `ideas-de-reuniones.md`,
+  tema 11. La parte (a) está en "Sigue".
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".
 - Seguridad: export de Bitwarden, logs de sidekiq, 4b y 4c →

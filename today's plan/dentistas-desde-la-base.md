@@ -1,10 +1,11 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir — en espera de que la prueba general publique el Cerebro v45+v46
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 2. Construir en dos tandas (Dueño, 15/11): tanda 1 = cambios 0-7 (base + `Consultar disponibilidad` + `Agendar turno`) **construida, validada y probada sin crédito (T1-T6), sin publicar**; tanda 2 = cambios 8-10 (Cerebro), después de que la prueba general publique el Cerebro v45+v46
 > - [x] 1 Planificar (OK Dueño 2026-11-15; revisión de Codex incorporada)
 > - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
 > - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
 > **Workflows del encargo:** `Cerebro del agente` (`5ap95dap1xBGUVTw`, updatedAt al planificar: 2026-11-12T03:39:04.768Z, borrador ≠ publicado: v45+v46 en borrador) · `Consultar disponibilidad` (`O0HPAy2gzbT3uveh`, 2026-11-01T18:33:56.532Z, borrador = publicado) · `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-11-01T18:33:59.603Z, borrador = publicado)
 > **Base:** migración nueva `0004` (tabla `dentistas_tratamientos` + columna `clientes.especialidad`).
-> **No se construye hasta que** la prueba general publique el Cerebro v45+v46 (`pruebas/orden-prueba-general.md`). Hasta entonces el borrador del Cerebro está ocupado.
+> **Tanda 1 (15/11):** cambio 0 ✅ aplicado con OK de Dueño (0004 con hash `75854e7c…`; de paso se registró la 0003, que faltaba en `esquema_migraciones`; permisos de `claude_pruebas`; 43 filas después de sacar los conductos a Dentista A y B; `db.py deshacer` probado). `n8n_app` recibe además insert/update/delete por los privilegios por defecto de la base, igual que el resto de las tablas: los workflows solo leen. Cambios 1-7: construidos por Codex (sin decisiones fuera del encargo), validados (n8n-mcp sin errores; revisor Sonnet: "Coincide", vuelta 1) y probados en el borrador con T1-T6 ✅ (ver `## Verificación`); respaldo de después en `respaldos-n8n/*-2026-11-15-0241.json`; **no se publican** hasta después de la prueba general (si la prueba toca `Agendar turno`, mirar primero este borrador; respaldo de antes en `respaldos-n8n/*-2026-11-15-0217.json`).
+> **Tanda 2 (Cerebro, 8-10):** no se construye hasta que la prueba general publique el Cerebro v45+v46 (`pruebas/orden-prueba-general.md`). Hasta entonces el borrador del Cerebro está ocupado.
 
 # Dentistas desde la base (tema 11)
 
@@ -654,7 +655,9 @@ de las reglas 5 y 6)".
 
 ## Verificación
 
-**Hora de inicio (UTC):** — (se anota al probar)
+**Hora de inicio (UTC):** 2026-11-15 05:43 (tanda 1, borradores, por `ZZ Probar sub-workflow`)
+
+**Resultados de la tanda 1 (15/11):** T1 ✅ (21883), T2 ✅ (21889: `hora_deseada_en_otros` solo con D; no hacen A y B), T2b ✅ (21893: sin `hora_deseada_en_otros`, `lo_hacen_ids` = [C]), T3 ✅ (21885: B, C y D en `slots_en_otros`, sin `no_hacen_el_tratamiento`), T4 ✅ (21891 → 21892: frena en `¿Lo hace?`, sin `Revalidar slot libre`, sin Calendar ni turno), T5 ✅ (21887), T6 ✅ (21895). Limpieza hecha (43 filas, sin turnos ni datos sembrados). **Quedan:** T7, porque `Reagendar turno` llama al `Agendar turno` **publicado** y se prueba después de publicarlo; T0 y T0b, que son de la tanda 2 (cambio 9b); los N y la regresión, con crédito.
 
 Preparación: migración aplicada, datos de la clínica cargados (conductos sin
 Dentista A ni B) y los tres workflows en borrador. Los casos con `db.py` se
