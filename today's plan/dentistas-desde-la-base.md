@@ -624,6 +624,29 @@ por
 En la regla 4, cambiar "(salvo el caso de la regla 5)" por "(salvo los casos
 de las reglas 5 y 6)".
 
+**10d. Ejemplos sin nombres de dentistas** (agregado el 19/11 por el plan
+de la baja, `baja-de-dentista.md`, decisión 10, con OK de Dueño del 18/11).
+En el `systemMessage` (y en `prompt-cerebro.md`), dentro de los ejemplos
+entre comillas de los pipelines, "Dentista A" pasa a `[dentista]` y
+"Dentista B" a `[otro dentista]`: pipeline 2 (ejemplo "te busco con Dentista
+A como la otra vez?" y los dos de "con Dentista A a esa hora no hay…" / "con
+Dentista A no tengo nada libre ese día"), pipeline 3 paso 2 ("tenés turno el
+viernes 26 a las 10 con Dentista A…"), pipeline 4 (los dos ejemplos de "con
+Dentista A a las 17 no hay…" y "¿Te paso el turno… con Dentista A al jueves
+15… con Dentista B?") y el pipeline de "Consultar mis turnos" ("tenés turno
+el miércoles 7 de octubre a las 11 con Dentista A"). La nota "[Pendiente:
+sumar acá frases/expresiones reales de Dentista B y Dentista A …]" pasa a
+"de los dentistas": el texto que usa el bot está en `Preparar entrada`
+(cambio 9), `I18N['es-AR'].tono` (y su equivalente en `pt-BR`, si la tiene),
+que se interpola en el prompt; también en `## Tono` de `prompt-cerebro.md`.
+En `Preparar entrada`, copia `pt-BR` de `capa`: todo nombre de dentista usado
+como ejemplo pasa a `[dentista]` / `[outro dentista]`. Comprobar el prompt
+compuesto en los dos idiomas (no alcanza con el archivo de referencia). **Por qué:** `armar-prompt.py` cambia
+"Dentista A" por el nombre real; si ese dentista se va, el prompt lo seguiría
+usando de ejemplo. Antes de armar: un grep de "Dentista [A-D]" sobre el
+cuerpo de `prompt-cerebro.md` v47 (sin el encabezado de metadata ni la
+historia, que no se pegan) no debe encontrar nada.
+
 ## Próximos pasos
 
 1. ✅ (15/11) Codex revisó el plan en solo lectura: 12 hallazgos, todos
