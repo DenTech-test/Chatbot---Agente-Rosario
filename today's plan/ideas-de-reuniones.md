@@ -114,6 +114,7 @@ avísennos si…`. Lo que salió al armarlo:
   avisos). Falta decidir cómo se le corta el acceso y qué pasa con sus turnos
   futuros (3.2). **Dueño (14/11): queda abierto; el plan se define más
   adelante, en una sesión con Opus.**
+  (18/11) Plan escrito, sin OK: `today's plan/baja-de-dentista.md` (L; esperando las 4 preguntas para Dueño).
 
 **19. Acciones para vender.** Barato y suma directo a la venta: tomar la lista
 técnica y pasarla a lenguaje de cliente ("el bot agenda, reagenda, avisa…").
