@@ -3439,9 +3439,23 @@ de arriba.
        `texto_pt` a `Avisar a dentistas del consultorio`, así que un dentista
        en portugués la recibe en español.
     3. En el corte: cargar `hora_cierre_dia` y `frecuencia_recuento` reales. Es
-       el interruptor de los 4 crons del dentista.
+       el interruptor de los 4 crons del dentista. **Además (revisión del
+       18/11):** cargar en `consultorios` `avisos_stock_activos = true`,
+       `proxima_compra` y `dias_entre_compras`. Sin esos 3, `Generar lista de
+       compra` no genera la lista, ni los recordatorios, ni el aviso de
+       críticos (`Consultorios que compran mañana`, `Listas para recordar`,
+       `Marcar críticos nuevos` los exigen). Al 18/11 los dos consultorios los
+       tienen en NULL/false.
     4. Publicar los 6 crons en la misma sentada, y vigilar la primera noche
-       (20:00 cierre, 06:00 barrido, 07:00 recuento, 09:00 lista).
+       (20:00 cierre, 06:00 barrido, 07:00 recuento y planilla, 09:00 lista,
+       13:00 y 17:00 reintentos de la lista, y `Preguntar por turno terminado`
+       cada 15 min de 08:00 a 21:45).
+    4b. Decidir antes de publicar (revisión del 18/11): `Actualizar planilla de
+       stock` no tiene interruptor (escribe la planilla del consultorio 1
+       todos los días a las 07:00 desde que se publica), y `Preguntar por
+       turno terminado` tiene `saveDataSuccessExecution: none` (sus corridas
+       exitosas no quedan en el historial). El resto de los 6 borradores
+       coincide con el plan, nodo por nodo.
     5. Los dentistas 9 y 10 siguen con números falsos hasta que se carguen los
        reales en el corte.
 
