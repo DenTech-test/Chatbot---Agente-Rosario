@@ -194,6 +194,43 @@ de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
    v42 (una sola tanda de prueba con OpenAI). El cambio de `Consultar
    disponibilidad` se puede construir y probar antes, sin OpenAI (es aditivo).
 6. Lo que pide al bot, a la prueba general (`casos.md`).
+7. **S aparte: el aviso de derivación con la misma regla** (pendiente que dejó
+   la validación del paso 4 de `obra-social.md`; va antes de prender
+   `mismo_dentista`). Tamaño **S** (1 nodo, sin conexiones ni prompt) ·
+   construye Claude · workflow `Avisar derivación a dentista`
+   (`pU7IB0AHZpsh0brO`, updatedAt al planificar 2026-11-09T17:35:43.630Z,
+   borrador = publicado). `mismo_dentista` sigue apagado (`modo` `preguntar`).
+   - [x] 1 Planificar (encargo de Dueño por el orquestador, 18/11; sin
+     decisiones de gusto: la regla ya la aprobó Dueño en la decisión 1)
+   - [x] 2 Construir (18/11, Claude: 1 operación `setNodeParameter` `/query`
+     en el borrador; respaldo `respaldos-n8n/pU7IB0AHZpsh0brO-2026-11-18-2335.json`;
+     borrador updatedAt 2026-11-19T02:35:54.379Z; publicada sigue `5271e18d`)
+   - [x] 3 Validar (vuelta 1): `n8n_validate_workflow` sin errores propios
+     (solo los 6 falsos positivos de `typeVersion` de siempre); la consulta
+     nueva pasa `EXPLAIN` en Supabase (solo lectura); comparada línea a línea
+     contra `Traer contexto de turno`: misma regla. Revisor aparte salteado
+     (S de un solo parámetro). Settings del nodo y `queryReplacement` iguales.
+   - [ ] 4 Probar (casos de abajo) · [ ] publicar (con OK de Dueño)
+   - **Encargo:** en el nodo `Buscar dentistas a avisar`, solo el parámetro
+     `query`, cambiar las CTE `proximo`/`ultimo`/`elegido` por la regla de
+     `Traer contexto de turno` del Cerebro: `proximo` = turno `confirmado`
+     futuro más cercano (desempate `id`); si no hay, `ultimo` = turno
+     `confirmado` o `atendido` pasado, con `fecha` dentro de
+     `asignacion_ajustes.habitual_meses` (24 si falta la fila), el más
+     reciente (desempate `hora_inicio` desc, `id` desc); el elegido vale solo
+     si es `rol = 'dentista'` y `mostrar_a_pacientes = true`, si no, ninguno
+     (no se busca otro) y el aviso va a todos, como hoy sin dentista. Zona
+     `America/Argentina/Buenos_Aires`, como hoy. El `SELECT` final, las
+     columnas de salida, el `queryReplacement` y los settings no cambian.
+     Nada más del workflow se toca.
+   - **Casos (sin OpenAI, por `ZZ Probar sub-workflow` con `cliente_id`):**
+     paciente con turno futuro → solo ese dentista; con solo un turno
+     `atendido` pasado → ese; con un `atendido` con Dentista A y uno
+     posterior `cancelado` con Dentista B → A (hoy da B); último turno de hace
+     más de 24 meses → todos; dentista de siempre con
+     `mostrar_a_pacientes = false` → todos; sin turnos → todos (como hoy).
+     Ojo: corre los envíos de verdad (WhatsApp al dentista, nota privada,
+     asignación): usar contactos de prueba o fijar datos en los nodos de envío.
 
 ## Verificación (borrador, reemplazada por la conjunta de `obra-social.md`)
 
