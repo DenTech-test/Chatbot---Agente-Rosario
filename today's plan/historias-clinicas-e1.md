@@ -14,6 +14,17 @@ Es el escalón E1 de `historias-clinicas.md` (`## Próximos pasos
    `commit` ni registro de hash + `pruebas/hc-e1.sql` sin `begin`/`rollback`,
    y al final un `raise exception 'ENSAYO_OK'` a propósito que deshace todo.
    Si sale `FALLÓ caso N` o un error de la migración → etapa 6.
+   - **18/11 (intento, sin correr):** OK de Dueño dado. Tanda armada (0005
+     líneas 5-593 + hc-e1.sql líneas 7-630 + `raise exception 'ENSAYO_OK'`,
+     1214 líneas) y revisada: sin begin/commit/rollback a nivel de tanda, sin
+     CONCURRENTLY/VACUUM/ADD VALUE. Prueba previa: el conector corre varias
+     sentencias en una sola transacción (`set_config(...,true)` visible en la
+     sentencia siguiente) y como `postgres`. Antes de correr: Postgres 17.6,
+     0 objetos `hc_*`, unaccent ya instalada, migraciones 1-4, roles
+     n8n_app y claude_pruebas, 5 dentistas y 24 pacientes. La tanda **no
+     corrió**: la confirmación de `execute_sql` venció a los 10 min sin
+     respuesta. La base sigue igual (0 `hc_*`, migraciones 1-4). Para
+     reintentar: misma tanda, con Dueño atento a aprobar el pedido.
 2. Con el ensayo OK, otro OK de Dueño para aplicar la 0005 (con
    `migraciones.hash_0005` en la misma tanda, `migraciones/README.md`) y el
    punto 7 de `claude_pruebas`; después B (db.py) y C (lectura, C3 con OK).
