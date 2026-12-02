@@ -520,13 +520,14 @@ borraron con `Cancelar turno`. `## Preparación` de `casos.md` da 0 filas.
    3b y 4), publicada y monitoreada.
 3. ✅ (12/11) Parte B (v46) en el borrador del Cerebro, validada, con la
    vuelta 2 del patrón 37.
-4. **Prueba general (con OpenAI, cuando Dueño recargue):** parte B de
+4. **(Reordenado 01/12, Dueño) Se publica v45+v46 sin prueba previa (Tanda 0, humo de 2 mensajes) y la parte B se prueba en la Tanda 1, junto con v47 de `dentistas-desde-la-base.md`; R12 va a la corrida final, con obra social `pide`.** Texto original: **Prueba general (con OpenAI, cuando Dueño recargue):** parte B de
    `## Verificación`, R12 (con obra social `pide` y obras sociales
    cargadas) y `casos.md` entero; fila en `pruebas/casos.md`, `## Prueba
    general pendiente`. **(12/11, Dueño) El Cerebro (v45 + v46 juntas) se
    publica al arrancar la pasada**, con OK, porque la bandeja solo habla con
    el publicado; volver atrás con `9f800310`. Orden en
    `pruebas/orden-prueba-general.md`, `## 0. Pasada única`.
+   **Parte B probada en la Tanda 1 (02/12, Cerebro v47, conv. 436):** turno de Juan con el 9 el 23/12 → "pasalo al 16 a las 17" (el 9 ocupado a propósito con el turno 404) → ofreció las 16 con el 9 o las 17 con 11 o 12 en el mismo mensaje → una sola pregunta nombrando a los dos → un "sí" → turno nuevo 406 con el 11 confirmado con evento y viejo 405 cancelado, `creado`/`cambio_estado` con `origen = 'paciente'` (ejec. 22851); el nuevo se canceló por el bot (A8) ✅. Reagendar común (A7) y A7e ✅. R12 y la regresión entera, a la corrida final.
 5. Etapa 7: patrones nuevos a `auditoria nocturna/patrones.md`: (a) error
    de validación de inputs de un Execute Workflow sale por la salida
    normal aunque tenga `continueErrorOutput` (Ronda 1); (b) patrón 34

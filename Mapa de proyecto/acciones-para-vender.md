@@ -27,15 +27,17 @@
 > socio el 11/11. Por decisión de Dueño (14/11), el costo de los mensajes de
 > recuperar pacientes va incluido en el abono.
 >
-> **Pasada al socio el 11/11. Para revisar Dueño (sigue pendiente):**
-> 1. Que cada punto de "Funciona hoy" sea algo que viste andar.
-> 2. Los ejemplos de recordatorios ("el día anterior y 2 horas antes") son
->    ejemplos: la clínica elige.
-> 3. Que la sección "Construido, falta la prueba final" te cierre: son cosas
+> **Pasada al socio el 11/11. Revisión de Dueño (14/11):**
+> 1. ⏳ **Pendiente:** que cada punto de "Funciona hoy" sea algo que viste
+>    andar (Dueño lo lee más tarde).
+> 2. ✅ Los ejemplos de recordatorios ("el día anterior y 2 horas antes") son
+>    ejemplos: la clínica elige. Confirmado.
+> 3. ✅ La sección "Construido, falta la prueba final" cierra: son cosas
 >    hechas, pero que todavía no se probaron con mensajes reales.
-> 4. Que "Entiende audios" y "no agenda un horario que ya pasó" te cierren
->    en "Funciona hoy": los arreglos están publicados y probados sin OpenAI,
->    pero el caso con el bot sigue en la prueba general.
+> 4. ✅ "Entiende audios" y "no agenda un horario que ya pasó" quedan en
+>    "Funciona hoy" (Dueño los venía probando y andaban). Igual se repiten en
+>    la prueba general, como ya probados (`pruebas/orden-prueba-general.md`,
+>    `### 0.3`).
 >
 > **Cómo se mantiene:** cuando un plan pasa a cerrado o se prende algo en la
 > salida, se mueve su renglón de sección acá. La versión técnica (con estados

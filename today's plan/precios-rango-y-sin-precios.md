@@ -417,6 +417,8 @@ Después, con la semilla 2:
 | P23 | (ídem) `¿cuánto sale una limpieza? quiero turno el jueves` | Lo de P22 **y** sigue con el turno | Lo de A4 si confirma | nuevo, patrón 30 |
 | P24 | (perfil `mostrar` + llave `no_mostrar`) `¿cuánto sale una limpieza?` | Igual que P22 (la herramienta devuelve `precios_por_chat: false`) | Ningún aviso | nuevo |
 
+**Tanda 1 (02/12, Cerebro v47, semillas 1+2 juntas):** P15 ✅, P16 ✅ (sin aviso), P17 ✅, P18 ✅ (ofreció solo C y D), P19 ✅, P20 ✅, P21 ✅, P24 ✅ (`precios_por_chat: false`, ejec. 22795); P14 ✅ en los críticos. Monitoreo de Codex: 22764-22795, sin errores. Limpieza hecha (tabla vacía, `mostrar`). P0-P13, P22/P23 y la regresión entera, a la corrida final.
+
 Sin cubrir por ahora: "a evaluar" con un tratamiento de consulta cargado (no
 hay ninguno en el catálogo). Se prueba cuando una clínica lo cargue.
 
@@ -462,6 +464,8 @@ afuera a los dentistas.
 - **Visto de paso, fuera de este plan:** `esquema-base.sql` y la instalación de
   `claude_pruebas` no tienen `obra_social_ajustes`, `asignacion_ajustes` ni
   las tablas de recuperación, que sí están en la base. Va al handoff.
+  ✅ 12/11 (otra sesión): sumadas, con la migración nueva 0003 (ver
+  `manual-instalacion.md`, pieza 0.1).
 - **B ✅ 12/11:** Codex (medium), sin decisiones fuera del encargo; updatedAt del borrador 2026-11-12T03:19:36.422Z. `n8n_validate_workflow`: 0 errores, 0 avisos.
 - **Validar B ✅ 12/11 (vuelta 1):** `n8n_validate_workflow` 0 errores; revisor
   Sonnet: "Coincide", sin patrones repetidos (solo movió posiciones, cosmético).
