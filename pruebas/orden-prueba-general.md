@@ -43,8 +43,169 @@ adelante, no la semana que viene.
 
 ---
 
-## 0. Pasada única (armada 12/11, Claude) — empezar por acá
+## 00. Nuevo orden desde el 01/12 (Dueño + Claude) — empezar por acá
 
+**Manda sobre `## 0`.** Lo que `## 0` dice de cada caso (preparación, mensajes,
+limpieza, esperado) sigue valiendo; lo que cambia es **cuándo** se corre cada
+uno. Ya no hay una "pasada única" al principio: hay tres tandas chicas ahora y
+una **corrida final** cuando termine la construcción.
+
+### 00.1 Reglas (Dueño, 01/12)
+
+1. **Lo que no traba otra construcción se pospone.** Si además va a cambiar con
+   una construcción ya planificada, se pospone hasta terminar todo (corrida
+   final). Porqué: probarlo ahora obliga a repetirlo.
+2. **De lo que traba, si lo que traba es solo un prompt (una versión nueva), se
+   publica ya, sin prueba previa, y se prueba junto con la versión que sigue,
+   lo antes posible.** Porqué: el riesgo es bajo (es un prompt, la vuelta atrás
+   es un paso con `restore_workflow_version`, no hay pacientes reales) y el
+   beneficio es alto (destraba la construcción que espera ese borrador). Costo
+   aceptado: si algo falla en la Tanda 1, hay que mirar el diff de tres
+   versiones (v45, v46, v47) y no de una.
+3. **Una excepción recomendada:** la Tanda Asesor-base (00.4), un punto de
+   partida antes de empezar historias clínicas, que va a demorar. Si Dueño
+   prefiere ahorrar, pasa a la corrida final sin otro cambio.
+
+### 00.2 Decisiones de Dueño del 01/12
+
+| Tema | Decisión | Efecto |
+|---|---|---|
+| Obra social tramo 2 | Prioridad **media**; v47 va primero | El módulo `pide` se carga **sobre v47**, no sobre v45+v46. No se prepara el diff de `### 0.2` punto 4 hasta que v47 esté publicado (se rehacería). Sus casos B* y R12 van a la corrida final |
+| Historias clínicas y panel | Entran en la salida; **si conviene correr pruebas ahora, se corren**, porque van a demorar | De ahí la Tanda Asesor-base: línea de partida antes de E2 |
+| Fotos en recepción | **Fuera**, definitivamente | No se espera por ese cambio. El plan `fotos-en-recepcion.md` queda descartado |
+| BSUID (pacientes sin teléfono) | Entra **solo si es necesario** | Se decide con el relevamiento (`lecciones-agentkit.md`, `## Próximos pasos` 1). Si entra, cambia `Recepción anterior`: A13/A14, firma y audios van a la corrida final |
+
+### 00.3 Prioridades
+
+| # | Qué | Prioridad | ¿Traba? | Depende de |
+|---|---|---|---|---|
+| 1 | **Tanda 0:** publicar Cerebro v45+v46 sin prueba previa, con humo de 2 mensajes | Alta | **Sí**: el borrador del Cerebro está ocupado y (a) tanda 2 espera | D1, D2, D3, OK de Dueño (D9) |
+| 2 | Tema 11 (a), tanda 2: construir v47 (cambios 8-10) y sus casos sin OpenAI T0-T7 | Alta | Sí: (b) espera a (a) publicado entero | #1 |
+| 3 | **Tanda 1:** probar juntas v45+v46+v47 | Alta, **lo antes posible** tras publicar v47 | Sí: es la validación de lo publicado en #1 y #2 | #2 y credencial de Google |
+| 4 | Tema 11 (b), baja de dentista: construir; sus casos B* son casi todos sin OpenAI | Alta-media | Sí: lo que sigue se apila encima | #3 |
+| 5 | Obra social `pide`: módulo sobre v47 | **Media** | No | #3 |
+| 6 | **Tanda Asesor-base** (00.4) | Media, recomendada | No (es el punto de partida de E2) | Recarga de OpenAI; conviene en la misma sentada que la Tanda 1 |
+| 7 | Historias clínicas: aplicar E1 (con OK), E2, E3 | Cuando Dueño lo decida | Sí para sí misma | Independiente de la pasada |
+| 8 | BSUID | Condicional | No hasta decidir | Relevamiento |
+| 9 | Integrador de WhatsApp | Al final | No | Todo probado en Evolution |
+| 10 | **Corrida final** (00.5) | Al terminar #1-#8 | — | — |
+
+Fuera de la lista: fotos (descartado), `Buscar dentistas a avisar` con la regla
+de asignación (no traba mientras `mismo_dentista` siga apagado), stock paso 46
+(crons aparte, sin OpenAI) y la firma: el paso B ("bloquear") ya está publicado
+desde el 25/10 (`firma-webhook-entrada.md`, encabezado), así que V6-V12 solo
+verifican, no destraban nada.
+
+### 00.4 Pruebas efectivas (las que se corren ahora)
+
+Cada resultado se anota en el plan de origen y en `## Corridas` de `casos.md`.
+Cada una de estas tandas se corre con el Cerebro (o el Asesor) publicado: la
+bandeja solo habla con lo publicado.
+
+**Tanda 0: puerta, apenas Dueño dé D1, D2, D3 y D9** (`### 0.1`).
+
+| Paso | Quién | Qué |
+|---|---|---|
+| 1 | Claude, sin OpenAI | `### 0.2` punto 1: respaldo del Cerebro, `updatedAt` del borrador contra `2026-11-12T03:39:04.768Z` (si cambió, frenar y mirar qué), `systemMessage` sin `{{…}}` y las 7 interpolaciones de `Preparar entrada` |
+| 2 | Claude, sin OpenAI | `## Preparación` de `casos.md` (las 2 consultas en 0 filas) y semilla 1 de precios con `db.py` |
+| 3 | Dueño y Claude | OK de Dueño y publicar el Cerebro. Mirar que la primera ejecución no falle |
+| 4 | Claude, con OpenAI (2 mensajes) | `probar.py nueva paciente`: **A11** y **P1** (precio de una limpieza con la semilla 1). Alcanza para ver que el prompt carga y que `Consultar precios` responde |
+| 5 | Claude | Limpieza: `delete from precios_tratamientos` y `precios_ajustes.modo = 'mostrar'` |
+
+No hace falta en la Tanda 0: la credencial de Google (no se toca Calendar),
+D4-D8, ni los contactos `p2`, `p3` y `sin charla`. Si algo falla: volver a
+`9f800310` con `restore_workflow_version` y anotar el caso.
+
+> **✅ Tanda 1 y Tanda Asesor-base corridas el 02/12** (inicio 13:49 UTC; v47 publicada ese día). Todo ✅ (AV-4 quedó ⚠️ en la corrida y pasó a ✅ al revisar la ejecución 22918; el detalle de LT-12 es el tema 61 de `hallazgos-documentacion.md`). Detalle en `pruebas/casos.md`, `## Corridas`. Rollback del Cerebro: `a10fc24d…` (v45+v46); el `9f800310` que nombra la Tanda 0 no existe en el historial.
+
+**Tanda 1: v45+v46+v47 juntas, apenas v47 esté publicada** (~35 mensajes).
+
+Antes, sin OpenAI: Dueño reconecta la credencial de Google (en modo Testing vence
+cada pocos días: hacerlo el mismo día); `### 0.2` puntos 5 y 6 (hora de
+`<M>` en que el 9 no atiende y otro dentista real sí; `<M>` dos semanas
+adelante); T0-T7 de `dentistas-desde-la-base.md`.
+
+| Bloque | Casos | Mensajes |
+|---|---|---|
+| Precios nuevos (v45) | Semillas 1 y 2 juntas (como H1-H5 de `Consultar precios`); P15-P21 y P24 (llave `no_mostrar`, volver a `mostrar` al terminar) | 9 |
+| Reagendar con otro dentista (v46) | Parte B de `reagendar-con-otro-dentista.md`: Juan con un turno con el 9 lo mueve a la hora elegida, un solo "sí" nombrando a los dos; cancelar el nuevo **por el bot** | 4 |
+| Críticos del paciente, **una** corrida (red de seguridad) | A3, A4 (+ "dale" al permiso), A5, P14, A7, A7e, A8 | ~12 |
+| Dentistas desde la base (v47) | N1-N5 (N5 en dos tiempos) y N7 | ~9 |
+| Portugués | N8, con el contacto de prueba en `pt-BR` (la fila 7 es la del socio: no se usa) | 1 |
+
+R12 (otra obra social) **no** entra: espera al módulo `pide`. Limpieza: las
+secciones de `### 0.7` que apliquen y `dentistas_tratamientos` como estaba.
+
+**Tanda Asesor-base: junto a la Tanda 1, antes de E2** (~24 mensajes). Solo lo
+que ya está publicado y nunca corrió con OpenAI.
+
+| Caso | Mensajes |
+|---|---|
+| ED-B1 a ED-B8 ("estoy demorado", con `p2` y `p3`) | 14 |
+| AV-4 (el aviso generado por ZZ antes de la sentada) | 1 |
+| RP-D1 (+ D1b) y RP-X14 (recuperar pacientes, lado dentista) | 7 |
+| LT-12 (agenda a un paciente `sin charla`) | 2 |
+
+Preparación: `### 0.2` punto 3 (contactos `p2`, `p3`, `sin charla`) y los turnos
+de hoy de `### 2` bloque 7. **No incluye** la regresión B3-B15, H5, los críticos
+del dentista ×3 ni Stock: pasaron el 09/11 o no cambian. Porqué se corre aunque
+no trabe: E2 y (b) van a demorar y estas funciones nunca se probaron con
+OpenAI; sin esta base, un fallo posterior no se sabría atribuir a E2, a (b) o a
+algo anterior.
+
+### 00.5 Qué se pospone, y hasta cuándo
+
+| Qué | Por qué no ahora | Cuándo |
+|---|---|---|
+| Críticos del paciente, corridas 2 y 3; A9, A10, A15; bloque 1 (A1, A2, A12, H2-H7, A19, A6, A20); P1-P13 salvo lo de la Tanda 1 | No traban y los cambia v47 o (b) | Corrida final |
+| Obra social `pide`: B1-B8, R12 y críticos con `pide` | Prioridad media; mismos pipelines que v47 | Corrida final (el módulo se carga antes, ver #5) |
+| Bloque del dentista (B3-B15, H5c/d, críticos ×3, H5/H5b) y Renegociación (D1-D6, lote 45/52/53) | No traban; los cambia (b) y, si entra antes de la salida, E2 | Corrida final |
+| Derivaciones y firma (P0, A16-A18, V6-V12, con Dueño en Chatwoot) | Solo verifican; los cambia BSUID si entra | Corrida final, un solo rato de Dueño en Chatwoot |
+| A13, A14 | Los cambia BSUID si entra | Corrida final |
+| Recuperar pacientes, lado paciente (RP-P*, B8, B9, X15, X16) | No traba; el envío cambia con el integrador | Corrida final |
+| Stock (C1-C15, E15, LT insumo) | No cambia con nada planificado, pero tampoco traba; E15 pide a Dueño en el SQL Editor | Corrida final (se corre una sola vez) |
+| WA y audios | Ya funcionaban el 14/11; cambian con el integrador | Corrida final en Evolution y **un mensaje** de control en el integrador |
+| AV-11 y AV-12 por ZZ | Tocan agendar y reagendar, que cambian | Corrida final |
+| LT-8b y LT-8c por ZZ | No traban | Cuando convenga |
+| P22/P23 (`no_mostrar`) y C4 | Van con la primera clínica `no_mostrar` | Sin fecha |
+
+**Corrida final.** `casos.md` entero con los críticos 2-3 veces, más todo lo de
+arriba, con Cerebro y Asesor en su forma definitiva (v47, (b), obra social y,
+si entran antes de la salida, E2 y BSUID). Es lo que cierra las etapas 4-7 de
+(a), (b), precios, reagendar y obra social. El integrador va después: se repite
+solo lo que cambia (WA, un mensaje proactivo como plantilla, un recordatorio).
+
+### 00.6 Cuánto cuesta ahora
+
+Tanda 0 (2) + Tanda 1 (~35) + Tanda Asesor-base (~24) ≈ **60 mensajes**,
+~US$0,10-0,30 al costo medido (~US$0,002 por mensaje el 09/11). Con la corrida
+final (~250) el total ronda 310, contra ~770 si se repetía la regresión entera
+tras (a) y tras (b). La recarga de US$10 sigue siendo la que alcanza con
+margen. Lo caro no es la plata: es la presencia de Dueño (Chatwoot, WhatsApp,
+SQL Editor) y la credencial de Google de la prueba, que vence seguido.
+
+### 00.7 Qué cambia respecto de `## 0`
+
+- `### 0.1`: para la Tanda 0 solo hacen falta D1, D2, D3 y D9. D4-D8 pasan a la
+  Tanda Asesor-base o a la corrida final.
+- `### 0.2`: puntos 1 y 2 y 7 (publicar) para la Tanda 0; 3 para la
+  Tanda Asesor-base; 5 y 6 para la Tanda 1; el 4 (diff de obra social) se
+  **rehace sobre v47** cuando toque.
+- `### 0.3`: sus filas pasan a la Tanda 1 (precios, reagendar) o a la corrida
+  final (el resto).
+- `### 0.4` (tramo 2): prioridad media; después de v47; sus casos van a la
+  corrida final.
+- `### 0.5` (portugués): el socio sigue probando. No traba nada. La fila 7 vuelve
+  a `es-AR` cuando termine.
+- La decisión del 12/11 de publicar "al arrancar la pasada" sigue, pero ahora
+  la publicación **no** espera a ninguna prueba: la Tanda 0 es publicar y un
+  humo.
+
+---
+
+## 0. Pasada única (armada 12/11, Claude) — reordenada por `## 00` (01/12)
+
+**Desde el 01/12 manda `## 00`.** Esta sección queda como detalle de cada caso.
 Esta sección manda sobre las de abajo cuando se contradicen. Las secciones
 `## 2` (bloques), `## 4` y `## 6` siguen valiendo; acá está lo que cambió y lo
 que se suma. Objetivo: correr todo **una sola vez** cuando Dueño recargue
@@ -114,6 +275,12 @@ OpenAI.
 | 6 | Reagendar común (mismo dentista) igual que hoy | ídem | ya está en los críticos | — |
 | 8 | E15: estado de un insumo sin `consumo_por_compra` junto con otro válido | `Archivo/Stock/planes/2026-11-03-tanda-4-crons-stock.md` | Dueño pone el dato en NULL (SQL Editor) y lo devuelve | 1 |
 | 8 | Aviso de "se acaba" (workflow cambiado el 09/11): un ajuste que deja un insumo bajo el mínimo → sale el aviso | quedó fuera de la tanda corta | confirmar el workflow y el insumo al preparar el bloque 8 | 1-2 |
+
+**Ya probados antes (Dueño, 14/11):** los audios (bloque 4) y el pedido de un
+horario que ya pasó (bloque 1, primera fila) funcionaban en las pruebas
+anteriores, y por eso figuran en "Funciona hoy" de
+`Mapa de proyecto/acciones-para-vender.md`. Quedan en la pasada **por las
+dudas**: si fallan, se anota, pero no frenan nada.
 
 **Ojo con los audios:** la fila 8 pide audios **como dentista**, pero el número
 de Dueño está en la ficha 13 (paciente). Se mandan como paciente: se prueba
@@ -244,6 +411,10 @@ son R2-R6 (recuperar pacientes) y los crons.
 ---
 
 ## 1. Qué se publica antes, y en qué orden
+
+> **Desactualizada (01/12).** La tabla de abajo es del 27/10: R1, `Avisar demora`,
+> el Asesor v30+v31 y el Cerebro v44 ya se publicaron el 09/11 (ver "Tanda corta
+> del 09/11"). Lo que se publica y cuándo está en `## 00`.
 
 ### Estado en n8n (27/10, solo lectura)
 

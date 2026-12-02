@@ -1210,6 +1210,20 @@ Sale de la decisión 5 de la tanda 1 del triage (archivada en
   dos `Insertar turno` (publicar), después `alter table turnos drop column …`
   (lo corre Dueño) y sacarlas de `esquema-base.sql`. No traba la salida.
 
+## Agregado 2026-12-02: Tanda Asesor-base
+
+Sale del monitoreo de Codex de la Tanda Asesor-base (`pruebas/casos.md`, `## Corridas`, fila del 02/12).
+
+### 61. 🟢 `Cancelar turno (dentista)` rechaza el `turno_id` cuando llega como texto
+- **Qué pasa:** en LT-12 (ejec. 23063 del Asesor, 02/12) el Asesor mandó el `turno_id`
+  como texto ("403") y la herramienta lo rechazó. Reintentó solo con número y salió bien.
+- **En la práctica:** el dentista no nota nada; cuesta una vuelta más de OpenAI, y si
+  algún día no reintenta, el dentista escucha "no se pudo". Es de la familia del tema 59.
+- **Arreglo sugerido:** que la herramienta acepte los dos formatos (convertir a número
+  en el sub-workflow o en el `$fromAI`). Tamaño S, cambio en n8n por el ciclo. Decisión
+  de Dueño (02/12): no se arregla ahora; va con el próximo cambio que toque las
+  herramientas de turnos del Asesor. No traba la salida.
+
 ## Próximos pasos
 
 0. ✅ Temas 20 y 22 (04/10). El tema 21 (un minuto) se hace junto con el 19, antes de prender los crons.
@@ -1233,5 +1247,7 @@ Sale de la decisión 5 de la tanda 1 del triage (archivada en
    54, 25/10). El 51 va con el tema 15. El 52
    se puede juntar con el 47. El 53 es menor. ✅ 26/10: 45, 52, 53 y la
    documentación desfasada (lote archivado).
+5e. Tema 61 (02/12, Tanda Asesor-base): con el próximo cambio de las herramientas de
+   turnos del Asesor, junto con el 59. No traba la salida.
 6. Al cambiar un workflow, actualizar su documentación en `nodos/` y el
    `updatedAt` en `node-list-sistema.md` (regla de AGENTS.md).

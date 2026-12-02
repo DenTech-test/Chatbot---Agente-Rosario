@@ -624,8 +624,8 @@ Repetido ✅.
 | 9 | el 36 agenda a un paciente sin contacto (46, número falso) | Telegram "No encontré la conversación… avisarle a mano"; el dentista recibe su confirmación |
 
 Los casos 5-7 prueban las señales sin el agente de renegociación (la apertura
-y la charla siguen en la prueba general). **Falta:** caso 4 (el dentista
-contesta "ok, gracias", con OpenAI), 10 (dos pacientes en un bloqueo, con
+y la charla siguen en la prueba general). **Falta:** ~~caso 4~~ ✅ 02/12 (Tanda Asesor-base, AV-4, ejec. 22918: el aviso estaba en la memoria
+de la misma charla y no lo trató como stock; hallazgo 14 sin problema), 10 (dos pacientes en un bloqueo, con
 OpenAI), 11-12 (Calendar fallando) y la regresión de `casos.md` → **prueba
 general** (`pruebas/casos.md`). **Limpieza hecha:** turnos 320-326 y paciente
 46 borrados, renegociaciones 71-72 borradas; quedan los avisos en
