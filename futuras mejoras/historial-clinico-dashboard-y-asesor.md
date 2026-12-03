@@ -156,6 +156,116 @@ Encaja como fase nueva del plan maestro del Asesor Dentista (ver
 asesor-dentista.md`), después de la Fase 3 (reprogramación masiva) y la
 derivación diferida. No bloquea nada de lo que ya está en curso.
 
+## Actualización 2026-12-03 — historial de versiones, resumen y porqué (idea de Dueño)
+
+**Idea.** Cuando existan el panel y la historia clínica funcionando, la pantalla
+de la ficha tiene que mostrar, además del documento actual del paciente, las
+**versiones anteriores**, con qué cambió entre una y otra, un **resumen** corto
+para tener el panorama sin leer toda la ficha, y el **porqué** de lo que se
+decidió o se hizo.
+
+**Cómo encaja con lo ya decidido.** No hace falta copiar el documento en cada
+consulta: la decisión 5 de `today's plan/historias-clinicas.md` ya hace que
+nada se pise (cada consulta es una entrada nueva, firmada, con huella). Una
+"versión" es **la ficha hasta tal consulta firmada**, y se calcula de las
+entradas, igual que el odontograma. El historial de versiones es una forma de
+mostrar lo que la base ya guarda; no una segunda copia.
+
+**Decisiones de Dueño (03/12), con el porqué:**
+
+1. **El resumen lo redacta la IA al firmarse cada consulta, y el dentista lo
+   ve y lo puede corregir.** Se muestra marcado como "generado por IA" y **no es
+   parte de la historia firmada**. Por qué: es cómodo, y mientras no sea parte de
+   lo firmado no toca las reglas de integridad ni de firma (decisiones 4 y 5 del
+   plan).
+2. **Lo que cambió entre dos versiones es una lista calculada, exacta, sin IA**
+   (ejemplo: "pieza 36: de 'a realizar' a 'realizado'; alergias: se agregó
+   penicilina"), con **una frase de IA arriba** que la resume. Si la frase y la
+   lista no coinciden, manda la lista. Por qué: la lista no puede omitir ni
+   inventar un cambio; la frase hace que se lea bien.
+3. **El porqué se guarda desde ahora, en el Asesor, aunque el panel venga
+   después.** Se guarda en la columna `datos` (objeto libre) que `hc_entradas` ya
+   tiene, con la clave `razon_decision`, **sin migración nueva**. El Asesor lo
+   anota **solo si el dentista lo dice** al contar la consulta; no lo pregunta
+   siempre ni lo deduce, y la confirmación que relee todos los campos lo incluye.
+   Por qué: lo que no se registra hoy no se puede reconstruir después, y un
+   porqué inventado por la IA es un riesgo clínico. *Por qué `datos` y no una
+   columna nueva (revisión de Opus, 03/12):* `datos` ya entra en la huella
+   (`entrada_v1`); una columna nueva obligaría a una receta `entrada_v2`, porque
+   si se sumara a la v1 las entradas ya cargadas darían otra huella y
+   `hc_verificar_cadena` las marcaría rotas. Con `datos` no cambia la base,
+   las huellas ni los permisos. Límites: no vale en una **anulación** (esa
+   rechaza `datos`; ahí el porqué ya va en `observaciones`), y en antecedentes y
+   datos del paciente `datos` es la foto completa, así que el porqué no va ahí.
+   Si algún día se quiere una columna propia, es una migración con receta
+   `entrada_v2` que conviva con la v1. Lo que sí hay que tocar: el plan de E2
+   (herramienta de registrar) y el prompt del Asesor.
+4. **Se ve en el panel y también por WhatsApp** ("resumime a Fulano"): el Asesor
+   devuelve el mismo resumen, y como toda herramienta clínica, **no se guarda en
+   la memoria del chat** (decisión 13 del plan). Por qué: varios caminos para la
+   misma tarea, y el dentista a veces está lejos de la compu.
+
+**Condiciones que salieron de la revisión de Opus (03/12), a resolver antes de
+construir el resumen y las versiones** (el resumen es la parte delicada; el
+campo del porqué no):
+- **El resumen es contenido clínico derivado, fuera de la cadena de huellas y
+  sin firma:** si se guarda sin cuidado es una segunda copia no oficial de la
+  historia (el problema de la decisión 13, pero adentro de la base). La frase
+  "no es una segunda copia" vale para las versiones, no para el resumen.
+  Condiciones: tabla propia con los mismos frenos que las otras (sin UPDATE,
+  DELETE ni TRUNCATE, así que corregirlo es una fila nueva y no un UPDATE),
+  marcada siempre "generado por IA", con la entrada hasta la que llega, y
+  incluida en la exportación del paciente, en el "vaciar antes de datos reales"
+  y en la matriz de permisos.
+- **Leer el resumen también se registra** (decisión 8): pasa por una función que
+  escribe en `hc_lecturas`, no por un `select`. Esa función es nueva y rompe la
+  lista cerrada de permisos de E1 (`n8n_app` ejecuta exactamente 6 funciones y
+  `claude_pruebas` las 7): hay que actualizar las dos listas y los bloques de
+  verificación.
+- **Quién llama a OpenAI cuando se firma.** La firma ocurre en el panel y
+  `hc_firmar` rechaza a `n8n_app`. Hay que definir si genera el resumen el panel
+  o n8n, y con qué función protegida se guarda.
+- **"Al firmarse cada consulta" no alcanza.** La carga del papel nace firmada, sin
+  paso de firma; hay otros 5 tipos de entrada además de la consulta; y lo
+  cargado por WhatsApp queda en borrador hasta firmarlo en el panel, así que
+  "resumime a Fulano" no lo incluiría hasta entonces. Definir cuándo se
+  regenera y qué hace el resumen con los borradores.
+- **"La ficha hasta tal consulta" no se calcula como el odontograma de hoy.**
+  `hc_vigente` y `hc_odontograma` calculan solo cómo está todo ahora; si una
+  entrada vieja se corrigió después, la versión vieja ya muestra la corrección.
+  Hace falta una función "estado a una fecha o entrada" y decidir si cada versión
+  se muestra como se cargó o con las correcciones posteriores. También: por qué
+  se ordenan las versiones (fecha de firma, `id` o `fecha_atencion`).
+- **Un resumen viejo puede conservar algo que se anuló después** (por ejemplo,
+  una entrada cargada en el paciente equivocado), y como cada resumen parte del
+  anterior, el error se arrastra. Definir qué pasa con los resúmenes de una
+  ficha cuando se anula una entrada.
+- **La lista exacta de cambios en antecedentes** (ejemplo "se agregó penicilina")
+  supone claves fijas en `datos`; E1 solo define "foto completa". Hay que fijar
+  ese formato o la lista solo puede decir "cambiaron los antecedentes".
+
+**Todavía abierto (no se preguntó, se decide al construir):**
+- **Dónde se guarda el resumen.** Propuesta: una tabla aparte (ejemplo
+  `hc_resumenes`: ficha, hasta qué entrada llega, texto, fecha, quién lo
+  corrigió), nunca dentro de `hc_entradas`. Cada firma genera uno nuevo; el
+  anterior queda.
+- **Qué pasa si el dentista corrige el resumen:** guardar su versión y que la
+  próxima generación parta de ella, o regenerar de cero.
+- **Datos de salud hacia OpenAI.** Resumir pasa el contenido de la ficha por el
+  modelo: entra en la pregunta 3 de la consulta legal corta
+  (`today's plan/historias-clinicas.md`, `## Consulta legal corta`). Solo con
+  datos de prueba hasta resolverla.
+- **Costo:** un resumen y una frase por consulta firmada; no se estimó.
+- **Si la ficha es larga**, el resumen de una consulta nueva puede partir del
+  resumen anterior más lo nuevo, para no releerla entera.
+
+**Acceso al resumen:** el mismo que la ficha (decisión 9 del plan); no es un
+acceso aparte.
+
+**Fase.** El porqué (`datos.razon_decision`) entra con E2 (ya). El resumen, la lista de
+cambios y la pantalla de versiones van **después del panel mínimo (E3)**: no
+traban E3 ni los datos reales. Panel: `panel-central.md`, eslabón 12.
+
 ## Actualización 2026-11-14 — pasó a plan
 
 Ya tiene plan propio: `today's plan/historias-clinicas.md` (orden de construcción, decisiones y borrador de esquema). Cambios respecto de lo escrito arriba: cada entrada lleva estado (`borrador_ia` / `firmada`) y huella encadenada; el odontograma se calcula de las entradas, no se pisa, e incluye dentición temporal (51-85); el panel mínimo es obligatorio antes de datos reales.

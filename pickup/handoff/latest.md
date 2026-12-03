@@ -1,4 +1,4 @@
-# Handoff: qué falta (actualizado 2026-12-02)
+# Handoff: qué falta (actualizado 2026-12-03)
 
 Es un índice: cada línea dice qué falta y dónde está el detalle. **Antes de trabajar
 un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
@@ -15,50 +15,48 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
    las tres tareas de Dueño de "De Dueño" (perfil de Chrome, token en Bitwarden,
    `ssh-add -D`); con eso se archiva el plan →
    `today's plan/reconexion-evolution-passkey.md`.
-3. **Tema 11 (a) publicado entero (02/12):** v47 construida, validada y publicada con los dos
-   sub-workflows; Tanda 1 y Tanda Asesor-base corridas y revisadas (todo ✅). Destraba el tema 11 (b) y
-   el módulo `pide` sobre v47. Falta la regresión entera en la corrida final para cerrar (etapa 7)
-   → `today's plan/dentistas-desde-la-base.md`, encabezado; resultados en `pruebas/casos.md`, `## Corridas`.
+3. **Obra social `pide` + C4 (Cerebro v48), preparado sin construir (02/12):** H1 ✅ (03/12: los 3
+   sub-workflows publicados y probados). Falta que Dueño decida los arreglos P y Q (H2, H3); después
+   construye Codex → `today's plan/obra-social.md`, `## Encargo `pide` sobre v47`; textos en
+   `respaldos-n8n/pide-v48-2026-12-02/`.
+4. **Tema 11 (b), baja de un dentista:** 5 frenos publicados y probados sin OpenAI (02/12); `Procesar
+   bajas de dentistas` inactivo. Falta B13, B18 (con `pide`), B9 y B17 enteros, los de OpenAI (corrida
+   final) y etapa 7 → `today's plan/baja-de-dentista.md`, `### Resultados de las fases C y D`.
+5. **Tema 11 (a):** publicado; para cerrar solo falta la corrida final (en pausa) →
+   `today's plan/dentistas-desde-la-base.md`, encabezado.
 
 ## Abierto, con plan
-- Historias clínicas (L): E1 construida y validada (15/11, `0005-historias-clinicas.sql` y
-  `pruebas/hc-e1.sql`, sin aplicar). OK al ensayo dado el 18/11, pero la tanda (armada y
-  revisada) no corrió: venció la confirmación del conector. Sigue: reintentarla con Dueño
-  atento a aprobar, después aplicar con OK, B y C (punto 1 de `## Próximos pasos`). Faltan
-  la consulta legal corta y que el socio confirme la demanda →
-  `today's plan/historias-clinicas-e1.md`, `## Próximos pasos`, y
-  `today's plan/historias-clinicas.md`, `## Consulta legal corta`.
+- Historias clínicas (L): E1 aplicada (0005, 02/12); ensayo, B y C ✅ salvo C3 (volver a aplicar la
+  0005: pide OK). Sigue: C3, monitorear y decidir si se revoca `service_role`; faltan la consulta
+  legal corta y que el socio confirme la demanda → `today's plan/historias-clinicas-e1.md`,
+  `## Próximos pasos`, y `today's plan/historias-clinicas.md`, `## Consulta legal corta`.
+- **Idea nueva (03/12), para retomar más tarde, no se trabaja ahora:** en el panel, la ficha del
+  paciente mostraría sus versiones anteriores con qué cambió entre una y otra, un resumen corto
+  para el dentista y el porqué de lo decidido. Hay 4 decisiones de Dueño y 16 hallazgos de una
+  revisión adversarial **sin decidir** (1-4 antes de E2: vigencia con firma, identidad, memoria del
+  chat, listas del odontograma). Idea → `futuras mejoras/historial-clinico-dashboard-y-asesor.md`,
+  `## Actualización 2026-12-03`; hallazgos → `today's plan/historias-clinicas.md`,
+  `## Revisión adversarial del 03/12` (y decisión 16).
 - Triage: faltan las tandas 4 (2ª clínica) y 5 (`google-oauth-produccion`, con el pase a
   producción); la 2 (fotos) queda para después → `today's plan/triage-pendientes-2026-10-29.md`,
   `## 5. Tandas propuestas`.
-- Obra social: la parte B (`pide`) pasó a **prioridad media** (01/12): módulo sobre v47, casos en la
-  corrida final → `pruebas/orden-prueba-general.md`, `## 00.3` y `### 0.4`.
-- Reagendar con otro dentista (12/11, opus1): parte A publicada y monitoreada; parte B
-  (Cerebro v46) validada en el borrador, junto con precios v45. Falta: publicar el Cerebro (Tanda 0),
-  probar en la Tanda 1, R12 en la corrida final y etapa 7 → `today's plan/reagendar-con-otro-dentista.md`,
-  `## Próximos pasos`, pasos 4 y 5.
-- Precio "desde…hasta", "a evaluar" y clínicas que no dan precios por chat (12/11, opus2):
-  base, `Consultar precios` (publicado) y Cerebro v45 en borrador (tanda con reagendar,
-  v46), validados. Falta: la prueba con el bot (prueba general), C4 (línea "Precios:"
-  en `L.datos`, antes de una clínica `no_mostrar`), etapas 5-7 →
-  `today's plan/precios-rango-y-sin-precios.md`, `## Avance de la construcción`.
-- Esquema (15/11): `esquema-base.sql` y la base de pruebas ya tienen las tablas de obra
-  social, asignación y recuperación. Hashes comprobados el 15/11: la 0003 se registró ese
-  día (faltaba) y la 0004 de dentistas está aplicada y commiteada. La parte 9 de E1 (0005)
-  ya está en `esquema-base.sql`, sin aplicar → `migraciones/README.md`.
-- Con qué dentista se da el turno: `Buscar dentistas a avisar` ya tiene la misma regla en el
-  borrador, validado (18/11); falta probarlo (6 casos sin OpenAI, ⚠ mandan envíos de verdad:
-  contactos de prueba) y publicarlo con OK. También: módulo del prompt, B1-B8; la D14 no
-  traba. Sin documentar: `Traer contexto de turno` y `Armar contexto de turno` (etapa 7 de
-  `obra-social.md`) → `today's plan/asignar-dentista.md`, `## Próximos pasos`, punto 7.
+- Reagendar con otro dentista: partes A y B publicadas y probadas (02/12). Falta R12 (corrida final,
+  con `pide`) y etapa 7 → `today's plan/reagendar-con-otro-dentista.md`, `## Próximos pasos`, pasos 4 y 5.
+- Precio "desde…hasta" y clínicas sin precios por chat: publicado y probado en la Tanda 1 (02/12).
+  Falta C4 (va con `pide`), P0-P13 y P22/P23 (corrida final) y etapa 7 →
+  `today's plan/precios-rango-y-sin-precios.md`, `### Encargo C4` y `## Avance de la construcción`.
+- Esquema: migraciones 1 a 6 aplicadas (0005 y 0006, 02/12) y en `esquema-base.sql` → `migraciones/README.md`.
+- A evaluar (03/12, no es un error): un turno cancelado conserva su `google_event_id` después de que
+  `Sincronizar turno con Calendar` borra el evento → `today's plan/obra-social.md`, `### Resultado de publicar H1`.
+- Con qué dentista se da el turno: `Buscar dentistas a avisar` probado (6/6) y publicado (02/12). Falta
+  documentarlo, y `Traer`/`Armar contexto de turno` (después de `pide`, que los cambia); D14 no traba →
+  `today's plan/asignar-dentista.md`, `## Próximos pasos`, punto 7; `obra-social.md`, etapa 7.
 - 🟠 2, fotos en recepción: **DESCARTADO** (Dueño, 01/12) → `today's plan/fotos-en-recepcion.md`.
-- BSUID: entra **solo si es necesario** (Dueño, 01/12); decidirlo con el relevamiento de
-  `today's plan/lecciones-agentkit.md`, `## Próximos pasos` 1 (falta la versión de Chatwoot).
+- BSUID: entra **solo si es necesario** (Dueño, 01/12); nodos relevados del todo (02/12). Falta la
+  versión de Chatwoot (Dueño) y probar un webhook en DEV → `today's plan/lecciones-agentkit.md`, `## Próximos pasos` 1.
 - Paso 46 de stock: 6 crons en borrador y apagados, revisados el 18/11; antes de publicar,
   3 campos de `consultorios` y decidir el 4b → `today's plan/control-de-stock.md`, buscar
   "paso 46" (puntos 3 y 4b); ver si sigue el retest de `🟡 Pendiente (2026-09-28)`.
-- BSUID (pacientes sin teléfono) → `today's plan/lecciones-agentkit.md`,
-  `## Próximos pasos`, ítem 1.
 - Pase a producción y plan B si falla OpenAI → `today's plan/pase-a-produccion.md`,
   `## Próximos pasos` y decisión 8.
 - Integrador de WhatsApp: Dueño lo quiere **al final**, cuando todo esté probado en su
@@ -74,14 +72,9 @@ un tema, abrir el plan y la sección que indica.** Lo hecho no va acá: va a
   16 y 17.
 
 ## Prueba general, antes de la salida
-**02/12: Tanda 0, Tanda 1 y Tanda Asesor-base hechas** (`pruebas/casos.md`, `## Corridas`). Sigue: tema 11 (b),
-obra social `pide` sobre v47 y, al final, la corrida final.
-**Reordenada el 01/12 (Dueño):** ya no es una pasada única. `pruebas/orden-prueba-general.md`,
-`## 00` (empezar por `### 00.3` y `### 00.4`): lo que no traba se pospone; lo que traba y es solo un
-prompt se publica ya y se prueba después. **Tanda 0** = publicar Cerebro v45+v46 con OK + humo de 2
-mensajes (necesita D1, D2, D3, D9); luego construir v47 → **Tanda 1** (v45+v46+v47, ~35 mensajes) y
-**Tanda Asesor-base** (~24, recomendada, antes de E2); el resto va a la **corrida final**. Detalle de
-cada caso: `### 0.x` del mismo archivo. Casos sueltos: `pruebas/casos.md`, `## Prueba general pendiente`.
+**⛔ Corrida final EN PAUSA (Dueño, 02/12): no correrla hasta nuevo aviso suyo.** Las pruebas con OpenAI
+de cada tema esperan ahí. Orden y casos: `pruebas/orden-prueba-general.md`, `## 00` y `### 0.x`;
+casos sueltos: `pruebas/casos.md`, `## Prueba general pendiente`.
 
 ## De Dueño
 - Evolution: borrar el perfil de Chrome de la importación (con **Eliminar**), guardar el
@@ -101,9 +94,8 @@ cada caso: `### 0.x` del mismo archivo. Casos sueltos: `pruebas/casos.md`, `## P
   incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
   11/11. Revisión del 14/11: puntos 2-4 confirmados; falta solo el punto 1 (que Dueño lea
   "Funciona hoy") → `Mapa de proyecto/acciones-para-vender.md`, recuadro de arriba.
-- Tema 11 (b), la baja de un dentista: plan escrito, revisado y con tus 4 respuestas (18-19/11);
-  falta tu OK al plan entero. Se construye después de publicar (a) entero →
-  `today's plan/baja-de-dentista.md`, `## Próximos pasos`.
+- Tema 11 (b): decidir si B13 se prueba con un dentista temporal, y cómo se carga una baja real en
+  producción (SQL Editor del técnico, recomendado, o permiso a `db.py`) → `today's plan/baja-de-dentista.md`, "Medición".
 - Responder: ¿va el nombre completo de Dueño en la nota interna del prompt? →
   `today's plan/obra-social.md`, buscar "nombre completo de la ficha".
 - Seguridad: export de Bitwarden, logs de sidekiq, 4b y 4c →
@@ -111,20 +103,18 @@ cada caso: `### 0.x` del mismo archivo. Casos sueltos: `pruebas/casos.md`, `## P
 - **Cambiar la contraseña de `claude_pruebas`**, filtrada el 19/10 y el 25/10; después,
   Claude prueba `db.py` y `probar.py` → `today's plan/reunion-y-salida.md`, `## Partes`,
   fila 6.
-- Generar una clave de API de n8n nueva: la de `n8n-mcp` quedó a la vista el 15/10.
-  Reemplazarla en `~/.codex/config.toml` y donde la use Claude.
+- `.mcp.json`: volver a poner `${N8N_API_URL}` y `${N8N_API_KEY}` (hoy tiene los valores reales, **no
+  commitear**). Reconectar `n8n-mcp` con `/mcp`: la clave nueva ya está en `~/.claude.json` y Codex.
 - Recarga automática y tope de OpenAI → `today's plan/reduccion-tokens-openai.md`,
   escalón 0.
 - Borrar las 3 rutinas apagadas → `today's plan/auditoria-nocturna.md`, `## Etapa 2`,
   escalón 6.
 - Limpiezas en n8n, **a mano en la interfaz** (ninguna herramienta puede archivar ni borrar):
   borrar `ZZ Sub prueba` (`htLCDmkOMrhPkFmA`) y archivar `ZZ Prueba reintento`
-  (`JrclguBIqG5NFYWB`); sin uso y respaldados en `respaldos-n8n/` (fuera de git). De paso,
-  mirar si siguen activos `ZZ Banco Cerebro — herramienta falsa` y `ZZ Probar firma webhook`.
-- ⚠ Reconectar en n8n la credencial `Google Calendar account - Agente Rosario` (venció el 26/11;
-  la usa el bot). Después Claude lista los "Bloqueado" del 36 con `ZZ Listar eventos calendario`
-  (`g9GoRjFoXh3oFDMu`, borrar al terminar) → `pruebas/orden-prueba-general.md`, "Bloqueado".
-  Desde 01/12 se hace antes de la **Tanda 1**, no de la Tanda 0 (que no toca Calendar).
+  (`JrclguBIqG5NFYWB`); sin uso y respaldados en `respaldos-n8n/` (fuera de git). Siguen
+  activos (02/12) `ZZ Banco Cerebro — herramienta falsa` y `ZZ Probar firma webhook`.
+- Calendario del 36: borrar los 72 "Bloqueado" viejos (07/10 al 24/11, ejec. 23109) y después
+  `ZZ Listar eventos calendario` (`g9GoRjFoXh3oFDMu`) → `pruebas/orden-prueba-general.md`, "Bloqueado".
 - Insumos 20-21: el handoff viejo pedía una limpieza por SQL Editor. Leído el 10/11:
   siguen 20 = 0 y 21 = 10 (los valores de antes de las pruebas), sin listas. Mirar si
   igual hace falta algo más (`Archivo/Stock/planes/2026-11-10-lista-marca-tarde.md`).

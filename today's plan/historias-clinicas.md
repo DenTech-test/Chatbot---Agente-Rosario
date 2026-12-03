@@ -96,6 +96,16 @@ por defecto).
     qué: el paciente es el titular.
 15. **Vínculo con el turno opcional.** Por qué: hay urgencias y cargas del papel
     sin turno.
+16. **Las entradas de consulta, hallazgo y plan guardan opcionalmente el porqué
+    de lo decidido**, en `datos.razon_decision` (la columna `datos` que ya
+    existe; sin migración ni cambio de huella; no vale en anulaciones, antecedentes
+    ni datos del paciente). El Asesor lo anota solo si el dentista lo dice y la
+    confirmación lo relee. Agregada el 03/12, después de las 15 decisiones con
+    OK. Por qué: es la materia
+    prima del historial de versiones con resumen y contexto (idea de Dueño,
+    03/12, detalle en `futuras mejoras/historial-clinico-dashboard-y-asesor.md`,
+    `## Actualización 2026-12-03`) y lo que no se registra hoy no se puede
+    reconstruir. El resumen y la pantalla de versiones van después de E3.
 
 ## Borrador del esquema (E0, a revisar con Dueño)
 
@@ -198,8 +208,165 @@ qué parte del diseño cambia con la respuesta. Anotar la respuesta debajo de ca
    *Define:* el contrato, los respaldos y el procedimiento de baja de una clínica.
    **Respuesta:** _(pendiente)_
 
+## Revisión adversarial del 03/12 (decidir uno por uno)
+
+Un subagente Opus cuestionó las decisiones 1-16 y la idea de versiones/resumen
+buscando fallas de lógica y "puertas abiertas" (decisiones que parecen cerradas
+pero reabren el problema que querían resolver). Antes hubo una revisión de
+integración con el esquema construido, cuyos puntos están en
+`futuras mejoras/historial-clinico-dashboard-y-asesor.md`,
+`## Actualización 2026-12-03`. Los hallazgos 1 y 2 se verificaron contra
+`migraciones/0005-historias-clinicas.sql` (líneas 187-192 y 479); el resto sale
+del texto de los planes. **Ninguno está decidido ni aplicado.** Cada uno lleva
+su salida propuesta; la decisión es de Dueño, uno por uno. Los marcados
+**[riesgo]** son juicio del revisor, no se demuestran con el texto.
+
+**Antes de E2** (cambian tablas o reglas ya aplicadas, o lo que el Asesor guarda):
+
+1. **Una corrección sin firmar deja sin efecto una entrada firmada** (decisiones
+   4 y 5). `hc_vigente` solo mira que no esté anulada ni corregida, no mira la
+   firma. *Escenario:* el lunes se firma la consulta de la pieza 36; el martes
+   el Asesor carga por WhatsApp "era la 46" como reemplazo en borrador, y desde
+   ahí lo vigente es el borrador. *Salida propuesta:* la vigencia cuenta solo
+   correcciones firmadas; mientras tanto se muestran las dos (la firmada como
+   vigente y el borrador como "corrección pendiente"). Toca `hc_vigente`, y con
+   ella leer, firmar, corregir y el odontograma. **Decisión:** _(pendiente)_
+2. **"Solo se agrega" no corrige un error de paciente ni de identidad**
+   (decisiones 5, 10 y 14). *Escenario A:* la consulta de Ana Pérez se carga en
+   la ficha de Ana Paredes y se anula; el texto queda, y `hc_exportar_ficha`
+   devuelve todas las entradas (también las anuladas), así que la copia de Ana
+   Paredes incluye datos de salud de otra persona. *Escenario B:* un DNI con un
+   dígito cambiado no se puede corregir (las fichas no se modifican), no aparece
+   al buscar el correcto y se crea una ficha duplicada, lo que la decisión 10
+   prohíbe. *Salida propuesta:* una forma de corregir la identidad (entrada de
+   identidad que la búsqueda tenga en cuenta, o anular la ficha y enlazarla a la
+   correcta) y un motivo de anulación `paciente_equivocado` que la exportación
+   oculte. **Pregunta para el abogado:** cómo se concilia la historia
+   inalterable con el derecho del paciente a corregir o suprimir sus datos.
+   **Decisión:** _(pendiente)_
+3. **La decisión 13 protege la parte chica.** Solo cubre lo que devuelven las
+   herramientas; el relato del dentista ("a Fulano, DNI…, endodoncia en la 36,
+   alérgico a la penicilina") y la confirmación que relee todos los campos son
+   mensajes del chat y quedan en la memoria. **[riesgo]** n8n suele guardar el
+   detalle de cada ejecución, con lo que devuelve cada paso: habría que
+   comprobar cómo está configurado. *Salida propuesta:* sacar de la memoria el
+   turno entero de una conversación clínica (pregunta, confirmación y
+   respuesta), y apagar o acortar el guardado de ejecuciones en los flujos
+   clínicos. **Decisión:** _(pendiente)_
+4. **Las listas cerradas del odontograma ya son estructura** (decisiones 3 y 6).
+   Faltan el estado "obturado/restaurado" (el documento del 08/11 lo tenía) y la
+   cara "incisal". Pieza entera y cada cara son renglones distintos: si la 16 se
+   marca `ausente`, su cara oclusal puede seguir `a_realizar`; si se carga
+   "realicé la 36" sin cara cuando el plan era "36 oclusal", el plan queda
+   pendiente para siempre. Cambiar las listas hoy es barato; con datos reales no
+   se pueden recodificar (las filas no se modifican). *Salida propuesta:*
+   revisar las listas contra la ficha de la UNCuyo y definir que un estado de
+   pieza entera terminal (ausente, extracción) tapa los de sus caras.
+   **Decisión:** _(pendiente)_
+
+**Antes de diseñar el resumen y las versiones:**
+
+5. **El resumen con IA mete al modelo en el panel** (idea del 03/12, decisión 1).
+   Una clínica que solo usa el panel igual manda su ficha a OpenAI al firmar.
+   Si la pregunta legal 3 se contesta "los datos clínicos no deben pasar por el
+   modelo", desaparecen el resumen, la frase y el resumen por WhatsApp.
+   *Salida propuesta:* que sea un módulo que la clínica activa, que se genere
+   cuando alguien lo pide y no al firmar, y no diseñarlo antes de la pregunta 3.
+   **Decisión:** _(pendiente)_
+6. **El resumen cubre la integridad, no la seguridad del paciente.** **[riesgo]**
+   Si omite "anticoagulado" o "alérgico a la penicilina" y el dentista de guardia
+   lee solo el resumen, no hay control. Además, un resumen que el dentista
+   corrige ya no lo escribió la IA: la etiqueta "generado por IA" pasa a ser
+   falsa. *Salida propuesta:* las alertas (alergias, medicación, antecedentes
+   de riesgo) se muestran siempre desde los datos cargados, nunca a través del
+   resumen; un resumen corregido se rotula "redactado por el dentista" o no se
+   deja corregir y se regenera. **Decisión:** _(pendiente)_
+7. **"Si no coinciden, manda la lista" no lo controla nadie** (idea del 03/12,
+   decisión 2): la frase va arriba y es lo que se lee. *Salida propuesta:*
+   armar la frase con una plantilla desde la lista ("2 cambios en piezas, 1 en
+   antecedentes"), sin IA; se pierde poco y se ahorra una llamada a OpenAI por
+   versión. **Decisión:** _(pendiente)_
+8. **"El Asesor devuelve el mismo resumen" no está garantizado** **[riesgo]**: es
+   un modelo de lenguaje y lo reescribe o lo mezcla con lo que traen otras
+   herramientas, incluidos los borradores. Además el resumen por WhatsApp suma
+   copias en el chat y en el teléfono. *Salida propuesta:* entregarlo tal cual
+   está guardado, con "generado el día X, hasta la entrada N", y decidir si el
+   resumen por WhatsApp entra en la primera versión. **Decisión:** _(pendiente)_
+
+**Antes de datos reales** (no traban E2):
+
+9. **El dentista firma, y a tiempo** (decisión 4) **[riesgo]**. Nada define
+   plazo, recordatorio ni qué pasa con lo que nunca se firma. A los tres meses
+   puede ser mayoría de borradores; la lectura y el odontograma los muestran
+   como historia, el resumen los excluye, y "¿qué le hice a Fulano?" y
+   "resumime a Fulano" dan respuestas distintas. *Salida propuesta:* definir qué
+   valor tiene un borrador viejo, cómo lo marca la exportación y un aviso de
+   pendientes (por ejemplo, un resumen diario por WhatsApp de lo que falta
+   firmar). **Decisión:** _(pendiente)_
+10. **Modelo independiente: si un dentista se va, sus fichas quedan sin acceso
+    para nadie** (decisiones 9, 10 y 14; E1, decisión 11). La ficha no se
+    modifica, así que el titular no cambia, y un paciente suyo que pide su copia
+    no la puede recibir. Lo mismo con los borradores de quien se fue ("firma
+    quien atendió"). *Salida propuesta:* un rol de custodio de la clínica para
+    exportar y hacerse cargo de las fichas, quizá una entrada de "traspaso de
+    titular", y definir qué pasa con los borradores huérfanos. **Pregunta para
+    el abogado:** quién responde por la historia en una clínica de dentistas
+    independientes (se suma a la pregunta 5). **Decisión:** _(pendiente)_
+11. **El consentimiento no guarda la firma del paciente** (decisión 12). Queda
+    `datos.aceptado` y lo firma el profesional, sin copia de lo que firmó el
+    paciente. *Salida propuesta:* hasta que haya adjuntos, la entrada dice
+    "consentimiento firmado en papel, archivado en…" y el papel es el original;
+    la forma de firma del paciente va al abogado, en la pregunta 1.
+    **Decisión:** _(pendiente)_
+12. **Carga del papel: quién carga y qué significa "firmada"** (E1, Cambio 3 y
+    decisión 6). El 08/11 decía que carga personal administrativo, pero la regla
+    exige `rol = 'dentista'`; hay dos definiciones de "firmada" (nacer firmada o
+    tener fila en `hc_firmas`); y quien firma la transcripción no es el autor
+    del papel. *Salida propuesta:* la carga del papel no se marca "firmada", se
+    marca "transcripción de papel", con quién la transcribió, apuntando al
+    original físico. **Decisión:** _(pendiente)_
+13. **El registro de lecturas por WhatsApp registra un número, no una persona**
+    (decisión 8) **[riesgo]**: si la secretaria contesta el WhatsApp del
+    dentista, la lectura y los borradores quedan a nombre del dentista. Además
+    el `p_motivo` de cada lectura lo escribiría el modelo, un "porqué"
+    inventado dentro de la auditoría. *Salida propuesta:* dejar por escrito que
+    registra el número; el motivo se guarda como lo escribió el usuario o queda
+    vacío. **Decisión:** _(pendiente)_
+14. **Conservación sin forma legítima de eliminar** (decisión 11 y E1, decisión
+    18). El parámetro de años no lo usa ningún proceso, y el día que haya que
+    eliminar fichas vencidas o por pedido del paciente habrá que abrir la
+    puerta que la decisión 18 cerró; el anclaje externo de huellas marcaría como
+    faltante una ficha eliminada legítimamente. *Salida propuesta:* dejar escrito
+    cómo será una eliminación legítima (a mano, con OK de la clínica y con un
+    registro que el anclaje reconozca); se construye después de las preguntas 4
+    y 5. **Decisión:** _(pendiente)_
+15. **Familias con un solo número de WhatsApp** (decisiones 10 y 15). El índice
+    único de E1 asocia un número a una sola ficha: una madre que saca turno
+    para tres hijos con su número queda asociada a una. Existe `tutor.cliente_id`
+    pero ninguna decisión dice cómo usarlo para esto. **Decisión:** _(pendiente)_
+16. **Decisión 16 (`datos.razon_decision`): el motivo escrito no es el real.**
+    "Lo que no se registra hoy no se puede reconstruir" no vale mientras la
+    decisión 2 prohíba pacientes reales y los datos de prueba se vacíen. El campo
+    sigue siendo barato y sirve para probar la costumbre en el prompt, pero
+    hay que corregir el "por qué". Además, un reemplazo es una entrada completa
+    nueva: si el dentista corrige y no repite el porqué, desaparece de lo
+    vigente. **[riesgo]** Se superpone con `motivo`, `diagnostico` y
+    `observaciones`, y "solo si el dentista lo dice" no impide la paráfrasis
+    ("le dolía" escrito como "pulpitis irreversible"). *Salida propuesta:* en
+    un reemplazo el Asesor copia el porqué anterior y lo relee, se guarda
+    textual y entre comillas, y se escribe qué va en cada campo.
+    **Decisión:** _(pendiente)_
+
+**Veredicto por decisión:** resisten 1, 2, 7 y 15, y la idea de versiones
+calculadas en vez de copiadas. Débiles: 3, 6, 8, 10, 11 y 14. A replantear: 4, 5,
+9 y 12, y la del resumen con IA al firmar (hallazgos 5 y 6).
+
 ## Próximos pasos
 
+0. **Dueño:** decidir uno por uno los hallazgos de `## Revisión adversarial del
+   03/12`, empezando por 1-4 (antes de E2). Con las decisiones, se actualizan las
+   decisiones 4, 5, 6, 9, 13 y 16, y se mide si E1 (ya aplicada) necesita una
+   migración 0007.
 1. ✅ **Dueño:** OK al borrador de esquema y a las 15 decisiones (15/11).
 2. **Dueño o quien corresponda:** hacer la consulta legal corta
    (`## Consulta legal corta`, anotar las respuestas ahí) y verificar la demanda con
