@@ -195,8 +195,35 @@ falla por el NOT NULL y el bot contesta que hubo un error. Además el rol cae
 en "cliente" por defecto, así que un dentista sin teléfono visible no se
 reconocería como dentista.
 
+**Corrección (02/12):** `clientes.numero` es NOT NULL (leído en la base), así que
+con `phone_number` vacío lo esperable es que falle ya `Crear cliente nuevo`, no el
+insert del historial. Sigue sin probar.
+
+**Resultado del relevamiento, segunda parte (02/12, Haiku + búsqueda por script de
+Claude sobre los 93 workflows no archivados; términos `telefono`, `phone_number`,
+`sender.identifier`, `contacts/search`, `numero`; mira parámetros, no corre nada)**
+
+- **Origen:** solo `Recepción anterior`, nodo `Edit Fields`: `Número de teléfono` =
+  `body.sender.phone_number`. El nodo ya lee también `body.sender.identifier`, pero
+  el teléfono no cae a ese campo si viene vacío.
+- **Escriben `mensajes_historial.telefono` (NOT NULL):** `Cerebro del agente`
+  (`Guardar mensaje del usuario`, `Execute a SQL query`), `Renegociación de turno`,
+  `Avisar al paciente`, `Avisar derivación a dentista`, `Avisar a dentistas del
+  consultorio`, `Vencer renegociaciones`; apagados: `Enviar recuento`, `Preguntar por
+  turno terminado`.
+- **Buscan el contacto de Chatwoot por teléfono (`contacts/search`):** `Avisar al
+  paciente`, `Detectar turnos afectados`; apagado: `Enviar mensajes de recuperación`.
+- **Toman `clientes.numero` para mandar un aviso:** `Agendar`, `Cancelar` y `Reagendar
+  turno (dentista)`, `Avisar cambio al dentista`, `Avisar demora a pacientes`;
+  apagados: `Enviar recordatorios de turnos`, `Cerrar casos de recuperación`, `Resumen
+  mensual de recuperación`. Además usan teléfono `Buscar paciente por nombre` (lo
+  devuelve), `Abrir casos de recuperación` y `Limpieza - Resumir y purgar
+  mensajes_historial`.
+- **No lo usan:** las herramientas del Cerebro (trabajan con `cliente_id`; en `Guardar
+  obra social`, `numero` es el de afiliado), `Asesor dentista` y `Sanitizar formato`.
+
 **Para decidir la columna de id alternativo** falta la prueba del punto 4 en
-DEV (un webhook simulado solo-BSUID) y leer lo no revisado del punto 3.
+DEV (un webhook simulado solo-BSUID).
 
 ### 7. Simulador de chat contra DEV
 
@@ -214,8 +241,8 @@ mensajes a pacientes reales. Se engancha con el ciclo automático de trabajo
 
 1. **Relevamiento BSUID** (decisión 5). Hecho el 28/10 en solo lectura (ver
    `Resultado del relevamiento`). Falta: la versión de Chatwoot que trae el
-   arreglo y la real instalada (la mira Dueño en el panel), leer los nodos no
-   revisados y probar en DEV un webhook solo-BSUID.
+   arreglo y la real instalada (la mira Dueño en el panel) y probar en DEV un
+   webhook solo-BSUID. ✅ (02/12) Nodos no revisados: leídos (segunda parte del resultado).
 2. **Firma** (`pase-a-produccion.md` §8) y **repetidos + liberar** (decisiones
    2 y 3). Se arman juntos al principio de `Recepción anterior`, en modo
    profesor.

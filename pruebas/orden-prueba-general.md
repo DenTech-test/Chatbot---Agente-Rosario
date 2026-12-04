@@ -50,6 +50,10 @@ limpieza, esperado) sigue valiendo; lo que cambia es **cuándo** se corre cada
 uno. Ya no hay una "pasada única" al principio: hay tres tandas chicas ahora y
 una **corrida final** cuando termine la construcción.
 
+> **⛔ Corrida final EN PAUSA (Dueño, 02/12): no se corre hasta nuevo aviso suyo.**
+> Porqué: se siguen haciendo cambios que obligarían a repetirla, y no se quema
+> crédito de OpenAI antes de tiempo.
+
 ### 00.1 Reglas (Dueño, 01/12)
 
 1. **Lo que no traba otra construcción se pospone.** Si además va a cambiar con

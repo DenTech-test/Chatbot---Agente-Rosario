@@ -85,11 +85,12 @@ casos sueltos: `pruebas/casos.md`, `## Prueba general pendiente`.
   lista de términos en `today's plan/idioma-portugues-bloques.md`, `## A confirmar con un dentista de Brasil`.
 - Mandar los textos a Twilio y 360dialog → `today's plan/integrador-whatsapp.md`,
   `## Mensajes para pedir las confirmaciones`.
-- Documento para los dentistas (documento de Claude; link en `today's plan/reunion-y-salida.md`,
-  `## Partes`, fila 2): leído el 14/11 y **desactualizado** (llamada "con Meta", recuperar
-  "cobra aparte", stock automático y portugués mal ubicados, "esta semana", preguntas de la
-  reunión). Falta que Dueño decida si queda "Preguntas para la reunión" y si queda "desde…hasta";
-  después Claude deja los cambios como sugerencias en el documento.
+- Documento para los dentistas: puesto al día con 21 sugerencias (03/12). Falta que Dueño lea, acepte
+  y lo pase a limpio; antes de mandarlo, garantizar los precios nuevos (comentario en el documento) →
+  `today's plan/reunion-y-salida.md`, `## Partes`, fila 2.
+- Cuestionario para otras clínicas: versión sin hacer (7 cambios anotados, uno lo decide Dueño:
+  lista de tratamientos en blanco o modelo) → `today's plan/cuestionario-clinica.md`,
+  `### Pendiente: versión para otras clínicas`.
 - Lista para vender: corregida el 11/11 y el 14/11 (Dueño decidió: mensajes de WhatsApp
   incluidos en el abono, plazo de 2 a 3 semanas, llamada con nosotros); pasada al socio el
   11/11. Revisión del 14/11: puntos 2-4 confirmados; falta solo el punto 1 (que Dueño lea

@@ -173,6 +173,35 @@ en vez de escribirla de nuevo.
 
 ## Para el técnico
 
+### Pendiente: versión para otras clínicas (03/12, decisión de Dueño)
+
+El cuestionario se mandó a la clínica actual y no volvió. Se va a mandar a
+otras clínicas, y esa versión **todavía no está hecha**. Cambios necesarios
+antes de mandarla (los arma Claude, Dueño aprueba):
+
+1. **Sin precarga.** C1, B4 y D8 traen "Precarga:" con los datos de la
+   clínica actual. Para una clínica nueva no hay nada cargado: preguntar en
+   blanco o precargar una lista modelo de tratamientos y duraciones (lo decide
+   Dueño).
+2. **Sacar "Solo para la clínica actual"** (X1-X3) y la nota de E2-E3 sobre la
+   lista de septiembre.
+3. **Sacar el "como hoy" de D14.** Desde el 03/11 elegir dentista es un ajuste
+   de cada clínica (`asignar-dentista.md`).
+4. **Poner al día las marcas ⚙ y la tabla "Lo que falta construir"** (abajo):
+   precios C2/C2b, obra social A7-A8, recuperar pacientes D10-D11, demora D13
+   y dentista D14 ya están construidos. Hay que mirar el estado de cada plan
+   (algunos esperan la prueba general) y sacar el ⚙ donde corresponda.
+5. **"Lo que tiene Dueño"** es de la clínica actual: en la versión general va
+   vacío o se saca.
+6. **Revisar si falta alguna pregunta** por lo construido después del 12/11:
+   dentistas desde la base y baja de un dentista (`dentistas-desde-la-base.md`,
+   `baja-de-dentista.md`), idioma (portugués, sin fecha: ¿se pregunta o no?).
+7. **El documento para los dentistas** (link en `reunion-y-salida.md`, fila 2)
+   también tiene partes de la clínica actual. La pregunta de obra social dice
+   "ya tenemos sus respuestas" y el cuestionario resumido menciona "la lista de
+   insumos que nos mandaron en septiembre". Para otra clínica hace falta una
+   copia sin esas partes.
+
 ### Lo que falta construir para usar las respuestas
 
 Principio de Dueño (12/10): lo que la clínica elige tiene que estar construido

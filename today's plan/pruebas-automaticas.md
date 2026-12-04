@@ -259,7 +259,8 @@ grant insert, update, delete on
   movimientos_stock, mensajes_historial, resumenes_conversaciones,
   recordatorios_config, recordatorios_enviados, precios_tratamientos,
   horarios_atencion, obras_sociales, obra_social_cambios,
-  recuperacion_casos, recuperacion_envios, dentistas_tratamientos
+  recuperacion_casos, recuperacion_envios, dentistas_tratamientos,
+  bajas_dentistas
   to claude_pruebas;
 -- recordatorios_ajustes: solo leer y cambiar (la franja de silencio en las
 -- pruebas de recordatorios; plan archivado en Archivo/Recordatorios/planes/2026-10-16.md)
@@ -284,7 +285,8 @@ begin
     'recordatorios_config','recordatorios_enviados',
     'precios_tratamientos','horarios_atencion',
     'obras_sociales','obra_social_cambios',
-    'recuperacion_casos','recuperacion_envios','dentistas_tratamientos'] loop
+    'recuperacion_casos','recuperacion_envios','dentistas_tratamientos',
+    'bajas_dentistas'] loop
     execute format('create policy claude_escribe on public.%I for all
       to claude_pruebas using (true) with check (true)', t);
   end loop;
@@ -358,7 +360,7 @@ begin
     'precios_tratamientos','precios_ajustes','horarios_atencion',
     'obras_sociales','obra_social_ajustes','obra_social_cambios',
     'asignacion_ajustes','recuperacion_ajustes','recuperacion_casos',
-    'recuperacion_envios','dentistas_tratamientos'] loop
+    'recuperacion_envios','dentistas_tratamientos','bajas_dentistas'] loop
     execute format('create trigger auditar_claude after insert or update or delete
       on public.%I for each row execute function public.auditar_claude()', t);
     execute format('create trigger tope_claude_update after update on public.%I
@@ -472,6 +474,10 @@ alter policy claude_escribe on horarios_atencion
 -- Tratamientos de cada dentista: igual que los horarios (tema 11, 15/11)
 alter policy claude_escribe on dentistas_tratamientos
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
+-- Bajas de dentistas: igual que los horarios (tema 11 b, 02/12). En producción
+-- Claude solo carga bajas de dentistas de prueba; la real la carga el técnico.
+alter policy claude_escribe on bajas_dentistas
+  using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on movimientos_stock
   using (claude_es_prueba(dentista_id)) with check (claude_es_prueba(dentista_id));
 alter policy claude_escribe on mensajes_historial
@@ -523,7 +529,8 @@ begin
     'precios_tratamientos','precios_ajustes','horarios_atencion',
     'obras_sociales','obra_social_ajustes','obra_social_cambios',
     'asignacion_ajustes','recuperacion_ajustes','recuperacion_casos',
-    'recuperacion_envios','dentistas_tratamientos','tratamientos'] loop
+    'recuperacion_envios','dentistas_tratamientos','bajas_dentistas',
+    'tratamientos'] loop
     execute format('drop trigger if exists auditar_claude on public.%I', t);
     execute format('drop trigger if exists tope_claude_update on public.%I', t);
     execute format('drop trigger if exists tope_claude_delete on public.%I', t);

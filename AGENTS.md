@@ -333,7 +333,9 @@ vacía para una clínica nueva es `config/datos-clinica.example.md`.
   teléfono falso (prefijo 549 seguido de ceros, nunca reales). Detalle en el
   mismo plan.
 - **Barrera automática**: `scripts/hooks/pre-commit` rechaza commits con
-  valores reales o con teléfonos/emails/identifiers de WhatsApp. Se activa una
+  valores reales, con teléfonos/emails/identifiers de WhatsApp o con claves de API
+  (JWT, `sk-…`, tokens, cadenas de conexión con clave, contraseñas en SQL); nunca
+  imprime el valor encontrado, lo muestra tapado (`«…»`). Se activa una
   vez por clon con `git config core.hooksPath scripts/hooks`. No saltearlo con
   `--no-verify`: si frena, reemplazar el dato por su marcador.
 

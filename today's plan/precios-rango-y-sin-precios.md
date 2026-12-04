@@ -476,6 +476,43 @@ afuera a los dentistas.
   "aunque termine derivando o sin número". Falta cargarlo en el borrador
   (después del pipeline 4 de opus1, una sola carga) y C3.
 
+### Encargo C4 (02/12, preparado; va en la tanda de `pide`)
+
+Va junto con `obra-social.md`, `## Encargo pide sobre v47`, en el mismo borrador
+del Cerebro (nodo `Preparar entrada`). Este plan no decía cómo elegir el texto.
+
+**Decisión:** una constante `MODO_PRECIOS = 'mostrar'` en `Preparar entrada` y un
+reemplazo de la línea "Precios:" / "Preços:" de `L.datos` solo si vale
+`no_mostrar`. Los textos de `I18N` y los marcadores `@@…@@` no se tocan, y con
+`mostrar` no se ejecuta nada (corrido en local: salida idéntica en `es-AR` y
+`pt-BR`; con `no_mostrar` cambia esa línea en los dos). Una clínica `no_mostrar`
+cambia esa constante al cargar su prompt, igual que su `MODO_PRECIOS` para el
+pipeline 10.
+
+**Opción no elegida:** leer `precios_ajustes.modo` en `Traer dentistas`, que hoy
+no lo tiene. Es una lectura más en un nodo que frena el flujo si falla, y el
+pipeline 10 depende igual del prompt armado. Queda `precios_por_chat: false` de
+la herramienta como segunda barrera.
+
+**Nodo `Preparar entrada`, `jsCode`, 4 reemplazos**, cada uno con una sola
+coincidencia:
+1. En `TXT['es-AR']`, después de `sinDentistas`:
+   `preciosNoMostrar: '- Precios: esta clínica no los da por chat; se definen en la consulta\n  (pipeline 10).',`
+2. En `TXT['pt-BR']`, después de `sinDentistas`:
+   `preciosNoMostrar: '- Preços: esta clínica não informa preços por chat; são definidos na consulta\n  (pipeline 10).',`
+3. Antes de `const db = $('Traer dentistas').first().json;`, el comentario de dos
+   líneas de `pe-despues.js` y `const MODO_PRECIOS = 'mostrar';`
+4. Después de `L.datos = L.datos.replace('@@NOMBRES_DENTISTAS@@', nombresDentistas);`:
+   ```js
+   if (MODO_PRECIOS === 'no_mostrar') {
+     L.datos = L.datos.replace(/^- (?:Precios|Preços): .*$/m, () => T.preciosNoMostrar);
+   }
+   ```
+
+Ningún otro nodo ni conexión. Terminó cuando el `jsCode` del borrador es igual a
+`pe-despues.js` (`respaldos-n8n/pide-v48-2026-12-02/`, fuera de git). P22 y P23 siguen
+esperando a la primera clínica `no_mostrar`.
+
 ## Prueba de `Consultar precios` (etapa 4, sin OpenAI) — inicio 2026-11-12 03:22 UTC
 
 Borrador por `ZZ Probar sub-workflow` (modo manual). Todo ✅:

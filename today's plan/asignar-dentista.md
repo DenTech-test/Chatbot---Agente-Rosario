@@ -210,7 +210,18 @@ de ofrecer otro dentista** en todos los modos (corrige la decisión 5).
      nueva pasa `EXPLAIN` en Supabase (solo lectura); comparada línea a línea
      contra `Traer contexto de turno`: misma regla. Revisor aparte salteado
      (S de un solo parámetro). Settings del nodo y `queryReplacement` iguales.
-   - [ ] 4 Probar (casos de abajo) · [ ] publicar (con OK de Dueño)
+   - [x] 4 Probar (inicio 20:02 UTC, 02/12): 6/6 ✅ sin OpenAI, con
+     `test_workflow` y pinData en el trigger y en los 7 nodos que envían o
+     escriben afuera (`Buscar dentistas a avisar` corrió de verdad, solo
+     lectura). Ejecuciones: 1 futuro → 10 solo (23110); 2 atendido pasado → 11
+     (23111); 3 atendido 11 + cancelado posterior 12 → 11 (23112); 4 último
+     de hace más de 24 meses → todos (23113); 5 dentista oculto (id 36) →
+     todos (23114); 6 sin turnos → todos (23115). Limpieza hecha: paciente de
+     prueba y sus turnos borrados con `db.py`; `asignacion_ajustes` y
+     `mostrar_a_pacientes` sin tocar. Claude cotejó 23112 y 23114 y la base
+     (sin filas en `mensajes_historial`). · [x] publicado (02/12, OK de Dueño):
+     versión `0f82f71a-7d77-44a7-b40c-22d09e143898`; vuelta atrás con
+     `restore_workflow_version` a `5271e18d`
    - **Encargo:** en el nodo `Buscar dentistas a avisar`, solo el parámetro
      `query`, cambiar las CTE `proximo`/`ultimo`/`elegido` por la regla de
      `Traer contexto de turno` del Cerebro: `proximo` = turno `confirmado`

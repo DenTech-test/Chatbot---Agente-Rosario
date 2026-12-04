@@ -1282,6 +1282,160 @@ preparación y regresiones de sillón y bloqueos (13, 14). El 15 confirma que
 la SQL es correcta. Decisión de Claude que no viene de Codex: filtra solo
 en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
 
+## Encargo `pide` sobre v47 (02/12, preparado; sin construir)
+
+Misma tanda que C4 (`precios-rango-y-sin-precios.md`, `### Encargo C4`): las dos
+cosas editan el borrador del Cerebro `5ap95dap1xBGUVTw`. Base: borrador =
+publicado `5ba49cee…`, `updatedAt` 2026-12-02T13:08:31.849Z (si cambió, frenar);
+respaldo `respaldos-n8n/5ap95dap1xBGUVTw-2026-12-02-1708.json`. Los textos
+exactos de antes y después están fuera de git (valores reales), en
+`respaldos-n8n/pide-v48-2026-12-02/`: `sm-antes.txt`, `sm-despues-base.txt`,
+`sm-despues-con-P.txt`, `reemplazos.txt`. Si se pierden, se regeneran así:
+diferencias entre armar `prompt-cerebro.md` con `obra_social=sin_configurar` y
+con `obra_social=pide` (los otros modos en `preguntar` y `mostrar`), aplicadas
+al `systemMessage` del respaldo, cada una con una sola coincidencia.
+
+**Tres puntos que chocan con n8n o con el plan (los decide el orquestador):**
+
+- **H1. Faltan publicar tres workflows de obra social** (leído el 02/12).
+  `Guardar obra social` `ylvu7DtlZ2iRpja2` nunca se publicó (`active: false`):
+  lo más probable es que la tool conectada falle en producción.
+  `Sincronizar turno con Calendar`
+  `EiYAShjmkhLNSSpj` (borrador `7f677402`, publicado `37690adc`) y `Consultar
+  agenda propia` `OiYh8KSPIoyxcnIX` (borrador `c92490f9`, publicado `8e5406f7`)
+  tienen en borrador solo el cambio de obra social (3 nodos y 1 nodo, mismas
+  conexiones). Sin el primero, la obra social no llega al evento (caso B1). Van
+  antes del Cerebro (regla de orden de publicación) y cada uno necesita OK de
+  Dueño: el del 02/12 fue para la tanda del Cerebro.
+- **H2. Ningún nodo lee `tratamientos.pide_obra_social`** ("Hueco para activar
+  un perfil" del paso 5; `## Próximos pasos` punto 4 pide resolverlo antes de
+  prender `pide`, y el punto 2 lo da por resuelto con el SQL, que solo carga el
+  valor). Así el bot la pide en los 9 tratamientos: no cumple O3 y B7 falla.
+  Propuesta: pieza P.
+- **H3. Contexto contradictorio.** A un paciente sin dato, `Armar contexto de
+  turno` le escribe `no la sabemos · confirmarla en este turno: no`; el paso 6
+  dice preguntar con "no la sabemos" y no preguntar con "confirmarla … no". Con
+  `particular` y `reconfirmar_dias = 0` escribe "confirmarla … sí" y el prompt
+  dice que no se pregunta. Propuesta: pieza Q.
+
+**Cambio 1. `AI Agent`, `options.systemMessage`** (texto entero): de
+`sm-antes.txt` (37.077 caracteres) a `sm-despues-base.txt` (42.253), o
+`sm-despues-con-P.txt` (42.391) si va P. Son 9 bloques, los de `obra_social` del
+archivo: pipeline 2 pasos 1, 2, 5, 6, 7 y 8, pipeline 4 paso 7, pipeline 6 paso 1
+y el "Además" del pipeline 10. Las 7 interpolaciones quedan igual.
+
+**Cambio 2. Dos conexiones `ai_tool`** (la tool ya existe; sus parámetros no se
+editan): `Call 'Guardar obra social'` → `AI Agent` (índice 0) y
+`Call 'Guardar obra social'` → `AI Agent(reintento)` (índice 0), como manda
+`### Activar un perfil` paso 3.
+
+**Cambio 3 (pieza P, solo si se aprueba H2).** Con los 9 en `true` no cambia nada.
+1. `Traer contexto de turno`, `query`, después de `os.reconfirmar_dias AS
+   os_reconfirmar_dias,`:
+   ```
+   (SELECT jsonb_agg(tr.id ORDER BY tr.id) FROM tratamientos tr
+     WHERE tr.pide_obra_social = false) AS os_tratamientos_sin_pedir,
+   ```
+2. `Armar contexto de turno`, `jsCode`, después de la asignación de
+   `notaObraSocial`, dentro del `if` de `informa`/`pide`:
+   ```js
+   if (s.os_modo === 'pide') {
+     const sinPedir = Array.isArray(s.os_tratamientos_sin_pedir) ? s.os_tratamientos_sin_pedir : [];
+     if (sinPedir.length > 0) {
+       notaObraSocial += ' · no pedirla en los tratamientos (tratamiento_id): ' + sinPedir.join(', ');
+     }
+   }
+   ```
+3. Prompt, pipeline 2 paso 6, al final del bloque `obra_social=pide`: "Tampoco
+   preguntes nada si los ajustes dicen "no pedirla en los tratamientos" y el
+   `tratamiento_id` de este turno está en esa lista."
+
+**Cambio 4 (pieza Q, solo si se aprueba H3).** `Armar contexto de turno`: el `if
+(s.os_modo === 'pide')` que arma `confirmar` pasa a `if (s.os_modo === 'pide' &&
+tieneValor && !particular)`.
+
+**No se toca:** los parámetros de las tools, `Edit Fields`, el grounding,
+`Postgres Chat Memory`, credenciales, los marcadores `@@…@@`, `AI
+Agent(reintento)` más que su conexión, la fila 7 de `clientes`.
+
+**Terminó cuando:** los textos leídos del borrador son iguales a los archivos,
+`n8n_validate_workflow` no suma errores y el diff contra el respaldo muestra solo
+estos nodos y las 2 conexiones. Codex no publica ni ejecuta, y anota
+"Decisiones fuera del encargo".
+
+### Resultado de publicar H1 (03/12, Claude, con OK de Dueño)
+
+H1 ✅. Publicados con `n8n-nativo` los tres borradores, que no habían cambiado desde el
+29/10 (los diffs son exactamente lo descrito arriba, sin nodos ni conexiones nuevas):
+`Guardar obra social` `58b4b67f` (estaba inactivo), `Sincronizar turno con Calendar`
+`7f677402` y `Consultar agenda propia` `c92490f9`. Antes de publicar se comprobó en
+Supabase (solo lectura) que existen `turnos.obra_social`, `turnos.obra_social_numero`,
+`obras_sociales`, `obra_social_cambios`, `clientes.obra_social*` y `unaccent`; respaldos del
+02/12 17:09 en `respaldos-n8n/` (fuera de git).
+**Volver atrás:** `Sincronizar…` → versión `37690adc`; `Consultar agenda…` → `8e5406f7`;
+`Guardar obra social` no tiene versión anterior (se despublica).
+
+**Pruebas por `ZZ Probar sub-workflow` (manual), sin errores:**
+- `Consultar agenda propia`, dentista 36: ejec. 23521 → `sin_turnos` (todos sus turnos están cancelados).
+- `Guardar obra social`, `consultar` (no escribe), paciente 35, "OSDE": ejec. 23523 → `ok`,
+  `en_lista: false` (hoy hay 0 obras sociales cargadas).
+- `Sincronizar turno con Calendar`, turno 346 (cancelado, sin evento): ejec. 23525 → solo
+  recorre el `SELECT` nuevo, no llama a Calendar.
+- Rama con Calendar, con un turno de prueba nuevo, el 496 (dentista 36, paciente 35; creado
+  con `db.py`, 3 sentencias en `auditoria_claude`; queda `cancelado`): crear, ejec. 23527 →
+  `description` `Obra social: OSDE (n.º 555)`; actualizar, ejec. 23529 (cambiado a IOMA sin
+  número) → `Obra social: IOMA`; borrar, ejec. 23531 → evento borrado del calendario de pruebas.
+
+El Cerebro no se tocó. Queda para la corrida final el caso B1 completo (con la v48 y OpenAI).
+
+**Observación para evaluar en otra sesión (no es un error de esta publicación; no se corrigió):**
+al cancelar un turno, `Sincronizar turno con Calendar` borra el evento pero el turno cancelado
+conserva su `google_event_id` (no hay ningún `UPDATE` que lo limpie después de `Marcar sync
+exitosa3`). Qué evaluar: (1) si volver a sincronizar un turno ya cancelado intenta borrar de
+nuevo un evento que ya no existe (probable error de Google y `sync_exitosa: false`; **no
+probado**); (2) si conviene limpiar el campo al borrar. Casos reales en la base de prueba:
+turnos 343, 347 y 348 (cancelados, con `google_event_id`) y el 496.
+
+### SQL de la activación (sin correr; `db.py`, una sentencia por vez)
+
+Base leída el 02/12: 0 obras sociales, `modo = sin_configurar` (los demás valores
+ya son los pedidos), los 9 tratamientos en `true`, 0 pacientes con obra social.
+`claude_pruebas` tiene permiso para los tres cambios, con auditoría y tope. La
+vuelta atrás también se puede hacer con `db.py deshacer <n>`.
+
+| # | Cuándo | Sentencia | Filas | Vuelta atrás |
+|---|---|---|---|---|
+| 1 | Antes de publicar (en `sin_configurar` no se usa) | el `insert` de `### Respuestas de la clínica` | 6 | `delete from public.obras_sociales where dentista_id is null and nombre in ('Swiss Medical','Federada Salud','Avalian','Alianza Médica','Jerárquicos Salud','Iapos')` |
+| 2 | Antes de publicar (sin P no lo lee nadie) | `update public.tratamientos set pide_obra_social = (id in (1, 2, 4, 8))` | 9 | `update public.tratamientos set pide_obra_social = true` (los 9 estaban en `true`) |
+| 3 | Después de publicar los de abajo y el Cerebro, antes del humo | `update public.obra_social_ajustes set modo = 'pide', obligatoria = false, pide_numero = false, reconfirmar_dias = 0 where id = 1` | 1 | `update public.obra_social_ajustes set modo = 'sin_configurar' where id = 1` |
+
+Por qué ese orden: con la 3 antes de publicar, el contexto muestra la obra social
+y v47 no sabe usarla; con la 1 después, en el medio el pipeline 6 diría que no
+trabajan con ninguna. **Vuelta atrás general:** la 3, después
+`restore_workflow_version` a `5ba49cee…` y publicar, y al final 2 y 1. Se borra
+solo lo que no esté en uso por un paciente de prueba.
+
+### Copia del prompt, revisor y humo
+
+- **`prompt-cerebro.md` (al construir, no antes):** v48 en el título e historia:
+  módulo `pide` activado (sin texto nuevo, salvo la frase de P si va) y C4. Los
+  bloques quedan. `MODO_OBRA_SOCIAL` = `pide` en la ficha local (hoy no tiene
+  claves `MODO_*`: toma los valores por defecto).
+- **Revisor:** borrador contra respaldo: solo `AI Agent`, `Preparar entrada` (C4),
+  las 2 conexiones y (P/Q) `Traer contexto de turno` y `Armar contexto de turno`;
+  interpolaciones y marcadores intactos; sin marcadores de clínica sin completar,
+  sin `\r`, sin `<!--`.
+- **Humo, 2 mensajes, después de la 3:** (1) paciente de prueba sin obra social,
+  turno de limpieza con dentista, día y hora libres → pide la obra social (y el
+  nombre si falta) antes de agendar; no se confirma; (2) "¿trabajan con OSDE?" →
+  usa la herramienta, dice que no y ofrece particular, sin derivar.
+- **Riesgos de quedar en `pide`:** se pregunta en cada turno (`reconfirmar_dias =
+  0`), así que los críticos A3-A8 pueden tener un paso más; la que dé un
+  paciente queda guardada y prende el filtro de `Consultar disponibilidad` y
+  `Agendar turno` para él; un texto que no está en la lista se guarda tal cual
+  (en portugués, "não tenho" no figura en la lista de "particular": depende de
+  que el modelo mande `particular`).
+
 ## Próximos pasos
 
 1. ✅ Reunión 28/10: sin respuestas para A7-A8 (decisión 9).
@@ -1321,6 +1475,9 @@ en `pide`, no en `informa`, para no cambiar lo que hace `informa` hoy.
    tramo 2 de la pasada única: SQL de las respuestas, módulos `pide` + tool conectada,
    segunda publicación del Cerebro con OK; al terminar queda en `pide` →
    `pruebas/orden-prueba-general.md`, `### 0.4`.
+7. ✅ (03/12) H1: los 3 sub-workflows publicados y probados (`### Resultado de publicar H1`).
+   Siguen H2 y H3 (decide Dueño: piezas P y Q) y después el encargo `pide` de Codex.
+   Observación a evaluar en otra sesión: `google_event_id` que queda en turnos cancelados.
 
 ## Verificación (conjunta con `asignar-dentista.md`, 29/10)
 

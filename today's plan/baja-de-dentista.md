@@ -1,9 +1,10 @@
-> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 1. Planificar — decisiones con respuestas de Dueño (18/11) y encargo nodo por nodo escritos el 19/11 (Opus, sesión delegada). Codex revisó el encargo en solo lectura de archivos (9 hallazgos, todos incorporados). Falta solo el OK de Dueño al plan entero.
-> - [ ] 1 Planificar (respuestas de Dueño a las 4 preguntas: 18/11 ✅; revisión de Codex del encargo: 19/11 ✅; falta OK)
-> - [ ] 2 Construir · [ ] 3 Validar · [ ] 4 Probar · [ ] 5 Monitorear
-> - [ ] 6 Corregir (ronda —) · [ ] 7 Cerrar y aprender
+> **Tamaño:** L · **Construye:** Codex · **Etapa actual:** 4. Probar (02/12: construido y validado por sesión delegada, Opus; 5 frenos publicados; fase A de Probar ✅ 02/12, inicio 20:22 UTC: B1, B1b, B2, B3, B10, mitad de B8 y "no romper" pasan sobre los borradores, ver `## Verificación`; A2 y R1-R3 ✅; fases C y D sin OpenAI corridas 02/12 de 20:35 a 21:02 UTC, 15 filas ✅ (B16 y B9 en parte) y 4 sin correr (B13, B18, B6, B7), ver `### Resultados de las fases C y D` en `## Verificación`) — OK de Dueño al plan entero y a la migración 0006 (02/12); respaldo de antes en `respaldos-n8n/<id>-2026-12-02-1706.json`; `updatedAt` de los 7 workflows re-listados y coinciden.
+> - [x] 1 Planificar (OK Dueño 2026-12-02)
+> - [x] 2 Construir (02/12: cambio 0 ✅ 0006 aplicada, hash `f24c1037…`, y permisos de `claude_pruebas`; cambios 1-9 por Codex en el borrador, workflow nuevo `xpOQYV227GcdWkp2` inactivo; respaldo de después `respaldos-n8n/<id>-2026-12-02-1715.json`) · [x] 3 Validar (02/12, vuelta 1: "Coincide"; falta `n8n_validate_workflow` por id, n8n-mcp con la clave vieja) · [ ] 4 Probar · [ ] 5 Monitorear
+> - [ ] 6 Corregir (ronda 1: construida y validada 02/12, "Coincide" en la vuelta 1; R1-R3 y R3b ✅) · [ ] 7 Cerrar y aprender
 > **Depende de:** `dentistas-desde-la-base.md` (tema 11 a) **construido y publicado entero**, tanda 2 incluida (el Cerebro lee los dentistas de la base; la v47 también saca los nombres de los ejemplos, decisión 10). Esta tanda se construye sobre el borrador que deje (a): no se arranca hasta que (a) esté publicado.
 > **Workflows del encargo (updatedAt leído el 19/11; se re-listan antes de construir):** `Consultar disponibilidad` (`O0HPAy2gzbT3uveh`, 2026-11-15T05:40:02.581Z, borrador con la tanda 1 de (a) sin publicar) · `Agendar turno` (`mzjO31ZGj9opz0d4`, 2026-11-15T05:40:08.947Z, ídem) · `Reagendar turno` (`ffX2QZ5G98mx0J4U`, 2026-11-12T03:14:01.346Z) · `Agendar turno (dentista)` (`2LPXRyLlHfLdU4lH`, 2026-11-09T19:32:33.724Z) · `Reagendar turno (dentista)` (`lY33QUWMDnhzyZMX`, 2026-11-09T19:32:34.996Z) · `Enviar recordatorios de turnos` (`I8WHgH3sbXWp5EE8`, 2026-10-16T20:54:59.222Z, apagado) · `Barrido de turnos sin confirmar` (`E4G8z2LvH7jl2XnI`, 2026-11-01T01:38:43.175Z, apagado) · workflow nuevo `Procesar bajas de dentistas`. **No se toca** `Avisar derivación a dentista` (`pU7IB0AHZpsh0brO`): el cambio del 19/11 (otra sesión) ya hace lo de la decisión 9.
+> **Publicados (02/12, OK de Dueño, tras A, A2 y R1-R3 ✅):** `Consultar disponibilidad` `12c879cd` → `Agendar turno` `6ece467f` → `Agendar turno (dentista)` `6c8043dc` → `Reagendar turno (dentista)` `02704c9f` → `Reagendar turno` `fbc6c5b6`. Vuelta atrás: `8add1694`, `07e11a8b`, `1df35715`, `593334e9`, `2390ee25`. Siguen sin publicar y apagados: `Procesar bajas de dentistas`, recordatorios y barrido.
 > **Base:** migración `migraciones/0006-bajas-dentistas.sql` (si la 0005 de historias clínicas cambia de número, esta toma el siguiente libre): tabla `bajas_dentistas` + valor `ex_dentista` en `clientes.rol`.
 
 # La baja de un dentista (tema 11 b)
@@ -976,6 +977,148 @@ la lista no se pierde en silencio). Sin salida.
 Con 0 turnos, `¿Hay turnos?` va directo a `Actualizar estados`: igual se
 marcan las bajas sin turnos y sale el Telegram del corte, si hubo.
 
+## Decisiones fuera del encargo
+
+Las entregó Codex al construir (02/12):
+- Eligió las posiciones visuales de los nodos nuevos: el encargo no las fijaba.
+- Creó `Procesar bajas de dentistas` (`xpOQYV227GcdWkp2`) en el destino
+  predeterminado del MCP, sin carpeta: el encargo no indicaba una.
+
+## Medición
+
+`updatedAt` de los borradores al terminar (02/12): `O0HPAy2gzbT3uveh`
+20:11:46.498Z · `mzjO31ZGj9opz0d4` 20:11:34.487Z · `ffX2QZ5G98mx0J4U`
+20:11:37.155Z · `2LPXRyLlHfLdU4lH` 20:11:35.879Z · `lY33QUWMDnhzyZMX`
+20:11:36.489Z · `I8WHgH3sbXWp5EE8` 20:11:47.089Z (apagado) ·
+`E4G8z2LvH7jl2XnI` 20:11:48.418Z (apagado) · `xpOQYV227GcdWkp2`
+20:24:57.210Z (Ronda 1; inactivo, nunca publicado). Los 5 publicados siguen con la
+versión publicada de antes.
+
+| Diferencia | Gravedad | Origen | Cómo se encontró |
+|---|---|---|---|
+| Ninguna contra el encargo (revisor Sonnet: "Coincide"; comparación propia de los respaldos: igual) | — | — | Validar vuelta 1 |
+| `¿Atiende esa fecha?` y los If del workflow nuevo con `conditions.options.version: 2` (los existentes usan 3); mismo comportamiento | menor | hueco del encargo | Validar vuelta 1 |
+| En `Reagendar turno`, `¿Atiende esa fecha?` queda casi encima de `Responder turno ya pasado` en el lienzo | menor | hueco del encargo | Validar vuelta 1 |
+| `Carga del día`, `Elegir candidato` y `Armar aviso` sin `onError` dentro del loop (patrón 8): una falla ahí corta la corrida y avisa `Notificación de error`, pero los turnos ya pasados no llegan al Telegram ni al `resumen`. La decisión 4 dice "si uno falla, se sigue con el siguiente" | menor (arreglado en la Ronda 1) | hueco del encargo | Validar vuelta 1 |
+| `resultado` `turno_nuevo_id` puede ser `null` en un campo number del Set: mirarlo en B4 y en "quedaron dos turnos" | menor | hueco del encargo | Validar vuelta 1 |
+| "Cargar una baja" con `db.py` no va a funcionar en modo producción: la política pedida (igual que `horarios_atencion`) solo deja filas de dentistas de prueba. En producción la carga el técnico por el SQL Editor, o se define otra cosa; resolver al reescribir el manual 3.2 | menor hoy | hueco del encargo | Construir, cambio 0 |
+
+- `n8n_validate_workflow` por id: `AUTHENTICATION_ERROR` (clave vieja); pendiente
+  para cuando Dueño reconecte n8n-mcp. En su lugar, `validate_workflow` de
+  n8n-mcp (sin API) sobre los respaldos: en los 7, los mismos errores que
+  antes del cambio; en el nuevo, solo el falso positivo de `typeVersion`.
+- Cambio 0: `db.py` insertó una baja de prueba (dentista 36) y
+  `db.py deshacer 3358` la borró; la tabla quedó vacía.
+- Consultas del workflow nuevo: analizadas con `PREPARE` (sin ejecutar), sin
+  errores de sintaxis ni de tipos.
+
+## Ronda 1 — una falla dentro del bucle corta la corrida entera (02/12)
+
+**Causa:** en `Procesar bajas de dentistas` (`xpOQYV227GcdWkp2`), `Carga del
+día`, `Elegir candidato` y `Armar aviso` tienen `onError` por defecto. Si uno
+falla con un turno, la corrida se corta: los turnos que seguían no se
+procesan, y los que ya se pasaron no quedan en el `resumen` ni en el Telegram.
+La decisión 4 dice "si uno falla, se anota y se sigue con el siguiente".
+Encontrado leyendo (patrón 8), sin ejecución: no se llegó a correr.
+
+**Tamaño:** S por nodos, pero toca conexiones: se construye como M (Codex).
+
+**Encargo** (solo el workflow `xpOQYV227GcdWkp2`, `updatedAt` de partida
+2026-12-02T20:14:05.402Z; queda inactivo y sin publicar). No se crea ningún
+nodo: se reusan `Resultado error` (turno que no se pudo pasar) y `Resultado
+pasado` (turno que ya se pasó). Nodos:
+
+- **`Carga del día`** (`n8n-nodes-base.postgres`): `onError:
+  continueErrorOutput`. Sigue con `retryOnFail: true`, `maxTries: 3`,
+  `waitBetweenTries: 3000`, `executeOnce: true`, sin `alwaysOutputData`
+  (patrón 34).
+- **`Elegir candidato`** (`n8n-nodes-base.code`): `onError:
+  continueErrorOutput`. El código no cambia.
+- **`Armar aviso`** (`n8n-nodes-base.code`): `onError: continueErrorOutput`.
+  El código no cambia.
+- **`Resultado pasado`** (`n8n-nodes-base.set`): solo el campo `aviso`, valor
+  nuevo `={{ $json.motivo ?? 'error' }}` (antes leía `$('Call 'Avisar al
+  paciente'').first()`, que en la rama nueva no corrió y traería el
+  resultado del turno anterior). Con el aviso mandado, `$json` es la respuesta
+  de `Avisar al paciente` (la espera la deja pasar igual); con la falla de
+  `Armar aviso`, `$json` no trae `motivo` y queda `error`. Los demás 10 campos
+  no cambian.
+- **`Resultado error`** (`n8n-nodes-base.set`): solo el campo `detalle`, valor
+  nuevo `={{ String($json.error?.message ?? $json.message ?? $json.error ?? 'error sin detalle') }}`
+  (un error de Postgres trae el texto en `message`; sin esto, el detalle
+  saldría "[object Object]"). Los demás 7 campos no cambian.
+
+**Conexiones** (todas `main`, se agregan; no se saca ninguna):
+- `Carga del día` 1 → `Resultado error` 0
+- `Elegir candidato` 1 → `Resultado error` 0
+- `Armar aviso` 1 → `Resultado pasado` 0
+
+El turno que falló se conserva: `Resultado error` lo lee de
+`$('Loop Over Items').first()` y `Resultado pasado` de `$('Elegir
+candidato').first()`, no del ítem de error. Cada salida va a un solo nodo
+(patrón 5) y las dos anotaciones ya vuelven a `Loop Over Items`.
+
+**Por qué `Armar aviso` va a `Resultado pasado`:** cuando falla, el turno ya
+se pasó. Anotarlo como error diría "sigue con el dentista que se va", que es
+falso. Queda como pasado con `aviso: error` y sale en "Pasados pero el aviso
+no salió, llamar", sin cambiar el texto del Telegram.
+
+**No cambia:** `Cortar acceso vencido` y `Turnos a pasar` (antes del bucle) y
+`Armar resumen`, `Actualizar estados`, `Armar aviso al técnico` y `Avisar al
+técnico` (después) siguen cortando si fallan. `turno_nuevo_id` en `null` no se
+toca: el Set 3.4 acepta `null` en un campo number y ningún nodo siguiente lo
+usa.
+
+**Terminó cuando:** releído, los 5 nodos y las 3 conexiones coinciden, el
+workflow sigue con 22 nodos, 31 conexiones e inactivo.
+
+**Pruebas a repetir** (`test_workflow` con pinData; fijar también `Cortar
+acceso vencido` con `{}` y `Actualizar estados` con `{}`, para no escribir, y
+`Avisar al técnico`; dos turnos falsos en `Turnos a pasar`, el primero falla y
+el segundo va por `Resultado sin pasar`):
+
+| # | Cómo se fuerza la falla en el primer turno | Resultado esperado |
+|---|---|---|
+| R1 | `Call 'Consultar disponibilidad'` fijado y `fecha: "no-es-fecha"` en el turno (falla `Carga del día`, sin fijar) | `Resultado error` con el turno 1 y el texto del error de Postgres; el turno 2 se procesa; la corrida termina |
+| R2 | `Carga del día` fijada con `turnos_ese_dia: "no-json"` (falla `Elegir candidato`) | `Resultado error` con el turno 1; el turno 2 se procesa |
+| R3 | `nombres: "no-json"` en el turno 1, `Call 'Reagendar turno'` fijado con `{ "disponible": true, "turno_id": 1 }` (falla `Armar aviso`) | `Resultado pasado` con el turno 1 y `aviso: error`; el Telegram lo lista en "Pasados pero el aviso no salió, llamar"; el turno 2 se procesa |
+
+**Construida (02/12):** Codex, sin decisiones fuera del encargo. `updatedAt`
+2026-12-02T20:24:57.210Z, versión `b4f2b7e4`, inactivo, sin publicar; respaldo
+`respaldos-n8n/xpOQYV227GcdWkp2-2026-12-02-1725.json` (antes: `-1715`).
+Comparación de respaldos: solo los 5 nodos y las 3 conexiones. Revisor Sonnet:
+"Coincide". Riesgos que dejó, sin cambio: los If, la espera y los tres Set del
+bucle siguen sin `onError` (sus expresiones dan siempre el tipo pedido y el
+Set 3.4 acepta `null`: no se vio un dato que los haga fallar); si `Reagendar
+turno` falla por su salida de error después de haber escrito, el turno se
+anota como `error` (ya era así).
+
+Además B4 y B12 (camino normal del aviso: `aviso` tiene que seguir saliendo
+`ok` o `sin_conversacion`).
+
+**Resultados R1-R3 (02/12, 20:33 UTC, `test_workflow` sobre el borrador
+`b4f2b7e4`, que no cambió; inactivo; nada escrito ni enviado):** fijados en
+todas las corridas `Cada mañana`, `Cortar acceso vencido` (`{}`), `Turnos a
+pasar` (2 turnos falsos, ids 900-902), `Actualizar estados` (`{}`), `Avisar al
+técnico` y los tres `Call` (`Consultar disponibilidad`, `Reagendar turno`,
+`Avisar al paciente`); en R2 y R3 también `Carga del día`; en R1 no, y corrió
+de verdad su `SELECT` de lectura. Los demás nodos que escriben o envían
+(`Cortar acceso vencido`, `Actualizar estados`, `Avisar al técnico`, los 3
+`Call`) estaban todos fijados antes de cada corrida. Ningún nodo de escritura
+corrió de verdad. Base antes y después: turnos 45, `turnos_eventos` 297,
+`bajas_dentistas` 0, `mensajes_historial` 3715.
+
+| Caso | Esperado | Obtenido | Ejec. | |
+|---|---|---|---|---|
+| R1 | `Resultado error` con turno 1 y texto de Postgres; turno 2 se procesa; termina | `resultado: error`, `detalle: invalid input syntax for type date: "no-es-fecha"`; turno 2 `sin_pasar` ("renegociación abierta"); `Armar aviso al técnico` lista los dos en "Para que la clínica llame" | 23192 | ✅ |
+| R2 | `Resultado error` con turno 1 (falla `Elegir candidato`); turno 2 se procesa | `resultado: error`, `detalle: Unexpected token 'o', "no-json" is not valid JSON [line 4]`; turno 2 `sin_pasar`; ambos en "Para que la clínica llame" | 23193 | ✅ |
+| R3 | `Resultado pasado` con `aviso: error`; Telegram lo lista en "Pasados pero el aviso no salió"; turno 2 se procesa | turno 1 `pasado`, `aviso: error`, `turno_nuevo_id: 1`; Telegram: "avisados: 0 de 1" y "Pasados pero el aviso no salió, llamar"; turno 2 `sin_pasar` | 23194 | ✅ |
+| R3b (extra) sin arrastre: turno 1 pasado con aviso `ok`, turno 2 pasado con `Armar aviso` fallando | turno 2 `aviso: error`, no `ok` | turno 1 `aviso: ok`, turno 2 `aviso: error`; Telegram: "avisados: 1 de 2", turno 2 en "no salió" | 23195 | ✅ |
+
+Nota menor, sin cambio: en la línea de "Pasados pero el aviso no salió" el
+paréntesis muestra `(pasado)` porque `detalle` viene vacío; se entiende, pero
+no dice por qué falló el aviso.
+
 ## Próximos pasos
 
 1. ✅ (18/11) Dueño contestó las 4 preguntas.
@@ -984,8 +1127,17 @@ marcan las bajas sin turnos y sale el Telegram del corte, si hubo.
    obras sociales sin apagar, `executeOnce`, rotación de los 40,
    escrituras sin reintento, Telegram partido, carga del día por vuelta,
    dos bajas del mismo consultorio, nota de "Tono" en `Preparar entrada`).
-3. OK de Dueño al plan entero.
-4. Etapa 2 **después** de que (a) esté publicado entero (tanda 2 incluida).
+3. ✅ (02/12) OK de Dueño al plan entero y a la migración 0006.
+4. ✅ (02/12) Etapas 2 y 3, Ronda 1 y los 5 frenos publicados; A, A2, R1-R3, C y D ✅ (sin correr: B13,
+   B18, B6, B7; en parte: B9, B16 y B17). Parte de Codex (etapa 5): todas las ejecuciones en orden y sin
+   errores sueltos; de B17 marcó que la 23461 tiene `Dentistas a revisar` fijado, así que la exclusión se
+   vio solo en la consulta leída aparte, sin la condición de `hora_cierre_dia`. B22: Claude leyó la 23462
+   entera.
+5. Dueño decide B13 (dentista temporal) y cómo se carga una baja real (Medición). B18 después de prender
+   `pide`; B9 y B17 enteros cuando haya un consultorio con `hora_cierre_dia`; B6, B7, B16 del bot y
+   `casos.md`, en la corrida final (en pausa).
+6. Falta `n8n_validate_workflow` por id (n8n-mcp sin reconectar) y, con todo en ✅, la etapa 7. `Procesar
+   bajas de dentistas` sigue inactivo.
 
 Escalones de la construcción (se encadenan sin pausa una vez aprobados):
 
@@ -1062,6 +1214,157 @@ tratamiento y por obra social; `Consultar disponibilidad` desde el Asesor
 **Limpieza:** con `db.py`, turnos y eventos de prueba, renegociaciones de
 prueba, las filas de `bajas_dentistas` de prueba, y 36 como estaba (rol
 `dentista` y los valores anotados).
+
+### Resultados de la fase A (02/12, inicio 20:22 UTC, sin OpenAI)
+
+Por `ZZ Probar sub-workflow` sobre los borradores (versiones verificadas
+antes de empezar: `Consultar disponibilidad` 12c879cd, `Agendar turno`
+6ece467f, `Agendar turno (dentista)` 6c8043dc, `Reagendar turno (dentista)`
+02704c9f, `Reagendar turno` fbc6c5b6). Valores de 36 anotados antes: rol
+`dentista`, `mostrar_a_pacientes` false, `aviso_cambios_horas` 24,
+`chatwoot_agent_id` 1, sin consultorio, 5 horarios (lun-vie 08:30-19:30), 0
+precios. Contactos: paciente 35 y turno de prueba de 36. Baja de prueba con
+`ultimo_dia` = 03/12 (mañana); "pasado mañana" = 04/12.
+
+| Caso | Esperado | Obtenido | Ejec. (ZZ / sub) | |
+|---|---|---|---|---|
+| Sin baja, `Consultar disponibilidad` sin `cliente_id` (no romper) | horarios normales, sin `no_atiende_desde` | `atiende_ese_dia: true`, slots de 08:30 a 18:30, sin `no_atiende_desde` | 23116 / 23117 | ✅ |
+| Sin baja, `Agendar turno` sin `excluir_turno_id` (no romper) | turno agendado | `disponible: true`; turno creado y evento de Calendar; sin aviso al dentista (cae a más de 24 h) | 23118 / 23119 | ✅ |
+| B1 mañana | horarios normales | slots de 08:30 a 18:30, sin `no_atiende_desde` | 23122 / 23123 | ✅ |
+| B1 pasado | `slots: []`, `dias_que_atiende: []`, `no_atiende_desde` | `slots: []`, `dias_que_atiende: []`, `no_atiende_desde: "2026-12-04"` | 23124 / 23125 | ✅ |
+| B1b pasado, sin hora | 36 fuera de `slots_en_otros` | solo figura el dentista 10 | 23126 / 23127 | ✅ |
+| B1b pasado, con hora | 36 fuera de `hora_deseada_en_otros` | solo figura el dentista 10 | 23130 / 23131 | ✅ |
+| B1b control, mañana, con hora | 36 sí figura | figura 36 y 10 | 23128 / 23129 | ✅ |
+| B2 | `disponible: false`, `dentista_no_atiende_esa_fecha` | igual, con el mensaje del encargo | 23132 / 23133 | ✅ |
+| B3 | rechazo con el mismo motivo | igual, con el mensaje del encargo | 23134 / 23135 | ✅ |
+| B10 `Reagendar turno` (mismo dentista) | rechazo, turno sin cambios | rechazo; turno 421 intacto | 23136 / 23137 | ✅ |
+| B10 `Reagendar turno (dentista)` | ídem | rechazo; turno 421 intacto | 23138 / 23139 | ✅ |
+| B8 (mitad consulta), baja `anulada` | horarios normales | `atiende_ese_dia: true`, slots normales, sin `no_atiende_desde` | 23140 / 23141 | ✅ |
+
+Sin avisos: los rechazos cortan antes de insertar, y el turno de "no romper"
+no generó ejecución de `Avisar al paciente`. Limpieza: el turno de "no
+romper" se canceló y `Sincronizar turno con Calendar` borró su evento (23142);
+después se borraron turnos, eventos y la baja de prueba. Antes y después
+idénticos: turnos 45, `turnos_eventos` 297, `bajas_dentistas` 0,
+`renegociaciones_activas` 4, `bloqueos_agenda` 12, `mensajes_historial` 3715,
+36 con sus valores. Los 5 frenos (cambios 1 a 6) quedan listos para publicar.
+Falta, ya con todo publicado: B11 y el resto de la tabla (B4 en adelante) y la
+regresión de `casos.md`.
+
+### Resultados de la fase A2 (02/12, desde 20:28 UTC, sin OpenAI): caminos de éxito
+
+Mismos 5 borradores, versiones reconfirmadas. Paciente de prueba 35 (contacto
+`paciente` de `casos.md`, conversación 445 de la bandeja Pruebas Claude: los
+avisos caen ahí); dentista 36. Todos los turnos a más de 24 h, así que
+`Avisar cambio al dentista` corrió pero cayó en "Sin aviso".
+
+| Caso | Esperado | Obtenido | Ejec. (ZZ / sub) | |
+|---|---|---|---|---|
+| Sin baja: `Agendar turno (dentista)` 08/12 10:00 | agenda, turno y evento | `disponible: true`, turno con evento, aviso al paciente a la conv. 445 | 23144 / 23145 | ✅ |
+| Sin baja: `Reagendar turno (dentista)` a 14:00 | mueve | `disponible: true`, turno a 14:00, evento conservado | 23149 / 23150 | ✅ |
+| Sin baja: `Reagendar turno` (paciente, mismo dentista) a 16:00 | mueve | `disponible: true`, turno a 16:00; sin aviso al dentista | 23154 / 23155 | ✅ |
+| Baja con `ultimo_dia` 10/12, `Agendar turno` el 09/12 (antes) | agenda | `disponible: true`, con evento | 23158 / 23159 | ✅ |
+| Ídem, `Agendar turno (dentista)` el 10/12 (último día, límite) | agenda | `disponible: true`, con evento, aviso a la conv. 445 | 23162 / 23163 | ✅ |
+| Ídem, `Agendar turno` el 10/12 (límite) | agenda | `disponible: true`, con evento | 23167 / 23168 | ✅ |
+| Ídem, `Reagendar turno` el 09/12 (antes) a 15:00 | mueve | `disponible: true` | 23171 / 23172 | ✅ |
+| Ídem, `Reagendar turno (dentista)` el 10/12 (límite) a 14:00 | mueve | `disponible: true`, aviso a la conv. 445 | 23175 / 23176 | ✅ |
+| Ídem, `Reagendar turno` el 10/12 (límite) a 16:00 | mueve | `disponible: true` | 23180 / 23181 | ✅ |
+
+Limpieza: los 4 turnos se cancelaron, `Sincronizar turno con Calendar` borró
+sus eventos (ejecuciones 23184, 23186, 23188, 23190, todas `sync_exitosa:
+true`) y se borraron turnos, 13 filas de `turnos_eventos`, la baja de prueba y
+los 4 avisos de `mensajes_historial`. Antes y después: turnos 45,
+`turnos_eventos` 297, `bajas_dentistas` 0, `renegociaciones_activas` 4,
+`bloqueos_agenda` 12, `mensajes_historial` 3715, 36 igual. **Queda de
+residuo** (`db.py` no tiene permiso): 4 filas de `n8n_chat_histories`, ids
+8968-8971, sesión 445 (los 4 avisos "Hola Juan, Dentista Prueba te agendó /
+movió tu turno…"); se borran con el workflow "Limpieza manual -
+n8n_chat_histories". Sin probar todavía: `Reagendar turno` con cambio de
+dentista (llama a `Agendar turno` publicado), queda para después de publicar.
+
+### Resultados de las fases C y D (02/12, de 20:35 a 21:02 UTC, sin OpenAI)
+
+Con los 5 frenos ya publicados y `Procesar bajas de dentistas`
+(`xpOQYV227GcdWkp2`, borrador `b4f2b7e4`) inactivo, corrido con
+`execute_workflow` manual (las `Call` van a las versiones publicadas; el
+Telegram sale de verdad). Los crons `Enviar recordatorios de turnos` y
+`Barrido de turnos sin confirmar` siguen apagados y se probaron con
+`test_workflow` y pinData en todo lo que envía o escribe. Antes de cada
+corrida: `select * from bajas_dentistas` con solo bajas de 36 (o del dentista
+temporal 76 en B19); nunca 9-12. Los teléfonos de 9-12 son marcadores (no
+parecen números), y todos los turnos quedaron a más de 24 h
+(`aviso_cambios_horas`), así que no salió ningún aviso a un dentista:
+`Decidir aviso` dio `avisar: false` en los cambios de dentista. Los pacientes
+fueron 35, 70, 71, 72 (conversaciones de la bandeja Pruebas Claude) y 74
+(sin conversación, para B12). Valores de 36 antes: rol `dentista`,
+`mostrar_a_pacientes` false, `aviso_cambios_horas` 24, `chatwoot_agent_id` 1,
+sin consultorio, 5 horarios (ids 1-5, lun-vie 08:30-19:30), 0 precios, 0
+obras sociales; conteos: turnos 45, `turnos_eventos` 297, `bajas_dentistas` 0,
+`renegociaciones_activas` 4, `bloqueos_agenda` 12, `mensajes_historial` 3715,
+`n8n_chat_histories` 3904 (último id 8971).
+
+| Caso | Esperado | Obtenido | Ejec. | |
+|---|---|---|---|---|
+| B11 (`Reagendar turno` con `nuevo_dentista_id`, 9 → 10, mismo consultorio y misma hora) | pasa sin chocar contra el turno viejo | `disponible: true`, "Turno pasado al otro dentista", turno nuevo 427 confirmado, viejo 426 `cancelado`, `sync_exitosa: true` | ZZ 23200 / 23201 (Agendar 23202, Cancelar 23205) | ✅ |
+| B11, con un tercer turno superpuesto real del consultorio (turno 428 de 9 a las 10:30) | rechaza | `disponible: false`, "Ese horario ya no está disponible"; 427 sigue confirmado | ZZ 23208 / 23209 (Agendar 23210) | ✅ |
+| B4: 3 turnos de 36 después del último día (uno pasable, uno sin nadie libre —viernes—, uno con renegociación `pendiente`) | 1.º pasado al libre con menos turnos y avisado; 2.º y 3.º en "Para que la clínica llame"; Telegram con todo | 429 → 432 con el dentista 9 (todos con 0 turnos, gana el `id` más bajo); aviso `ok` a la conv. 445 y en `mensajes_historial`; 431 "renegociación abierta" y 430 "nadie libre a esa hora"; baja `programada`, `quedan: 2`, `resumen` con la corrida; eventos `creado` y `cambio_estado` con `origen` `paciente`; Calendar sincronizado (`sync_exitosa: true`) | 23219 | ✅ |
+| B5: `ultimo_dia` = ayer sobre B4 | corte y lista de lo que es a mano; 2.º y 3.º vuelven a la lista; el 1.º no se toca; `obras_sociales` intactas | 36: `ex_dentista`, `mostrar_a_pacientes` false, `aviso_cambios_horas` 0, `chatwoot_agent_id` null, 0 horarios (5 borrados) y 0 precios (1 borrado; B16); la obra social propia de 36 sigue; `corte_at` puesto; Telegram "Acceso cortado" + los 2 turnos; 432 intacto | 23231 | ✅ |
+| B16 (efecto en la base) | sin filas de 36 en `precios_tratamientos` | tenía 1 (precio de prueba) y quedó en 0 tras el corte. La respuesta del bot al paciente ("cuánto sale una limpieza") no se probó: requiere OpenAI | 23231 | ✅ base, ⚪ bot |
+| B5b: cancelar a mano 430 y 431 | baja `cerrada` | `cerrada`, `corte_at`, `turnos_resueltos_at` y `cerrada_at` puestos; sin Telegram (nada que contar) | 23233 | ✅ |
+| B12 (aviso que falla: paciente 74 sin conversación) + B21 (reparto, 3 turnos el mismo día de tratamiento 8, solo 11 y 12 lo hacen) en la misma corrida de 6 turnos | el turno se pasa igual y figura en "Pasados pero el aviso no salió"; el siguiente se procesa; un solo turno nuevo; reparto 11, 12, 11 | 433 → 439 (dentista 9) con `aviso: sin_conversacion`; los otros 5 `ok`; Telegram "avisados 5 de 6" + "Pasados pero el aviso no salió, llamar: Paula (pasado)"; reparto de los de tratamiento 8: 442 → 11, 443 → 12, 444 → 11; los de tratamiento 1 fueron a 9, 10 y 11 (carga del día); baja `turnos_resueltos`, `quedan: 0` | 23262 | ✅ |
+| B8 (otra mitad): baja `anulada` con un turno de 36 posterior | el proceso no hace nada | `Turnos a pasar` y `Cortar acceso vencido` vacíos, `resumen` sin cambios, sin Telegram, turno sin tocar | 23322 | ✅ |
+| B20, corrida 1: 41 turnos de 36 (40 sin nadie libre, el 41.º —martes 29/12— pasable) | 40 a la lista, el 41.º no se toca | 40 `sin_pasar` "nadie libre a esa hora"; `quedan: 41`; 1 Telegram | 23327 | ✅ |
+| B20, corrida 2 | el 41.º se intenta primero y se pasa | 446 (el 41.º) primero, pasado a 9 (turno 487) con aviso `ok`, después 39 de la lista; `quedan: 40`; 1 Telegram | 23368 | ✅ |
+| B15 + B19 (parcial): bajas de 36 y de un dentista temporal 76 (mismo consultorio 2), `ultimo_dia` = ayer, un turno pasable cada uno | primero los 2 cortes, después una sola pasada; a 36 no le llega ningún aviso de cambio | 2 cortes (baja_id 7 y 8) antes de pasar nada; 488 → 490 (dentista 9) y 489 → 491 (dentista 10), 2 de 2 avisados, sin duplicados; `Decidir aviso` de las dos cancelaciones con `horas: 0` y `avisar: false`; ambas bajas `cerrada` | 23430 (aviso: 23438 y 23448) | ✅ |
+| B14: turno de 36 posterior a la baja a mañana 17:30, con un turno testigo de 11 a la misma hora (recordatorio de 24 h cargado temporalmente) | no sale recordatorio para el de 36 | `Avisos que tocan` devolvió solo el turno 493 (de 11); sin baja (anulada) devolvió los dos | 23459 (con baja) / 23460 (testigo) | ✅ |
+| B17: baja de 36 con `ultimo_dia` 25/11, con un turno suyo del 30/11 sin resolver | el barrido no toma a 36 | `Dentistas a revisar` (misma consulta con `hora_cierre_dia` sacado y 36 en el consultorio 2 solo para leer): con solo el turno del último día (B9) 36 sí figura; con el del 30/11 no figura | SELECT + 23461 (cableado con pinData) | ✅ |
+| B9: 36 `ex_dentista` con un turno del último día sin cerrar | 36 entra en el barrido, y no en los crons que mandan mensajes | ver B17: 36 entra; los crons de mensajes piden `rol = 'dentista'`. Que el barrido cierre el turno y descuente insumos no se probó (escribe; `Registrar cierre de día` fijado) | SELECT + 23461 | ✅ parcial |
+| B22: resumen largo (60 turnos para llamar + un corte "era único") | varios mensajes, ninguna línea perdida | 2 mensajes (3835 y 863 caracteres), las 60 líneas presentes, el texto "Era el único dentista de su consultorio" sale; nada enviado (pinData) | 23462 | ✅ |
+| B13 (candidato con su propia baja anterior a la fecha del turno) | no se elige a ese candidato | no corrido: exigía una baja (futura, sin corte) sobre un dentista de 9-12 y el clasificador del modo automático denegó la sentencia; no se buscó otra vía | n/a | no corrido |
+| B18 (obra social solo de 36) | el turno va a la lista para llamar | no corrido: `obra_social_ajustes` tiene su fila, pero con `modo = 'sin_configurar'` (leído por Claude el 02/12), y así no se filtra por obra social. Se corre cuando se prenda `pide` (`obra-social.md`) | n/a | no corrido |
+| B6, B7 | los atiende el Cerebro / derivación a todos | no corridos: usan la bandeja con OpenAI | n/a | no corrido |
+
+Telegram que salieron al chat de Dueño: **7** (6 de `Avisar al técnico`, uno
+por cada corrida con algo que contar: B4, B5, B12/B21, B20 corrida 1, B20
+corrida 2, B15/B19; y 1 de `Avisar al paciente`, "No encontré la conversación
+de Chatwoot del …", en B12). B5b y B8 no mandaron. Ningún mensaje a una
+persona real: los avisos a pacientes cayeron en las conversaciones de la
+bandeja Pruebas Claude (445, 429, 430, 446).
+
+Observaciones, sin cambios:
+- `horarios_borrados` de `Cortar acceso vencido` cuenta los horarios borrados
+  de todas las bajas de la corrida, no de cada una (en B15/B19 las dos filas
+  dicen 6: 5 de 36 y 1 del temporal). No se usa en el Telegram.
+- Los cambios hechos por el proceso quedan en `turnos_eventos` con `origen`
+  `paciente` (así lo escriben `Agendar turno` y `Cancelar turno` desde
+  `Reagendar turno`), no `sistema`: en el historial un pase por baja no se
+  distingue de uno pedido por el paciente.
+- `era_unico_del_consultorio` solo se vio en `false` en la base (siempre queda
+  otro dentista en los consultorios 1 y 2) y en `true` con pinData (B22). Para
+  verlo en `true` en la base haría falta un consultorio sin otros dentistas
+  (`claude_pruebas` no puede crear ni cambiar consultorios).
+- B12: con la conversación inexistente salen dos Telegram (el de
+  `Avisar al paciente` y el resumen del técnico), un poco redundante.
+- Que `Avisar al paciente` devuelva `sin_conversacion` con el teléfono falso de
+  74 confirma que no tiene contacto en Chatwoot; el resto sí tiene.
+
+Limpieza: los turnos con evento se cancelaron por la vía normal
+(`Cancelar turno` → `Sincronizar turno con Calendar`, todas las ejecuciones
+con `sync_exitosa: true`); después se borraron los turnos de prueba (ids 426 a 495), sus
+eventos, las bajas, la renegociación 90, la obra social 13, el precio, la
+config temporal de recordatorios, el dentista temporal 76 (con su horario y
+su tratamiento) y los 9 avisos de `mensajes_historial`. 36 volvió a sus
+valores (rol `dentista`, sin consultorio, 24 h, agente 1, horarios 1-5 con los
+mismos ids y valores). Conteos antes y después idénticos: turnos 45,
+`turnos_eventos` 297, `bajas_dentistas` 0, `renegociaciones_activas` 4,
+`bloqueos_agenda` 12, `mensajes_historial` 3715, `clientes` 34,
+`horarios_atencion` 17, `precios_tratamientos` 0, `obras_sociales` 0,
+`dentistas_tratamientos` 43. **Residuos** (`db.py` no puede): 9 filas nuevas
+de `n8n_chat_histories`, ids 8972-8980 (sesiones 445 ×4, 429 ×2, 430 ×2, 446
+×1), más las 8968-8971 de la fase A2 (13 en total, se borran con el workflow
+"Limpieza manual - n8n_chat_histories"); los mensajes de aviso que quedaron en
+las conversaciones 445, 429, 430 y 446 de Chatwoot; ids de secuencia gastados
+(turnos hasta 495, cliente 76, obra social 13, baja 9, recordatorios 9001).
 
 ## De dónde salen los datos de este plan
 
