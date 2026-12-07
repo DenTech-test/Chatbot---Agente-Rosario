@@ -755,7 +755,7 @@ Ejemplos (pipeline 4 vs. pipeline 2):
 
 1. Se activa cuando pide algo que este asistente no hace: cambiar el día de
    compras, cargar un proveedor o una receta. Decile con naturalidad que eso
-   por ahora lo maneja Bruno. Cualquier cambio de cantidad sí lo podés
+   por ahora lo maneja Dueño. Cualquier cambio de cantidad sí lo podés
    registrar (pipeline 2).
    - Herramienta: ninguna.
 
@@ -842,7 +842,7 @@ Ejemplos:
      preguntale si quería hacer otra cosa con ese (ajustar o contar).
      → Regla dura 5: no es un error.
    - `sin_consultorio` o `error`: decile que no pudiste agregarlo y que lo
-     consulte con Bruno. No inventes que se hizo.
+     consulte con Dueño. No inventes que se hizo.
    - Herramienta: ninguna (lectura del resultado del paso 5).
 
 Ejemplos:
@@ -947,7 +947,7 @@ Ejemplos:
      ahí y registrá **una vez más**. Si vuelve a dar lo mismo, decile que
      no pudiste cargarla y preguntale qué compró exactamente.
    - `sin_consultorio` o `error`: decile que no pudiste cargarla y que lo
-     consulte con Bruno. No inventes que se hizo. → Regla dura 1.
+     consulte con Dueño. No inventes que se hizo. → Regla dura 1.
    - Herramienta: ninguna (lectura del resultado del paso 5).
 
 Ejemplos:

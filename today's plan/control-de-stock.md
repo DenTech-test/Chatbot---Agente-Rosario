@@ -3289,7 +3289,7 @@ v8: listó los 10 insumos cargados y después preguntó "¿Querés que agregue
 Implantes, contados por unidad, con 3 en stock? También puedo avisarte
 cuando queden menos de una cantidad que definas como mínimo."
 
-Funcionaba, pero Bruno pidió cambiarlo. Ahora que existe "Agregar insumo",
+Funcionaba, pero Dueño pidió cambiarlo. Ahora que existe "Agregar insumo",
 no tiene sentido listar insumos que no tienen nada que ver con lo que pidió.
 Lo que quiere:
 - **Caso A**, nombra un insumo que no está y no dice nada más ("se me
@@ -3297,7 +3297,7 @@ Lo que quiere:
   como insumo nuevo?", sin la lista.
 - **Caso B**, ya dice que no está cargado o que lo quiere sumar: una sola
   pregunta de confirmación ("¿Agrego Implantes, contados por unidad, con 3
-  en stock?") y con el "sí" lo crea. Bruno confirmó que prefiere una
+  en stock?") y con el "sí" lo crea. Dueño confirmó que prefiere una
   pregunta de confirmación y no crearlo sin preguntar, porque la unidad y la
   cantidad las deduce el bot.
 
@@ -3316,7 +3316,7 @@ que lo agregues"):
   igual, es otro caso. La regla dura 5 también queda igual: el bot sigue
   mirando la lista, solo que no se la muestra al dentista.
 
-**Hecho y probado (2026-09-28)**: Bruno pegó el prompt v9 (Stock, ya
+**Hecho y probado (2026-09-28)**: Dueño pegó el prompt v9 (Stock, ya
 publicado) y repitió la prueba 1 por WhatsApp (ejec. Asesor `9657` → Stock
 `9658`, y el turno siguiente Stock `9664`):
 1. "compré 3 implantes, no están cargados" → *"No tengo implantes cargados.
